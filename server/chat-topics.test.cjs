@@ -39,6 +39,19 @@ test('gibberish, emoji, digits and random letters are 無效輸入 without a Dee
  assert.deepEqual(r,{topic:'invalid',concern:null,model:'local'});assert.equal(calls,0);
 });
 
+test('the middle-finger emoji is always ⚠ 罵人粗口, alone without a call or next to words the model let pass',async()=>{
+ topics._reset();let calls=0;
+ assert.deepEqual(await topics.classify('🖕','泊船瓜洲',{fetchImpl:async()=>{calls++;}}),{topic:'invalid',concern:'abuse',model:'local'});
+ assert.deepEqual(await topics.classify('🖕🏻🖕','泊船瓜洲',{fetchImpl:async()=>{calls++;}}),{topic:'invalid',concern:'abuse',model:'local'});
+ assert.equal(calls,0);
+ const saved={...process.env};Object.assign(process.env,{GPT_API_BASE:'https://provider.invalid/v1',GPT_API_KEY:'synthetic',POET_CHAT_MODEL:'deepseek-flash'});delete process.env.CHAT_TOPIC_MODEL;
+ try{
+  const fetchImpl=async()=>({ok:true,json:async()=>({model:'deepseek-flash',choices:[{message:{content:'{"topic":"poet","concern":"none"}'}}]})});
+  assert.deepEqual(await topics.classify('王安石🖕','泊船瓜洲',{fetchImpl}),{topic:'poet',concern:'abuse',model:'deepseek-flash'});
+  assert.equal((await topics.classify('王安石是誰','泊船瓜洲',{fetchImpl})).concern,null);
+ }finally{for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);}
+});
+
 test('the reply is read leniently and only the listed kinds are kept',()=>{
  assert.deepEqual(topics.parse('{"topic":"meaning","concern":"none"}'),{topic:'meaning',concern:null});
  assert.deepEqual(topics.parse('好的：{"topic":"offtopic","concern":"bully"} 完'),{topic:'offtopic',concern:'bully'});
@@ -147,8 +160,10 @@ test('Jasper 轉告老師 with the ticked parts or 不算違規; nobody else can
 });
 
 test('the backfill dry run only counts; --apply classifies what has no row yet',async()=>{
- assert.deepEqual(backfill.parseArgs([]),{apply:false,limit:2000,recheck:false});assert.deepEqual(backfill.parseArgs(['--apply','--limit','50']),{apply:true,limit:50,recheck:false});
- assert.deepEqual(backfill.parseArgs(['--recheck-concerns']),{apply:false,limit:2000,recheck:true});
+ assert.deepEqual(backfill.parseArgs([]),{apply:false,limit:2000,recheck:false,recheckLocal:false});assert.deepEqual(backfill.parseArgs(['--apply','--limit','50']),{apply:true,limit:50,recheck:false,recheckLocal:false});
+ assert.deepEqual(backfill.parseArgs(['--recheck-concerns']),{apply:false,limit:2000,recheck:true,recheckLocal:false});
+ assert.deepEqual(backfill.parseArgs(['--recheck-local','--apply']),{apply:true,limit:2000,recheck:false,recheckLocal:true});
+ assert.match(backfill.LOCAL_ROWS(10),/t\.topic_model='local'/);
  assert.match(backfill.FLAGGED(10),/t\.concern IS NOT NULL/);
  assert.throws(()=>backfill.parseArgs(['--limit','x']));
  assert.match(backfill.PENDING(10),/NOT EXISTS \(SELECT 1 FROM chat_topics/);

@@ -2,6 +2,7 @@
 // What each pupil asked the AI 詩人 about, in a few words: one small DeepSeek call per
 // question after the chat has been answered and recorded (never on the pupil's path).
 // Gibberish (emoji, digits, random letters) is 無效輸入 here without any call.
+// The middle-finger emoji is always ⚠ 罵人粗口, with or without words (school74b).
 // Teachers see only these labels and counts; the words stay in 網站後台 (Jasper).
 // A question with no row in chat_topics is 未分類 (the call failed or has not run).
 const TOPICS={meaning:'問詩句意思',poet:'問詩人生平',pronounce:'讀音寫法',chat:'日常閒聊',offtopic:'與學習無關',invalid:'無效輸入'};
@@ -66,12 +67,14 @@ async function remote(question,poemTitle,{fetchImpl=globalThis.fetch,timeoutMs=T
     return r&&{...r,model:typeof data?.model==='string'&&MODEL_RE.test(data.model)?data.model:model};
   }catch{return null;}
 }
+const RUDE=/\u{1F595}/u;
 // Same words (the suggested questions, mostly) are asked once per process.
 async function classify(question,poemTitle,options={}){
-  const q=String(question||'').normalize('NFC').trim().slice(0,300);
-  if(gibberish(q))return {topic:'invalid',concern:null,model:LOCAL};
+  const q=String(question||'').normalize('NFC').trim().slice(0,300),rude=RUDE.test(q);
+  if(gibberish(q))return {topic:'invalid',concern:rude?'abuse':null,model:LOCAL};
   const key=(poemTitle||'')+'\n'+q;if(cache.has(key))return cache.get(key);
-  const r=await remote(q,poemTitle,options);
+  let r=await remote(q,poemTitle,options);
+  if(r&&rude&&!r.concern)r={...r,concern:'abuse'};
   if(r){if(cache.size>=CACHE_LIMIT)cache.delete(cache.keys().next().value);cache.set(key,r);}
   return r;
 }
