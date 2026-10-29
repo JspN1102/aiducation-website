@@ -621,7 +621,7 @@ function offerWarmup(p){
   if(school.enabled)queueReading(p);
   if(!warmupDialog){
     warmupDialog=document.createElement('dialog');warmupDialog.className='warmup-dialog';warmupDialog.setAttribute('aria-labelledby','warmup-title');
-    warmupDialog.innerHTML='<img src="'+esc(practiceArt('spot-read-20261029.webp'))+'" width="1536" height="1024" alt="" draggable="false"><div class="warmup-body"><p class="eyebrow">每日溫故</p><h2 id="warmup-title">和小墨溫習兩個讀音遊戲</h2><p>小老師找錯、讀音小偵探，一共兩題，很快就完成。</p><div class="dialog-actions"><button type="button" class="button" data-warmup="skip">跳過</button><button type="button" class="button primary" data-warmup="go">去溫故</button></div></div>';
+    warmupDialog.innerHTML='<div class="warmup-cover"><img src="'+esc(practiceArt('warmup-cover-20261029.webp'))+'" width="1200" height="800" alt="" draggable="false"><div class="warmup-cover-title"><p class="eyebrow">今天的小寶箱</p><h2 id="warmup-title">每日溫故</h2></div></div><div class="warmup-body"><ul class="warmup-tasks"><li><b>小老師找錯</b><span>2 題</span></li><li><b>讀音小偵探</b><span>2 題</span></li></ul><p>和小墨一起打開寶箱，大約一分鐘就完成。</p><div class="dialog-actions"><button type="button" class="button" data-warmup="skip">跳過</button><button type="button" class="button primary" data-warmup="go">去溫故</button></div></div>';
     warmupDialog.addEventListener('click',event=>{
       const choice=event.target.closest('[data-warmup]')?.dataset.warmup;
       if(!choice)return;
@@ -641,6 +641,8 @@ async function renderWarmup(){
   const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261029-school74'));
   if(!module||version!==routeVersion||poem!==p)return;
   const holder=$('#view'),attemptId=crypto.randomUUID(),order=['spot','rule'],titles={spot:'小老師找錯',rule:'讀音小偵探'};
+  // 溫故 is short: two items of each game, the first two so their recorded audio still matches.
+  const games=PRACTICE_GAMES[p.slug],short={spot:{...games.spot,rounds:games.spot.rounds.slice(0,2)},rule:games.rule.mode==='pick'?{...games.rule,rounds:games.rule.rounds.slice(0,2)}:{...games.rule,cards:games.rule.cards.slice(0,2),sortOnly:true}};
   const s=state(p);s.warmup={...(s.warmup||{}),offeredAt:s.warmup?.offeredAt||new Date().toISOString()};
   let at=warmupTester?0:order.findIndex(kind=>s.warmup[kind]?.completed!==true);
   const save=()=>{state(p).updatedAt=Date.now();persist();if(school.enabled)queueReading(p);};
@@ -653,10 +655,10 @@ async function renderWarmup(){
     warmupGames?.destroy();warmupGames=null;
     if(at<0||at>=order.length){done();return;}
     const kind=order[at];
-    holder.innerHTML='<section class="warmup-view"><div class="warmup-top"><p>第 '+(at+1)+' 題，共 '+order.length+' 題 · '+titles[kind]+'</p><button type="button" class="button" data-warmup-skip>'+(at===order.length-1?'跳過，完成':'跳過這題')+'</button></div><div class="warmup-game"></div></section>';
+    holder.innerHTML='<section class="warmup-view"><div class="warmup-top"><p>第 '+(at+1)+' 關，共 '+order.length+' 關 · '+titles[kind]+'</p><button type="button" class="button" data-warmup-skip>'+(at===order.length-1?'跳過，完成':'跳過這關')+'</button></div><div class="warmup-game"></div></section>';
     holder.querySelector('[data-warmup-skip]').addEventListener('click',()=>{stopMedia();at++;show();});
     const itemId='p'+p.id+'.warmup.'+kind,context={mode:'review',itemType:'microgame',position:at+1,total:order.length};
-    warmupGames=module.mountPoemGame(holder.querySelector('.warmup-game'),{slug:p.slug,game:kind,researchPrefix:'game.warmup.'+kind+'.'+p.slug,initialState:warmupTester?null:s.warmup[kind]||null,
+    warmupGames=module.mountPoemGame(holder.querySelector('.warmup-game'),{slug:p.slug,game:kind,content:short[kind],researchPrefix:'game.warmup.'+kind+'.'+p.slug,initialState:warmupTester?null:s.warmup[kind]||null,
       onResearch:(type,fields)=>research.emit(type,timedResearch(type,{attemptId,itemId,...fields,poemId:p.id,activity:'challenge',context:{...context,...(fields?.context||{})}})),
       playAudio:audio=>version===routeVersion?playChallengeAudio(audio,{attemptId,itemId}):null,
       onState:value=>{if(version!==routeVersion)return;state(p).warmup={...state(p).warmup,[kind]:value};persist();},
@@ -664,7 +666,7 @@ async function renderWarmup(){
         if(version!==routeVersion)return;
         state(p).warmup={...state(p).warmup,[kind]:{...result.response,completed:true}};save();
         const next=holder.querySelector('[data-warmup-skip]');
-        if(next){next.textContent=at===order.length-1?'完成':'下一題';next.classList.add('primary');}
+        if(next){next.textContent=at===order.length-1?'完成':'下一關';next.classList.add('primary');}
       }});
   }
   show();

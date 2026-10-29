@@ -5,12 +5,13 @@ import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261029-school74';
 /** 讀音小偵探: the pupil finds a sound rule by listening, then uses it.
  * pick (grades 1-2): hear two readings of a word, choose the right one; the rule is shown at the end.
  * sort (grades 3-6): hear word cards, put each in a basket, name the pattern, then read a new word with it.
+ * sortOnly (每日溫故): just the cards, then the rule.
  * Wrong choices are logged and tried again; every pupil ends with the rule in front of them. */
 export function mountSoundRule(holder, {content, slug, researchPrefix, initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false} = {}) {
   content ??= PRACTICE_GAMES[slug]?.rule;
   if (!content) throw new TypeError('Unknown practice game');
   const pick = content.mode === 'pick', rounds = content.rounds || [], cards = content.cards || [];
-  const PHASES = pick ? ['pick'] : ['sort', 'question', 'transfer'];
+  const PHASES = pick ? ['pick'] : content.sortOnly ? ['sort'] : ['sort', 'question', 'transfer'];
   const saved = initialState?.version === 1 ? initialState : null;
   let phase = PHASES.includes(saved?.phase) ? saved.phase : PHASES[0], round = count(saved?.round, Math.max(0, rounds.length - 1));
   let heard = Array.isArray(saved?.heard) ? saved.heard.filter(value => typeof value === 'string').slice(0, 8) : [];
@@ -57,7 +58,7 @@ export function mountSoundRule(holder, {content, slug, researchPrefix, initialSt
     present();
     root.dataset.mode = content.mode;root.dataset.phase = phase;root.dataset.complete = String(done || solved);
     q('h3').textContent = done || solved ? '找到規律了！' : pick ? '哪個讀法是對的？' : phase === 'sort' ? '聽一聽，放進籃子' : phase === 'question' ? '你發現了甚麼？' : '用規律讀新詞';
-    q('.pg-progress').textContent = pick ? `${Math.min(round + 1, rounds.length)} / ${rounds.length}` : `${PHASES.indexOf(phase) + 1} / ${PHASES.length}`;
+    q('.pg-progress').textContent = pick ? `${Math.min(round + 1, rounds.length)} / ${rounds.length}` : content.sortOnly ? `${Math.min(Object.keys(placed).length + 1, cards.length)} / ${cards.length}` : `${PHASES.indexOf(phase) + 1} / ${PHASES.length}`;
     q('.pg-task').textContent = done || solved ? '記住這個規律，讀詩的時候用得上。'
       : pick ? (heard.length < 2 ? '兩個讀法都聽一聽，再選對的那個。' : '哪個讀法是對的？')
       : phase === 'sort' ? (selected === null ? '點一張詞卡，聽它怎樣讀。' : `「${cards[selected].text}」放進哪個籃子？`)
@@ -105,6 +106,7 @@ export function mountSoundRule(holder, {content, slug, researchPrefix, initialSt
     research.answer(`card${index}`, id, correct);
     if (!correct) {research.hint(`card${index}`);frame.tell(`再聽一次「${value.text}」，${content.baskets[0].id === 'change' ? '前一個字變了嗎？' : '它讀哪個音？'}`);return;}
     placed[index] = id;selected = null;
+    if (sorted() && content.sortOnly) {finish(`放對了！${content.rule}`);return;}
     if (sorted()) {phase = 'question';update();save();frame.tell('全部放好了！看看籃子，想一想。');return;}
     update();save();frame.tell(`放對了，「${value.text}」放進「${basketLabel(id)}」。`);
   }
