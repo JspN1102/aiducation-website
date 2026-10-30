@@ -1,8 +1,8 @@
 {
  "schemaVersion": 1,
- "version": "ae5de4ff65191074c0c4",
+ "version": "7c9ec910ef5f072136ff",
  "cache": "maanshan-pack-v1",
- "totalBytes": 353527070,
+ "totalBytes": 373094726,
  "assets": [
   {
    "path": "media/bo-chuan-gua-zhou/animation-20260917.mp4",
@@ -417,6 +417,20 @@
    ]
   },
   {
+   "path": "media/exploration/chang-ge-xing/model-20261030.glb",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/a87daab2ab7e3fd54607/maanshan/media/exploration/chang-ge-xing/model-20261030.glb",
+   "bytes": 3437000,
+   "sha256": "a87daab2ab7e3fd54607a01af6bad4c554f69ce9184ab9269638475b9f0993ad",
+   "type": "model/gltf-binary"
+  },
+  {
+   "path": "media/exploration/feng-qiao-ye-bo/model-20261030.glb",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/577ae758809d9d890132/maanshan/media/exploration/feng-qiao-ye-bo/model-20261030.glb",
+   "bytes": 3346668,
+   "sha256": "577ae758809d9d8901329cd0d148cb3c4e7332e75df8e105b9c2311237a01faa",
+   "type": "model/gltf-binary"
+  },
+  {
    "path": "media/exploration/gui-yuan-tian-ju/model-20260920a.glb",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/8314aa1050f459812960/maanshan/media/exploration/gui-yuan-tian-ju/model-20260920a.glb",
    "bytes": 3998540,
@@ -516,6 +530,27 @@
    ]
   },
   {
+   "path": "media/exploration/quan-xue/model-20261030.glb",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/a0fffab86a0ea9085867/maanshan/media/exploration/quan-xue/model-20261030.glb",
+   "bytes": 3251880,
+   "sha256": "a0fffab86a0ea9085867f0a84e4495dc8fd5b34718513454b7920e60376dde70",
+   "type": "model/gltf-binary"
+  },
+  {
+   "path": "media/exploration/shi-hui-yin/model-20261030.glb",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/d0cd63fb51172f804f9f/maanshan/media/exploration/shi-hui-yin/model-20261030.glb",
+   "bytes": 3135936,
+   "sha256": "d0cd63fb51172f804f9fe01d5f064fcec50fbb6704ae29ae4a89fa1f3cd39c34",
+   "type": "model/gltf-binary"
+  },
+  {
+   "path": "media/exploration/shu-du-jing-si/model-20261030.glb",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/bf13d11c16a1cff1e41f/maanshan/media/exploration/shu-du-jing-si/model-20261030.glb",
+   "bytes": 2759096,
+   "sha256": "bf13d11c16a1cff1e41f992c7f3646096da6ce41bc001c590c43dd7fd2ba2510",
+   "type": "model/gltf-binary"
+  },
+  {
    "path": "media/exploration/ti-xi-lin-bi/model.glb",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/fa9753ea598a3522da9b/maanshan/media/exploration/ti-xi-lin-bi/model.glb",
    "bytes": 2144372,
@@ -527,6 +562,13 @@
    "poems": [
     3
    ]
+  },
+  {
+   "path": "media/exploration/wang-mei-zhi-ke/model-20261030.glb",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f79a6d34da7184f952a2/maanshan/media/exploration/wang-mei-zhi-ke/model-20261030.glb",
+   "bytes": 3385700,
+   "sha256": "f79a6d34da7184f952a2aa88efeea43c3218f044c026b1ab30251664000bedf8",
+   "type": "model/gltf-binary"
   },
   {
    "path": "media/exploration/zao-chun/model-20260919b.glb",
@@ -9994,30 +10036,30 @@
   },
   {
    "path": "vendor/fonts/noto-sans-hk-variants.woff2",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/712b7534c82c8e2584fb/maanshan/vendor/fonts/noto-sans-hk-variants.woff2",
-   "bytes": 16632,
-   "sha256": "712b7534c82c8e2584fbbb00e7aa6e329827ee70d1863af4825f94c02d6099e2",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/bb65aef6be0880f82ce8/maanshan/vendor/fonts/noto-sans-hk-variants.woff2",
+   "bytes": 32820,
+   "sha256": "bb65aef6be0880f82ce870a2f771644f9f6a76da2d04ee683f67634bb2f30782",
    "type": "font/woff2"
   },
   {
    "path": "vendor/fonts/noto-sans-hk.woff2",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f6ca600e4e3f2c7fc651/maanshan/vendor/fonts/noto-sans-hk.woff2",
-   "bytes": 491980,
-   "sha256": "f6ca600e4e3f2c7fc6517b8608b6545d52a8b155e3a6f75a18c2299edc21c3d5",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f2366dbdad7c5b2499e6/maanshan/vendor/fonts/noto-sans-hk.woff2",
+   "bytes": 582712,
+   "sha256": "f2366dbdad7c5b2499e6b537c2884ced69aed9a814ebee32c161c7f072a2c274",
    "type": "font/woff2"
   },
   {
    "path": "vendor/fonts/noto-serif-hk-variants.woff2",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/da7d76d7c2078e0a5343/maanshan/vendor/fonts/noto-serif-hk-variants.woff2",
-   "bytes": 21152,
-   "sha256": "da7d76d7c2078e0a5343c6e60f16dccd813e45171f06e96ec58917de6aa879c7",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/44fa959316016fab0473/maanshan/vendor/fonts/noto-serif-hk-variants.woff2",
+   "bytes": 42696,
+   "sha256": "44fa959316016fab04739c46d43ff1035ad1219cb32d2cd04117bce976ed11ba",
    "type": "font/woff2"
   },
   {
    "path": "vendor/fonts/noto-serif-hk.woff2",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/00f2b0898b5d06f226b4/maanshan/vendor/fonts/noto-serif-hk.woff2",
-   "bytes": 674084,
-   "sha256": "00f2b0898b5d06f226b43a5a2350b6b03ee38bf8b5078db6a7c87ec230ee9b10",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/de18b8a1429154e5ea41/maanshan/vendor/fonts/noto-serif-hk.woff2",
+   "bytes": 796996,
+   "sha256": "de18b8a1429154e5ea4184f3dd0dbc583a445de17064f0802b3d7db4b3b2edcf",
    "type": "font/woff2"
   },
   {
