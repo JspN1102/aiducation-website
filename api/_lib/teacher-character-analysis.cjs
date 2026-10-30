@@ -9,7 +9,8 @@ const measured=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&
 // recording; best keeps the highest scored recording (later wins a tie).
 const lineScore=row=>measured(row.event.result?.score)?row.event.result.score:-1;
 function buildCharacterAnalysis(outcomes,filters={}){
-  const catalog=poems.filter(poem=>(filters.grade===undefined||Number(filters.grade)===poem.grade)&&(filters.poemId===undefined||Number(filters.poemId)===poem.id));
+  // Round three (13-24) appears only when it is the selected poem (preview teachers only).
+  const catalog=poems.filter(poem=>(poem.round!==3||filters.poemId!==undefined)&&(filters.grade===undefined||Number(filters.grade)===poem.grade)&&(filters.poemId===undefined||Number(filters.poemId)===poem.id));
   const selected=new Map();
   for(const row of outcomes){
     const event=row.event,poem=catalog.find(item=>item.id===event.poemId);

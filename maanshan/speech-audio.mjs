@@ -1,6 +1,7 @@
 import { SPEECH_AUDIO_FILES } from './media/speech/index.mjs?v=20261006-school43';
 import { ROUND2_SPEECH_AUDIO_FILES } from './media/round2-tts-20261006/index.mjs?v=20261007-school46';
-import { getRecitationTextURL } from './recitation-audio.mjs?v=20261005-school40';
+import { ROUND3_SPEECH_AUDIO_FILES } from './media/round3-tts-20261030/index.mjs?v=20261030-round3';
+import { getRecitationTextURL } from './recitation-audio.mjs?v=20261030-round3';
 
 export function getSpeechAudioURL(text) {
   if (typeof text !== 'string') return null;
@@ -9,6 +10,7 @@ export function getSpeechAudioURL(text) {
   const key = text.normalize('NFC').trim();
   if (Object.hasOwn(SPEECH_AUDIO_FILES, key)) return new URL('./media/speech/' + SPEECH_AUDIO_FILES[key], import.meta.url).href;
   if (Object.hasOwn(ROUND2_SPEECH_AUDIO_FILES, key)) return new URL('./media/round2-tts-20261006/' + ROUND2_SPEECH_AUDIO_FILES[key], import.meta.url).href;
+  if (Object.hasOwn(ROUND3_SPEECH_AUDIO_FILES, key)) return new URL('./media/round3-tts-20261030/' + ROUND3_SPEECH_AUDIO_FILES[key], import.meta.url).href;
   return null;
 }
 

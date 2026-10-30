@@ -1,0 +1,7 @@
+/* 《小池》「蜻蜓點荷葉」 (pond-dragonfly.mjs on ear-core.css): two lotus leaves on the water, the dragonfly above. */
+.poem-ear-game.eg-pond{--eg-accent:#3f8f86;--eg-accent-soft:#e2f2ef;--cx:50%;--cy:30%;--cw:19%;--bx:82%;--by:-22%;--py:50%;--ey:28%}
+.poem-ear-game.eg-pond .eg-choice-take,.poem-ear-game.eg-pond .eg-go,.poem-ear-game.eg-pond .eg-again{box-shadow:0 4px 0 #2a6560}
+.poem-ear-game.eg-pond .eg-choice-ear{color:#2a6560}
+.poem-ear-game.eg-pond .eg-nest{max-width:78%}
+/* The bud between the leaves is 「小荷才露尖尖角」; it hides while the reading cards are up. */
+.poem-ear-game.eg-pond[data-phase="pick"] .eg-decor{opacity:0}

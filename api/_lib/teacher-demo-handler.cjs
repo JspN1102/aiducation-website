@@ -16,6 +16,7 @@ async function demoData(req,res){
   const {kind,...filters}=req.query||{};
   if(kind==='roster'&&!Object.keys(filters).length)return res.status(200).json({demo:true,students:demo.demoRoster(await auth.listAccounts(req)),teachers:[]});
   if(kind!=='analytics')return res.status(400).json({ok:false,code:'INVALID_DEMO_REQUEST'});
+  data.requireTeacherScope(data.normalizeFilters(filters),actor);
   const dataset=await loadDemo(req,filters);
   return res.status(200).json({...dataset.analytics,demo:true,demoNotice:dataset.demoNotice});
  }catch(error){

@@ -1,0 +1,14 @@
+/* 遊子吟「慈母縫衣」(stitch-robe.mjs): stitches on the robe, the needle and the thread from the mother's hand. */
+.sq-stitch .sr-art .sr-guide{fill:none;stroke:#fff6dc;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 9;opacity:.75}
+.sq-stitch .sr-art .sr-thread{fill:none;stroke:#e9c46a;stroke-width:2.2;opacity:.85}
+.sq-stitch .sr-sewn path{fill:none;stroke:#f2c14e;stroke-width:7;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 4px #ffd27a);transition:opacity .45s ease}
+.sq-stitch .sr-sewn path.is-on{opacity:1}
+.sq-stitch .sr-needle{fill:#fffbe9;stroke:#d9a640;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:sr-glint 1.6s ease-in-out infinite}
+.sq-stitch.is-done .sr-needle{opacity:0}
+.sq-stitch .sr-count{position:absolute;left:3%;bottom:4%;padding:4px 12px;border-radius:14px;background:#fffaf0e0;border:1px solid #ecdcb8;color:#7a4f25;font-size:clamp(15px,2.6cqw,19px);font-weight:600}
+.sq-stitch .sr-count b{font-size:1.2em;font-variant-numeric:tabular-nums}
+/* 三春暉: warm light from the lamp spreads over the room when the robe is finished. */
+.sq-stitch .sr-glow{position:absolute;inset:0;background:radial-gradient(circle at 91% 56%,#ffd98acc 0,#ffd27a55 28%,transparent 62%);opacity:0;transition:opacity 1.6s ease;pointer-events:none;mix-blend-mode:soft-light}
+.sq-stitch.is-done .sr-glow{opacity:1}
+.sq-stitch .sq-end{top:5%;left:46%}
+@keyframes sr-glint{50%{transform:scale(1.35);fill:#fff}}

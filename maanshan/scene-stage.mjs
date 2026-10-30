@@ -20,7 +20,7 @@ export function preloadScene(poemSlug, scene) {
 }
 
 function checkScene(scene) {
-  if (!Number.isInteger(scene) || scene < 0 || scene > 4) throw new RangeError('Scene must be an integer from 0 to 4.');
+  if (!Number.isInteger(scene) || scene < 0 || scene > 8) throw new RangeError('Scene must be an integer from 0 to 8.');
   return scene;
 }
 
@@ -102,10 +102,10 @@ export function mountStage(container, options) {
   const layers = [];
   const animations = new Set();
   let swipe = null, swipeGeneration = 0, swipeAnimation = null;
-  // Decode the four tiny embedded paintings before the first gesture. Reuse
+  // Decode the tiny embedded paintings (four to eight) before the first gesture. Reuse
   // these actual image nodes, because cloned nodes lose their decode state.
   const previewImages = new Map();
-  for(let scene=1;scene<=4;scene++){
+  for(let scene=1;scene<=8&&getScenePreview(poemSlug,scene);scene++){
     const image=new Image(192,108);image.decoding='sync';image.src=getScenePreview(poemSlug,scene);
     previewImages.set(scene,image);void image.decode().catch(()=>{});
   }

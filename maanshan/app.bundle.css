@@ -2,8 +2,8 @@
 /* styles.css */
 @font-face{font-family:'School Pinyin';src:url('vendor/fonts/school-pinyin-400.woff2?v=4c0dc07e58') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-17F,U+1CD-1DC,U+1F8-1F9,U+251,U+261,U+300-30C,U+1E3E-1E3F}
 @font-face{font-family:'School Pinyin';src:url('vendor/fonts/school-pinyin-700.woff2?v=0db66e6e94') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-17F,U+1CD-1DC,U+1F8-1F9,U+251,U+261,U+300-30C,U+1E3E-1E3F}
-@font-face{font-family:'Noto Sans HK';src:url('vendor/fonts/noto-sans-hk-variants.woff2?v=712b7534c8') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+4E3A,U+4F26,U+4FA7,U+5BF9,U+5C06,U+5C3D,U+5E26,U+5E90,U+5F00,U+5F52,U+5F84,U+626B,U+62E8,U+6570,U+65E7,U+65F6,U+6765,U+6A2A,U+6DA6,U+6EE1,U+72ED,U+76D8,U+79FD,U+7EA2,U+7EDD,U+7EFF,U+7F18,U+7F62,U+8BC6,U+8BD5,U+8BED,U+8D2B,U+8F7B,U+8FD8,U+8FDC,U+8FDD,U+9065,U+90D1,U+9504,U+95FB,U+9879,U+996E,U+9E23,U+9E25,U+9E42,U+9E45,U+9E6D}
-@font-face{font-family:'Noto Serif HK';src:url('vendor/fonts/noto-serif-hk-variants.woff2?v=da7d76d7c2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+4E3A,U+4F26,U+4FA7,U+5BF9,U+5C06,U+5C3D,U+5E26,U+5E90,U+5F00,U+5F52,U+5F84,U+626B,U+62E8,U+6570,U+65E7,U+65F6,U+6765,U+6A2A,U+6DA6,U+6EE1,U+72ED,U+76D8,U+79FD,U+7EA2,U+7EDD,U+7EFF,U+7F18,U+7F62,U+8BC6,U+8BD5,U+8BED,U+8D2B,U+8F7B,U+8FD8,U+8FDC,U+8FDD,U+9065,U+90D1,U+9504,U+95FB,U+9879,U+996E,U+9E23,U+9E25,U+9E42,U+9E45,U+9E6D}
+@font-face{font-family:'Noto Sans HK';src:url('vendor/fonts/noto-sans-hk-variants.woff2?v=bb65aef6be') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+4E13,U+4E34,U+4E3A,U+4E4C,U+4E66,U+4F24,U+4F26,U+4FA7,U+518C,U+519B,U+51C0,U+51FB,U+5219,U+529D,U+58EE,U+5BF9,U+5C06,U+5C1D,U+5C3D,U+5C82,U+5E26,U+5E90,U+5F00,U+5F52,U+5F53,U+5F84,U+626B,U+62A5,U+62E8,U+6570,U+65E7,U+65F6,U+6656,U+6765,U+67AB,U+6811,U+6A2A,U+6B8B,U+6CFD,U+6DA6,U+6E14,U+6EE1,U+70E7,U+7231,U+7275,U+72B9,U+72ED,U+76D8,U+79EF,U+79FD,U+7EA2,U+7EBF,U+7EC6,U+7EDD,U+7EFF,U+7F13,U+7F15,U+7F18,U+7F1D,U+7F62,U+8282,U+89C9,U+8BB0,U+8BC6,U+8BD5,U+8BE6,U+8BED,U+8BEF,U+8BF4,U+8BF5,U+8BFB,U+8C01,U+8C13,U+8D2B,U+8F7B,U+8F89,U+8FD8,U+8FDC,U+8FDD,U+8FDF,U+9065,U+90D1,U+9504,U+9524,U+9532,U+9542,U+95F2,U+95FB,U+9634,U+9879,U+987B,U+987F,U+996E,U+9976,U+9A7D,U+9A7E,U+9A90,U+9AA5,U+9E23,U+9E25,U+9E42,U+9E45,U+9E6D}
+@font-face{font-family:'Noto Serif HK';src:url('vendor/fonts/noto-serif-hk-variants.woff2?v=44fa959316') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+4E13,U+4E34,U+4E3A,U+4E4C,U+4E66,U+4F24,U+4F26,U+4FA7,U+518C,U+519B,U+51C0,U+51FB,U+5219,U+529D,U+58EE,U+5BF9,U+5C06,U+5C1D,U+5C3D,U+5C82,U+5E26,U+5E90,U+5F00,U+5F52,U+5F53,U+5F84,U+626B,U+62A5,U+62E8,U+6570,U+65E7,U+65F6,U+6656,U+6765,U+67AB,U+6811,U+6A2A,U+6B8B,U+6CFD,U+6DA6,U+6E14,U+6EE1,U+70E7,U+7231,U+7275,U+72B9,U+72ED,U+76D8,U+79EF,U+79FD,U+7EA2,U+7EBF,U+7EC6,U+7EDD,U+7EFF,U+7F13,U+7F15,U+7F18,U+7F1D,U+7F62,U+8282,U+89C9,U+8BB0,U+8BC6,U+8BD5,U+8BE6,U+8BED,U+8BEF,U+8BF4,U+8BF5,U+8BFB,U+8C01,U+8C13,U+8D2B,U+8F7B,U+8F89,U+8FD8,U+8FDC,U+8FDD,U+8FDF,U+9065,U+90D1,U+9504,U+9524,U+9532,U+9542,U+95F2,U+95FB,U+9634,U+9879,U+987B,U+987F,U+996E,U+9976,U+9A7D,U+9A7E,U+9A90,U+9AA5,U+9E23,U+9E25,U+9E42,U+9E45,U+9E6D}
 :root{color-scheme:light;--white:#fff;--bg:#fff;--ink:#183f3b;--muted:#5e746b;--line:#dce8df;--green:#147a62;--green-soft:#eaf6ed;--red:#b8493f;--red-soft:#fff0ea;--blue:#24758e;--blue-soft:#ecf6f9;--gold:#8d6514;--gold-soft:#fff6ce;--serif:'School Pinyin','Noto Serif HK','Songti TC','PMingLiU',serif;--sans:'School Pinyin','Noto Sans HK','Microsoft JhengHei',sans-serif}
 *{box-sizing:border-box;letter-spacing:0}
 html{scroll-padding:20px}
@@ -229,6 +229,18 @@ dialog{border-radius:16px;background:#fffdf6}dialog::backdrop{background:#243d34
 .poem-color-10{--poem-color:#2f7a86;--poem-soft:#e3f1f3;--poem-light:#f1f8f9;--poem-mark:url('media/poetry-motifs/oriole.svg')}
 .poem-color-11{--poem-color:#8b5e83;--poem-soft:#f4eaf2;--poem-light:#faf5f9;--poem-mark:url('media/poetry-motifs/shoe.svg')}
 .poem-color-12{--poem-color:#4f7a30;--poem-soft:#edf4e2;--poem-light:#f7fbf0;--poem-mark:url('media/poetry-motifs/cup.svg')}
+.poem-color-13{--poem-color:#b0605a;--poem-soft:#f6eceb;--poem-light:#fbf7f7;--poem-mark:url('media/poetry-motifs/petals.svg')}
+.poem-color-14{--poem-color:#3f8277;--poem-soft:#e8f0ef;--poem-light:#f5f9f8;--poem-mark:url('media/poetry-motifs/dragonfly.svg')}
+.poem-color-15{--poem-color:#a8792a;--poem-soft:#f5efe5;--poem-light:#fbf8f4;--poem-mark:url('media/poetry-motifs/flower.svg')}
+.poem-color-16{--poem-color:#4c5f86;--poem-soft:#eaecf0;--poem-light:#f6f7f9;--poem-mark:url('media/poetry-motifs/bell.svg')}
+.poem-color-17{--poem-color:#6f7378;--poem-soft:#eeeeef;--poem-light:#f8f8f8;--poem-mark:url('media/poetry-motifs/hammer.svg')}
+.poem-color-18{--poem-color:#62704a;--poem-soft:#eceee9;--poem-light:#f7f8f6;--poem-mark:url('media/poetry-motifs/footprints.svg')}
+.poem-color-19{--poem-color:#9a7432;--poem-soft:#f3eee6;--poem-light:#faf8f5;--poem-mark:url('media/poetry-motifs/rice.svg')}
+.poem-color-20{--poem-color:#a35d6e;--poem-soft:#f4ecee;--poem-light:#faf7f8;--poem-mark:url('media/poetry-motifs/needle.svg')}
+.poem-color-21{--poem-color:#c27a2c;--poem-soft:#f8efe6;--poem-light:#fcf8f4;--poem-mark:url('media/poetry-motifs/orange.svg')}
+.poem-color-22{--poem-color:#5d8a4a;--poem-soft:#ecf1e9;--poem-light:#f7f9f6;--poem-mark:url('media/poetry-motifs/plum.svg')}
+.poem-color-23{--poem-color:#7a8f3a;--poem-soft:#eff2e7;--poem-light:#f8f9f5;--poem-mark:url('media/poetry-motifs/dew.svg')}
+.poem-color-24{--poem-color:#5b6b8c;--poem-soft:#ebedf1;--poem-light:#f7f8f9;--poem-mark:url('media/poetry-motifs/book.svg')}
 body{background:radial-gradient(ellipse at 6% 0%,#fff9e7 0,transparent 48%),radial-gradient(ellipse at 100% 80%,#edf3e97a,transparent 55%),#fbf9f1}
 .site-header{border-bottom-color:#e7e7db;background:#fffcf57d}
 .brand-mark{background:#fffef6;border-color:#bfd4c1;box-shadow:0 2px 5px #264e4410}.brand strong{color:#2d6054;letter-spacing:1.8px}.profile-button{color:#3a745f}
@@ -4062,6 +4074,711 @@ dialog h2{font-size:26px;line-height:1.4}
  .poem-guest-game .gk-pile:not(:disabled)::before{opacity:.7}
  .poem-guest-game.is-toast .gk-glow{animation:none;opacity:.8;transform:translate(-50%,-50%)}
 }
+
+/* poem-games/ear-core.css */
+/* 「聽音」 microgames for poems 13, 14, 19 and 20 (ear-core.mjs). Each poem's own sheet places its targets and carrier. */
+.poem-ear-game{--eg-ink:#2d4a43;--eg-soft:#5f746d;--eg-paper:#fffdf7;--eg-line:#d9d6c6;--eg-accent:#d98a3a;--eg-accent-soft:#fbeedc;--eg-good:#3f8a5a;display:block;width:100%;max-width:880px;margin-inline:auto;min-width:0;color:var(--eg-ink);font-family:var(--sans)}
+.poem-ear-game *{box-sizing:border-box}
+.poem-ear-game [hidden]{display:none!important}
+.poem-ear-game button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-ear-game button:disabled{opacity:1}
+.poem-ear-game img{max-width:none;-webkit-user-drag:none}
+.poem-ear-game button:focus-visible{outline:3px solid var(--eg-accent);outline-offset:3px}
+.poem-ear-game svg{flex:none}
+.poem-ear-game .eg-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:10px;height:100%;align-content:center}
+.poem-ear-game .eg-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-ear-game .eg-task{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.4;text-wrap:balance}
+.poem-ear-game .eg-chip{flex:none;min-width:66px;padding:4px 12px;border-radius:999px;background:#edf2ea;color:var(--eg-soft);font-size:18px;font-weight:700;line-height:1.4;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.poem-ear-game[data-phase="done"] .eg-chip{background:var(--eg-accent-soft);color:#8a4f24}
+
+/* Stage: one 16:9 painting; targets, carrier and cards sit in % of it. */
+/* overflow:clip (hidden for old Safari) keeps a focused button from scrolling the painting inside its frame. */
+.poem-ear-game .eg-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e6da;border:1px solid var(--eg-line);box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-ear-game .eg-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.poem-ear-game .eg-decor{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px #2a3a3022)}
+.poem-ear-game .eg-loading{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;background:#f4f1e8e6;font-size:20px;font-weight:700;color:var(--eg-soft)}
+.poem-ear-game .eg-loading button{min-height:48px;padding:8px 22px;border:2px solid var(--eg-line);border-radius:16px;background:var(--eg-paper);font-size:19px;font-weight:700;cursor:pointer}
+
+/* Targets: big picture buttons (tone branches, bowls, lotus leaves). */
+.poem-ear-game .eg-targets{position:absolute;inset:0;z-index:3}
+.poem-ear-game .eg-target{position:absolute;left:var(--x);top:var(--y);width:var(--w);min-width:96px;min-height:72px;transform:translate(-50%,-50%);display:grid;grid-template-areas:"tag" "art";justify-items:center;align-content:center;gap:.3em;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;transition:transform .18s ease,filter .2s ease}
+.poem-ear-game .eg-target-art{grid-area:art;display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #2a3a3033)}
+.poem-ear-game .eg-tag{grid-area:tag;z-index:1;display:inline-flex;align-items:center;gap:.35em;padding:.18em .7em;border-radius:999px;background:#fffdf6f0;color:var(--eg-ink);font-size:clamp(14px,2.7cqw,24px);line-height:1.3;white-space:nowrap;box-shadow:0 2px 6px #2a1d1033;border:2px solid transparent;transition:border-color .2s,background-color .2s;pointer-events:none}
+.poem-ear-game .eg-tag b{font-weight:800;letter-spacing:.04em}
+.poem-ear-game .eg-tag small{font-size:.78em;font-weight:700;color:var(--eg-soft);letter-spacing:.02em}
+.poem-ear-game .eg-tone{width:1.5em;height:1.4em;overflow:visible}
+.poem-ear-game .eg-tone path{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.poem-ear-game .eg-nest{grid-area:art;align-self:center;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.25em;min-height:0;font-size:clamp(14px,2.6cqw,24px);pointer-events:none}
+.poem-ear-game .eg-nest i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#fffdf6f2;color:var(--eg-ink);font-family:var(--serif);font-style:normal;font-weight:700;line-height:1;box-shadow:0 2px 4px #2a1d1033;animation:eg-pop .45s ease-out}
+.poem-ear-game .eg-target:not(:disabled):hover{transform:translate(-50%,-50%) scale(1.04)}
+.poem-ear-game .eg-target:disabled{cursor:default}
+.poem-ear-game[data-phase="warm"] .eg-target:not(.is-heard) .eg-tag{border-color:var(--eg-accent);animation:eg-call 1.8s ease-in-out infinite}
+.poem-ear-game .eg-target.is-heard .eg-tag{border-color:#cfd8c9}
+.poem-ear-game .eg-target.is-playing .eg-tag,.poem-ear-game .eg-target.is-hint .eg-tag{border-color:var(--eg-accent);background:var(--eg-accent-soft)}
+.poem-ear-game .eg-target.is-hint .eg-target-art{animation:eg-glow 1.2s ease-in-out 2}
+.poem-ear-game .eg-target.is-bounce{animation:eg-bounce .7s ease}
+.poem-ear-game .eg-target.is-shake{animation:eg-shake .6s ease}
+
+/* The carrier holds the sound being asked; it flies to the target that was tapped. */
+.poem-ear-game .eg-carrier{position:absolute;left:var(--cx,50%);top:var(--cy,40%);width:var(--cw,13%);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
+.poem-ear-game .eg-carrier-art{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #2a3a3033)}
+.poem-ear-game .eg-carrier-char{position:absolute;left:var(--bx,88%);top:var(--by,-6%);display:grid;place-items:center;width:max(44px,6.6cqw);height:max(44px,6.6cqw);border-radius:50%;background:#fffdf6;color:var(--eg-ink);font-family:var(--serif);font-size:max(26px,4cqw);font-weight:800;line-height:1;box-shadow:0 3px 8px #2a1d1040;border:2.5px solid var(--eg-accent);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.poem-ear-game .eg-carrier.is-asking .eg-carrier-char{transform:scale(1)}
+.poem-ear-game .eg-carrier.is-asking .eg-carrier-art{animation:eg-hover 2.4s ease-in-out infinite}
+.poem-ear-game .eg-ghost{z-index:6}
+.poem-ear-game .eg-ghost .eg-carrier-char{transform:scale(1)}
+
+/* Pick: two readings of one word, each a big listen card with its own 「選」 button. */
+.poem-ear-game .eg-pick{position:absolute;left:50%;top:var(--py,50%);z-index:5;transform:translate(-50%,-50%);display:flex;gap:4cqw;width:max-content;max-width:94%}
+.poem-ear-game .eg-choice{display:grid;gap:1.2cqw;width:clamp(150px,30cqw,250px);padding:1.4cqw;border-radius:22px;background:#fffdf6eb;box-shadow:0 6px 16px #2a1d1033;border:3px solid transparent;transition:border-color .2s,background-color .2s}
+.poem-ear-game .eg-choice-hear{position:relative;display:grid;justify-items:center;gap:.2em;min-height:clamp(84px,17cqw,150px);padding:.5em .4em;border:2px solid #dcd7c4;border-radius:16px;background:#fff;cursor:pointer;font-size:clamp(15px,2.5cqw,22px)}
+.poem-ear-game .eg-choice-hear img{height:clamp(40px,8.5cqw,80px);width:auto;pointer-events:none}
+.poem-ear-game .eg-choice-ear{position:absolute;right:.4em;top:.4em;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--eg-accent-soft);color:#8a4f24}
+.poem-ear-game .eg-choice-ear svg{width:1.1em;height:1.1em}
+.poem-ear-game .eg-choice-name{font-weight:800;letter-spacing:.06em}
+.poem-ear-game .eg-choice-py{font-size:1.05em;font-weight:700;color:var(--eg-soft);letter-spacing:.03em}
+.poem-ear-game .eg-choice-take{min-height:48px;padding:.3em .6em;border:0;border-radius:14px;background:var(--eg-accent);color:#fff!important;font-size:clamp(16px,2.6cqw,22px);font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 0 #a9662a}
+.poem-ear-game .eg-choice-take:disabled{background:#d8d2c2;box-shadow:0 4px 0 #bdb6a4;cursor:default}
+.poem-ear-game .eg-choice.is-heard .eg-choice-hear{border-color:#b9cdb4}
+.poem-ear-game .eg-choice.is-playing{border-color:var(--eg-accent)}
+.poem-ear-game .eg-choice.is-playing .eg-choice-ear{animation:eg-beat .8s ease-in-out infinite}
+.poem-ear-game .eg-choice.is-hint{border-color:var(--eg-accent);background:#fff6e4f2}
+.poem-ear-game .eg-choice.is-right{border-color:var(--eg-good);background:#eef7ecf2}
+.poem-ear-game .eg-choice.is-shake{animation:eg-shake .6s ease}
+
+/* The end card. */
+.poem-ear-game .eg-end{position:absolute;left:50%;top:var(--ey,22%);z-index:5;transform:translate(-50%,-50%);animation:eg-pop .6s ease-out}
+.poem-ear-game .eg-end-card{display:grid;justify-items:center;gap:.25em;padding:.5em 1.2em;border-radius:20px;background:#fffdf6f0;box-shadow:0 6px 18px #2a1d1033;text-align:center}
+.poem-ear-game .eg-end-card b{font-family:var(--serif);font-size:clamp(24px,4.4cqw,40px);letter-spacing:.12em;white-space:nowrap}
+.poem-ear-game .eg-end-card span{font-size:clamp(15px,2.4cqw,21px);font-weight:700;color:var(--eg-soft);white-space:nowrap}
+
+/* Side panel: the character card, the buttons, the verse and the feedback. */
+.poem-ear-game .eg-side{grid-area:side;display:grid;gap:10px;align-content:start;min-width:0}
+.poem-ear-game .eg-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"char pinyin" "char note";align-items:center;column-gap:16px;min-height:96px;padding:10px 16px;border-radius:18px;background:var(--eg-paper);border:1.5px solid var(--eg-line)}
+.poem-ear-game .eg-card.is-empty{display:none}
+.poem-ear-game .eg-card-char{grid-area:char;font-family:var(--serif);font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1.1;letter-spacing:.06em;white-space:nowrap}
+.poem-ear-game .eg-card-char:empty{display:none}
+.poem-ear-game .eg-card-char mark,.poem-ear-game .eg-verse mark{background:none;color:#b8562a;text-decoration:underline 3px #e7a25d;text-underline-offset:6px}
+.poem-ear-game .eg-card-pinyin{grid-area:pinyin;align-self:end;font-size:24px;font-weight:700;color:#8a4f24;letter-spacing:.04em}
+.poem-ear-game .eg-card-note{grid-area:note;align-self:start;font-size:18px;line-height:1.45;color:var(--eg-soft);text-wrap:pretty}
+.poem-ear-game .eg-card-pinyin:empty{display:none}
+.poem-ear-game .eg-card-pinyin:empty+.eg-card-note{align-self:center}
+.poem-ear-game .eg-card[data-kind="warm"],.poem-ear-game .eg-card[data-kind="done"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"char" "pinyin" "note";min-height:0}
+.poem-ear-game .eg-card[data-kind="done"] .eg-card-char{font-size:clamp(28px,3.6vw,40px)}
+.poem-ear-game .eg-actions{display:flex;flex-wrap:wrap;gap:10px}
+.poem-ear-game .eg-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 22px;border-radius:18px;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.poem-ear-game .eg-hear{border:2px solid #c9d5c3;background:var(--eg-paper);box-shadow:0 4px 0 #dfe6da}
+.poem-ear-game .eg-hear svg{width:24px;height:24px}
+.poem-ear-game .eg-hear.is-playing{border-color:var(--eg-accent);background:var(--eg-accent-soft)}
+.poem-ear-game .eg-go,.poem-ear-game .eg-again{flex:1 1 auto;border:0;background:var(--eg-accent);color:#fff!important;box-shadow:0 4px 0 #a9662a}
+.poem-ear-game .eg-go.is-pulse{animation:eg-beat .7s ease-in-out 2}
+.poem-ear-game .eg-actions button:disabled{opacity:.55;cursor:default}
+.poem-ear-game .eg-verse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:8px 12px;border-radius:16px;background:#f5f2e8}
+.poem-ear-game .eg-verse-text{font-family:var(--serif);font-size:clamp(22px,2.6vw,27px);font-weight:700;letter-spacing:.08em;line-height:1.35}
+.poem-ear-game .eg-verse-play{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 14px;border:1.5px solid #cfd6c6;border-radius:999px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
+.poem-ear-game .eg-verse-play svg{width:20px;height:20px}
+.poem-ear-game .eg-verse-play.is-playing{border-color:var(--eg-accent);background:var(--eg-accent-soft)}
+.poem-ear-game .eg-feedback{margin:0;min-height:2.9em;font-size:19px;font-weight:600;line-height:1.5;color:var(--eg-soft);text-wrap:pretty}
+.poem-ear-game.is-cheer .eg-stage::after,.poem-ear-game.is-celebrate .eg-stage::after{content:'';position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,#fff6d455,#fff6d400 70%);animation:eg-flash 1.2s ease-out}
+
+/* 注釋, 排句, 填字 and 想一想: one paper card over the painting. */
+.poem-ear-game .eg-quiz{position:absolute;left:50%;top:var(--qy,50%);z-index:5;transform:translate(-50%,-50%);display:grid;gap:1.6cqw;width:88%;max-height:94%;padding:2cqw 2.4cqw;border-radius:22px;background:#fffdf6f2;box-shadow:0 8px 22px #2a1d1038;animation:eg-in .35s ease-out}
+.poem-ear-game .eg-q-ask{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.4em;margin:0;font-size:clamp(18px,3.2cqw,28px);font-weight:700;line-height:1.35;text-align:center}
+.poem-ear-game .eg-q-ask b{font-family:var(--serif);font-size:1.45em;color:#b8562a;letter-spacing:.08em}
+.poem-ear-game .eg-opts{display:grid;gap:1.2cqw}
+.poem-ear-game .eg-opts[data-n="4"]{grid-template-columns:1fr 1fr}
+.poem-ear-game .eg-opt{display:flex;align-items:stretch;gap:1cqw;border-radius:16px;border:3px solid transparent;transition:border-color .2s,background-color .2s}
+.poem-ear-game .eg-opt-ear{flex:none;display:grid;place-items:center;width:max(48px,7cqw);min-height:48px;border:2px solid #dcd7c4;border-radius:14px;background:#fff;color:#8a4f24;cursor:pointer}
+.poem-ear-game .eg-opt-ear svg{width:55%;height:auto;max-width:30px}
+.poem-ear-game .eg-opt-take{flex:1 1 auto;min-height:max(52px,8cqw);padding:.3em .7em;border:2px solid #e2c7a2;border-radius:14px;background:var(--eg-accent-soft);font-size:clamp(18px,3cqw,26px);font-weight:800;line-height:1.3;text-align:left;cursor:pointer;box-shadow:0 3px 0 #e8d3b4}
+.poem-ear-game .eg-opt.is-playing .eg-opt-ear,.poem-ear-game .eg-line.is-playing .eg-opt-ear{border-color:var(--eg-accent);background:var(--eg-accent-soft);animation:eg-beat .8s ease-in-out infinite}
+.poem-ear-game .eg-opt.is-hint,.poem-ear-game .eg-line.is-hint{border-color:var(--eg-accent);background:#fff6e4}
+.poem-ear-game .eg-opt.is-right .eg-opt-take{border-color:var(--eg-good);background:#eef7ec;box-shadow:0 3px 0 #b9d8b8}
+.poem-ear-game .eg-opt.is-shake,.poem-ear-game .eg-line.is-shake,.poem-ear-game .eg-glyph.is-shake{animation:eg-shake-plain .6s ease}
+.poem-ear-game .eg-q-line{display:flex;flex-wrap:wrap;justify-content:center;gap:.08em;margin:0;font-family:var(--serif);font-size:clamp(26px,5.6cqw,52px);font-weight:800;line-height:1.3;letter-spacing:.06em}
+.poem-ear-game .eg-q-line[data-len="7"],.poem-ear-game .eg-q-line[data-len="8"]{font-size:clamp(24px,5cqw,46px)}
+.poem-ear-game .eg-q-line[data-len="11"]{font-size:clamp(22px,4.6cqw,42px)}
+.poem-ear-game .eg-blank{display:inline-grid;place-items:center;width:1.15em;height:1.2em;border:3px dashed var(--eg-accent);border-radius:10px;background:#fff8ec;color:var(--eg-good)}
+.poem-ear-game .eg-blank.is-filled{border-style:solid;border-color:var(--eg-good);background:#eef7ec;animation:eg-pop .45s ease-out}
+.poem-ear-game .eg-glyphs{display:flex;justify-content:center;gap:3cqw}
+.poem-ear-game .eg-glyph{width:max(72px,13cqw);height:max(72px,13cqw);border:3px solid #e2c7a2;border-radius:20px;background:#fff;font-family:var(--serif);font-size:max(40px,7.6cqw);font-weight:800;line-height:1;cursor:pointer;box-shadow:0 4px 0 #e8d3b4}
+.poem-ear-game .eg-glyph.is-hint{border-color:var(--eg-accent);background:#fff6e4;animation:eg-beat .8s ease-in-out 3}
+.poem-ear-game .eg-glyph.is-right{border-color:var(--eg-good);background:#eef7ec}
+.poem-ear-game .eg-lines{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw}
+.poem-ear-game .eg-line{display:flex;align-items:stretch;gap:1cqw;border-radius:16px;border:3px solid transparent;transition:border-color .2s,background-color .2s}
+.poem-ear-game .eg-line-take{flex:1 1 auto;display:flex;align-items:center;gap:.5em;min-height:max(54px,9cqw);padding:.25em .6em;border:2px solid #e2c7a2;border-radius:14px;background:#fff;font-family:var(--serif);font-size:clamp(18px,3.4cqw,30px);font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 0 #e8d3b4}
+.poem-ear-game .eg-lines[data-long="1"]{grid-template-columns:1fr;gap:1cqw}
+.poem-ear-game .eg-line-take span{white-space:nowrap}
+.poem-ear-game .eg-lines[data-long="mid"] .eg-line-take{font-size:clamp(17px,3.1cqw,28px);letter-spacing:.02em;gap:.35em;padding-inline:.45em}
+.poem-ear-game .eg-lines[data-long="1"] .eg-line-take span{white-space:normal}
+.poem-ear-game .eg-lines[data-long="1"] .eg-line-take{min-height:max(48px,7cqw);font-size:clamp(16px,2.8cqw,26px);letter-spacing:.02em}
+.poem-ear-game .eg-line-no{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;border:2px dashed #d9c3a2;font-family:var(--sans);font-size:.75em;font-style:normal;color:#fff}
+.poem-ear-game .eg-line.is-placed .eg-line-take{border-color:var(--eg-good);background:#eef7ec;color:#4d6a58}
+.poem-ear-game .eg-line.is-placed .eg-line-no{border:0;background:var(--eg-good);animation:eg-pop .4s ease-out}
+.poem-ear-game .eg-line.is-placed .eg-line-take:disabled,.poem-ear-game .eg-line.is-placed .eg-line-take{cursor:default}
+.poem-ear-game .eg-card-note{white-space:pre-line}
+@keyframes eg-in{from{opacity:0}to{opacity:1}}
+
+@keyframes eg-pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes eg-call{50%{box-shadow:0 0 0 4px #f4c27a66,0 2px 6px #2a1d1033}}
+@keyframes eg-glow{50%{filter:drop-shadow(0 0 10px #ffd27a) drop-shadow(0 0 4px #ffe8b0)}}
+@keyframes eg-bounce{30%{transform:translate(-50%,-56%)}60%{transform:translate(-50%,-48%)}}
+@keyframes eg-shake{20%{transform:translate(calc(-50% - 7px),-50%)}40%{transform:translate(calc(-50% + 6px),-50%)}60%{transform:translate(calc(-50% - 4px),-50%)}80%{transform:translate(calc(-50% + 2px),-50%)}}
+@keyframes eg-hover{50%{transform:translateY(-5%)}}
+@keyframes eg-beat{50%{transform:scale(1.08)}}
+@keyframes eg-flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.poem-ear-game .eg-choice.is-shake{animation-name:eg-shake-plain}
+@keyframes eg-shake-plain{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.poem-ear-game.is-reduced *,.poem-ear-game.is-reduced *::before,.poem-ear-game.is-reduced *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.poem-ear-game *,.poem-ear-game *::before,.poem-ear-game *::after{animation:none!important;transition:none!important}}
+
+/* Landscape tablets: painting on the left, task, card and buttons on the right. */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-ear-game{max-width:1280px}
+ .poem-ear-game .eg-layout{grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";column-gap:20px;row-gap:10px;align-items:center}
+ .poem-ear-game .eg-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+ .poem-ear-game .eg-head{align-self:end;align-items:flex-start}
+ .poem-ear-game .eg-side{align-self:start}
+ .poem-ear-game .eg-actions button{flex:1 1 auto}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-ear-game .eg-layout{grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);column-gap:14px;row-gap:6px}
+ .poem-ear-game .eg-stage{border-radius:14px;width:min(100%,calc((100cqh - 8px) * 16 / 9))}
+ .poem-ear-game .eg-task{font-size:17px;line-height:1.35}
+ .poem-ear-game .eg-chip{min-width:52px;padding:3px 8px;font-size:15px}
+ .poem-ear-game .eg-side{gap:6px}
+ .poem-ear-game .eg-card{min-height:0;padding:6px 10px}
+ .poem-ear-game .eg-card-char{font-size:40px}
+ .poem-ear-game .eg-card-pinyin{font-size:19px}
+ .poem-ear-game .eg-card-note{font-size:15px}
+ .poem-ear-game .eg-actions button{min-height:44px;padding:5px 12px;font-size:17px}
+ .poem-ear-game .eg-verse{padding:4px 8px}.poem-ear-game .eg-verse-text{font-size:18px}.poem-ear-game .eg-verse-play{min-height:40px;font-size:15px}
+ .poem-ear-game .eg-feedback{font-size:15px;min-height:2.6em}
+}
+/* Portrait tablets: the card and the buttons share one row under the painting. */
+@media (orientation:portrait) and (min-width:701px){
+ .poem-ear-game .eg-stage{width:min(100%,calc((100cqh - 250px) * 16 / 9))}
+ .poem-ear-game .eg-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"card actions" "card verse" "feedback feedback";column-gap:14px;row-gap:8px}
+ .poem-ear-game .eg-card{grid-area:card;align-self:stretch}
+ .poem-ear-game .eg-actions{grid-area:actions}
+ .poem-ear-game .eg-actions button{flex:1 1 auto}
+ .poem-ear-game .eg-verse{grid-area:verse}
+ .poem-ear-game .eg-feedback{grid-area:feedback;min-height:1.6em;text-align:center}
+ .poem-ear-game .eg-side:has(.eg-card.is-empty){grid-template-areas:"actions actions" "verse verse" "feedback feedback"}
+}
+
+/* poem-games/spring-birds.css */
+/* 《春曉》「小鳥回枝頭」 (spring-birds.mjs on ear-core.css): four tone branches, the bird in the open sky between them. */
+.poem-ear-game.eg-spring{--eg-accent:#c96a7c;--eg-accent-soft:#fbe9ec;--cx:50%;--cy:50%;--cw:14%;--bx:78%;--by:-14%;--py:52%;--ey:50%}
+.poem-ear-game.eg-spring .eg-choice-take{box-shadow:0 4px 0 #9a4a5a}
+.poem-ear-game.eg-spring .eg-go,.poem-ear-game.eg-spring .eg-again{box-shadow:0 4px 0 #9a4a5a}
+.poem-ear-game.eg-spring .eg-tag .eg-tone{color:#b0475e}
+/* The characters a branch has gathered perch along its top, like birds. */
+.poem-ear-game.eg-spring .eg-nest{align-self:start;margin-top:-.4em}
+.poem-ear-game.eg-spring .eg-target:nth-child(2n) .eg-target-art{transform:scaleX(-1)}
+
+/* poem-games/rice-bowls.css */
+/* 《憫農（其二）》「米粒回碗」 (rice-bowls.mjs on ear-core.css): two bowls on the field path, the rice grain above. */
+.poem-ear-game.eg-rice{--eg-accent:#c98a3a;--eg-accent-soft:#fbefdc;--cx:50%;--cy:30%;--cw:8.5%;--bx:96%;--by:-4%;--py:50%;--ey:24%}
+/* The grains already sent sit inside the bowl's mouth. */
+.poem-ear-game.eg-rice .eg-nest{align-self:start;margin-top:8%;max-width:80%}
+.poem-ear-game.eg-rice .eg-nest i{background:#fffaf0;border:1.5px solid #e8dcc2}
+
+/* poem-games/pond-dragonfly.css */
+/* 《小池》「蜻蜓點荷葉」 (pond-dragonfly.mjs on ear-core.css): two lotus leaves on the water, the dragonfly above. */
+.poem-ear-game.eg-pond{--eg-accent:#3f8f86;--eg-accent-soft:#e2f2ef;--cx:50%;--cy:30%;--cw:19%;--bx:82%;--by:-22%;--py:50%;--ey:28%}
+.poem-ear-game.eg-pond .eg-choice-take,.poem-ear-game.eg-pond .eg-go,.poem-ear-game.eg-pond .eg-again{box-shadow:0 4px 0 #2a6560}
+.poem-ear-game.eg-pond .eg-choice-ear{color:#2a6560}
+.poem-ear-game.eg-pond .eg-nest{max-width:78%}
+/* The bud between the leaves is 「小荷才露尖尖角」; it hides while the reading cards are up. */
+.poem-ear-game.eg-pond[data-phase="pick"] .eg-decor{opacity:0}
+
+/* poem-games/plum-march.css */
+/* 《望梅止渴》「找梅林」 (plum-march.mjs on ear-core.css): the soldier walks the road a step for every right answer. */
+.poem-ear-game.eg-plum{--eg-accent:#8f9a2c;--eg-accent-soft:#f1f3dc;--cy:81%;--cw:7.5%;--py:33%;--ey:34%;--qy:41%}
+.poem-ear-game.eg-plum .eg-carrier{left:calc(9% + var(--p,0) * 66%);transition:left .9s cubic-bezier(.4,0,.3,1)}
+.poem-ear-game.eg-plum .eg-choice-take,.poem-ear-game.eg-plum .eg-go,.poem-ear-game.eg-plum .eg-again{box-shadow:0 4px 0 #626b16}
+.poem-ear-game.eg-plum .eg-choice-ear{color:#626b16}
+.poem-ear-game.eg-plum .eg-choice-hear{min-height:clamp(80px,14cqw,130px)}
+.poem-ear-game.eg-plum .eg-choice-hear img{height:clamp(34px,6.5cqw,62px)}
+.poem-ear-game.eg-plum.is-cheer .eg-carrier-art{animation:eg-step .5s ease-in-out 2}
+/* At the end the thirsty soldier gives way to the one pointing at the plum grove. */
+.poem-ear-game.eg-plum .eg-show-done{opacity:0;transition:opacity .6s ease}
+.poem-ear-game.eg-plum[data-phase="done"] .eg-show-done{opacity:1}
+.poem-ear-game.eg-plum[data-phase="done"] .eg-carrier{opacity:0}
+@keyframes eg-step{50%{transform:translateY(-6%) rotate(2deg)}}
+.poem-ear-game.eg-plum .eg-quiz{max-height:78%}
+
+/* poem-games/sound-quest.css */
+/* Round-3 sound games (sound-quest.mjs): picture with the poem's scene, a question card beside it. */
+.sound-quest{--sq-ink:#2d4a3e;--sq-soft:#5f7566;--sq-paper:#fffdf7;--sq-line:#dcd8c8;--sq-gold:#d99a3e;--sq-ok:#3f7d55;--sq-accent:#b5523b;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--sq-ink);font-family:var(--sans);min-width:0}
+.sound-quest *{box-sizing:border-box}
+.sound-quest [hidden]{display:none!important}
+.sound-quest button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sound-quest button:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
+.sound-quest img{max-width:none}
+.sound-quest .sq-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;align-content:center}
+.sound-quest .sq-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.sound-quest .sq-instruction{margin:0;font-size:clamp(19px,2.4vw,23px);font-weight:650;line-height:1.42;text-wrap:balance}
+.sound-quest .sq-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#edf3e7;color:#3c6447;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.sound-quest.is-done .sq-progress{background:#f6e5c8;color:#8a4f24}
+
+/* Stage: one 3:2 painting; every overlay sits in % of it. */
+.sound-quest .sq-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:3/2;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e2d2;border:1px solid #d6d2c1;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sound-quest .sq-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.sound-quest .sq-overlay{position:absolute;inset:0;z-index:2}
+.sound-quest .sq-overlay svg.sq-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sound-quest .sq-end{position:absolute;z-index:6;left:50%;top:6%;transform:translate(-50%,-8px);display:grid;gap:2px;justify-items:center;padding:6px 18px 8px;border-radius:14px;background:#fffaf0e6;border:1px solid #f0e2c4;box-shadow:0 4px 16px #4a3a2026;color:#6b3f1f;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s;pointer-events:none}
+.sound-quest .sq-end.is-on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .6s ease .3s,transform .6s ease .3s,visibility 0s}
+.sound-quest .sq-end :is(b,small){white-space:nowrap}
+.sound-quest .sq-end b{font-family:var(--serif,'Noto Serif HK',serif);font-size:clamp(20px,4.2cqw,32px);letter-spacing:.14em}
+.sound-quest .sq-end small{font-family:var(--serif,'Noto Serif HK',serif);font-size:clamp(14px,2.4cqw,19px);letter-spacing:.06em;color:#7b5a3a}
+.sound-quest .sq-loading{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f5f1e6e6;font-size:19px}
+.sound-quest .sq-loading button{font:inherit;min-height:46px;padding:8px 20px;border:1px solid #bdceb7;border-radius:16px;background:#fff;color:#365c3d;cursor:pointer}
+
+/* A 默書 piece on the painting keeps its character hidden until it is answered. */
+.sound-quest [data-sq-item] i{font-style:normal}
+.sound-quest [data-sq-item] .sq-a,.sound-quest [data-sq-item].is-done .sq-q{display:none}
+.sound-quest [data-sq-item].is-done .sq-a{display:inline}
+
+/* Side: the verse with the asked character, the question, the answer buttons. */
+.sound-quest .sq-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sound-quest .sq-card{display:grid;gap:4px;padding:10px 14px 12px;border-radius:16px;background:var(--sq-paper);border:1px solid var(--sq-line)}
+.sound-quest .sq-round{font-size:15px;font-weight:600;color:#8a6a3c;letter-spacing:.04em}
+.sound-quest .sq-round:empty{display:none}
+.sound-quest .sq-verse{margin:0;font-family:var(--serif,'Noto Serif HK',serif);font-size:clamp(23px,2.9vw,30px);line-height:1.45;letter-spacing:.08em;color:#46564c;text-wrap:balance}
+.sound-quest .sq-verse b{font-weight:inherit}
+.sound-quest .sq-verse b.is-now{display:inline-block;min-width:1.25em;padding:0 .08em;margin:0 .04em;border-radius:8px;background:#fbe3b8;color:#8a3f17;font-weight:700;box-shadow:0 0 0 2px #e8b56a;text-align:center;letter-spacing:0}
+.sound-quest .sq-verse b.is-in{color:#24372d;font-weight:650}
+.sound-quest .sq-verse b.is-struck{color:var(--sq-ok);font-weight:700}
+.sound-quest .sq-verse b.is-blank{min-width:1.3em;height:1.25em;vertical-align:-.18em;background:#fff8e8;box-shadow:0 0 0 2px #e8b56a,inset 0 0 0 2px #fff;border-bottom:3px dashed #d99a3e}
+/* 按序排句: the verses placed so far and the empty slots still to fill. */
+.sound-quest .sq-verse.is-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:clamp(19px,2.3vw,23px);letter-spacing:.06em}
+.sound-quest .sq-slot{display:block;min-height:1.6em;padding:1px 8px;border-radius:9px;border:2px dashed #e1d6bd;text-align:center;white-space:nowrap}
+.sound-quest .sq-slot.is-filled{border:2px solid #cfe1c8;background:#f1f8ec;color:var(--sq-ok);font-weight:650}
+.sound-quest .sq-slot.is-now{border-color:#e8b56a;background:#fff6e4}
+.sound-quest .sq-prompt{margin:0;font-size:clamp(18px,2.1vw,20px);line-height:1.45;font-weight:600;color:var(--sq-ink)}
+.sound-quest .sq-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sound-quest .sq-options[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sound-quest .sq-options[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sound-quest .sq-option{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:8px 6px;border:2px solid #cfdac6;border-radius:16px;background:#fff;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.sound-quest .sq-option:hover:not(:disabled){border-color:#9fbf98;background:#f8fbf3}
+.sound-quest .sq-option:active:not(:disabled){transform:scale(.97)}
+.sound-quest .sq-option:disabled{cursor:default}
+.sound-quest .sq-option .sq-label{font-size:clamp(20px,2.4vw,24px);font-weight:700;line-height:1.2}
+.sound-quest .sq-option small{font-size:15px;color:#6c7d70;letter-spacing:.04em}
+/* Word meanings, verses and 想一想 answers are phrases: one per row (verses two per row). */
+.sound-quest .sq-options[data-wide="text"]{grid-template-columns:minmax(0,1fr);gap:8px}
+.sound-quest .sq-options:is([data-wide="order"],[data-wide="verses"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sound-quest .sq-options:is([data-wide="text"],[data-wide="order"],[data-wide="verses"]) .sq-option{min-height:54px;padding:6px 14px}
+.sound-quest .sq-options[data-wide="text"] .sq-option{flex-direction:row;justify-content:flex-start;gap:10px;text-align:left}
+.sound-quest .sq-options:is([data-wide="text"],[data-wide="order"],[data-wide="verses"]) .sq-label{font-size:clamp(18px,2vw,21px);font-weight:650;line-height:1.35}
+.sound-quest .sq-options:is([data-wide="order"],[data-wide="verses"]) .sq-label{font-family:var(--serif,'Noto Serif HK',serif);letter-spacing:.08em}
+.sound-quest .sq-options[data-wide="text"] .sq-option.is-right{padding-right:40px}
+.sound-quest .sq-option.is-used{opacity:.35;border-style:dashed}
+.sound-quest.is-untimed .sq-timer{display:none}
+.sound-quest .sq-option.is-right{border-color:var(--sq-ok);background:#eaf5e6;color:#265c38}
+.sound-quest .sq-option.is-right::after{content:'✓';position:absolute;right:6px;top:4px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sq-ok);color:#fff;font-size:16px;font-weight:700}
+.sound-quest .sq-option.is-wrong{border-color:#e2b7a8;background:#fbf1ec;color:#8c5443}
+.sound-quest .sq-option.is-shake{animation:sq-shake .45s ease}
+.sound-quest .sq-timer{height:10px;border-radius:6px;background:#efe7d6;overflow:hidden}
+.sound-quest .sq-timer i{display:block;height:100%;width:calc(var(--sq-left,1)*100%);border-radius:6px;background:linear-gradient(90deg,#e6a1ad,#f2c3a4);transition:width .25s linear}
+.sound-quest.is-hurry .sq-timer i{background:#d9826f}
+.sound-quest.is-done .sq-timer{display:none}
+.sound-quest .sq-summary{padding:10px 14px;border-radius:16px;background:#fdf6e6;border:1px solid #efdcb5}
+.sound-quest .sq-summary b{font-family:var(--serif,'Noto Serif HK',serif);font-size:20px;letter-spacing:.1em;color:#7a4a22}
+.sound-quest .sq-summary p{margin:4px 0 0;font-size:17px;line-height:1.6}
+.sound-quest .sq-actionline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sound-quest .sq-next{min-height:52px;padding:8px 22px;border:0;border-radius:999px;background:#3f7d55;color:#fff!important;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px #2e5a3d33}
+.sound-quest .sq-listen{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:8px 16px;border:1px solid #b9cbae;border-radius:999px;background:#fffef7;color:#356148!important;font-size:18px;font-weight:600;cursor:pointer}
+.sound-quest .sq-next+.sq-listen{margin-left:auto}
+.sound-quest .sq-listen svg{width:22px;height:22px;flex:none;stroke-linecap:round;stroke-linejoin:round}
+.sound-quest .sq-listen.is-busy{opacity:.65;cursor:default}
+.sound-quest .sq-feedback{margin:0;min-height:3em;font-size:18px;line-height:1.5;color:#55715a;text-wrap:pretty}
+@keyframes sq-shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes sq-breathe{50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+
+/* Landscape: picture on the left, question on the right. */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .sound-quest .sq-options[data-wide="verses"]{grid-template-columns:minmax(0,1fr)}
+ .sound-quest .sq-verse.is-order.is-long{grid-template-columns:minmax(0,1fr);gap:5px}
+
+ .sound-quest{max-width:1280px}
+ .sound-quest .sq-layout{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";column-gap:20px;row-gap:10px;align-items:start}
+ .sound-quest .sq-stage{width:min(100%,calc((100cqh - 24px) * 3 / 2));align-self:start}
+ .sound-quest .sq-head{align-self:end;align-items:flex-start}
+ .sound-quest .sq-side{align-self:start}
+ .sound-quest .sq-instruction{font-size:clamp(18px,1.9vw,22px)}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .sound-quest .sq-layout{grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr);column-gap:12px;row-gap:6px}
+ .sound-quest .sq-stage{border-radius:14px;width:min(100%,calc((100cqh - 8px) * 3 / 2))}
+ .sound-quest .sq-instruction{font-size:16px;line-height:1.35}
+ .sound-quest .sq-progress{min-width:52px;padding:3px 8px;font-size:15px}
+ .sound-quest .sq-side{gap:6px}
+ .sound-quest .sq-card{padding:6px 10px}
+ .sound-quest .sq-verse{font-size:19px}
+ .sound-quest .sq-prompt{font-size:16px}
+ .sound-quest .sq-option{min-height:48px;padding:4px}
+ .sound-quest .sq-option .sq-label{font-size:18px}
+ .sound-quest .sq-next,.sound-quest .sq-listen{min-height:44px;padding:5px 12px;font-size:16px}
+ .sound-quest .sq-feedback{font-size:15px;min-height:2.8em}
+}
+@media (max-width:420px){
+ .sound-quest .sq-layout{gap:9px}
+ .sound-quest .sq-instruction{font-size:18px}
+ .sound-quest .sq-stage{border-radius:15px}
+ .sound-quest .sq-verse{font-size:22px;letter-spacing:.03em}
+ .sound-quest .sq-options[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sound-quest .sq-listen{padding:8px 12px;font-size:16px}
+ .sound-quest .sq-feedback{font-size:17px}
+}
+.sound-quest.is-reduced *,.sound-quest.is-reduced *::before,.sound-quest.is-reduced *::after{animation:none!important;transition-duration:0s!important}
+@media (prefers-reduced-motion:reduce){.sound-quest *,.sound-quest *::before,.sound-quest *::after{animation:none!important;transition-duration:0s!important}}
+
+/* poem-games/stitch-robe.css */
+/* 遊子吟「慈母縫衣」(stitch-robe.mjs): stitches on the robe, the needle and the thread from the mother's hand. */
+.sq-stitch .sr-art .sr-guide{fill:none;stroke:#fff6dc;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 9;opacity:.75}
+.sq-stitch .sr-art .sr-thread{fill:none;stroke:#e9c46a;stroke-width:2.2;opacity:.85}
+.sq-stitch .sr-sewn path{fill:none;stroke:#f2c14e;stroke-width:7;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 4px #ffd27a);transition:opacity .45s ease}
+.sq-stitch .sr-sewn path.is-on{opacity:1}
+.sq-stitch .sr-needle{fill:#fffbe9;stroke:#d9a640;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:sr-glint 1.6s ease-in-out infinite}
+.sq-stitch.is-done .sr-needle{opacity:0}
+.sq-stitch .sr-count{position:absolute;left:3%;bottom:4%;padding:4px 12px;border-radius:14px;background:#fffaf0e0;border:1px solid #ecdcb8;color:#7a4f25;font-size:clamp(15px,2.6cqw,19px);font-weight:600}
+.sq-stitch .sr-count b{font-size:1.2em;font-variant-numeric:tabular-nums}
+/* 三春暉: warm light from the lamp spreads over the room when the robe is finished. */
+.sq-stitch .sr-glow{position:absolute;inset:0;background:radial-gradient(circle at 91% 56%,#ffd98acc 0,#ffd27a55 28%,transparent 62%);opacity:0;transition:opacity 1.6s ease;pointer-events:none;mix-blend-mode:soft-light}
+.sq-stitch.is-done .sr-glow{opacity:1}
+.sq-stitch .sq-end{top:5%;left:46%}
+@keyframes sr-glint{50%{transform:scale(1.35);fill:#fff}}
+
+/* poem-games/fruit-sort.css */
+/* 贈劉景文「橙黃橘綠」(fruit-sort.mjs): tangerines with characters on the tree and the two baskets. */
+.sq-fruit .fs-basket{position:absolute;z-index:1;transform:translate(-50%,-50%);display:flex;align-items:flex-start;justify-content:center;padding:0;border:2px dashed transparent;border-radius:22px;background:transparent;cursor:pointer;transition:border-color .2s,background .2s}
+.sq-fruit .fs-basket span{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:12px;background:#fffaf0eb;border:1px solid #e3cfa3;color:#6d4a22;font-size:clamp(14px,2.5cqw,19px);font-weight:700;box-shadow:0 2px 6px #4a3a2020}
+.sq-fruit .fs-basket:disabled{cursor:default}
+.sq-fruit .fs-basket:disabled span{opacity:.7}
+.sq-fruit[data-round="1"]:not(.is-done) .fs-basket:not(:disabled){border-color:#f4d58fcc;background:#fff8e033}
+.sq-fruit .fs-basket.is-over{border-color:#f0a63a;background:#ffe9b455}
+.sq-fruit .fs-fruit{--size:clamp(34px,6.4cqw,52px);position:absolute;z-index:3;width:var(--size);height:var(--size);padding:0;border:0;background:none;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px)));transition:left .7s cubic-bezier(.4,1.4,.6,1),top .7s cubic-bezier(.4,1.4,.6,1),transform .3s ease,opacity .3s;cursor:default;touch-action:none}
+.sq-fruit .fs-fruit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sq-fruit .fs-fruit .fs-peel{fill:#e89a3c;stroke:#b8681f;stroke-width:1.5}
+.sq-fruit .fs-fruit .fs-leaf{fill:#6e8f5a}
+.sq-fruit .fs-fruit .fs-shine{fill:#fff3d0;opacity:.6}
+.sq-fruit .fs-fruit b{position:absolute;left:0;right:0;top:20%;bottom:0;display:grid;place-items:center;font-family:var(--serif,'Noto Serif HK',serif);font-size:calc(var(--size)*.46);font-weight:700;color:#5a2f0e;line-height:1}
+.sq-fruit .fs-fruit:not(.is-now):not(.is-done){opacity:.8;filter:saturate(.7)}
+.sq-fruit .fs-fruit:not(.is-now):not(.is-done) b{opacity:.55}
+.sq-fruit .fs-fruit.is-now{z-index:5;--size:clamp(46px,8.6cqw,70px);cursor:grab;filter:drop-shadow(0 0 8px #ffe08a) drop-shadow(0 0 3px #fff)}
+.sq-fruit .fs-fruit.is-now:not(.is-held){animation:fs-sway 2.4s ease-in-out infinite}
+.sq-fruit .fs-fruit.is-held{z-index:8;cursor:grabbing;transition:transform 0s;filter:drop-shadow(0 6px 10px #0004)}
+.sq-fruit .fs-fruit.is-basket{--size:clamp(26px,4.6cqw,38px)}
+.sq-fruit .fs-fruit.is-done:not(.is-basket) .fs-peel{fill:#f4b62f;stroke:#c98a12}
+.sq-fruit .fs-fruit.is-done:not(.is-basket){filter:drop-shadow(0 0 6px #ffd84d)}
+.sq-fruit .sq-end{left:41%;top:80%}
+@keyframes fs-sway{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,-46%) rotate(5deg)}}
+.sq-fruit .fs-fruit.is-long b{font-size:calc(var(--size)*.32);letter-spacing:-.04em}
+
+/* poem-games/bell-tones.css */
+/* 楓橋夜泊「夜半鐘聲」(bell-tones.mjs): tone bells, lanterns on the river and rings from 寒山寺. */
+.sq-bell .sq-option{min-height:78px;gap:0;background:linear-gradient(#fffdf6,#f6efdc)}
+.sq-bell .sq-option .bt-bell{width:44px;height:28px;overflow:visible}
+.sq-bell .sq-option .bt-bell path{fill:none;stroke:#8a5a2b;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sq-bell .sq-option.is-right .bt-bell path{stroke:#2f6b45}
+.sq-bell .sq-option .sq-label{font-size:clamp(18px,2.1vw,21px)}
+.sq-bell .sq-option:active:not(:disabled){animation:bt-swing .5s ease}
+.sq-bell .bt-lantern{position:absolute;z-index:2;width:clamp(20px,3.6cqw,34px);aspect-ratio:40/52;transform:translate(-50%,-50%);opacity:.2;filter:saturate(.3) brightness(.7);transition:opacity .8s ease,filter .8s ease}
+.sq-bell .bt-lantern svg{display:block;width:100%;height:100%;overflow:visible}
+.sq-bell .bt-lantern .bt-halo{fill:#ffcf7a;opacity:0;transition:opacity .8s}
+.sq-bell .bt-lantern .bt-paper{fill:#e2563b;stroke:#7b2a17;stroke-width:1.5}
+.sq-bell .bt-lantern .bt-cap{fill:#5b3a1e}
+.sq-bell .bt-lantern .bt-glow{stroke:#ffd27a;stroke-width:2;opacity:0}
+.sq-bell .bt-lantern.is-on{opacity:1;filter:drop-shadow(0 0 6px #ffbf5c);animation:bt-float 3.2s ease-in-out calc(var(--i)*-.37s) infinite}
+.sq-bell .bt-lantern.is-on .bt-halo{opacity:.35}
+.sq-bell .bt-lantern.is-on .bt-glow{opacity:.8}
+.sq-bell .bt-ring{position:absolute;z-index:1;left:79.8%;top:40%;width:6cqw;aspect-ratio:1;border-radius:50%;border:2px solid #ffe7a8;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.sq-bell .bt-ring.is-on{animation:bt-ring 1.8s ease-out forwards}
+.sq-bell .bt-ring.is-late.is-on{animation-delay:.35s}
+.sq-bell .sq-end{top:6%;left:42%;background:#1f2a35d9;border-color:#5a6b7c;color:#f6e7c4}
+.sq-bell .sq-end small{color:#d9c9a5}
+@keyframes bt-ring{0%{opacity:.95;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(5)}}
+@keyframes bt-float{50%{transform:translate(-50%,calc(-50% - 5px))}}
+@keyframes bt-swing{30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
+
+/* poem-games/flower-pick.css */
+/* 金縷衣「花開堪折」(flower-pick.mjs): buds on the branch; the open one shows its character and a bloom ring. */
+.sq-flower .fp-flower{--size:clamp(26px,4.4cqw,40px);position:absolute;z-index:2;width:var(--size);height:var(--size);transform:translate(-50%,-50%);transition:width .5s ease,height .5s ease,filter .5s,opacity .5s;pointer-events:none}
+.sq-flower .fp-flower svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sq-flower .fp-petal{fill:#f7c9cf;stroke:#d98b97;stroke-width:1.2}
+.sq-flower .fp-heart{fill:#f2c45a;stroke:#c9932c;stroke-width:1}
+.sq-flower .fp-bud{fill:#eaa3ad;stroke:#c2707d;stroke-width:1.4;transition:opacity .4s}
+.sq-flower .fp-bloom{transform-origin:30px 30px;transform:scale(.15);opacity:0;transition:transform .6s cubic-bezier(.3,1.5,.6,1),opacity .4s}
+.sq-flower .fp-ring{fill:none;stroke:#e88a9a;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:calc(var(--sq-left,1)*100) 100;transform:rotate(-90deg);transform-origin:30px 30px;opacity:0;transition:stroke-dasharray .25s linear}
+.sq-flower .fp-flower b{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);padding:0 6px;min-width:1.6em;text-align:center;border-radius:8px;background:#fffaf2e6;color:#8a3f4a;font-family:var(--serif,'Noto Serif HK',serif);font-size:calc(var(--size)*.42);font-weight:700;line-height:1.3;opacity:0;transition:opacity .4s}
+.sq-flower .fp-flower:not(.is-now):not(.is-done){opacity:.95;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}
+.sq-flower .fp-flower.is-now{--size:clamp(52px,9cqw,80px);z-index:4;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #f3b6c0)}
+.sq-flower .fp-flower.is-now .fp-bloom,.sq-flower .fp-flower.is-done .fp-bloom{transform:scale(1);opacity:1}
+.sq-flower .fp-flower.is-now .fp-bud,.sq-flower .fp-flower.is-done .fp-bud{opacity:0}
+.sq-flower .fp-flower.is-now .fp-ring{opacity:1}
+.sq-flower .fp-flower.is-now b{opacity:1;font-size:calc(var(--size)*.36);padding:1px 8px}
+.sq-flower.is-hurry .fp-flower.is-now .fp-ring{stroke:#d65f4f}
+.sq-flower .fp-flower.is-wilt{filter:grayscale(.85) brightness(.9);transform:translate(-50%,-38%) rotate(18deg)}
+.sq-flower .fp-flower.is-wilt .fp-bloom{transform:scale(.7)}
+.sq-flower .fp-flower.is-wilt .fp-ring{opacity:0}
+.sq-flower .fp-flower.is-done{--size:clamp(32px,5.4cqw,48px);filter:drop-shadow(0 0 6px #ffd9a0)}
+.sq-flower .fp-flower.is-done .fp-petal{fill:#f4a9b5}
+.sq-flower .fp-flower.is-done b{opacity:1;color:#6d3a20}
+.sq-flower .sq-timer i{transition:width .25s linear}
+.sq-flower .sq-end{top:66%;left:28%}
+.sq-flower .fp-flower.is-long b{font-size:calc(var(--size)*.3);letter-spacing:-.04em;white-space:nowrap}
+.sq-flower.is-untimed .fp-flower.is-now .fp-ring{opacity:0}
+
+/* poem-games/chant-trail.css */
+/* Shared frame of the round-3 reading trails (石灰吟, 長歌行, 勸學, 熟讀精思). */
+.poem-trail-game{--gt-ink:#26313a;--gt-soft:#5d6b74;--gt-paper:#f6f3ea;--gt-line:#d9d2c0;--gt-accent:#3f6f86;--gt-accent-soft:#e4eef1;--gt-good:#3c7a5a;--gt-good-soft:#e5f2ea;--gt-bad:#a8553d;--gt-bad-soft:#f7e7df;--gt-gold:#b58a35;
+  container-type:inline-size;position:relative;width:100%;height:100%;display:flex;flex-direction:column;color:var(--gt-ink);font-family:inherit;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* The quiz holder is a one-row grid; a bounded row lets the trail fill it instead of growing past it. */
+.challenge-game-holder:has(>.poem-trail-game){grid-template-rows:minmax(0,1fr)}
+.poem-trail-game *{box-sizing:border-box}
+.poem-trail-game button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.poem-trail-game button:disabled{cursor:default}
+.poem-trail-game button:focus-visible{outline:3px solid var(--gt-accent);outline-offset:2px}
+/* The game fills the holder: one column with a shorter painting on narrow holders, two columns on wide
+   ones. A card that is still too tall scrolls inside, so the buttons stay on screen. */
+.gt-layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.gt-layout>.gt-stage{flex:none;max-height:36%}
+@container (min-width:860px){.gt-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;gap:14px}.gt-layout>.gt-stage{max-height:none}.gt-panel{max-height:100%}}
+
+/* Stage: the round's painting with the poem's overlay on top. */
+.gt-stage{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#e9e5d9;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 18px rgba(38,49,58,.12);isolation:isolate}
+.gt-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;-webkit-user-drag:none}
+.gt-scene.is-on{opacity:1}
+.gt-overlay{position:absolute;inset:0;pointer-events:none;z-index:1}
+.gt-overlay svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gt-burst{position:absolute;inset:0;pointer-events:none;z-index:2}
+.gt-spark{position:absolute;left:var(--x);top:var(--y);width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#fffbe9 0,#f3d78a 45%,rgba(243,215,138,0) 70%);animation:gt-spark .9s ease-out forwards}
+.gt-spark::before,.gt-spark::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,246,214,.85);animation:gt-ring .9s ease-out forwards}
+.gt-spark::after{animation-delay:.12s}
+@keyframes gt-spark{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.2);opacity:0}}
+@keyframes gt-ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.gt-badge{position:absolute;left:12px;top:12px;z-index:3;padding:4px 12px;border-radius:999px;background:rgba(246,243,234,.88);color:var(--gt-ink);font-size:15px;font-weight:700;letter-spacing:.08em;box-shadow:0 1px 4px rgba(38,49,58,.15)}
+.gt-loading{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:10px;justify-items:center;background:rgba(246,243,234,.9);font-size:17px;color:var(--gt-soft)}
+.gt-loading[hidden]{display:none}
+.gt-loading button{min-height:44px;padding:0 18px;border:1px solid var(--gt-accent);border-radius:999px;background:#fff;color:var(--gt-accent)}
+.gt-stage.is-hit{animation:gt-hit .38s ease-out}
+@keyframes gt-hit{0%{transform:scale(1)}35%{transform:scale(1.012)}100%{transform:scale(1)}}
+
+/* Panel. */
+.gt-panel{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.gt-panel>*{flex:none}
+.gt-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.gt-eyebrow{display:block;font-size:14px;color:var(--gt-soft);letter-spacing:.1em}
+.gt-round-name{margin:2px 0 0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:.04em}
+.gt-chip{flex:none;padding:4px 12px;border-radius:999px;background:var(--gt-accent-soft);color:var(--gt-accent);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.gt-steps{display:flex;gap:4px}
+.gt-steps i{flex:1;height:6px;border-radius:3px;background:var(--gt-line);transition:background .3s}
+.gt-steps i.is-done{background:var(--gt-accent)}
+.gt-steps i.is-now{background:linear-gradient(90deg,var(--gt-accent) 0 40%,var(--gt-line) 40%)}
+.gt-card{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;background:var(--gt-paper);border:1px solid var(--gt-line);min-height:0}
+.gt-panel>.gt-card{flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+.gt-card>*{flex:none}
+.gt-ask{margin:0;font-size:19px;line-height:1.5;font-weight:700}
+.gt-feedback{margin:0;min-height:1.6em;font-size:17px;line-height:1.55;color:var(--gt-soft)}
+
+/* The phrase. */
+.gt-phrase{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:40px;line-height:1.2;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;letter-spacing:0}
+.gt-char{display:inline-grid;place-items:center;min-width:1.25em;padding:2px 2px;border-radius:10px}
+span.gt-char.is-target{position:relative;color:var(--gt-accent);background:var(--gt-accent-soft);box-shadow:0 0 0 2px var(--gt-accent) inset}
+button.gt-char{min-height:64px;border:2px solid var(--gt-line);background:#fff;font-family:inherit;font-size:inherit;transition:transform .15s,background .2s,border-color .2s}
+button.gt-char:not(:disabled):active{transform:scale(.95)}
+button.gt-char.has-pinyin{min-height:84px;min-width:1.6em}
+.gt-phrase.is-spot{font-size:36px}
+.gt-phrase ruby{ruby-position:over}
+.gt-phrase rt{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;color:var(--gt-soft);letter-spacing:0;padding-bottom:4px}
+button.gt-char.is-wrong,.gt-option.is-wrong{border-color:var(--gt-bad);background:var(--gt-bad-soft);color:var(--gt-bad);opacity:.75}
+button.gt-char.is-wrong rt{color:var(--gt-bad)}
+button.gt-char.is-right,.gt-option.is-right{border-color:var(--gt-good);background:var(--gt-good-soft);color:var(--gt-good);opacity:1}
+button.gt-char.is-right rt{color:var(--gt-good);font-weight:700}
+.is-shake{animation:gt-shake .35s}
+@keyframes gt-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Options. */
+.gt-options{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gt-options.is-tone{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gt-options.is-pause{grid-template-columns:1fr}
+.gt-option{min-height:58px;padding:8px 10px;border:2px solid var(--gt-line);border-radius:12px;background:#fff;font-size:24px;font-weight:600;transition:transform .15s,background .2s,border-color .2s}
+.gt-option:not(:disabled):hover{border-color:var(--gt-accent)}
+.gt-option:not(:disabled):active{transform:scale(.97)}
+.gt-options.is-pick .gt-option{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
+.gt-options.is-tone .gt-option{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;min-height:84px}
+.gt-tone-mark{width:44px;height:36px}
+.gt-tone-mark path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.gt-options.is-pause .gt-option{font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:27px;font-weight:500;letter-spacing:.06em;line-height:1.35}
+.gt-slash{font-style:normal;margin:0 .35em;color:var(--gt-accent);font-weight:700}
+.gt-option.is-wrong .gt-slash{color:var(--gt-bad)}
+.gt-option.is-right .gt-slash{color:var(--gt-good)}
+/* 注釋/賞析/想一想 answers, 默寫 look-alike characters, and the pieces to put in order. */
+.gt-options.is-quiz .gt-option{font-size:19px;font-weight:600;line-height:1.4}
+.gt-options.is-quiz.is-long{grid-template-columns:1fr}
+.gt-options.is-quiz.is-long .gt-option{min-height:42px;text-align:left;padding:5px 16px}
+.gt-options.is-quiz:not(.is-long):has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.gt-options.is-form .gt-option{min-height:72px;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:40px;font-weight:500}
+.gt-char.is-blank{min-width:1.25em;min-height:1.25em;border-radius:10px;border:2px dashed var(--gt-accent);background:#fff;color:var(--gt-good)}
+.gt-char.is-blank.is-filled{border-style:solid;border-color:var(--gt-good);background:var(--gt-good-soft)}
+.gt-options.is-order{grid-template-columns:1fr;gap:6px}
+.gt-options.is-order .gt-option{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:40px;padding:3px 14px;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:21px;font-weight:500;letter-spacing:.04em;line-height:1.3;text-align:left}
+.gt-options.is-order .gt-option b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px dashed var(--gt-line);font-family:system-ui,sans-serif;font-size:15px;color:#fff}
+.gt-options.is-order .gt-option.is-placed{opacity:1;border-color:var(--gt-good);background:var(--gt-good-soft);color:var(--gt-ink,#26313a)}
+.gt-options.is-order .gt-option.is-placed b{border:0;background:var(--gt-good)}
+.gt-options.is-order:has(>:nth-child(5)){gap:5px}
+.gt-options.is-order:has(>:nth-child(5)) .gt-option{min-height:36px;font-size:20px}
+
+/* Actions. */
+.gt-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+.gt-listen,.gt-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;font-size:17px;font-weight:700}
+.gt-listen{border:2px solid var(--gt-accent);background:#fff;color:var(--gt-accent)}
+.gt-listen.is-main{background:var(--gt-accent);color:#fff}
+.gt-listen svg{width:22px;height:22px}
+.gt-listen[aria-busy="true"]{opacity:.65}
+.gt-listen[aria-busy="true"] svg{animation:gt-pulse 1s ease-in-out infinite}
+@keyframes gt-pulse{50%{transform:scale(1.15)}}
+.gt-next{margin-left:auto;border:0;background:var(--gt-gold);color:#fff;box-shadow:0 3px 0 #8d6a25}
+.gt-next:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #8d6a25}
+.gt-next[hidden]{display:none}
+.gt-next:disabled{opacity:.5}
+.gt-combo{font-size:16px;font-weight:700;color:var(--gt-gold);opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s}
+.gt-combo.is-on{opacity:1;transform:scale(1)}
+
+/* Round reading and finale. */
+.gt-readings{position:relative;display:flex;flex-direction:column;gap:6px}
+.gt-card>.gt-readings{flex:0 1 auto;min-height:72px;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
+.gt-readings.is-long .gt-reading{font-size:23px;line-height:1.9;padding:4px 8px}
+.gt-readings.is-long .gt-reading rt{font-size:12px}
+.gt-reading{margin:0;padding:6px 8px;border-radius:10px;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:27px;line-height:1.95;letter-spacing:.04em;transition:background .3s}
+.gt-reading rt{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;color:var(--gt-soft);letter-spacing:0}
+.gt-reading .gt-punct{margin-right:.1em}
+.gt-reading.is-reading{background:var(--gt-accent-soft)}
+.gt-final{font-size:21px}
+.gt-best{margin:0;font-size:17px;color:var(--gt-soft)}
+.gt-best b{color:var(--gt-gold);font-size:22px}
+.is-celebrate .gt-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,248,222,.55),rgba(255,248,222,0) 60%);animation:gt-glow 2.4s ease-out forwards}
+@keyframes gt-glow{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+
+/* Narrow and short screens. */
+@container (max-width:520px){
+  .gt-phrase{font-size:32px}
+  .gt-phrase.is-spot{font-size:28px}
+  button.gt-char.has-pinyin{min-height:74px}
+  .gt-option{font-size:21px}
+  .gt-options.is-pause .gt-option{font-size:22px}
+  .gt-options.is-order .gt-option{font-size:19px}
+  .gt-options.is-quiz .gt-option{font-size:17px}
+  .gt-options.is-form .gt-option{font-size:34px}
+  .gt-reading{font-size:22px}
+  .gt-readings.is-long .gt-reading{font-size:20px}
+  .gt-card{padding:14px}
+}
+.poem-trail-game.is-reduced *,.poem-trail-game.is-reduced *::before,.poem-trail-game.is-reduced *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.poem-trail-game *,.poem-trail-game *::before,.poem-trail-game *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* poem-games/limestone.css */
+/* 石灰吟：千錘煉石灰 — overlays on the four paintings. */
+.gt-limestone .gt-overlay g{opacity:0;transition:opacity .6s}
+.gt-ls-cracks path{fill:none;stroke:#3c4650;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset .5s ease-out;opacity:.75}
+.gt-limestone[data-round="0"] .gt-ls-cracks{opacity:1}
+.gt-limestone[data-round="0"][data-step="1"] .c1,
+.gt-limestone[data-round="0"][data-step="2"] :is(.c1,.c2),
+.gt-limestone[data-round="0"][data-step="3"] path{stroke-dashoffset:0}
+.gt-ls-fire ellipse{fill:rgba(255,170,70,.55);filter:blur(28px);transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:transform .6s,opacity .6s}
+.gt-limestone[data-round="1"] .gt-ls-fire{opacity:1}
+.gt-limestone[data-round="1"] .gt-ls-fire ellipse{animation:gt-ls-flicker 1.6s ease-in-out infinite}
+.gt-limestone[data-round="1"][data-step="1"] .gt-ls-fire ellipse{transform:scale(.8)}
+.gt-limestone[data-round="1"][data-step="2"] .gt-ls-fire ellipse{transform:scale(1.15)}
+.gt-limestone[data-round="1"][data-step="3"] .gt-ls-fire ellipse{transform:scale(1.5)}
+@keyframes gt-ls-flicker{50%{opacity:.7}}
+.gt-ls-dust circle{fill:rgba(255,255,255,.9);opacity:0}
+.gt-limestone[data-round="2"] .gt-ls-dust{opacity:1}
+.gt-limestone[data-round="2"]:not([data-step="0"]) .gt-ls-dust circle{animation:gt-ls-rise 2.8s ease-out infinite;animation-delay:var(--d)}
+.gt-limestone[data-round="2"][data-step="1"] .gt-ls-dust circle:nth-child(n+6){animation:none}
+.gt-limestone[data-round="2"][data-step="2"] .gt-ls-dust circle:nth-child(n+11){animation:none}
+@keyframes gt-ls-rise{0%{opacity:0;transform:translateY(0)}25%{opacity:.9}100%{opacity:0;transform:translateY(-150px)}}
+.gt-ls-wall rect{fill:#fff;filter:blur(18px)}
+.gt-limestone[data-round="3"] .gt-ls-wall{opacity:0}
+.gt-limestone[data-round="3"][data-step="1"] .gt-ls-wall{opacity:.18}
+.gt-limestone[data-round="3"][data-step="2"] .gt-ls-wall{opacity:.32}
+.gt-limestone[data-round="3"][data-step="3"] .gt-ls-wall,.gt-limestone:is([data-round="4"],.is-done) .gt-ls-wall{opacity:.42}
+.gt-limestone:is([data-round="4"],.is-done) .gt-ls-wall rect{animation:gt-ls-shine 3s ease-in-out infinite}
+@keyframes gt-ls-shine{50%{opacity:.6}}
+
+/* poem-games/morning-dew.css */
+/* 長歌行：朝露待日晞 — overlays on the five paintings. */
+.gt-morning-dew .gt-overlay g{opacity:0;transition:opacity .6s}
+.gt-md-dew circle{fill:rgba(255,255,255,.85);stroke:rgba(150,190,200,.9);stroke-width:2;transform-box:fill-box;transform-origin:center;transition:transform .8s ease-in,opacity .8s ease-in;animation:gt-md-glint 2.4s ease-in-out infinite}
+.gt-md-dew .d1{animation-delay:.8s}.gt-md-dew .d2{animation-delay:1.6s}
+@keyframes gt-md-glint{50%{fill:#fffbe8;stroke:#f2d68a}}
+.gt-morning-dew[data-round="0"] .gt-md-dew{opacity:1}
+.gt-morning-dew[data-round="0"][data-step="1"] .d0,
+.gt-morning-dew[data-round="0"][data-step="2"] :is(.d0,.d1),
+.gt-morning-dew[data-round="0"][data-step="3"] circle{transform:scale(0);opacity:0}
+.gt-md-sun circle{fill:rgba(255,226,150,.55);filter:blur(40px);transform-box:fill-box;transform-origin:center;transform:scale(.6);transition:transform .8s}
+.gt-morning-dew[data-round="0"][data-step="3"] .gt-md-sun{opacity:.8}
+.gt-morning-dew[data-round="1"] .gt-md-sun{opacity:1}
+.gt-morning-dew[data-round="1"][data-step="1"] .gt-md-sun circle{transform:scale(1)}
+.gt-morning-dew[data-round="1"][data-step="2"] .gt-md-sun circle{transform:scale(1.4)}
+.gt-morning-dew[data-round="1"][data-step="3"] .gt-md-sun circle{transform:scale(1.9)}
+.gt-md-leaves path{fill:#c9a24a;stroke:#8d6d2a;stroke-width:1.5;opacity:0;transform:translate(var(--x),-40px)}
+.gt-morning-dew[data-round="2"] .gt-md-leaves{opacity:1}
+.gt-morning-dew[data-round="2"]:is([data-step="1"],[data-step="2"],[data-step="3"]) .l0,
+.gt-morning-dew[data-round="2"]:is([data-step="2"],[data-step="3"]) .l1,
+.gt-morning-dew[data-round="2"][data-step="3"] .l2{animation:gt-md-fall 4.2s linear infinite;animation-delay:var(--d)}
+@keyframes gt-md-fall{0%{opacity:0;transform:translate(var(--x),-40px) rotate(0)}10%{opacity:.95}50%{transform:translate(calc(var(--x) + 70px),480px) rotate(200deg)}90%{opacity:.9}100%{opacity:0;transform:translate(calc(var(--x) + 20px),980px) rotate(400deg)}}
+.gt-md-flow path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:5;stroke-linecap:round;stroke-dasharray:40 70;opacity:0;transition:opacity .6s}
+.gt-morning-dew[data-round="3"] .gt-md-flow{opacity:1}
+.gt-morning-dew[data-round="3"] .gt-md-flow path{animation:gt-md-flow 2.2s linear infinite}
+.gt-morning-dew[data-round="3"]:not([data-step="0"]) .f0,
+.gt-morning-dew[data-round="3"]:is([data-step="2"],[data-step="3"]) .f1,
+.gt-morning-dew[data-round="3"][data-step="3"] .f2{opacity:1}
+@keyframes gt-md-flow{to{stroke-dashoffset:-220}}
+.gt-morning-dew:is([data-round="4"],[data-round="5"],.is-done) .gt-md-sun{opacity:.5}
+.gt-morning-dew:is([data-round="4"],[data-round="5"],.is-done) .gt-md-sun circle{transform:translate(48px,40px) scale(.9)}
+
+/* poem-games/earth-mountain.css */
+/* 勸學：積土成山 — a mound of earth that grows with every correct reading. */
+.gt-earth-mountain .gt-overlay svg.gt-em-mound{inset:auto auto 3% 2%;width:26%;height:auto;aspect-ratio:300/260;filter:drop-shadow(0 2px 4px rgba(38,49,58,.25))}
+.gt-em-ground{stroke:rgba(80,70,50,.55);stroke-width:4;stroke-linecap:round}
+.gt-em-block{fill:rgba(246,243,234,.55);stroke:rgba(120,105,80,.55);stroke-width:2;stroke-dasharray:6 5;transform-box:fill-box;transform-origin:center bottom;transition:fill .3s,stroke .3s}
+.gt-em-block.is-on{fill:#b89566;stroke:#6f5530;stroke-dasharray:none;animation:gt-em-drop .45s cubic-bezier(.3,1.5,.6,1)}
+.gt-em-block.is-on:nth-child(3n){fill:#a7845a}
+.gt-em-block.is-on:nth-child(4n){fill:#c4a272}
+@keyframes gt-em-drop{0%{transform:translateY(-40px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.gt-em-flag{fill:#3f6f86;stroke:#26313a;stroke-width:3;stroke-linejoin:round;opacity:0;transition:opacity .5s}
+.gt-em-mound.is-top .gt-em-flag{opacity:1}
+.gt-em-mound.is-top .gt-em-block.is-on{fill:#8fa77a;stroke:#4d6340}
+
+/* poem-games/three-arrivals.css */
+/* 熟讀精思：讀書三到 — three lanterns on the study wall, lit round by round. */
+.gt-three-arrivals .gt-overlay{display:flex;justify-content:flex-end;align-items:flex-start;gap:3%;padding:2.2% 3% 0 0}
+.gt-ta-lamp{display:flex;flex-direction:column;align-items:center;gap:4px;width:9%;min-width:44px}
+.gt-ta-lamp i{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:44% 44% 38% 38%;background:linear-gradient(#d9d2c0,#bdb39b);border:2px solid #6c5a3c;box-shadow:0 2px 6px rgba(38,49,58,.25);transition:background .6s,box-shadow .6s}
+.gt-ta-lamp i::before,.gt-ta-lamp i::after{content:"";position:absolute;left:30%;right:30%;height:9%;background:#6c5a3c;border-radius:2px}
+.gt-ta-lamp i::before{top:-9%}.gt-ta-lamp i::after{bottom:-9%}
+.gt-ta-lamp b{padding:1px 8px;border-radius:999px;background:rgba(246,243,234,.9);color:#5d6b74;font-size:14px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.gt-three-arrivals[data-round="0"] [data-lamp="0"] i,
+.gt-three-arrivals[data-round="1"] [data-lamp="1"] i,
+.gt-three-arrivals[data-round="2"] [data-lamp="2"] i{animation:gt-ta-wait 1.8s ease-in-out infinite}
+@keyframes gt-ta-wait{50%{box-shadow:0 0 0 4px rgba(242,214,138,.55),0 2px 6px rgba(38,49,58,.25)}}
+.gt-three-arrivals:is([data-round="1"],[data-round="2"],[data-round="3"]) [data-lamp="0"] i,
+.gt-three-arrivals:is([data-round="2"],[data-round="3"]) [data-lamp="1"] i,
+.gt-three-arrivals[data-round="3"] [data-lamp="2"] i,
+.gt-three-arrivals.is-between[data-round="0"] [data-lamp="0"] i,
+.gt-three-arrivals.is-between[data-round="1"] [data-lamp="1"] i,
+.gt-three-arrivals.is-between[data-round="2"] [data-lamp="2"] i{animation:none;background:radial-gradient(circle at 50% 55%,#fff6d6 0,#f3c868 45%,#d9822f 100%);box-shadow:0 0 18px 6px rgba(255,204,110,.6),0 2px 6px rgba(38,49,58,.25)}
+.gt-three-arrivals:is([data-round="1"],[data-round="2"],[data-round="3"]) [data-lamp="0"] b,
+.gt-three-arrivals:is([data-round="2"],[data-round="3"]) [data-lamp="1"] b,
+.gt-three-arrivals[data-round="3"] [data-lamp="2"] b,
+.gt-three-arrivals.is-between[data-round="0"] [data-lamp="0"] b,
+.gt-three-arrivals.is-between[data-round="1"] [data-lamp="1"] b,
+.gt-three-arrivals.is-between[data-round="2"] [data-lamp="2"] b{color:#8d5a1c}
+@container (max-width:520px){.gt-ta-lamp b{font-size:12px;padding:0 5px}}
 
 /* poem-games/practice-games.css */
 /* school74 小老師找錯 / 讀音小偵探: a task panel beside a storybook picture of 小墨. */

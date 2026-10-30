@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-10-30",
+  "note": "Round-three poems 16-18 and 22-24 (grades 4-6). Service task IDs, key identifiers and signed URLs are kept only in the local source folder.",
+  "models": [
+    {
+      "slug": "feng-qiao-ye-bo",
+      "model": {
+        "file": "model-20261030.glb",
+        "bytes": 3346668,
+        "sha256": "577ae758809d9d8901329cd0d148cb3c4e7332e75df8e105b9c2311237a01faa",
+        "triangles": 65000,
+        "validatorErrors": 0,
+        "textures": "3 embedded JPEG (base colour 2048px, normal 1024px, metallic-roughness 1024px), no extensions"
+      },
+      "scene": {
+        "file": "scene.webp",
+        "bytes": 314166,
+        "sha256": "6c6789e4e827d11699d57dbcf10c22f34aceb0dfebb4cae174e3cfbe8dfdc097",
+        "source": "line 1 scene picture"
+      },
+      "generator": {
+        "service": "Tripo image_to_model",
+        "modelVersion": "v3.1-20260211",
+        "geometryQuality": "detailed",
+        "textureQuality": "detailed",
+        "pbr": true,
+        "faceLimit": 80000,
+        "referenceSha256": "29bb941b39b35b4558c27384d03381710909eef1f52f57597cf1b6c5c68c6822",
+        "sourceBytes": 19143304,
+        "sourceSha256": "a83a6dc48cbddda06fc8111b6d43cfce304042f734f428729961494f8bddb6fe"
+      }
+    },
+    {
+      "slug": "shi-hui-yin",
+      "model": {
+        "file": "model-20261030.glb",
+        "bytes": 3135936,
+        "sha256": "d0cd63fb51172f804f9fe01d5f064fcec50fbb6704ae29ae4a89fa1f3cd39c34",
+        "triangles": 64995,
+        "validatorErrors": 0,
+        "textures": "3 embedded JPEG (base colour 2048px, normal 1024px, metallic-roughness 1024px), no extensions"
+      },
+      "scene": {
+        "file": "scene.webp",
+        "bytes": 303220,
+        "sha256": "49ad5fd977e7037f821ad525114aee6f733d3b3a0187205aeee6bc38d81c6a8a",
+        "source": "line 1 scene picture"
+      },
+      "generator": {
+        "service": "Tripo image_to_model",
+        "modelVersion": "v3.1-20260211",
+        "geometryQuality": "detailed",
+        "textureQuality": "detailed",
+        "pbr": true,
+        "faceLimit": 80000,
+        "referenceSha256": "c76ebf37d20452c5398b25c02c8d5aa3bfe3c43125cbbed2dd660b8b255c12c6",
+        "sourceBytes": 21652888,
+        "sourceSha256": "0e3b0e9fc45ba08e2131ce9c383a75f317abfcd8acf41e004334871932f62f0a"
+      }
+    },
+    {
+      "slug": "quan-xue",
+      "model": {
+        "file": "model-20261030.glb",
+        "bytes": 3251880,
+        "sha256": "a0fffab86a0ea9085867f0a84e4495dc8fd5b34718513454b7920e60376dde70",
+        "triangles": 65000,
+        "validatorErrors": 0,
+        "textures": "3 embedded JPEG (base colour 2048px, normal 1024px, metallic-roughness 1024px), no extensions"
+      },
+      "scene": {
+        "file": "scene.webp",
+        "bytes": 300396,
+        "sha256": "a5db196e2bf2eb6ccd80815c74c879f686af8a5a2be69ea793b4d6146bc990d6",
+        "source": "scene picture for 駑馬十駕"
+      },
+      "generator": {
+        "service": "Tripo image_to_model",
+        "modelVersion": "v3.1-20260211",
+        "geometryQuality": "detailed",
+        "textureQuality": "detailed",
+        "pbr": true,
+        "faceLimit": 80000,
+        "referenceSha256": "42ba774675e5090ff0bcd39da350c5d7e602ee9a5befda88e387520786e92e9d",
+        "sourceBytes": 16235536,
+        "sourceSha256": "bbe773741501cbfea515577414c015e4164b0766704f591c74944191ed6a9b4a"
+      }
+    },
+    {
+      "slug": "wang-mei-zhi-ke",
+      "model": {
+        "file": "model-20261030.glb",
+        "bytes": 3385700,
+        "sha256": "f79a6d34da7184f952a2aa88efeea43c3218f044c026b1ab30251664000bedf8",
+        "triangles": 65000,
+        "validatorErrors": 0,
+        "textures": "3 embedded JPEG (base colour 2048px, normal 1024px, metallic-roughness 1024px), no extensions"
+      },
+      "scene": {
+        "file": "scene.webp",
+        "bytes": 275466,
+        "sha256": "5a034f842b46ec65de67cb772438d0862ac7bddd397303ec3ee3d8bd2e99cc9c",
+        "source": "line 1 scene picture"
+      },
+      "generator": {
+        "service": "Tripo image_to_model",
+        "modelVersion": "v3.1-20260211",
+        "geometryQuality": "detailed",
+        "textureQuality": "detailed",
+        "pbr": true,
+        "faceLimit": 80000,
+        "referenceSha256": "57e1fdd549882aa1c0ee5d80f4c077fcde1be3277d3d06f85421af1f567a9423",
+        "sourceBytes": 16288632,
+        "sourceSha256": "90feea15b88748db74c2ccce6550d7904404ac3e8509448d06b32df20ddf70bd"
+      }
+    },
+    {
+      "slug": "chang-ge-xing",
+      "model": {
+        "file": "model-20261030.glb",
+        "bytes": 3437000,
+        "sha256": "a87daab2ab7e3fd54607a01af6bad4c554f69ce9184ab9269638475b9f0993ad",
+        "triangles": 64994,
+        "validatorErrors": 0,
+        "textures": "3 embedded JPEG (base colour 2048px, normal 1024px, metallic-roughness 1024px), no extensions"
+      },
+      "scene": {
+        "file": "scene.webp",
+        "bytes": 316382,
+        "sha256": "da4ff7bfbec43acec434e95bdf0144236698f0f674d7f7bb9d9090312bd7419f",
+        "source": "line 1 scene picture"
+      },
+      "generator": {
+        "service": "Tripo image_to_model",
+        "modelVersion": "v3.1-20260211",
+        "geometryQuality": "detailed",
+        "textureQuality": "detailed",
+        "pbr": true,
+        "faceLimit": 80000,
+        "referenceSha256": "f20324b4c1220100738ebc4bea4eba488a069ed87b9908aafc22f82cfdf75f67",
+        "sourceBytes": 16999780,
+        "sourceSha256": "f255d1fa868f961544a8bfd181c0d389a8ee44a64e40f0a146c942ec9332acc8"
+      }
+    },
+    {
+      "slug": "shu-du-jing-si",
+      "model": {
+        "file": "model-20261030.glb",
+        "bytes": 2759096,
+        "sha256": "bf13d11c16a1cff1e41f992c7f3646096da6ce41bc001c590c43dd7fd2ba2510",
+        "triangles": 64999,
+        "validatorErrors": 0,
+        "textures": "3 embedded JPEG (base colour 2048px, normal 1024px, metallic-roughness 1024px), no extensions"
+      },
+      "scene": {
+        "file": "scene.webp",
+        "bytes": 204480,
+        "sha256": "1ac728f563466393bfad3dc70ddd2b2e5ad69facb92e6d1a528e8ef2ae2f1401",
+        "source": "scene picture for 整頓几案"
+      },
+      "generator": {
+        "service": "Tripo image_to_model",
+        "modelVersion": "v3.1-20260211",
+        "geometryQuality": "detailed",
+        "textureQuality": "detailed",
+        "pbr": true,
+        "faceLimit": 80000,
+        "referenceSha256": "1317083de69a76352cdc106e11fae50fcdf78e90ef397b0c3a7c0aa05345b4b3",
+        "sourceBytes": 13809600,
+        "sourceSha256": "4ebfd500667c34664258da737e8178c85b41072c74110c1811488d0f60ee2934"
+      }
+    }
+  ]
+}

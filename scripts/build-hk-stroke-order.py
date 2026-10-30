@@ -16,6 +16,10 @@ Eleven more followed on 2026-10-05: 花 萬 梅 船 舊 鄰 雪 含 罷 敢 籬.
 the edits above, 敢 and 籬 cut a stroke at its corner (橫折 as 橫、豎; 撇折
 in 厶 as 撇、提), and 罷 turns the 撇 that starts each 匕 into a 提.
 
+Nineteen more on 2026-10-30, each checked against the stroke animation in the
+EDB list: 落 苦 草 菊 葉 勸 怕 母 海 盤 善 遲 遍 縫 陽 響 雨 霜 露. All use the
+edits above except 善, whose 羊 has its 豎 before the last 橫.
+
 The source must be the unmodified files (hanzi-writer-data 2.0 on npm, or
 git show 759a572:maanshan/vendor/hanzi-data/<hex>.json); a checksum stops the
 script from converting a converted file a second time. Name characters after
@@ -63,6 +67,27 @@ EDITS = {
     '含': {'dots': {2: ('rotate', 10)}},
     # turned: like dots, for the 撇 that Hong Kong writes as 提 at the top of each 匕 in 能.
     '罷': {'turned': {11: ('rotate', 10), 13: ('rotate', 10)}},
+    '落': {'gap': 0, 'order': ['0a', 1, '0b'] + list(range(2, 12))},
+    '苦': {'gap': 0, 'order': ['0a', 1, '0b'] + list(range(2, 8))},
+    '草': {'gap': 0, 'order': ['0a', 1, '0b'] + list(range(2, 9))},
+    '菊': {'gap': 0, 'order': ['0a', 1, '0b'] + list(range(2, 11))},
+    '葉': {'order': [1, 0, 3, 2] + list(range(4, 13))},
+    # the top of 雚 like the top of 舊.
+    '勸': {'order': [1, 0] + list(range(2, 20))},
+    '怕': {'order': [0, 2, 1] + list(range(3, 8))},
+    '母': {'order': [0, 1, 2, 4, 3]},
+    '海': {'order': list(range(8)) + [9, 8]},
+    '盤': {'order': [0, 1, 2, 3, 5, 4] + list(range(6, 15))},
+    # 羊 in 善: 點、撇、橫、橫、豎、橫.
+    '善': {'order': [0, 1, 2, 3, 5, 4] + list(range(6, 12))},
+    '遲': {'turn': 13, 'order': list(range(13)) + ['13a', '13b', 14]},
+    '遍': {'turn': 10, 'order': list(range(10)) + ['10a', '10b', 11]},
+    '縫': {'turn': 14, 'order': list(range(14)) + ['14a', '14b', 15]},
+    '陽': {'turn': 0, 'order': ['0a', '0b'] + list(range(1, 11))},
+    '響': {'turn': 9, 'order': list(range(9)) + ['9a', '9b'] + list(range(10, 20))},
+    '雨': {'dots': {5: ('mirror', 25), 6: ('mirror', -140)}},
+    '霜': {'dots': {5: ('mirror', 25), 6: ('mirror', -140)}},
+    '露': {'dots': {5: ('mirror', 25), 6: ('mirror', -140)}},
 }
 # sha256 (first 16 hex) of the original files as compact JSON with sorted keys.
 ORIGINAL = {'情': '307eb32919cdd1ef', '惜': '58ac55615318f3b7', '舟': 'f26cbefda2177d40', '重': '77aad250a1d567a1',
@@ -71,9 +96,15 @@ ORIGINAL = {'情': '307eb32919cdd1ef', '惜': '58ac55615318f3b7', '舟': 'f26cbe
             '嶺': 'f50a7d976c77752d', '低': '9347e6cbd4a30761',
             '花': '49c54257e567f152', '萬': '5e6e0dbef0264270', '舊': '5f7ac1674059785d', '梅': '67341b86539b9410',
             '船': 'd740b970e57ebabf', '鄰': '0a609080aad9de02', '敢': 'b07018977c89474a', '籬': '486abf2ebe675738',
-            '雪': '31f36fd3e5407f3d', '含': '42f8db00abe2bf6a', '罷': '6cbf76dbe4813016'}
+            '雪': '31f36fd3e5407f3d', '含': '42f8db00abe2bf6a', '罷': '6cbf76dbe4813016',
+            '落': '9484dff3cf875448', '苦': '05827608cf408037', '草': 'afb6747eb874990c', '菊': '24ca16df13248e28',
+            '勸': 'cee034021a13db3b', '葉': '3d70667bb1c78a4b', '怕': '0e72e2a673dd3209', '母': '83e15288a5b264c2',
+            '海': '50a97b21f45f53fc', '盤': '8d0ce76bc1918876', '善': '1cbd6a2c72b00358', '遲': '5d8eef8c89d6832f',
+            '遍': '05280f7341a6a7b4', '縫': '61e1ecc9fa42d32a', '陽': 'c9a2d18ca320a670', '響': '0c446cc9069aa049',
+            '雨': '983108399a90fb92', '霜': 'a51d6cbec4e4c90c', '露': 'd49c73a779ae4f35'}
 CHANGED_ON = {ch: '2026-09-29' for ch in '情惜舟重荷送遙遠還隔霑洲嶺低'}
 CHANGED_ON.update({ch: '2026-10-05' for ch in '花萬舊梅船鄰敢籬雪含罷'})
+CHANGED_ON.update({ch: '2026-10-30' for ch in '落苦草菊葉勸怕母海盤善遲遍縫陽響雨霜露'})
 
 
 def checksum(data):

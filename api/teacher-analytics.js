@@ -9,7 +9,7 @@ export default async function handler(req,res){
   try{
     const actor=await auth.requireActor(req,{roles:['teacher']});
     if(!actor)return res.status(503).json({error:'RESEARCH_DISABLED'});
-    const filters=data.requireTeacherScope(research.filtersFrom(req.query||{}));
+    const filters=data.requireTeacherScope(research.filtersFrom(req.query||{}),actor);
     const format=req.query?.format;
     if(format&&format!=='json'){
       if(!['csv','jsonl'].includes(format))throw new research.ResearchError('INVALID_EXPORT_FORMAT');

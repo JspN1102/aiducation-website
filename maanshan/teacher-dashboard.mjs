@@ -99,7 +99,7 @@ async function enterDashboard(){
  if(state.legacy){try{state.poems=(await requestJSON('./poems.json')).poems||[];}catch{state.poems=[];}renderFilters();await loadData();return;}
  const generation=++state.rosterGeneration,epoch=sessionEpoch;
  const current=()=>generation===state.rosterGeneration&&epoch===sessionEpoch;
- try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]}))]).then(([first,second])=>({poems:[...rows(first.poems),...rows(second.poems)]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
+ try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261030-round3').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems)]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
  catch(error){if(!current())return;if(error.status===401||error.status===403){clearPrivate();renderLogin('登入已失效，請重新登入。');return;}state.rosterError=true;state.roster=null;}
  if(!current())return;renderFilters();await loadData();
 }
@@ -383,6 +383,10 @@ const SITE_STATUS='/api/teacher-tools?tool=site-status',LEVELS={ok:'正常',warn
 const STATUS_TEXT={413:'文字太長',500:'程式錯誤',502:'中轉失敗',503:'暫停服務',504:'超時',408:'上傳超時'};
 const monitor={timer:null,controller:null,generation:0,data:null,link:'',failed:'',failures:0,spans:{latency:60,errors:60,services:60},clientDays:1};
 function siteAdmin(){return !DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.siteAdmin===true;}
+// Round three (13-24) is offered only to the teachers the server marks round3Poems (jasper, molly since 2026-10-30),
+// and only on the test entrance (aiducation.asia), not on mandarin.aiducation.asia.
+const ROUND3_SITE=['aiducation.asia','www.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
+function round3Allowed(){return ROUND3_SITE&&!DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.round3Poems===true;}
 function monitorOpen(){return !!document.querySelector('#site-monitor');}
 function stopMonitor(){monitor.generation++;clearTimeout(monitor.timer);monitor.timer=null;monitor.controller?.abort();monitor.controller=null;}
 function resetMonitor(){stopMonitor();Object.assign(monitor,{data:null,link:'',failed:'',failures:0});}
@@ -503,8 +507,10 @@ const INPUT_MODES={typed:'自己打字',voice:'語音輸入',suggestion:'建議�
 const TEACHER_COUNTS=[['login','登入'],['open','打開後台'],['view','查看數據'],['analysis','AI 分析'],['xlsx','Excel'],['docx','Word'],['research_export','研究匯出']];
 const USAGE_RANGES=[[1,'今日'],[7,'近 7 日'],[30,'近 30 日'],[400,'全部']];
 const USAGE_POEMS=['詠鵝','贈汪倫','題西林壁','泊船瓜洲','歸園田居','初春小雨','詠雪','畫雞','七步詩','絕句','鄭人買履','客至'];
-// Poem n (1–12) belongs to grade ((n-1)%6)+1: each grade has one poem of each round.
-const usagePoemsOf=grade=>USAGE_POEMS.map((t,i)=>[i+1,t]).filter(([id])=>!grade||(id-1)%6+1===Number(grade));
+const USAGE_POEMS_ROUND3=['春曉','小池','金縷衣','楓橋夜泊','石灰吟','勸學','憫農','遊子吟','贈劉景文','望梅止渴','長歌行','熟讀精思'];
+const usagePoemTitles=()=>round3Allowed()?[...USAGE_POEMS,...USAGE_POEMS_ROUND3]:USAGE_POEMS;
+// Poem n (1–24) belongs to grade ((n-1)%6)+1: each grade has one poem of each round.
+const usagePoemsOf=grade=>usagePoemTitles().map((t,i)=>[i+1,t]).filter(([id])=>!grade||(id-1)%6+1===Number(grade));
 function usageLogShell(){
  const options=(list,label)=>`<option value="">${label}</option>`+list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
  return `<section class="usage-log" aria-labelledby="usage-log-title"><div class="monitor-top"><h2 id="usage-log-title">使用紀錄</h2><div class="usage-days" role="group" aria-label="時間範圍">${USAGE_RANGES.map(([d,label])=>`<button type="button" class="button small quiet" data-usage-days="${d}">${label}</button>`).join('')}</div></div>
@@ -567,7 +573,7 @@ function usageLogBody(d){
  const teacherRows=rows(t.teachers);
  const teachers=`<article class="monitor-card level-info"><h2><span class="monitor-dot" aria-hidden="true"></span>教師使用（${esc(d.days>=400?'全部':d.days===1?'今日':'近 '+d.days+' 日')}）</h2>`+(!t.available?'<p class="monitor-status">未能讀取教師使用紀錄。</p>':teacherRows.length?`<div class="table-area"><table class="monitor-table usage-teachers"><caption>每位老師的次數（「打開後台」按每次隔 30 分鐘以上計）</caption><thead><tr><th scope="col">老師</th>${TEACHER_COUNTS.map(([,label])=>`<th scope="col">${esc(label)}</th>`).join('')}<th scope="col">最近使用</th></tr></thead><tbody>${teacherRows.map(r=>`<tr><th scope="row">${esc(r.name||r.login)}${r.name&&String(r.name).toLowerCase()!==String(r.login).toLowerCase()?`<small>${esc(r.login)}</small>`:''}</th>${TEACHER_COUNTS.map(([key])=>`<td>${shown(number(r.counts?.[key])||0)}</td>`).join('')}<td>${esc(when(r.lastAt,now))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="monitor-status">這段時間沒有老師使用後台。</p>')+monitorNote(['從 2026-10-10 開始記錄'])+'</article>';
  if(!c.available)return teachers+'<article class="monitor-card level-info"><h2><span class="monitor-dot" aria-hidden="true"></span>學生聊天</h2><p class="monitor-status">未能讀取聊天紀錄。</p></article>';
- const f=d.filters||{},scope=[f.grade?f.grade+' 年級':'',f.cls?f.cls+' 班':'',f.poem?'《'+(USAGE_POEMS[f.poem-1]||'')+'》':'',f.q?'含「'+f.q+'」':''].filter(Boolean).join(' · ');
+ const f=d.filters||{},scope=[f.grade?f.grade+' 年級':'',f.cls?f.cls+' 班':'',f.poem?'《'+(usagePoemTitles()[f.poem-1]||'')+'》':'',f.q?'含「'+f.q+'」':''].filter(Boolean).join(' · ');
  const top=rows(c.top),recent=rows(c.recent),students=rows(c.students);
  const stats=monitorStats([['提問',c.questions,' 次'],['學生',c.pupils,' 人'],['點建議問題',c.suggested,' 次'],['自己打字',c.typed,' 次'],['語音輸入',c.voice,' 次']]);
  const studentTable=students.length?`<div class="table-area"><table class="monitor-table usage-students"><caption>按最近一次提問排列，按「看對話」可看這位學生的全部對話</caption><thead><tr><th scope="col">姓名</th><th scope="col">班別座號</th><th scope="col">登入名稱</th><th scope="col">提問</th><th scope="col">沒有回答</th><th scope="col">最後一次</th><th scope="col">聊過的古詩</th><th scope="col"><span class="sr-only">對話</span></th></tr></thead><tbody>${students.map(s=>`<tr><th scope="row">${esc(pupilName(s))}</th><td>${esc(pupilClass(s))}</td><td>${esc(s.login||'—')}</td><td>${shown(s.count)}</td><td>${shown(s.failed)}</td><td>${esc(when(s.lastAt,now))}</td><td>${esc(rows(s.poems).map(p=>p.title).join('、'))}</td><td><button type="button" class="button small quiet" data-chat-student="${esc(s.student)}">看對話</button></td></tr>`).join('')}</tbody></table></div>${students.length>=number(c.studentLimit)?monitorNote(['只列出最近 '+shown(c.studentLimit)+' 位，請縮小範圍']):''}`:'';

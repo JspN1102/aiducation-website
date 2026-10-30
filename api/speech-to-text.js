@@ -14,10 +14,12 @@ const asrAgent = new https.Agent({keepAlive: true, maxSockets: 4, maxFreeSockets
 const HOST = 'asr.tencentcloudapi.com';
 // Mandarin, Cantonese and English in one engine: pupils may ask in either.
 const ENGINE = '16k_zh-PY';
-// Poets, titles and places of the six course poems, in the engine's simplified
+// Poets, titles and places of the course poems (1-24), in the engine's simplified
 // script; each word is at most ten characters.
 const HOTWORDS = ['鹅鹅鹅', '骆宾王', '李白', '汪伦', '苏轼', '苏东坡', '王安石', '陶渊明', '韩愈', '咏鹅', '赠汪伦', '题西林壁', '泊船瓜洲', '归园田居', '初春小雨', '早春呈水部张十八员外', '桃花潭', '庐山', '瓜洲', '京口', '钟山', '南山', '天街小雨',
-  '郑燮', '郑板桥', '唐寅', '唐伯虎', '曹植', '杜甫', '韩非', '韩非子', '咏雪', '画鸡', '七步诗', '绝句', '郑人买履', '客至'].map(word => word + '|10').join(',');
+  '郑燮', '郑板桥', '唐寅', '唐伯虎', '曹植', '杜甫', '韩非', '韩非子', '咏雪', '画鸡', '七步诗', '绝句', '郑人买履', '客至',
+  '孟浩然', '杨万里', '孟郊', '张继', '于谦', '荀子', '李绅', '刘义庆', '世说新语', '曹操', '刘景文', '杜秋娘', '汉乐府', '朱熹',
+  '春晓', '小池', '游子吟', '枫桥夜泊', '寒山寺', '姑苏', '石灰吟', '劝学', '悯农', '望梅止渴', '赠刘景文', '金缕衣', '长歌行', '熟读精思'].map(word => word + '|10').join(',');
 // Each successful recognition is billed. A pupil asks a question at a time;
 // these ceilings stop a stuck button or a script from running up the bill.
 const ACTOR_LIMIT = {max: 20, windowMs: 10 * 60000};

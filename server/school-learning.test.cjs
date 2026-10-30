@@ -111,6 +111,31 @@ test('poems 7-12 reach providers and challenge grading for every teacher and for
  // Only the pupils' practice is research: chat, reading and the answer for each poem.
  assert.deepEqual(recorded.map(r=>r[1]),[7,7,7,8,8,8,9,9,9,10,10,10,11,11,11,12,12,12]);assert(recorded.every(r=>r[0]===actor.id));
 });
+
+// Round three (13-24) went to the preview teachers jasper and molly first on 2026-10-30.
+test('poems 13-24 reach providers only for jasper and molly; other teachers and every pupil get 422 and nothing is research',async t=>{
+ t.mock.method(auth,'enabled',()=>true);let learner;const recorded=[];
+ t.mock.method(auth,'requireActor',async()=>learner);t.mock.method(research,'recordVerifiedOutcome',async(req,input)=>{recorded.push(input.poemId);return {recorded:true};});
+ const {CHALLENGE_SETS}=await loader.load(),teacher={id:'t_'+'c'.repeat(24),role:'teacher',login:'molly',grade:null,cls:null};
+ const allowed=[teacher,{...teacher,login:'jasper'}];
+ const denied=[{...teacher,login:'teacher2'},{...actor,isTest:true,learningScope:'all-grades',login:'jasper'}];
+ let calls=0;
+ for(let poemId=13;poemId<=24;poemId++){
+  const poem=getPoem(poemId),last=poem.lines.length-1,set=CHALLENGE_SETS[poem.slug],item=(set?.bank||set?.items||[]).find(i=>i.type==='sound');
+  assert.equal(poem.round,3);
+  const requests=[['chat',{poemId,grade:poem.grade}],['reading',{poemId,refText:poem.lines[last].simplified}]];
+  for(const person of allowed){learner=person;
+   for(const [operation,body] of requests){const res=response();await withSchoolLearning(operation,async(req,res)=>{calls++;return res.json({ok:true});})({method:'POST',body:structuredClone(body)},res);assert.equal(res.statusCode,200,operation+' '+poemId+' '+person.login);}
+   if(item){const graded=response();await challenge({method:'POST',body:{poemId,itemId:item.id,status:'correct',response:{choiceId:item.answerId},researchContext:{actorId:person.id,poemId,itemId:item.id}}},graded);assert.equal(graded.statusCode,200,poemId+' '+person.login);}
+  }
+  for(const person of [...denied,{...actor,grade:poem.grade}]){learner=person;
+   const ctx=person.role==='student'&&!person.isTest?{researchContext:{actorId:person.id,poemId}}:{};
+   for(const [operation,body] of requests){const res=response();await withSchoolLearning(operation,async()=>assert.fail('round three reached a provider for '+person.login))({method:'POST',body:{...structuredClone(body),...ctx}},res);assert.equal(res.statusCode,422,operation+' '+poemId+' '+person.login);assert.equal(res.body.code,'POEM_GRADE_FORBIDDEN');}
+   if(item){const res=response();await challenge({method:'POST',body:{poemId,itemId:item.id,status:'correct',response:{choiceId:item.answerId},researchContext:{actorId:person.id,poemId,itemId:item.id}}},res);assert.equal(res.statusCode,422);}
+  }
+ }
+ assert.equal(calls,12*2*2);assert.deepEqual(recorded,[]);
+});
 test('provider response awaits durable recording, enforces school grade and binds actor',async t=>{
  t.mock.method(auth,'enabled',()=>true);t.mock.method(auth,'requireActor',async()=>actor);
  let recorded=false;

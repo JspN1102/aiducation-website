@@ -1,4 +1,4 @@
-// school74 practice games: 小老師找錯 and 讀音小偵探, one of each per poem.
+// school74 practice games: 小老師找錯 and 讀音小偵探, one of each per poem (round three: poems 13-24).
 // Grades 1-2 get the short listening versions; grades 3-6 find the misread character
 // or sort words and state the rule. Every clip is pre-recorded under
 // media/practice-games-20261029/<id>.mp3 (scripts/build-practice-game-audio.cjs);
@@ -73,6 +73,71 @@ const SPOT = {
     {text: '但見群鷗日日來', right: s('dàn jiàn qún ōu rì rì lái'), wrong: 4, said: 'yì', options: ['rì', 'yì', 'lì']},
     {text: '花徑不曾緣客掃', right: s('huā jìng bù céng yuán kè sǎo'), wrong: 6, said: 'shǎo', options: ['shǎo', 'xiǎo', 'sǎo']},
     {text: '隔籬呼取盡餘杯', right: s('gé lí hū qǔ jìn yú bēi'), wrong: 1, said: 'ní', options: ['yí', 'lí', 'ní']}
+  ]},
+  // Round three (poems 13-24), same modes by grade. 每日溫故 uses the first two rounds.
+  'chun-xiao': {mode: 'judge', rounds: [
+    {text: '春眠', right: s('chūn mián')},
+    {text: '啼鳥', right: s('tí niǎo'), said: s('tì niǎo'), wrong: 0},
+    {text: '風雨', right: s('fēng yǔ')},
+    {text: '花落', right: s('huā luò'), said: s('huà luò'), wrong: 0}
+  ]},
+  'min-nong': {mode: 'judge', rounds: [
+    {text: '鋤禾', right: s('chú hé')},
+    {text: '當午', right: s('dāng wǔ'), said: s('dàng wǔ'), wrong: 0},
+    {text: '辛苦', right: s('xīn kǔ')},
+    {text: '盤中飧', right: s('pán zhōng sūn'), said: s('pán zhōng cān'), wrong: 2}
+  ]},
+  'xiao-chi': {mode: 'judge', rounds: [
+    {text: '泉眼', right: s('quán yǎn')},
+    {text: '蜻蜓', right: s('qīng tíng'), said: s('qīn tíng'), wrong: 0},
+    {text: '小荷', right: s('xiǎo hé')},
+    {text: '樹陰', right: s('shù yīn'), said: s('shù yīng'), wrong: 1}
+  ]},
+  'you-zi-yin': {mode: 'judge', rounds: [
+    {text: '慈母', right: s('cí mǔ')},
+    {text: '遊子', right: s('yóu zǐ'), said: s('yōu zǐ'), wrong: 0},
+    {text: '寸草', right: s('cùn cǎo')},
+    {text: '春暉', right: s('chūn huī'), said: s('chūn huí'), wrong: 1}
+  ]},
+  'zeng-liu-jing-wen': {mode: 'find', rounds: [
+    {text: '荷盡已無擎雨蓋', right: s('hé jìn yǐ wú qíng yǔ gài'), wrong: 4, said: 'jìng', options: ['qíng', 'jìng']},
+    {text: '菊殘猶有傲霜枝', right: s('jú cán yóu yǒu ào shuāng zhī'), wrong: 4, said: 'áo', options: ['áo', 'ào']},
+    {text: '最是橙黃橘綠時', right: s('zuì shì chéng huáng jú lǜ shí'), wrong: 2, said: 'chén', options: ['chén', 'chéng']}
+  ]},
+  'feng-qiao-ye-bo': {mode: 'find', rounds: [
+    {text: '江楓漁火對愁眠', right: s('jiāng fēng yú huǒ duì chóu mián'), wrong: 1, said: 'fēn', options: ['fēn', 'fēng']},
+    {text: '姑蘇城外寒山寺', right: s('gū sū chéng wài hán shān sì'), wrong: 6, said: 'shì', options: ['sì', 'shì']},
+    {text: '夜半鐘聲到客船', right: s('yè bàn zhōng shēng dào kè chuán'), wrong: 2, said: 'zōng', options: ['zōng', 'zhōng']}
+  ]},
+  'wang-mei-zhi-ke': {mode: 'find', rounds: [
+    {text: '魏武行役失汲道，軍皆渴', right: s('wèi wǔ xíng yì shī jí dào jūn jiē kě'), wrong: 5, said: 'xī', options: ['xī', 'jí']},
+    {text: '乃令曰：「前有大梅林，饒子，甘酸可以解渴。」', right: s('nǎi lìng yuē qián yǒu dà méi lín ráo zǐ gān suān kě yǐ jiě kě'), wrong: 8, said: 'yáo', options: ['ráo', 'yáo']},
+    {text: '乘此得及前源', right: s('chéng cǐ dé jí qián yuán'), wrong: 0, said: 'shèng', options: ['shèng', 'chéng']}
+  ]},
+  'jin-lv-yi': {mode: 'find', rounds: [
+    {text: '勸君莫惜金縷衣', right: s('quàn jūn mò xī jīn lǚ yī'), wrong: 5, said: 'lóu', options: ['lǚ', 'lóu']},
+    {text: '花開堪折直須折', right: s('huā kāi kān zhé zhí xū zhé'), wrong: 3, said: 'shé', options: ['shé', 'zhé']},
+    {text: '莫待無花空折枝', right: s('mò dài wú huā kōng zhé zhī'), wrong: 4, said: 'kòng', options: ['kōng', 'kòng']}
+  ]},
+  'shi-hui-yin': {mode: 'find', rounds: [
+    {text: '千錘萬擊出深山', right: s('qiān chuí wàn jī chū shēn shān'), wrong: 1, said: 'cuí', options: ['cuí', 'chuí', 'chuǐ']},
+    {text: '烈火焚燒若等閑', right: s('liè huǒ fén shāo ruò děng xián'), wrong: 0, said: 'niè', options: ['niè', 'liè', 'lüè']},
+    {text: '粉骨碎身全不怕', right: s('fěn gǔ suì shēn quán bú pà'), wrong: 5, said: 'bù', options: ['bù', 'bú', 'pú']}
+  ]},
+  'chang-ge-xing': {mode: 'find', rounds: [
+    {text: '青青園中葵，朝露待日晞', right: s('qīng qīng yuán zhōng kuí zhāo lù dài rì xī'), wrong: 9, said: 'xí', options: ['xí', 'xī', 'xì']},
+    {text: '常恐秋節至，焜黃華葉衰', right: s('cháng kǒng qiū jié zhì kūn huáng huā yè shuāi'), wrong: 7, said: 'huá', options: ['huá', 'huā', 'huà']},
+    {text: '少壯不努力，老大徒傷悲', right: s('shào zhuàng bù nǔ lì lǎo dà tú shāng bēi'), wrong: 3, said: 'lǔ', options: ['lǔ', 'nǔ', 'nù']}
+  ]},
+  'quan-xue': {mode: 'find', rounds: [
+    {text: '鍥而舍之，朽木不折', right: s('qiè ér shě zhī xiǔ mù bù zhé'), wrong: 0, said: 'qì', options: ['qì', 'qiè', 'xiè']},
+    {text: '鍥而不舍，金石可鏤', right: s('qiè ér bù shě jīn shí kě lòu'), wrong: 3, said: 'shè', options: ['shè', 'shě', 'shē']},
+    {text: '騏驥一躍，不能十步', right: s('qí jì yí yuè bù néng shí bù'), wrong: 2, said: 'yī', options: ['yī', 'yí', 'yì']}
+  ]},
+  'shu-du-jing-si': {mode: 'find', rounds: [
+    {text: '凡讀書，須整頓几案', right: s('fán dú shū xū zhěng dùn jī àn'), wrong: 6, said: 'jǐ', options: ['jǐ', 'jī', 'jì']},
+    {text: '不可牽強暗記', right: s('bù kě qiān qiǎng àn jì'), wrong: 3, said: 'qiáng', options: ['qiáng', 'qiǎng', 'jiàng']},
+    {text: '讀書千遍，其義自見', right: s('dú shū qiān biàn qí yì zì xiàn'), wrong: 7, said: 'jiàn', options: ['jiàn', 'xiàn', 'xiān']}
   ]}
 };
 
@@ -85,6 +150,12 @@ const SANDHI = {question: '甚麼時候，前一個字要變成第二聲？', op
 const YI_BASKETS = [{id: 'yi2', label: 'yí'}, {id: 'yi4', label: 'yì'}];
 const BU_BASKETS = [{id: 'bu2', label: 'bú'}, {id: 'bu4', label: 'bù'}];
 const SANDHI_BASKETS = [{id: 'change', label: '前一個字變調'}, {id: 'keep', label: '不用變'}];
+// Round three adds 平翹舌 and 前後鼻音.
+const ZCS_RULE = 'z、c、s 是平舌音，舌尖平平地伸着；zh、ch、sh 是翹舌音，舌尖要翹起來。';
+const ZCS = {question: '放進翹舌音籃子的字，讀的時候舌尖怎樣？', options: ['舌尖翹起來', '舌尖平平地伸着', '嘴唇圓圓的'], answer: 0};
+const ZCS_BASKETS = [{id: 'flat', label: '平舌音 z c s'}, {id: 'curl', label: '翹舌音 zh ch sh'}];
+const NASAL = {question: '放進後鼻音籃子的字，拼音最後是甚麼？', options: ['n', 'ng', 'i'], answer: 1};
+const NASAL_BASKETS = [{id: 'n', label: '前鼻音 -n'}, {id: 'ng', label: '後鼻音 -ng'}];
 
 const RULE = {
   // Grades 1-2: 聽兩個讀音, 哪個是對的? `other` is the reading that forgets the change.
@@ -156,7 +227,82 @@ const RULE = {
     {text: '水果', right: s('shuǐ guǒ'), basket: 'change'},
     {text: '鄰翁', right: s('lín wēng'), basket: 'keep'},
     {text: '洗手', right: s('xǐ shǒu'), basket: 'change'}
-  ], transfer: {text: '老虎', right: s('lǎo hǔ'), prompt: '「老」聽起來像第幾聲？', options: ['第三聲', '第二聲'], answer: 1}}
+  ], transfer: {text: '老虎', right: s('lǎo hǔ'), prompt: '「老」聽起來像第幾聲？', options: ['第三聲', '第二聲'], answer: 1}},
+  // Round three. Grades 1-2 pick; here `other` can also be a reading that ignores the meaning.
+  'chun-xiao': {mode: 'pick', rule: '同一個字，意思不同，讀音也不同：「處處」是到處，讀 chù chù；「多少」讀 duō shǎo；「不覺」是不知不覺，讀 bù jué。', rounds: [
+    {text: '處處', right: s('chù chù'), other: s('chǔ chǔ'), rightFirst: false},
+    {text: '多少', right: s('duō shǎo'), other: s('duō shào'), rightFirst: true},
+    {text: '不覺', right: s('bù jué'), other: s('bú jiào'), rightFirst: false}
+  ]},
+  'min-nong': {mode: 'pick', rule: YI_RULE, rounds: [
+    {text: '一粒', right: s('yí lì'), other: s('yī lì'), rightFirst: true},
+    {text: '一盤', right: s('yì pán'), other: s('yí pán'), rightFirst: false},
+    {text: '一滴', right: s('yì dī'), other: s('yí dī'), rightFirst: true}
+  ]},
+  'xiao-chi': {mode: 'pick', rule: '拼音最後是 n 的，叫前鼻音，例如「尖」jiān；最後是 ng 的，叫後鼻音，例如「聲」shēng、「晴」qíng。讀的時候要分清楚喔。', rounds: [
+    {text: '無聲', right: s('wú shēng'), other: s('wú shēn'), rightFirst: true},
+    {text: '晴柔', right: s('qíng róu'), other: s('qín róu'), rightFirst: false},
+    {text: '尖尖角', right: s('jiān jiān jiǎo'), other: s('jiāng jiāng jiǎo'), rightFirst: true}
+  ]},
+  'you-zi-yin': {mode: 'pick', rule: '一個字有幾個讀音，要按意思來讀：「臨行」是要出門，讀 xíng；「密密縫」是用針線縫，讀 féng；「報得」的「得」讀 dé。', rounds: [
+    {text: '臨行', right: s('lín xíng'), other: s('lín háng'), rightFirst: true},
+    {text: '密密縫', right: s('mì mì féng'), other: s('mì mì fèng'), rightFirst: false},
+    {text: '報得', right: s('bào dé'), other: s('bào de'), rightFirst: true}
+  ]},
+  // Grades 3-6 sort; the first two cards go to different baskets (每日溫故 shows only those).
+  'zeng-liu-jing-wen': {mode: 'sort', rule: ZCS_RULE + '殘 cán、最 zuì 是平舌音；枝 zhī、時 shí 是翹舌音。', baskets: ZCS_BASKETS, ...ZCS, cards: [
+    {text: '殘', right: s('cán'), basket: 'flat'},
+    {text: '枝', right: s('zhī'), basket: 'curl'},
+    {text: '最', right: s('zuì'), basket: 'flat'},
+    {text: '時', right: s('shí'), basket: 'curl'}
+  ], transfer: {text: '霜', right: s('shuāng'), prompt: '「霜」是平舌音，還是翹舌音？', options: ['平舌音', '翹舌音'], answer: 1}},
+  'feng-qiao-ye-bo': {mode: 'sort', rule: '拼音最後是 n 的是前鼻音，舌尖頂住上牙牀；最後是 ng 的是後鼻音，舌根往後縮。天 tiān、眠 mián 是前鼻音；霜 shuāng、鐘 zhōng 是後鼻音。', baskets: NASAL_BASKETS, ...NASAL, cards: [
+    {text: '天', right: s('tiān'), basket: 'n'},
+    {text: '霜', right: s('shuāng'), basket: 'ng'},
+    {text: '眠', right: s('mián'), basket: 'n'},
+    {text: '鐘', right: s('zhōng'), basket: 'ng'}
+  ], transfer: {text: '船', right: s('chuán'), prompt: '「船」的拼音最後是哪個？', options: ['n', 'ng'], answer: 0}},
+  'wang-mei-zhi-ke': {mode: 'sort', rule: '「行」解作走路、出門做事，讀 xíng，例如行役、步行；解作排成的行列，讀 háng，例如行列、銀行。', baskets: [{id: 'xing', label: 'xíng'}, {id: 'hang', label: 'háng'}],
+    question: '讀 xíng 的「行」，多數和甚麼有關？', options: ['排成一行', '走路、做事', '開店做買賣'], answer: 1, cards: [
+      {text: '行役', right: s('xíng yì'), basket: 'xing'},
+      {text: '行列', right: s('háng liè'), basket: 'hang'},
+      {text: '步行', right: s('bù xíng'), basket: 'xing'},
+      {text: '銀行', right: s('yín háng'), basket: 'hang'}
+    ], transfer: {text: '行軍', right: s('xíng jūn'), options: ['háng', 'xíng'], answer: 1}},
+  'jin-lv-yi': {mode: 'sort', rule: '「少」解作年紀輕，讀 shào，例如少年、年少；解作數量不多，讀 shǎo，例如多少、很少。', baskets: [{id: 'shao4', label: 'shào'}, {id: 'shao3', label: 'shǎo'}],
+    question: '讀 shào 的「少」，是甚麼意思？', options: ['數量不多', '年紀輕', '不見了'], answer: 1, cards: [
+      {text: '少年', right: s('shào nián'), basket: 'shao4'},
+      {text: '多少', right: s('duō shǎo'), basket: 'shao3'},
+      {text: '年少', right: s('nián shào'), basket: 'shao4'},
+      {text: '很少', right: s('hěn shǎo'), basket: 'shao3'}
+    ], transfer: {text: '少壯', right: s('shào zhuàng'), options: ['shǎo', 'shào'], answer: 1}},
+  'shi-hui-yin': {mode: 'sort', rule: 'en 和 eng、in 和 ing 最容易讀混。拼音最後是 n 的是前鼻音，例如深 shēn、焚 fén；最後是 ng 的是後鼻音，例如等 děng、清 qīng。', baskets: NASAL_BASKETS, ...NASAL, cards: [
+    {text: '深', right: s('shēn'), basket: 'n'},
+    {text: '等', right: s('děng'), basket: 'ng'},
+    {text: '焚', right: s('fén'), basket: 'n'},
+    {text: '清', right: s('qīng'), basket: 'ng'}
+  ], transfer: {text: '人', right: s('rén'), prompt: '「人」的拼音最後是哪個？', options: ['n', 'ng'], answer: 0}},
+  'chang-ge-xing': {mode: 'sort', rule: '「朝」解作早晨，讀 zhāo，例如朝露、朝陽；解作朝代、面向，讀 cháo，例如朝代、朝向。', baskets: [{id: 'zhao', label: 'zhāo'}, {id: 'chao', label: 'cháo'}],
+    question: '讀 zhāo 的「朝」，是甚麼意思？', options: ['朝代', '早晨', '面向'], answer: 1, cards: [
+      {text: '朝露', right: s('zhāo lù'), basket: 'zhao'},
+      {text: '朝代', right: s('cháo dài'), basket: 'chao'},
+      {text: '朝陽', right: s('zhāo yáng'), basket: 'zhao'},
+      {text: '朝向', right: s('cháo xiàng'), basket: 'chao'}
+    ], transfer: {text: '朝霞', right: s('zhāo xiá'), options: ['zhāo', 'cháo'], answer: 0}},
+  'quan-xue': {mode: 'sort', rule: '「興」解作興起、出現，讀 xīng，例如風雨興焉、興起；解作高興、興趣，讀 xìng。', baskets: [{id: 'xing1', label: 'xīng'}, {id: 'xing4', label: 'xìng'}],
+    question: '讀 xīng 的「興」，是甚麼意思？', options: ['高興', '興起、出現', '喜歡'], answer: 1, cards: [
+      {text: '興焉', right: s('xīng yān'), basket: 'xing1'},
+      {text: '高興', right: s('gāo xìng'), basket: 'xing4'},
+      {text: '興起', right: s('xīng qǐ'), basket: 'xing1'},
+      {text: '興趣', right: s('xìng qù'), basket: 'xing4'}
+    ], transfer: {text: '興旺', right: s('xīng wàng'), options: ['xīng', 'xìng'], answer: 0}},
+  'shu-du-jing-si': {mode: 'sort', rule: '「一」在詞語最後或表示第幾，讀 yī，例如專一、第一；後面是第四聲，讀 yí，例如一字、一遍；後面是第一、二、三聲，讀 yì。', baskets: [{id: 'yi2', label: 'yí'}, {id: 'yi1', label: 'yī'}],
+    question: '放進 yī 籃子的詞，「一」在哪裏？', options: ['在詞語最後，或者表示第幾', '在第四聲前面', '在第一聲前面'], answer: 0, cards: [
+      {text: '一字', right: s('yí zì'), basket: 'yi2'},
+      {text: '專一', right: s('zhuān yī'), basket: 'yi1'},
+      {text: '一遍', right: s('yí biàn'), basket: 'yi2'},
+      {text: '第一', right: s('dì yī'), basket: 'yi1'}
+    ], transfer: {text: '一千', right: s('yì qiān'), options: ['yī', 'yí', 'yì'], answer: 2}}
 };
 
 // What a clip says. Wrong readings replace one syllable of the book reading.

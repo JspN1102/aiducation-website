@@ -58,7 +58,7 @@ export function mountShishi(container, options = {}) {
     if (restoreFocus && !guide.hidden && !button.disabled && !dead) button.focus({preventScroll: true});
   }
   function refreshHint() {
-    const author=settings.poem?.author || '詩人';
+    const author=settings.poem?.voice?.name || settings.poem?.author || '詩人';
     const younger=settings.poem?.grade<=3;
     q('h2').textContent = settings.view==='chat' ? `正在和${author}聊天` : younger?`找${author}聊天，好嗎？`:'要不要找詩人聊聊天？';
     q('.shishi-hint-text').textContent = settings.view==='chat' ? '點下面的小問題，或打字聊一聊。' : younger?'我帶你去！點下面的按鈕就可以。':`我帶你去找${author}，聊聊古詩和你的新發現。`;

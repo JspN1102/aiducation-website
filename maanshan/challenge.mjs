@@ -1,8 +1,8 @@
 import {imageAsset} from './media-images.mjs?v=20261007-school46';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261029-school74';
-import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261029-school74';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261030-round3';
+import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261030-round3';
 import {mountChallengeWriting} from './challenge-writing.mjs?v=20261015-school66';
-import {mountChallengeModel} from './challenge-model.mjs?v=20261006-school43';
+import {mountChallengeModel} from './challenge-model.mjs?v=20261030-round3';
 import {mountLivingField} from './living-field.mjs?v=20261007-school46';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,19 +29,25 @@ const COMPACT_PROMPTS = {
   'p12-s2':'再分辨一次，這次聽到哪個聲母？'
 };
 const prompt = item => COMPACT_PROMPTS[item.id] || item.prompt;
+// Result-page picture by poem id.
+const POEM_MOTIFS = ['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup',
+  'petals','dragonfly','flower','bell','hammer','footprints','rice','needle','orange','plum','dew','book'];
 const KIND = {sound:'聽音小鋪', dictation:'描紅與聽寫', microgame:'詩裏玩一玩', match:'動手解詩', sequence:'故事排一排', 'scene-builder':'種一片詩田'};
 // 聽音選擇題的答題形式只在這裏決定，題目、答案、計分和記錄都不受影響。
 // 四種形式：警察抓犯人、小醫生問診、海灘尋寶（開寶箱）、超市採購。
-// 每個年級有兩首詩：第一期（id 1-6）和第二期（id 7-12，SOUND_ROUND_TWO）。按一輪裏有幾題聽音選擇題 n、
-// 這題是其中第幾題 i（由 0 起）決定：
-//   n=1：第一期抓犯人，第二期問診；
-//   n=2：第一期 [抓犯人, 問診]，第二期 [開寶箱, 購物]；
-//   n=3：第一期 [抓犯人, 問診, 開寶箱]，第二期 [抓犯人, 問診, 購物]；
-//   n≥4：兩期都依次 [抓犯人, 問診, 開寶箱, 購物]。
+// 每個年級有四首詩：第一期（id 1-6）、第二期（id 7-12，SOUND_ROUND_TWO）和第三期（id 13-24，
+// SOUND_ROUND_THREE，每個年級兩首）。按一輪裏有幾題聽音選擇題 n、這題是其中第幾題 i（由 0 起）決定：
+//   n=1：第一期抓犯人，第二期問診，第三期開寶箱；
+//   n=2：第一期 [抓犯人, 問診]，第二期 [開寶箱, 購物]，第三期 [購物, 問診]；
+//   n=3：第一期 [抓犯人, 問診, 開寶箱]，第二期 [抓犯人, 問診, 購物]，第三期 [開寶箱, 購物, 抓犯人]；
+//   n≥4：三期都依次 [抓犯人, 問診, 開寶箱, 購物]。
 // 一輪的題目次序在開始時已存進記錄（itemIds），重新載入不會變；錯題重做沿用原來那一輪的次序，
-// 所以同一題重做時仍是同一個形式。找不到這題時：第一期抓犯人，第二期開寶箱。
+// 所以同一題重做時仍是同一個形式。找不到這題時：第一期抓犯人，第二期開寶箱，第三期購物。
 // scene is the question picture; a right answer fades in solved, a wrong or skipped one fades in missed.
 const SOUND_ROUND_TWO = new Set(['yong-xue', 'hua-ji', 'qi-bu-shi', 'jue-ju', 'zheng-ren-mai-lu', 'ke-zhi']);
+const SOUND_ROUND_THREE = new Set(['chun-xiao', 'xiao-chi', 'you-zi-yin', 'feng-qiao-ye-bo', 'shi-hui-yin', 'quan-xue',
+  'min-nong', 'wang-mei-zhi-ke', 'zeng-liu-jing-wen', 'jin-lv-yi', 'chang-ge-xing', 'shu-du-jing-si']);
+const soundRound = slug => SOUND_ROUND_THREE.has(slug) ? 3 : SOUND_ROUND_TWO.has(slug) ? 2 : 1;
 const SOUND_FORMS = {
   clinic: {id:'clinic', kind:'小醫生問診', scene:'media/challenges/clinic-v1.webp', solved:'media/challenges/clinic-well-v1.webp', missed:'media/challenges/clinic-cry-v1.webp', cast:'media/challenges/clinic-bottles-v1.webp',
     cue:'問一問，聽一聽', again:'再點一次，再聽一聽', listen:'問診：點一點，聽題目聲音', listenAgain:'再點一次，再聽題目聲音',
@@ -61,11 +67,14 @@ const SOUND_FORMS = {
     instruction:'先聽購物單，再選一樣貨品。', group:'選一樣貨品', start:'先點購物單聽一聽，再選貨品。', ready:'聽好了，選一樣貨品。',
     retry:'聲音還沒播完，請再點一次購物單。', submit:'買這個', right:'買對了，謝謝你！', wrong:'買錯了，一起看看。'}
 };
-const SOUND_ORDER = Object.freeze({1:[['police'],['clinic']], 2:[['police','clinic'],['chest','shop']], 3:[['police','clinic','chest'],['police','clinic','shop']]});
+const SOUND_ORDER = Object.freeze({1:[['police'],['clinic'],['chest']], 2:[['police','clinic'],['chest','shop'],['shop','clinic']], 3:[['police','clinic','chest'],['police','clinic','shop'],['chest','shop','police']]});
+const SOUND_FALLBACK = ['police', 'chest', 'shop'];
 // Pure rule: which form the index-th of count listening questions in a round uses.
-export function soundFormId(roundTwo, count, index) {
-  if (!Number.isInteger(count) || !Number.isInteger(index) || index < 0 || index >= count) return roundTwo ? 'chest' : 'police';
-  return count >= 4 ? ['police', 'clinic', 'chest', 'shop'][index % 4] : SOUND_ORDER[count][roundTwo ? 1 : 0][index];
+// round is 1, 2 or 3; true/false still mean 第二期/第一期.
+export function soundFormId(round, count, index) {
+  const at = round === 3 ? 2 : round === 2 || round === true ? 1 : 0;
+  if (!Number.isInteger(count) || !Number.isInteger(index) || index < 0 || index >= count) return SOUND_FALLBACK[at];
+  return count >= 4 ? ['police', 'clinic', 'chest', 'shop'][index % 4] : SOUND_ORDER[count][at][index];
 }
 // roundIds: the round's item ids in their saved order (attempt.itemIds; for 錯題重做 the source round's).
 // Without them the poem's canonical item list is used.
@@ -73,7 +82,7 @@ export const soundForm = (poem, item, roundIds) => {
   const set = CHALLENGE_SETS[poem?.slug], bank = set ? set.bank || set.items : [];
   const ids = (Array.isArray(roundIds) && roundIds.length ? roundIds : (set?.items || []).map(value => value.id))
     .filter(id => bank.some(value => value.id === id && value.type === 'sound'));
-  return SOUND_FORMS[soundFormId(SOUND_ROUND_TWO.has(poem?.slug), ids.length, ids.indexOf(item?.id))];
+  return SOUND_FORMS[soundFormId(soundRound(poem?.slug), ids.length, ids.indexOf(item?.id))];
 };
 const markIcon = {
   clinic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></svg>',
@@ -180,7 +189,7 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
     const locked = !!answer;
     const active = () => !dead && epoch === gameEpoch && generation === renderGeneration;
     try {
-      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261029-school74');
+      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261030-round3');
       if (!active()) return;
       let completionReceived = false;
       const mounted = mountPoemGame(holder, {slug: poem.slug, game: item.game, initialState: state, readOnly: locked,
@@ -407,14 +416,14 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
       const answer=attempt.answers[i], number=attempt.mode==='review'?attempt.sourceAttempt.itemIds.indexOf(item.id)+1:i+1;
       const guided=answer.flow==='trace-dictation-v1',done=guided&&(answer.dictationCompleted||attempt.writingCorrections?.[item.id]?.status==='corrected');
       const focus=item.type==='dictation'?`${guided?'描紅與聽寫':'聽寫'}「${item.target.char}」`:item.type==='sound'?`${poem.grade===1?'聲調':poem.grade===2||poem.grade===4?'韻母':'聲母'}・${item.focus}`:item.type==='microgame'?item.title:KIND[item.type];
-      const detail=item.type==='dictation'?item.target.pinyin:item.type==='sound'?`${item.audio.char} ${item.audio.pinyin}`:{'yong-e':'白毛・紅掌・綠水','zeng-wang-lun':'乘舟・踏歌・送別','ti-xi-lin-bi':'橫看成嶺，側看成峯','bo-chuan-gua-zhou':'江水・春意・思鄉','gui-yuan-tian-ju':'草盛豆苗稀','zao-chun':'小・酥・色・是・勝｜x、s、sh','yong-xue':'一片・千片・梅花','hua-ji':'紅冠・雪白・一叫','qi-bu-shi':'煮豆・燃萁・同根','jue-ju':'近景・中景・遠景','zheng-ren-mai-lu':'度足・忘度・試足','ke-zhi':'迎客・待客・呼鄰'}[poem.slug];
+      const detail=item.type==='dictation'?item.target.pinyin:item.type==='sound'?`${item.audio.char} ${item.audio.pinyin}`:{'yong-e':'白毛・紅掌・綠水','zeng-wang-lun':'乘舟・踏歌・送別','ti-xi-lin-bi':'橫看成嶺，側看成峯','bo-chuan-gua-zhou':'江水・春意・思鄉','gui-yuan-tian-ju':'草盛豆苗稀','zao-chun':'小・酥・色・是・勝｜x、s、sh','yong-xue':'一片・千片・梅花','hua-ji':'紅冠・雪白・一叫','qi-bu-shi':'煮豆・燃萁・同根','jue-ju':'近景・中景・遠景','zheng-ren-mai-lu':'度足・忘度・試足','ke-zhi':'迎客・待客・呼鄰','chun-xiao':'睡醒・鳥啼・花落','xiao-chi':'泉眼・小荷・蜻蜓','you-zi-yin':'針線・密縫・報春暉','feng-qiao-ye-bo':'看到・聽到・感到','shi-hui-yin':'千錘・烈火・清白','quan-xue':'積土・駑馬・鍥而不舍','min-nong':'鋤禾・汗滴・粒粒辛苦','wang-mei-zhi-ke':'口渴・梅林・前源','zeng-liu-jing-wen':'荷盡・菊殘・橙黃橘綠','jin-lv-yi':'莫惜・惜取・堪折','chang-ge-xing':'朝露・秋葉・努力','shu-du-jing-si':'心到・眼到・口到'}[poem.slug];
       return `<div class="challenge-result-row"><span class="challenge-result-number" aria-label="原第 ${number} 題">${number}</span><span class="challenge-result-knowledge">${esc(focus)}<small>${esc(detail)}</small></span><em class="${(guided?done:answer.correct)?'is-correct':'needs-practice'}">${guided?done?'已完成':'未完成':answer.correct?'答對':answer.status==='skipped'?'未作答':'答錯'}</em></div>`;
     }).join('');
     const guidedDone=answer=>answer.dictationCompleted||attempt.writingCorrections?.[answer.itemId]?.status==='corrected';
     const hasGuided=attempt.answers.some(answer=>answer.flow==='trace-dictation-v1');
     const allCorrect=attempt.answers.every(answer=>answer.flow==='trace-dictation-v1'?guidedDone(answer):answer.correct), pending=attempt.reviewPending?.length || 0;
     const completedN=attempt.answers.filter(answer=>answer.flow==='trace-dictation-v1'?guidedDone(answer):answer.status!=='skipped').length;
-    startPage(`<section class="challenge-shell challenge-results"><header class="challenge-results-heading"><img src="media/poetry-motifs/${['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup'][poem.id-1]}.svg" alt="" width="72" height="72"><div><p class="challenge-eyebrow">${attempt.mode==='review'?'錯題複習成果':'小遊戲練習成果'}</p><h2>${hasGuided?'這一輪練習結束了！':allCorrect?pending?'這一組答對了！':'全部答對了！':'把小發現帶走。'}</h2><p class="challenge-result-detail">${hasGuided?`已完成 ${completedN} / ${items.length} 題。`:pending?`還有 ${pending} 道錯題，下次接着練。`:allCorrect?'每一題都完成得很好。':`答對 ${result.correct} / ${result.total} 題，再看看這些知識點。`}</p></div></header><div class="challenge-result-list" aria-label="每題結果與知識點">${entries}</div><div class="challenge-results-actions"><button class="challenge-primary" data-ch="new-round">再練一輪 <span aria-hidden="true">→</span></button>${!allCorrect||pending?'<button class="challenge-secondary" data-ch="redo-wrong">錯題重做</button>':''}</div></section>`);
+    startPage(`<section class="challenge-shell challenge-results"><header class="challenge-results-heading"><img src="media/poetry-motifs/${POEM_MOTIFS[poem.id-1]||'moon'}.svg" alt="" width="72" height="72"><div><p class="challenge-eyebrow">${attempt.mode==='review'?'錯題複習成果':'小遊戲練習成果'}</p><h2>${hasGuided?'這一輪練習結束了！':allCorrect?pending?'這一組答對了！':'全部答對了！':'把小發現帶走。'}</h2><p class="challenge-result-detail">${hasGuided?`已完成 ${completedN} / ${items.length} 題。`:pending?`還有 ${pending} 道錯題，下次接着練。`:allCorrect?'每一題都完成得很好。':`答對 ${result.correct} / ${result.total} 題，再看看這些知識點。`}</p></div></header><div class="challenge-result-list" aria-label="每題結果與知識點">${entries}</div><div class="challenge-results-actions"><button class="challenge-primary" data-ch="new-round">再練一輪 <span aria-hidden="true">→</span></button>${!allCorrect||pending?'<button class="challenge-secondary" data-ch="redo-wrong">錯題重做</button>':''}</div></section>`);
   }
   function restart(mode='standard') {flushDraft();attempt=newAttempt(set,{previous:attempt,mode});items=attemptItems(attempt,set);screen=0;audit('attempt_started',{metrics:{itemCount:items.length}});save();showQuestion();}
   function click(event) {

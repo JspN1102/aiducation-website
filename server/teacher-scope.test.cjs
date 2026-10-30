@@ -11,7 +11,7 @@ function analyticsHandler(stubs){const file=path.join(__dirname,'../api/teacher-
 test('poem filtering is optional for research and is applied in SQL and published-row matching',async()=>{
  const all=research.filtersFrom({from:'2026-09-01',to:'2026-09-21'}),f=research.filtersFrom({from:all.from,to:all.to,grade:'2',poemId:'2',cls:'A'});
  assert.equal(all.poemId,undefined);assert.equal(f.poemId,2);
- for(const poemId of ['0','13','2 OR 1=1',['2'],'02x'])assert.throws(()=>research.filtersFrom({poemId}));assert.equal(research.filtersFrom({from:all.from,to:all.to,grade:'2',poemId:'8'}).poemId,8);
+ for(const poemId of ['0','25','2 OR 1=1',['2'],'02x'])assert.throws(()=>research.filtersFrom({poemId}));assert.equal(research.filtersFrom({from:all.from,to:all.to,grade:'2',poemId:'8'}).poemId,8);
  const row={serverReceivedAt:'2026-09-20T00:00:00.000Z',grade:2,cls:'A',event:{poemId:2}};
  assert.equal(research.matches(row,f),true);assert.equal(research.matches({...row,event:{poemId:6}},f),false);
  let query;await research.readPostgres(f,{query:async(sql,values)=>{query={sql,values};return {rows:[]};}});
@@ -25,6 +25,20 @@ test('teacher analytics rejects missing and cross-grade poem scope before readin
  const handler=analyticsHandler({'./_lib/school-auth.cjs':{...auth,requireActor:async()=>actor},'./_lib/research-store.cjs':{...research,analytics:async(filters,options)=>{reads++;assert.equal(filters.grade,2);assert.equal(filters.poemId,2);assert.equal(options.includeStudentDetails,true);return {studentDetails:{},filters};}}});
  for(const query of [{},{grade:'2'},{poemId:'2'},{grade:'2',poemId:'3'},{grade:'2',poemId:'2',format:'jsonl',cls:['A','B']}]){const res=response();await handler({method:'GET',query},res);assert.equal(res.statusCode,400);}
  assert.equal(reads,0);const res=response();await handler({method:'GET',query:{grade:'2',poemId:'2'}},res);assert.equal(res.statusCode,200);assert.equal(reads,1);
+});
+
+// Round three (13-24, 2026-10-30) is scoped for the preview teachers jasper and molly only.
+test('round-three poems 13-24 are teacher scope only for jasper and molly; 1-12 unchanged',async()=>{
+ const scope=(grade,poemId,who)=>data.requireTeacherScope(data.normalizeFilters({grade:String(grade),poemId:String(poemId)}),who);
+ const molly={...actor,login:'molly'},jasper={...actor,login:'jasper'},other={...actor,login:'teacher2'};
+ for(let poemId=13;poemId<=24;poemId++){const grade=((poemId-1)%6)+1;
+  for(const who of [molly,jasper])assert.equal(scope(grade,poemId,who).poemId,poemId);
+  for(const who of [other,actor,{...molly,role:'student'}])assert.throws(()=>scope(grade,poemId,who),e=>e.code==='POEM_GRADE_MISMATCH'&&e.status===400);}
+ for(let poemId=1;poemId<=12;poemId++)for(const who of [molly,other])assert.equal(scope(((poemId-1)%6)+1,poemId,who).poemId,poemId);
+ assert.throws(()=>scope(3,20,molly),e=>e.code==='POEM_GRADE_MISMATCH');
+ let reads=0;const handlerFor=who=>analyticsHandler({'./_lib/school-auth.cjs':{...auth,requireActor:async()=>who},'./_lib/research-store.cjs':{...research,analytics:async filters=>{reads++;return {studentDetails:{},filters};}}});
+ let res=response();await handlerFor(other)({method:'GET',query:{grade:'2',poemId:'14'}},res);assert.equal(res.statusCode,400);assert.equal(reads,0);
+ res=response();await handlerFor(molly)({method:'GET',query:{grade:'2',poemId:'14'}},res);assert.equal(res.statusCode,200);assert.equal(reads,1);
 });
 
 test('Excel and Word generation require a single grade and its poem before reading or paid requests',async()=>{

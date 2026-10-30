@@ -1,0 +1,190 @@
+/* 「聽音」 microgames for poems 13, 14, 19 and 20 (ear-core.mjs). Each poem's own sheet places its targets and carrier. */
+.poem-ear-game{--eg-ink:#2d4a43;--eg-soft:#5f746d;--eg-paper:#fffdf7;--eg-line:#d9d6c6;--eg-accent:#d98a3a;--eg-accent-soft:#fbeedc;--eg-good:#3f8a5a;display:block;width:100%;max-width:880px;margin-inline:auto;min-width:0;color:var(--eg-ink);font-family:var(--sans)}
+.poem-ear-game *{box-sizing:border-box}
+.poem-ear-game [hidden]{display:none!important}
+.poem-ear-game button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-ear-game button:disabled{opacity:1}
+.poem-ear-game img{max-width:none;-webkit-user-drag:none}
+.poem-ear-game button:focus-visible{outline:3px solid var(--eg-accent);outline-offset:3px}
+.poem-ear-game svg{flex:none}
+.poem-ear-game .eg-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:10px;height:100%;align-content:center}
+.poem-ear-game .eg-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-ear-game .eg-task{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.4;text-wrap:balance}
+.poem-ear-game .eg-chip{flex:none;min-width:66px;padding:4px 12px;border-radius:999px;background:#edf2ea;color:var(--eg-soft);font-size:18px;font-weight:700;line-height:1.4;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.poem-ear-game[data-phase="done"] .eg-chip{background:var(--eg-accent-soft);color:#8a4f24}
+
+/* Stage: one 16:9 painting; targets, carrier and cards sit in % of it. */
+/* overflow:clip (hidden for old Safari) keeps a focused button from scrolling the painting inside its frame. */
+.poem-ear-game .eg-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e6da;border:1px solid var(--eg-line);box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-ear-game .eg-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.poem-ear-game .eg-decor{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px #2a3a3022)}
+.poem-ear-game .eg-loading{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;background:#f4f1e8e6;font-size:20px;font-weight:700;color:var(--eg-soft)}
+.poem-ear-game .eg-loading button{min-height:48px;padding:8px 22px;border:2px solid var(--eg-line);border-radius:16px;background:var(--eg-paper);font-size:19px;font-weight:700;cursor:pointer}
+
+/* Targets: big picture buttons (tone branches, bowls, lotus leaves). */
+.poem-ear-game .eg-targets{position:absolute;inset:0;z-index:3}
+.poem-ear-game .eg-target{position:absolute;left:var(--x);top:var(--y);width:var(--w);min-width:96px;min-height:72px;transform:translate(-50%,-50%);display:grid;grid-template-areas:"tag" "art";justify-items:center;align-content:center;gap:.3em;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;transition:transform .18s ease,filter .2s ease}
+.poem-ear-game .eg-target-art{grid-area:art;display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #2a3a3033)}
+.poem-ear-game .eg-tag{grid-area:tag;z-index:1;display:inline-flex;align-items:center;gap:.35em;padding:.18em .7em;border-radius:999px;background:#fffdf6f0;color:var(--eg-ink);font-size:clamp(14px,2.7cqw,24px);line-height:1.3;white-space:nowrap;box-shadow:0 2px 6px #2a1d1033;border:2px solid transparent;transition:border-color .2s,background-color .2s;pointer-events:none}
+.poem-ear-game .eg-tag b{font-weight:800;letter-spacing:.04em}
+.poem-ear-game .eg-tag small{font-size:.78em;font-weight:700;color:var(--eg-soft);letter-spacing:.02em}
+.poem-ear-game .eg-tone{width:1.5em;height:1.4em;overflow:visible}
+.poem-ear-game .eg-tone path{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.poem-ear-game .eg-nest{grid-area:art;align-self:center;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.25em;min-height:0;font-size:clamp(14px,2.6cqw,24px);pointer-events:none}
+.poem-ear-game .eg-nest i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#fffdf6f2;color:var(--eg-ink);font-family:var(--serif);font-style:normal;font-weight:700;line-height:1;box-shadow:0 2px 4px #2a1d1033;animation:eg-pop .45s ease-out}
+.poem-ear-game .eg-target:not(:disabled):hover{transform:translate(-50%,-50%) scale(1.04)}
+.poem-ear-game .eg-target:disabled{cursor:default}
+.poem-ear-game[data-phase="warm"] .eg-target:not(.is-heard) .eg-tag{border-color:var(--eg-accent);animation:eg-call 1.8s ease-in-out infinite}
+.poem-ear-game .eg-target.is-heard .eg-tag{border-color:#cfd8c9}
+.poem-ear-game .eg-target.is-playing .eg-tag,.poem-ear-game .eg-target.is-hint .eg-tag{border-color:var(--eg-accent);background:var(--eg-accent-soft)}
+.poem-ear-game .eg-target.is-hint .eg-target-art{animation:eg-glow 1.2s ease-in-out 2}
+.poem-ear-game .eg-target.is-bounce{animation:eg-bounce .7s ease}
+.poem-ear-game .eg-target.is-shake{animation:eg-shake .6s ease}
+
+/* The carrier holds the sound being asked; it flies to the target that was tapped. */
+.poem-ear-game .eg-carrier{position:absolute;left:var(--cx,50%);top:var(--cy,40%);width:var(--cw,13%);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
+.poem-ear-game .eg-carrier-art{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #2a3a3033)}
+.poem-ear-game .eg-carrier-char{position:absolute;left:var(--bx,88%);top:var(--by,-6%);display:grid;place-items:center;width:max(44px,6.6cqw);height:max(44px,6.6cqw);border-radius:50%;background:#fffdf6;color:var(--eg-ink);font-family:var(--serif);font-size:max(26px,4cqw);font-weight:800;line-height:1;box-shadow:0 3px 8px #2a1d1040;border:2.5px solid var(--eg-accent);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.poem-ear-game .eg-carrier.is-asking .eg-carrier-char{transform:scale(1)}
+.poem-ear-game .eg-carrier.is-asking .eg-carrier-art{animation:eg-hover 2.4s ease-in-out infinite}
+.poem-ear-game .eg-ghost{z-index:6}
+.poem-ear-game .eg-ghost .eg-carrier-char{transform:scale(1)}
+
+/* Pick: two readings of one word, each a big listen card with its own 「選」 button. */
+.poem-ear-game .eg-pick{position:absolute;left:50%;top:var(--py,50%);z-index:5;transform:translate(-50%,-50%);display:flex;gap:4cqw;width:max-content;max-width:94%}
+.poem-ear-game .eg-choice{display:grid;gap:1.2cqw;width:clamp(150px,30cqw,250px);padding:1.4cqw;border-radius:22px;background:#fffdf6eb;box-shadow:0 6px 16px #2a1d1033;border:3px solid transparent;transition:border-color .2s,background-color .2s}
+.poem-ear-game .eg-choice-hear{position:relative;display:grid;justify-items:center;gap:.2em;min-height:clamp(84px,17cqw,150px);padding:.5em .4em;border:2px solid #dcd7c4;border-radius:16px;background:#fff;cursor:pointer;font-size:clamp(15px,2.5cqw,22px)}
+.poem-ear-game .eg-choice-hear img{height:clamp(40px,8.5cqw,80px);width:auto;pointer-events:none}
+.poem-ear-game .eg-choice-ear{position:absolute;right:.4em;top:.4em;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--eg-accent-soft);color:#8a4f24}
+.poem-ear-game .eg-choice-ear svg{width:1.1em;height:1.1em}
+.poem-ear-game .eg-choice-name{font-weight:800;letter-spacing:.06em}
+.poem-ear-game .eg-choice-py{font-size:1.05em;font-weight:700;color:var(--eg-soft);letter-spacing:.03em}
+.poem-ear-game .eg-choice-take{min-height:48px;padding:.3em .6em;border:0;border-radius:14px;background:var(--eg-accent);color:#fff!important;font-size:clamp(16px,2.6cqw,22px);font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 0 #a9662a}
+.poem-ear-game .eg-choice-take:disabled{background:#d8d2c2;box-shadow:0 4px 0 #bdb6a4;cursor:default}
+.poem-ear-game .eg-choice.is-heard .eg-choice-hear{border-color:#b9cdb4}
+.poem-ear-game .eg-choice.is-playing{border-color:var(--eg-accent)}
+.poem-ear-game .eg-choice.is-playing .eg-choice-ear{animation:eg-beat .8s ease-in-out infinite}
+.poem-ear-game .eg-choice.is-hint{border-color:var(--eg-accent);background:#fff6e4f2}
+.poem-ear-game .eg-choice.is-right{border-color:var(--eg-good);background:#eef7ecf2}
+.poem-ear-game .eg-choice.is-shake{animation:eg-shake .6s ease}
+
+/* The end card. */
+.poem-ear-game .eg-end{position:absolute;left:50%;top:var(--ey,22%);z-index:5;transform:translate(-50%,-50%);animation:eg-pop .6s ease-out}
+.poem-ear-game .eg-end-card{display:grid;justify-items:center;gap:.25em;padding:.5em 1.2em;border-radius:20px;background:#fffdf6f0;box-shadow:0 6px 18px #2a1d1033;text-align:center}
+.poem-ear-game .eg-end-card b{font-family:var(--serif);font-size:clamp(24px,4.4cqw,40px);letter-spacing:.12em;white-space:nowrap}
+.poem-ear-game .eg-end-card span{font-size:clamp(15px,2.4cqw,21px);font-weight:700;color:var(--eg-soft);white-space:nowrap}
+
+/* Side panel: the character card, the buttons, the verse and the feedback. */
+.poem-ear-game .eg-side{grid-area:side;display:grid;gap:10px;align-content:start;min-width:0}
+.poem-ear-game .eg-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"char pinyin" "char note";align-items:center;column-gap:16px;min-height:96px;padding:10px 16px;border-radius:18px;background:var(--eg-paper);border:1.5px solid var(--eg-line)}
+.poem-ear-game .eg-card.is-empty{display:none}
+.poem-ear-game .eg-card-char{grid-area:char;font-family:var(--serif);font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1.1;letter-spacing:.06em;white-space:nowrap}
+.poem-ear-game .eg-card-char:empty{display:none}
+.poem-ear-game .eg-card-char mark,.poem-ear-game .eg-verse mark{background:none;color:#b8562a;text-decoration:underline 3px #e7a25d;text-underline-offset:6px}
+.poem-ear-game .eg-card-pinyin{grid-area:pinyin;align-self:end;font-size:24px;font-weight:700;color:#8a4f24;letter-spacing:.04em}
+.poem-ear-game .eg-card-note{grid-area:note;align-self:start;font-size:18px;line-height:1.45;color:var(--eg-soft);text-wrap:pretty}
+.poem-ear-game .eg-card-pinyin:empty{display:none}
+.poem-ear-game .eg-card-pinyin:empty+.eg-card-note{align-self:center}
+.poem-ear-game .eg-card[data-kind="warm"],.poem-ear-game .eg-card[data-kind="done"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"char" "pinyin" "note";min-height:0}
+.poem-ear-game .eg-card[data-kind="done"] .eg-card-char{font-size:clamp(28px,3.6vw,40px)}
+.poem-ear-game .eg-actions{display:flex;flex-wrap:wrap;gap:10px}
+.poem-ear-game .eg-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 22px;border-radius:18px;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.poem-ear-game .eg-hear{border:2px solid #c9d5c3;background:var(--eg-paper);box-shadow:0 4px 0 #dfe6da}
+.poem-ear-game .eg-hear svg{width:24px;height:24px}
+.poem-ear-game .eg-hear.is-playing{border-color:var(--eg-accent);background:var(--eg-accent-soft)}
+.poem-ear-game .eg-go,.poem-ear-game .eg-again{flex:1 1 auto;border:0;background:var(--eg-accent);color:#fff!important;box-shadow:0 4px 0 #a9662a}
+.poem-ear-game .eg-go.is-pulse{animation:eg-beat .7s ease-in-out 2}
+.poem-ear-game .eg-actions button:disabled{opacity:.55;cursor:default}
+.poem-ear-game .eg-verse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:8px 12px;border-radius:16px;background:#f5f2e8}
+.poem-ear-game .eg-verse-text{font-family:var(--serif);font-size:clamp(22px,2.6vw,27px);font-weight:700;letter-spacing:.08em;line-height:1.35}
+.poem-ear-game .eg-verse-play{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 14px;border:1.5px solid #cfd6c6;border-radius:999px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
+.poem-ear-game .eg-verse-play svg{width:20px;height:20px}
+.poem-ear-game .eg-verse-play.is-playing{border-color:var(--eg-accent);background:var(--eg-accent-soft)}
+.poem-ear-game .eg-feedback{margin:0;min-height:2.9em;font-size:19px;font-weight:600;line-height:1.5;color:var(--eg-soft);text-wrap:pretty}
+.poem-ear-game.is-cheer .eg-stage::after,.poem-ear-game.is-celebrate .eg-stage::after{content:'';position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,#fff6d455,#fff6d400 70%);animation:eg-flash 1.2s ease-out}
+
+/* 注釋, 排句, 填字 and 想一想: one paper card over the painting. */
+.poem-ear-game .eg-quiz{position:absolute;left:50%;top:var(--qy,50%);z-index:5;transform:translate(-50%,-50%);display:grid;gap:1.6cqw;width:88%;max-height:94%;padding:2cqw 2.4cqw;border-radius:22px;background:#fffdf6f2;box-shadow:0 8px 22px #2a1d1038;animation:eg-in .35s ease-out}
+.poem-ear-game .eg-q-ask{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.4em;margin:0;font-size:clamp(18px,3.2cqw,28px);font-weight:700;line-height:1.35;text-align:center}
+.poem-ear-game .eg-q-ask b{font-family:var(--serif);font-size:1.45em;color:#b8562a;letter-spacing:.08em}
+.poem-ear-game .eg-opts{display:grid;gap:1.2cqw}
+.poem-ear-game .eg-opts[data-n="4"]{grid-template-columns:1fr 1fr}
+.poem-ear-game .eg-opt{display:flex;align-items:stretch;gap:1cqw;border-radius:16px;border:3px solid transparent;transition:border-color .2s,background-color .2s}
+.poem-ear-game .eg-opt-ear{flex:none;display:grid;place-items:center;width:max(48px,7cqw);min-height:48px;border:2px solid #dcd7c4;border-radius:14px;background:#fff;color:#8a4f24;cursor:pointer}
+.poem-ear-game .eg-opt-ear svg{width:55%;height:auto;max-width:30px}
+.poem-ear-game .eg-opt-take{flex:1 1 auto;min-height:max(52px,8cqw);padding:.3em .7em;border:2px solid #e2c7a2;border-radius:14px;background:var(--eg-accent-soft);font-size:clamp(18px,3cqw,26px);font-weight:800;line-height:1.3;text-align:left;cursor:pointer;box-shadow:0 3px 0 #e8d3b4}
+.poem-ear-game .eg-opt.is-playing .eg-opt-ear,.poem-ear-game .eg-line.is-playing .eg-opt-ear{border-color:var(--eg-accent);background:var(--eg-accent-soft);animation:eg-beat .8s ease-in-out infinite}
+.poem-ear-game .eg-opt.is-hint,.poem-ear-game .eg-line.is-hint{border-color:var(--eg-accent);background:#fff6e4}
+.poem-ear-game .eg-opt.is-right .eg-opt-take{border-color:var(--eg-good);background:#eef7ec;box-shadow:0 3px 0 #b9d8b8}
+.poem-ear-game .eg-opt.is-shake,.poem-ear-game .eg-line.is-shake,.poem-ear-game .eg-glyph.is-shake{animation:eg-shake-plain .6s ease}
+.poem-ear-game .eg-q-line{display:flex;flex-wrap:wrap;justify-content:center;gap:.08em;margin:0;font-family:var(--serif);font-size:clamp(26px,5.6cqw,52px);font-weight:800;line-height:1.3;letter-spacing:.06em}
+.poem-ear-game .eg-q-line[data-len="7"],.poem-ear-game .eg-q-line[data-len="8"]{font-size:clamp(24px,5cqw,46px)}
+.poem-ear-game .eg-q-line[data-len="11"]{font-size:clamp(22px,4.6cqw,42px)}
+.poem-ear-game .eg-blank{display:inline-grid;place-items:center;width:1.15em;height:1.2em;border:3px dashed var(--eg-accent);border-radius:10px;background:#fff8ec;color:var(--eg-good)}
+.poem-ear-game .eg-blank.is-filled{border-style:solid;border-color:var(--eg-good);background:#eef7ec;animation:eg-pop .45s ease-out}
+.poem-ear-game .eg-glyphs{display:flex;justify-content:center;gap:3cqw}
+.poem-ear-game .eg-glyph{width:max(72px,13cqw);height:max(72px,13cqw);border:3px solid #e2c7a2;border-radius:20px;background:#fff;font-family:var(--serif);font-size:max(40px,7.6cqw);font-weight:800;line-height:1;cursor:pointer;box-shadow:0 4px 0 #e8d3b4}
+.poem-ear-game .eg-glyph.is-hint{border-color:var(--eg-accent);background:#fff6e4;animation:eg-beat .8s ease-in-out 3}
+.poem-ear-game .eg-glyph.is-right{border-color:var(--eg-good);background:#eef7ec}
+.poem-ear-game .eg-lines{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw}
+.poem-ear-game .eg-line{display:flex;align-items:stretch;gap:1cqw;border-radius:16px;border:3px solid transparent;transition:border-color .2s,background-color .2s}
+.poem-ear-game .eg-line-take{flex:1 1 auto;display:flex;align-items:center;gap:.5em;min-height:max(54px,9cqw);padding:.25em .6em;border:2px solid #e2c7a2;border-radius:14px;background:#fff;font-family:var(--serif);font-size:clamp(18px,3.4cqw,30px);font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 0 #e8d3b4}
+.poem-ear-game .eg-lines[data-long="1"]{grid-template-columns:1fr;gap:1cqw}
+.poem-ear-game .eg-line-take span{white-space:nowrap}
+.poem-ear-game .eg-lines[data-long="mid"] .eg-line-take{font-size:clamp(17px,3.1cqw,28px);letter-spacing:.02em;gap:.35em;padding-inline:.45em}
+.poem-ear-game .eg-lines[data-long="1"] .eg-line-take span{white-space:normal}
+.poem-ear-game .eg-lines[data-long="1"] .eg-line-take{min-height:max(48px,7cqw);font-size:clamp(16px,2.8cqw,26px);letter-spacing:.02em}
+.poem-ear-game .eg-line-no{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;border:2px dashed #d9c3a2;font-family:var(--sans);font-size:.75em;font-style:normal;color:#fff}
+.poem-ear-game .eg-line.is-placed .eg-line-take{border-color:var(--eg-good);background:#eef7ec;color:#4d6a58}
+.poem-ear-game .eg-line.is-placed .eg-line-no{border:0;background:var(--eg-good);animation:eg-pop .4s ease-out}
+.poem-ear-game .eg-line.is-placed .eg-line-take:disabled,.poem-ear-game .eg-line.is-placed .eg-line-take{cursor:default}
+.poem-ear-game .eg-card-note{white-space:pre-line}
+@keyframes eg-in{from{opacity:0}to{opacity:1}}
+
+@keyframes eg-pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes eg-call{50%{box-shadow:0 0 0 4px #f4c27a66,0 2px 6px #2a1d1033}}
+@keyframes eg-glow{50%{filter:drop-shadow(0 0 10px #ffd27a) drop-shadow(0 0 4px #ffe8b0)}}
+@keyframes eg-bounce{30%{transform:translate(-50%,-56%)}60%{transform:translate(-50%,-48%)}}
+@keyframes eg-shake{20%{transform:translate(calc(-50% - 7px),-50%)}40%{transform:translate(calc(-50% + 6px),-50%)}60%{transform:translate(calc(-50% - 4px),-50%)}80%{transform:translate(calc(-50% + 2px),-50%)}}
+@keyframes eg-hover{50%{transform:translateY(-5%)}}
+@keyframes eg-beat{50%{transform:scale(1.08)}}
+@keyframes eg-flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.poem-ear-game .eg-choice.is-shake{animation-name:eg-shake-plain}
+@keyframes eg-shake-plain{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.poem-ear-game.is-reduced *,.poem-ear-game.is-reduced *::before,.poem-ear-game.is-reduced *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.poem-ear-game *,.poem-ear-game *::before,.poem-ear-game *::after{animation:none!important;transition:none!important}}
+
+/* Landscape tablets: painting on the left, task, card and buttons on the right. */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-ear-game{max-width:1280px}
+ .poem-ear-game .eg-layout{grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";column-gap:20px;row-gap:10px;align-items:center}
+ .poem-ear-game .eg-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+ .poem-ear-game .eg-head{align-self:end;align-items:flex-start}
+ .poem-ear-game .eg-side{align-self:start}
+ .poem-ear-game .eg-actions button{flex:1 1 auto}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-ear-game .eg-layout{grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);column-gap:14px;row-gap:6px}
+ .poem-ear-game .eg-stage{border-radius:14px;width:min(100%,calc((100cqh - 8px) * 16 / 9))}
+ .poem-ear-game .eg-task{font-size:17px;line-height:1.35}
+ .poem-ear-game .eg-chip{min-width:52px;padding:3px 8px;font-size:15px}
+ .poem-ear-game .eg-side{gap:6px}
+ .poem-ear-game .eg-card{min-height:0;padding:6px 10px}
+ .poem-ear-game .eg-card-char{font-size:40px}
+ .poem-ear-game .eg-card-pinyin{font-size:19px}
+ .poem-ear-game .eg-card-note{font-size:15px}
+ .poem-ear-game .eg-actions button{min-height:44px;padding:5px 12px;font-size:17px}
+ .poem-ear-game .eg-verse{padding:4px 8px}.poem-ear-game .eg-verse-text{font-size:18px}.poem-ear-game .eg-verse-play{min-height:40px;font-size:15px}
+ .poem-ear-game .eg-feedback{font-size:15px;min-height:2.6em}
+}
+/* Portrait tablets: the card and the buttons share one row under the painting. */
+@media (orientation:portrait) and (min-width:701px){
+ .poem-ear-game .eg-stage{width:min(100%,calc((100cqh - 250px) * 16 / 9))}
+ .poem-ear-game .eg-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"card actions" "card verse" "feedback feedback";column-gap:14px;row-gap:8px}
+ .poem-ear-game .eg-card{grid-area:card;align-self:stretch}
+ .poem-ear-game .eg-actions{grid-area:actions}
+ .poem-ear-game .eg-actions button{flex:1 1 auto}
+ .poem-ear-game .eg-verse{grid-area:verse}
+ .poem-ear-game .eg-feedback{grid-area:feedback;min-height:1.6em;text-align:center}
+ .poem-ear-game .eg-side:has(.eg-card.is-empty){grid-template-areas:"actions actions" "verse verse" "feedback feedback"}
+}

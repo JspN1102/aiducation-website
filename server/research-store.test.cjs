@@ -23,9 +23,9 @@ test('identity is bound to cookie actor; raw or impersonated fields never enter 
 
 test('formal intake rejects cross-grade events and excludes teacher/test sessions before storage',async()=>{
  assert.throws(()=>s.validateBatch(input([event({poemId:6})]),actor,now),e=>e.code==='POEM_GRADE_FORBIDDEN'&&e.status===422);
- // Round two (released 2026-10-13): a grade-2 pupil's poem 8 is research; poem 9 is another grade; 13 does not exist.
+ // Round two (released 2026-10-13): a grade-2 pupil's poem 8 is research; poem 9 is another grade; round three (13-24) is not released to pupils and 25 does not exist.
  assert.equal(s.validateBatch(input([event({poemId:8,itemId:'p8.l0'})]),actor,now).events[0].event.poemId,8);
- assert.throws(()=>s.validateBatch(input([event({poemId:9})]),actor,now),e=>e.code==='POEM_GRADE_FORBIDDEN');assert.throws(()=>s.validateBatch(input([event({poemId:13})]),actor,now));
+ assert.throws(()=>s.validateBatch(input([event({poemId:9})]),actor,now),e=>e.code==='POEM_GRADE_FORBIDDEN');assert.throws(()=>s.validateBatch(input([event({poemId:13})]),actor,now));assert.throws(()=>s.validateBatch(input([event({poemId:14})]),actor,now),e=>e.code==='POEM_GRADE_FORBIDDEN');assert.throws(()=>s.validateBatch(input([event({poemId:25})]),actor,now));
  assert.throws(()=>s.validateBatch(input([event()]),{...actor,isTest:true,learningScope:'all-grades'},now),e=>e.code==='RESEARCH_EXCLUDED'&&e.status===422);
  const db={query:async()=>assert.fail('excluded event reached database')};
  for(const person of [{...actor,isTest:true,learningScope:'all-grades'},{...actor,role:'teacher',grade:null}])await assert.rejects(s.ingest(input([event()]),person,{storage:'postgres',db}),e=>e.code==='RESEARCH_EXCLUDED'&&e.status===422);

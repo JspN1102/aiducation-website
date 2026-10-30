@@ -94,7 +94,7 @@ test('filters: days, Hong Kong dates, grade, class, poem, pupil and a search wit
  assert.equal(g.from,'2026-10-09T16:00:00.000Z');assert.equal(g.to,'2026-10-10T16:00:00.000Z');assert.equal(g.q,'50%_小\\雨');
  const w=where(g);assert.deepEqual(w.params,[g.from,g.to,2,'A',6,B,'%50\\%\\_小\\\\雨%']);
  assert.match(w.sql,/grade = \$3 AND cls = \$4 AND poem_id = \$5 AND research_id = \$6/);assert.match(w.sql,/ILIKE \$7 OR .*ILIKE \$7/);
- for(const bad of [{days:'0'},{days:'401'},{days:'x'},{grade:'7'},{cls:'a'},{cls:'AB'},{poem:'13'},{student:'s_1'},{q:'問'.repeat(51)},{fromDate:'2026-13-01'},{fromDate:'2026-10-11',toDate:'2026-10-10'},{grade:['1','2']}])
+ for(const bad of [{days:'0'},{days:'401'},{days:'x'},{grade:'7'},{cls:'a'},{cls:'AB'},{poem:'25'},{student:'s_1'},{q:'問'.repeat(51)},{fromDate:'2026-13-01'},{fromDate:'2026-10-11',toDate:'2026-10-10'},{grade:['1','2']}])
   assert(filtersFrom(bad,NOW).error,JSON.stringify(bad));
  assert.equal(filtersFrom({days:'400'},NOW).days,400);assert.equal(filtersFrom({q:'  '},NOW).q,undefined);
 });

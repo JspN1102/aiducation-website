@@ -1,0 +1,146 @@
+/* Shared frame of the round-3 reading trails (石灰吟, 長歌行, 勸學, 熟讀精思). */
+.poem-trail-game{--gt-ink:#26313a;--gt-soft:#5d6b74;--gt-paper:#f6f3ea;--gt-line:#d9d2c0;--gt-accent:#3f6f86;--gt-accent-soft:#e4eef1;--gt-good:#3c7a5a;--gt-good-soft:#e5f2ea;--gt-bad:#a8553d;--gt-bad-soft:#f7e7df;--gt-gold:#b58a35;
+  container-type:inline-size;position:relative;width:100%;height:100%;display:flex;flex-direction:column;color:var(--gt-ink);font-family:inherit;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* The quiz holder is a one-row grid; a bounded row lets the trail fill it instead of growing past it. */
+.challenge-game-holder:has(>.poem-trail-game){grid-template-rows:minmax(0,1fr)}
+.poem-trail-game *{box-sizing:border-box}
+.poem-trail-game button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.poem-trail-game button:disabled{cursor:default}
+.poem-trail-game button:focus-visible{outline:3px solid var(--gt-accent);outline-offset:2px}
+/* The game fills the holder: one column with a shorter painting on narrow holders, two columns on wide
+   ones. A card that is still too tall scrolls inside, so the buttons stay on screen. */
+.gt-layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.gt-layout>.gt-stage{flex:none;max-height:36%}
+@container (min-width:860px){.gt-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;gap:14px}.gt-layout>.gt-stage{max-height:none}.gt-panel{max-height:100%}}
+
+/* Stage: the round's painting with the poem's overlay on top. */
+.gt-stage{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#e9e5d9;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 18px rgba(38,49,58,.12);isolation:isolate}
+.gt-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;-webkit-user-drag:none}
+.gt-scene.is-on{opacity:1}
+.gt-overlay{position:absolute;inset:0;pointer-events:none;z-index:1}
+.gt-overlay svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gt-burst{position:absolute;inset:0;pointer-events:none;z-index:2}
+.gt-spark{position:absolute;left:var(--x);top:var(--y);width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#fffbe9 0,#f3d78a 45%,rgba(243,215,138,0) 70%);animation:gt-spark .9s ease-out forwards}
+.gt-spark::before,.gt-spark::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,246,214,.85);animation:gt-ring .9s ease-out forwards}
+.gt-spark::after{animation-delay:.12s}
+@keyframes gt-spark{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.2);opacity:0}}
+@keyframes gt-ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.gt-badge{position:absolute;left:12px;top:12px;z-index:3;padding:4px 12px;border-radius:999px;background:rgba(246,243,234,.88);color:var(--gt-ink);font-size:15px;font-weight:700;letter-spacing:.08em;box-shadow:0 1px 4px rgba(38,49,58,.15)}
+.gt-loading{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:10px;justify-items:center;background:rgba(246,243,234,.9);font-size:17px;color:var(--gt-soft)}
+.gt-loading[hidden]{display:none}
+.gt-loading button{min-height:44px;padding:0 18px;border:1px solid var(--gt-accent);border-radius:999px;background:#fff;color:var(--gt-accent)}
+.gt-stage.is-hit{animation:gt-hit .38s ease-out}
+@keyframes gt-hit{0%{transform:scale(1)}35%{transform:scale(1.012)}100%{transform:scale(1)}}
+
+/* Panel. */
+.gt-panel{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.gt-panel>*{flex:none}
+.gt-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.gt-eyebrow{display:block;font-size:14px;color:var(--gt-soft);letter-spacing:.1em}
+.gt-round-name{margin:2px 0 0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:.04em}
+.gt-chip{flex:none;padding:4px 12px;border-radius:999px;background:var(--gt-accent-soft);color:var(--gt-accent);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.gt-steps{display:flex;gap:4px}
+.gt-steps i{flex:1;height:6px;border-radius:3px;background:var(--gt-line);transition:background .3s}
+.gt-steps i.is-done{background:var(--gt-accent)}
+.gt-steps i.is-now{background:linear-gradient(90deg,var(--gt-accent) 0 40%,var(--gt-line) 40%)}
+.gt-card{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;background:var(--gt-paper);border:1px solid var(--gt-line);min-height:0}
+.gt-panel>.gt-card{flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+.gt-card>*{flex:none}
+.gt-ask{margin:0;font-size:19px;line-height:1.5;font-weight:700}
+.gt-feedback{margin:0;min-height:1.6em;font-size:17px;line-height:1.55;color:var(--gt-soft)}
+
+/* The phrase. */
+.gt-phrase{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:40px;line-height:1.2;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;letter-spacing:0}
+.gt-char{display:inline-grid;place-items:center;min-width:1.25em;padding:2px 2px;border-radius:10px}
+span.gt-char.is-target{position:relative;color:var(--gt-accent);background:var(--gt-accent-soft);box-shadow:0 0 0 2px var(--gt-accent) inset}
+button.gt-char{min-height:64px;border:2px solid var(--gt-line);background:#fff;font-family:inherit;font-size:inherit;transition:transform .15s,background .2s,border-color .2s}
+button.gt-char:not(:disabled):active{transform:scale(.95)}
+button.gt-char.has-pinyin{min-height:84px;min-width:1.6em}
+.gt-phrase.is-spot{font-size:36px}
+.gt-phrase ruby{ruby-position:over}
+.gt-phrase rt{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;color:var(--gt-soft);letter-spacing:0;padding-bottom:4px}
+button.gt-char.is-wrong,.gt-option.is-wrong{border-color:var(--gt-bad);background:var(--gt-bad-soft);color:var(--gt-bad);opacity:.75}
+button.gt-char.is-wrong rt{color:var(--gt-bad)}
+button.gt-char.is-right,.gt-option.is-right{border-color:var(--gt-good);background:var(--gt-good-soft);color:var(--gt-good);opacity:1}
+button.gt-char.is-right rt{color:var(--gt-good);font-weight:700}
+.is-shake{animation:gt-shake .35s}
+@keyframes gt-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Options. */
+.gt-options{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gt-options.is-tone{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gt-options.is-pause{grid-template-columns:1fr}
+.gt-option{min-height:58px;padding:8px 10px;border:2px solid var(--gt-line);border-radius:12px;background:#fff;font-size:24px;font-weight:600;transition:transform .15s,background .2s,border-color .2s}
+.gt-option:not(:disabled):hover{border-color:var(--gt-accent)}
+.gt-option:not(:disabled):active{transform:scale(.97)}
+.gt-options.is-pick .gt-option{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
+.gt-options.is-tone .gt-option{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;min-height:84px}
+.gt-tone-mark{width:44px;height:36px}
+.gt-tone-mark path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.gt-options.is-pause .gt-option{font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:27px;font-weight:500;letter-spacing:.06em;line-height:1.35}
+.gt-slash{font-style:normal;margin:0 .35em;color:var(--gt-accent);font-weight:700}
+.gt-option.is-wrong .gt-slash{color:var(--gt-bad)}
+.gt-option.is-right .gt-slash{color:var(--gt-good)}
+/* 注釋/賞析/想一想 answers, 默寫 look-alike characters, and the pieces to put in order. */
+.gt-options.is-quiz .gt-option{font-size:19px;font-weight:600;line-height:1.4}
+.gt-options.is-quiz.is-long{grid-template-columns:1fr}
+.gt-options.is-quiz.is-long .gt-option{min-height:42px;text-align:left;padding:5px 16px}
+.gt-options.is-quiz:not(.is-long):has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.gt-options.is-form .gt-option{min-height:72px;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:40px;font-weight:500}
+.gt-char.is-blank{min-width:1.25em;min-height:1.25em;border-radius:10px;border:2px dashed var(--gt-accent);background:#fff;color:var(--gt-good)}
+.gt-char.is-blank.is-filled{border-style:solid;border-color:var(--gt-good);background:var(--gt-good-soft)}
+.gt-options.is-order{grid-template-columns:1fr;gap:6px}
+.gt-options.is-order .gt-option{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:40px;padding:3px 14px;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:21px;font-weight:500;letter-spacing:.04em;line-height:1.3;text-align:left}
+.gt-options.is-order .gt-option b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px dashed var(--gt-line);font-family:system-ui,sans-serif;font-size:15px;color:#fff}
+.gt-options.is-order .gt-option.is-placed{opacity:1;border-color:var(--gt-good);background:var(--gt-good-soft);color:var(--gt-ink,#26313a)}
+.gt-options.is-order .gt-option.is-placed b{border:0;background:var(--gt-good)}
+.gt-options.is-order:has(>:nth-child(5)){gap:5px}
+.gt-options.is-order:has(>:nth-child(5)) .gt-option{min-height:36px;font-size:20px}
+
+/* Actions. */
+.gt-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+.gt-listen,.gt-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;font-size:17px;font-weight:700}
+.gt-listen{border:2px solid var(--gt-accent);background:#fff;color:var(--gt-accent)}
+.gt-listen.is-main{background:var(--gt-accent);color:#fff}
+.gt-listen svg{width:22px;height:22px}
+.gt-listen[aria-busy="true"]{opacity:.65}
+.gt-listen[aria-busy="true"] svg{animation:gt-pulse 1s ease-in-out infinite}
+@keyframes gt-pulse{50%{transform:scale(1.15)}}
+.gt-next{margin-left:auto;border:0;background:var(--gt-gold);color:#fff;box-shadow:0 3px 0 #8d6a25}
+.gt-next:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #8d6a25}
+.gt-next[hidden]{display:none}
+.gt-next:disabled{opacity:.5}
+.gt-combo{font-size:16px;font-weight:700;color:var(--gt-gold);opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s}
+.gt-combo.is-on{opacity:1;transform:scale(1)}
+
+/* Round reading and finale. */
+.gt-readings{position:relative;display:flex;flex-direction:column;gap:6px}
+.gt-card>.gt-readings{flex:0 1 auto;min-height:72px;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
+.gt-readings.is-long .gt-reading{font-size:23px;line-height:1.9;padding:4px 8px}
+.gt-readings.is-long .gt-reading rt{font-size:12px}
+.gt-reading{margin:0;padding:6px 8px;border-radius:10px;font-family:"Kaiti TC","STKaiti","BiauKai","KaiTi",serif;font-size:27px;line-height:1.95;letter-spacing:.04em;transition:background .3s}
+.gt-reading rt{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;color:var(--gt-soft);letter-spacing:0}
+.gt-reading .gt-punct{margin-right:.1em}
+.gt-reading.is-reading{background:var(--gt-accent-soft)}
+.gt-final{font-size:21px}
+.gt-best{margin:0;font-size:17px;color:var(--gt-soft)}
+.gt-best b{color:var(--gt-gold);font-size:22px}
+.is-celebrate .gt-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,248,222,.55),rgba(255,248,222,0) 60%);animation:gt-glow 2.4s ease-out forwards}
+@keyframes gt-glow{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+
+/* Narrow and short screens. */
+@container (max-width:520px){
+  .gt-phrase{font-size:32px}
+  .gt-phrase.is-spot{font-size:28px}
+  button.gt-char.has-pinyin{min-height:74px}
+  .gt-option{font-size:21px}
+  .gt-options.is-pause .gt-option{font-size:22px}
+  .gt-options.is-order .gt-option{font-size:19px}
+  .gt-options.is-quiz .gt-option{font-size:17px}
+  .gt-options.is-form .gt-option{font-size:34px}
+  .gt-reading{font-size:22px}
+  .gt-readings.is-long .gt-reading{font-size:20px}
+  .gt-card{padding:14px}
+}
+.poem-trail-game.is-reduced *,.poem-trail-game.is-reduced *::before,.poem-trail-game.is-reduced *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.poem-trail-game *,.poem-trail-game *::before,.poem-trail-game *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

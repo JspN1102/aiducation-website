@@ -28,3 +28,7 @@ Sizes, SHA-256 hashes, triangle counts and the source model hashes are recorded 
 ## Source and rights record
 
 The models and reference pictures are newly AI-generated project assets. Provider account terms apply; no Creative Commons, open-source or public-domain licence is asserted. The scene pictures remain the school's supplied material.
+
+## Round-three poems (`model-20261030.glb`, 2026-10-30)
+
+Six grade 4-6 poems got one composite scene model each: `feng-qiao-ye-bo` (passenger boat with lantern, red maple, bell pavilion), `shi-hui-yin` (limestone face, hammer and chisel, lime kiln, white lime), `quan-xue` (work horse and cart, half-carved milestone, rotten log), `wang-mei-zhi-ke` (dry well with an empty bucket and a red banner, a plum tree heavy with fruit above a small spring), `chang-ge-xing` (mallow garden, green with dew on one side and yellowed on the other, by a stream) and `shu-du-jing-si` (tidy low desk with thread-bound books, brush and inkstone). The pipeline is the same as for poems 7-12: a `gpt-image-2` reference picture, then Tripo `v3.1-20260211`. Each model was simplified to 65,000 triangles and is one GLB of 2.8-3.5 MB. It holds a 2048-pixel JPEG colour texture and 1024-pixel normal and metallic-roughness JPEGs, with no extensions or decoders. All six pass the Khronos glTF validator with 0 errors. `scene.webp` is the matching round-three scene picture for the first observation. Hashes and source hashes are in `round3-manifest-20261030.json`. Prompts, references, source GLBs and receipts are in `maanshan-work/round3-ar-20261030`.

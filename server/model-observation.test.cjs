@@ -31,7 +31,8 @@ test('model drawing buffers preserve retina detail within the pixel budget', asy
 test('all selected observation models are bounded self-contained GLBs', async () => {
   const {validateGLB} = await import('../maanshan/model-source.mjs');
   const {EXPLORATION_CONTENT} = await import('../maanshan/exploration-data.mjs');
-  for (const slug of ['bo-chuan-gua-zhou','gui-yuan-tian-ju','zao-chun','jue-ju','zheng-ren-mai-lu','ke-zhi']) {
+  for (const slug of ['bo-chuan-gua-zhou','gui-yuan-tian-ju','zao-chun','jue-ju','zheng-ren-mai-lu','ke-zhi',
+    'feng-qiao-ye-bo','shi-hui-yin','quan-xue','wang-mei-zhi-ke','chang-ge-xing','shu-du-jing-si']) {
     const bytes=fs.readFileSync(path.join(__dirname,'../maanshan/media/exploration',slug,EXPLORATION_CONTENT[slug].modelFile));
     const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
     assert.equal(validateGLB(buffer),buffer);
@@ -73,8 +74,9 @@ test('HD models fall back to a lite copy that every device can decode', async ()
 test('grades 1-3 have no AR exploration entry or AR file', async () => {
   const {EXPLORATION_CONTENT} = await import('../maanshan/exploration-data.mjs');
   const read = file => JSON.parse(fs.readFileSync(path.join(__dirname,'../maanshan',file),'utf8')).poems;
-  const lower = [...read('poems.json'),...read('poems-preview.json')].filter(poem=>Number(poem.grade)<=3);
-  assert.equal(lower.length,6);
+  const lower = [...read('poems.json'),...read('poems-preview.json'),...read('poems-round3.json')].filter(poem=>Number(poem.grade)<=3);
+  // Round three adds 13-15 and 19-21 (金縷衣 is grade 3 and has no AR).
+  assert.deepEqual(lower.map(poem=>poem.id),[1,2,3,7,8,9,13,14,15,19,20,21]);
   for (const poem of lower) {
     assert.equal(EXPLORATION_CONTENT[poem.slug],undefined,poem.slug);
     // No AR model or scene picture is left. ti-xi-lin-bi keeps only its
@@ -93,6 +95,31 @@ test('preview poems 10-12 each carry a grounded two-step observation', async () 
     const entry=EXPLORATION_CONTENT[poem.slug];
     assert(entry,poem.slug);assert.notEqual(poem.explore,false);
     assert(fs.existsSync(path.join(__dirname,'../maanshan/media/exploration',poem.slug,'scene.webp')),poem.slug);
+    const text=bare(poem.lines.map(line=>line.text).join(''));
+    assert.equal(entry.observations.length,2);
+    for (const step of entry.observations) {
+      assert(text.includes(bare(step.verse)),`${poem.slug}: ${step.verse}`);
+      assert(step.verse.includes(step.word[0]),`${poem.slug}: ${step.word[0]}`);
+      assert.equal(step.choices.length,2);assert([0,1].includes(step.answer));
+    }
+  }
+});
+
+// Round three (2026-10-30): AR only for grades 4-6, ids 16-18 and 22-24.
+test('round-three poems 16-18 and 22-24 each carry a grounded two-step observation', async () => {
+  const {EXPLORATION_CONTENT} = await import('../maanshan/exploration-data.mjs');
+  const {poems} = JSON.parse(fs.readFileSync(path.join(__dirname,'../maanshan/poems-round3.json'),'utf8'));
+  const bare = s => String(s).replace(/[\s，。、；：？！「」『』]/g,'');
+  const upper = poems.filter(poem=>Number(poem.grade)>=4);
+  assert.deepEqual(upper.map(poem=>[poem.id,poem.slug]),[[16,'feng-qiao-ye-bo'],[17,'shi-hui-yin'],[18,'quan-xue'],
+    [22,'wang-mei-zhi-ke'],[23,'chang-ge-xing'],[24,'shu-du-jing-si']]);
+  const round3 = new Set(poems.map(poem=>poem.slug));
+  assert.deepEqual(Object.keys(EXPLORATION_CONTENT).filter(slug=>round3.has(slug)),upper.map(poem=>poem.slug));
+  for (const poem of upper) {
+    const entry=EXPLORATION_CONTENT[poem.slug];
+    assert(entry,poem.slug);assert.notEqual(poem.explore,false);
+    for (const file of ['scene.webp',entry.modelFile])
+      assert(fs.existsSync(path.join(__dirname,'../maanshan/media/exploration',poem.slug,file)),poem.slug+'/'+file);
     const text=bare(poem.lines.map(line=>line.text).join(''));
     assert.equal(entry.observations.length,2);
     for (const step of entry.observations) {

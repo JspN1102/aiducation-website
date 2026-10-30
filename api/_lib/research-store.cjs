@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const blob = require('@vercel/blob');
 const { Pool } = require('pg');
-const { poems } = require('./all-poems.cjs');
+const { poems, MAX_POEM_ID } = require('./all-poems.cjs');
 const {buildCharacterAnalysis}=require('./teacher-character-analysis.cjs');
 const {buildPracticeSummary,gameStep}=require('./teacher-practice-summary.cjs');
 // Embedded from docs/research-data-dictionary.json; tested for equality.
@@ -80,7 +80,7 @@ const DATA_DICTIONARY = {
     },
     {
       "name": "event.poemId",
-      "type": "integer 1..12 | null",
+      "type": "integer 1..24 | null",
       "meaning": "Curriculum poem ID; null for navigation not associated with a poem."
     },
     {
@@ -319,7 +319,7 @@ function validateEvent(event, server = false) {
   ['eventId','sessionId','seq','clientAt','activeMs','poemId','activity','type','appVersion','contentVersion']);
   uuid(event.eventId); uuid(event.sessionId); integer(event.seq,0,10000000); integer(event.activeMs,0,21600000);
   if (!iso(event.clientAt) || !ACTIVITIES.includes(event.activity) || !(server ? [...TYPES,'provider_result'] : TYPES).includes(event.type)) fail();
-  if (event.poemId !== null) integer(event.poemId,1,12);
+  if (event.poemId !== null) integer(event.poemId,1,MAX_POEM_ID);
   token(event.appVersion,64); token(event.contentVersion,64);
   if (event.attemptId !== undefined) uuid(event.attemptId);
   if (event.itemId !== undefined) token(event.itemId,80);
@@ -436,7 +436,7 @@ function validateBatch(input, actor, now = Date.now(), source = 'client') {
   const ids = new Set();
   const events = input.events.map(raw => {
     const event = validateEvent(raw,source === 'server_verified');
-    if(event.poemId!==null&&poems.find(poem=>poem.id===event.poemId)?.grade!==actor.grade)fail('POEM_GRADE_FORBIDDEN',422);
+    if(event.poemId!==null){const poem=poems.find(item=>item.id===event.poemId);if(poem?.grade!==actor.grade||!require('./school-auth.cjs').poemReleased(actor,poem))fail('POEM_GRADE_FORBIDDEN',422);}
     if (ids.has(event.eventId)) fail('DUPLICATE_EVENT_IN_BATCH'); ids.add(event.eventId);
     const qualityFlags = [];
     if (Date.parse(event.clientAt) > now + 300000 || Date.parse(event.clientAt) < now - 30 * 86400000) qualityFlags.push('client_clock_out_of_range');

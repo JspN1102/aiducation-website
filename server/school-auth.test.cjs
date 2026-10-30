@@ -157,27 +157,34 @@ test('learning capability comes only from stored identity, with teacher/test acc
  assert.equal(auth.publicActor({...accounts[0],researchEnabled:false}).researchEnabled,true);
 });
 
-test('poems 7-12 (released 2026-10-13) are offered to every teacher and to pupils of their grade', async () => {
+test('poems 7-12 (released 2026-10-13) are offered to every teacher and to pupils of their grade; 13-24 only to jasper and molly', async () => {
   const f = fixture(), directory = f.records.get('directory/current').value;
-  // test0 grade-2 pupil, test1 all-grades test pupil, test2 teacher molly; teacher2 is any other teacher.
+  // test0 grade-2 pupil, test1 all-grades test pupil (login jasper, but a pupil), test2 teacher molly; teacher2 is any other teacher.
   Object.assign(directory.accounts[1], { login: 'jasper', isTest: true, learningScope: 'all-grades' });
   directory.accounts[2].login = 'molly'; directory.sha256 = auth.directoryHash(directory.accounts); f.service.clearCache();
-  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const two = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], three = Array.from({ length: 12 }, (_, i) => i + 13);
   const molly = await login(f, { login: 'MOLLY ', password: 'test-password-2' });
   const sessionActor = await f.service.requireActor(request({ method: 'GET', cookie: molly.cookie }));
   const testPupil = await login(f, { login: 'jasper', password: 'test-password-1' });
   const otherTeacher = auth.publicActor({ ...directory.accounts[2], login: 'teacher2' });
-  for (const actor of [molly.state.user, sessionActor, testPupil.state.user, otherTeacher]) {
-    assert.equal(actor.previewPoems, true);
-    assert.deepEqual(auth.allowedPoemIds(actor), all);
-    for (const id of all) assert.equal(auth.assertPoemAccess(actor, id).id, id);
+  const jasperTeacher = auth.publicActor({ ...directory.accounts[2], login: 'jasper' });
+  for (const actor of [molly.state.user, sessionActor, jasperTeacher]) {
+    assert.equal(actor.previewPoems, true); assert.equal(actor.round3Poems, true);
+    assert.deepEqual(auth.allowedPoemIds(actor), [...two, ...three]);
+    for (const id of [...two, ...three]) assert.equal(auth.assertPoemAccess(actor, id).id, id);
+  }
+  for (const actor of [testPupil.state.user, otherTeacher]) {
+    assert.equal(actor.previewPoems, true); assert.equal(actor.round3Poems, false);
+    assert.deepEqual(auth.allowedPoemIds(actor), two);
+    for (const id of two) assert.equal(auth.assertPoemAccess(actor, id).id, id);
+    for (const id of three) assert.throws(() => auth.assertPoemAccess(actor, id), e => e.status === 422 && e.code === 'POEM_GRADE_FORBIDDEN');
   }
   const pupil = (await login(f)).state.user;
-  assert.equal(pupil.previewPoems, true);
+  assert.equal(pupil.previewPoems, true); assert.equal(pupil.round3Poems, false);
   assert.deepEqual(auth.allowedPoemIds(pupil), [2, 8]);
   assert.equal(auth.assertPoemAccess(pupil, 8).id, 8);
-  for (const id of [7, 9, 10, 11, 12]) assert.throws(() => auth.assertPoemAccess(pupil, id), e => e.status === 422 && e.code === 'POEM_GRADE_FORBIDDEN');
-  assert.throws(() => auth.assertPoemAccess(sessionActor, 13), e => e.status === 400);
+  for (const id of [7, 9, 10, 11, 12, 14, 20]) assert.throws(() => auth.assertPoemAccess(pupil, id), e => e.status === 422 && e.code === 'POEM_GRADE_FORBIDDEN');
+  assert.throws(() => auth.assertPoemAccess(sessionActor, 25), e => e.status === 400);
 });
 
 test('unknown and wrong passwords fail identically, including disabled accounts', async () => {

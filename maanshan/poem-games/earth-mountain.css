@@ -1,0 +1,11 @@
+/* 勸學：積土成山 — a mound of earth that grows with every correct reading. */
+.gt-earth-mountain .gt-overlay svg.gt-em-mound{inset:auto auto 3% 2%;width:26%;height:auto;aspect-ratio:300/260;filter:drop-shadow(0 2px 4px rgba(38,49,58,.25))}
+.gt-em-ground{stroke:rgba(80,70,50,.55);stroke-width:4;stroke-linecap:round}
+.gt-em-block{fill:rgba(246,243,234,.55);stroke:rgba(120,105,80,.55);stroke-width:2;stroke-dasharray:6 5;transform-box:fill-box;transform-origin:center bottom;transition:fill .3s,stroke .3s}
+.gt-em-block.is-on{fill:#b89566;stroke:#6f5530;stroke-dasharray:none;animation:gt-em-drop .45s cubic-bezier(.3,1.5,.6,1)}
+.gt-em-block.is-on:nth-child(3n){fill:#a7845a}
+.gt-em-block.is-on:nth-child(4n){fill:#c4a272}
+@keyframes gt-em-drop{0%{transform:translateY(-40px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.gt-em-flag{fill:#3f6f86;stroke:#26313a;stroke-width:3;stroke-linejoin:round;opacity:0;transition:opacity .5s}
+.gt-em-mound.is-top .gt-em-flag{opacity:1}
+.gt-em-mound.is-top .gt-em-block.is-on{fill:#8fa77a;stroke:#4d6340}

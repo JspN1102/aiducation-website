@@ -3,9 +3,10 @@ import {manageAnimationSource} from './animation-source.mjs?v=20261005-school41'
 import {escapeHTML as esc, clamp, mapAssessment, mergeAssessments, migrateReadingState, createSyncQueue} from './core.mjs?v=20261016-school69e';
 import {mountStage, getScenePreview, preloadScene, addScenePreviews} from './scene-stage.mjs?v=20261007-school46';
 import {configurePronunciation, getPronunciationPractice, syllableParts, toneName} from './pronunciation.mjs?v=20260929-parts1';
-import {getWordAudioURL} from './word-audio.mjs?v=20261007-school46';
-import {getSpeechAudioURL, speechChunks} from './speech-audio.mjs?v=20261010-school55';
-import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mjs?v=20261005-school40';
+import {getWordAudioURL} from './word-audio.mjs?v=20261030-round3';
+import {ROUND3_PRACTICE_CLIP_FILES} from './media/round3-tts-20261030/index.mjs?v=20261030-round3';
+import {getSpeechAudioURL, speechChunks} from './speech-audio.mjs?v=20261030-round3';
+import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mjs?v=20261030-round3';
 import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-school29';
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
@@ -13,12 +14,12 @@ import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20260921-school9';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
-import {mountLessonMap} from './lesson-map.mjs?v=20261029-school74';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261029-school74';
-import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261029-school74';
+import {mountLessonMap} from './lesson-map.mjs?v=20261030-round3';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261030-round3';
+import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261030-round3';
 import {compactLearningSnapshot,mergeWarmup,mergeStudy} from './learning-snapshot.mjs?v=20261029-school74';
 import {noteAttempt,noteScore,demoArm,demoWaits,pinyinArm} from './study-design.mjs?v=20261029-school74';
-import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261029-school74';
+import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261030-round3';
 import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261016-school69e';
 import {createRecordingLibrary} from './recording-library.mjs?v=20261005-school40';
 import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
@@ -26,7 +27,7 @@ import {schoolState, schoolFetch, logoutSchoolSession, loadSchoolProgress, onSch
 import {schoolSession} from './bootstrap.mjs?v=20261018-school70e';
 import {createResearchTracker, attachResearchLifecycle, researchErrorCode, researchErrorContext, AUDIO_TRIGGERS} from './research-client.mjs?v=20261029-school74';
 import {createAnswerOutbox} from './answer-outbox.mjs?v=20261013-school60';
-import {loadCurriculum,loadPreviewCurriculum} from './curriculum-data.mjs?v=20261016-school69d';
+import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3Site} from './curriculum-data.mjs?v=20261030-round3';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
 import {audioCandidates} from './audio-source.mjs?v=20261005-school40';
 import {rememberRoute,orderRoutes} from './media-route.mjs?v=20260923-school23';
@@ -183,7 +184,7 @@ if(isTeacher){$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry()
 if(school.enabled)mountWeeklyReport({anchor:$('#profile-open'),userId:school.user.id,studentName:school.user.displayName||'同學',load:()=>schoolFetch('/api/school-auth/?action=weekly-report').then(r=>r.ok?r.json():null).then(d=>d?.reports),
   // 下週挑戰句 opens that line in 朗讀 (route() picks challengeTarget up).
   onChallenge:({slug,lineIndex})=>{if(!poems.some(p=>p.slug===slug))return;challengeTarget={slug,lineIndex};const hash='#'+slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
-const poemMotif=(p=poem)=>'media/poetry-motifs/'+['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup'][p.id-1]+'.svg';
+const poemMotif=(p=poem)=>'media/poetry-motifs/'+['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup','petals','dragonfly','flower','bell','hammer','footprints','rice','needle','orange','plum','dew','book'][p.id-1]+'.svg';
 // Only poems with prepared AR scenes offer the exploration activity.
 const hasExplore=(p=poem)=>p.grade>=4&&p.explore!==false;
 const link=(v='record',p=poem)=>`#${p.slug}/${v}`;
@@ -638,7 +639,7 @@ function offerWarmup(p){
 async function renderWarmup(){
   warmupGames?.destroy();warmupGames=null;
   const p=poem,version=routeVersion;
-  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261029-school74'));
+  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261030-round3'));
   if(!module||version!==routeVersion||poem!==p)return;
   const holder=$('#view'),attemptId=crypto.randomUUID(),order=['spot','rule'],titles={spot:'小老師找錯',rule:'讀音小偵探'};
   // 溫故 is short: two items of each game, the first two so their recorded audio still matches.
@@ -1281,7 +1282,7 @@ async function generateReport() {
 }
 // school74 practice-game clips are pre-recorded; without the file the same reading is synthesised.
 // They never fall back to the official recitation: 小墨's misreadings must stay misread.
-const clipURL=id=>new URL('./media/practice-games-20261029/'+id+'.mp3',import.meta.url).href;
+const clipURL=id=>new URL(Object.hasOwn(ROUND3_PRACTICE_CLIP_FILES,id)?'./media/round3-tts-20261030/'+ROUND3_PRACTICE_CLIP_FILES[id]:'./media/practice-games-20261029/'+id+'.mp3',import.meta.url).href;
 async function playClip(target,isCurrent){
   const url=clipURL(target.clip);
   if(shouldTryStaticAudio(url)){
@@ -1374,7 +1375,7 @@ function preloadActivityModules(activity,slug) {
 async function renderQuiz() {
   challenge?.destroy();challenge=null;stopMedia();
   preloadActivityModules('quiz',poem?.slug);
-  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261029-school74'));
+  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261030-round3'));
   if(!module)return;
   const p=poem;
   challenge=module.mountChallenge($('#view'),{poem:p,saved:state(p).challenge,
@@ -1388,7 +1389,7 @@ async function renderQuiz() {
 }
 async function renderExploration(){
   preloadActivityModules('explore');
-  const module=await loadActivity('畫中小發現',()=>import('./exploration.mjs?v=20261006-school44'));
+  const module=await loadActivity('畫中小發現',()=>import('./exploration.mjs?v=20261030-round3'));
   if(!module)return;
   const holder=$('#view');
   if(!holder||!poem)return;
@@ -1411,9 +1412,11 @@ async function renderExploration(){
 function chatSuggestions(p=poem) {
   return getPoetSuggestions(p,Math.min(studentGrade(p),p.grade));
 }
+// An anonymous author (漢樂府) speaks as the persona the data names, never as a person called 漢樂府.
+function poetName(p=poem){return p.voice?.name||p.author;}
 function chatGreeting(p=poem){
-  if(Math.min(studentGrade(p),p.grade)<=3)return `你好，我是${p.author}。`+(({1:'你見過白鵝嗎？',2:'你喜歡和朋友一起玩嗎？',3:'你喜歡看山嗎？',7:'你見過下雪嗎？',8:'你見過公雞嗎？',9:'你喜歡吃豆子嗎？'})[p.id]||'我們一起讀一句詩，好嗎？');
-  return `你好，我是${p.author}。想聊《${titleOf(p)}》、別的詩，還是今天的趣事？也可以一起寫一首新詩！`;
+  if(Math.min(studentGrade(p),p.grade)<=3)return `你好，我是${poetName(p)}。`+(({1:'你見過白鵝嗎？',2:'你喜歡和朋友一起玩嗎？',3:'你喜歡看山嗎？',7:'你見過下雪嗎？',8:'你見過公雞嗎？',9:'你喜歡吃豆子嗎？'})[p.id]||'我們一起讀一句詩，好嗎？');
+  return `你好，我是${poetName(p)}。想聊《${titleOf(p)}》、別的詩，還是今天的趣事？也可以一起寫一首新詩！`;
 }
 // 和詩人對話 daily limit (20 questions; the day turns at 06:00 Hong Kong time, as on the server).
 // Once used up, every further question is answered by the poet with CHAT_ENOUGH, without a request.
@@ -1424,7 +1427,7 @@ const chatUsedUp=()=>chatQuota?.day===chatDay()&&chatQuota.user===(schoolState()
 function renderChat() {
   chatVoiceInserted=false;
   const messages=state(poem).chat;
-  $('#view').innerHTML=`<div class="chat-layout"><aside class="poet-profile"><img src="${asset('avatar.webp')}" width="480" height="600" alt="${esc(poem.author)}"><h2>${esc(poem.author)}</h2><p>${esc(poem.authorBio)}</p></aside><div class="chat-tool"><div class="chat-messages" id="chat-messages" role="log" aria-live="polite"><div class="chat-message"><img src="${asset('avatar.webp')}" width="32" height="32" alt="${esc(poem.author)}"><div class="chat-bubble">${esc(chatGreeting())}</div></div>${messages.map((m,i)=>chatMessage(m,i)).join('')}</div><div class="chat-suggestions">${chatSuggestions().map((q,i)=>`<button data-action="chat-suggestion" data-value="${i}">${esc(q)}</button>`).join('')}</div><form class="chat-form" id="chat-form"><textarea id="chat-input" aria-label="想和詩人聊的話" placeholder="我想聊……" rows="2" maxlength="1000" required></textarea><button type="button" class="icon-button chat-voice" id="chat-voice" data-action="chat-voice" aria-label="用說話輸入" title="用說話輸入">${icon('mic')}</button><button type="submit" class="icon-button" id="chat-send" aria-label="傳送問題" title="傳送問題">${icon('send')}</button></form><p id="chat-voice-status" class="chat-voice-status" role="status" aria-live="polite"></p><div id="chat-error" class="chat-error" role="status"></div></div></div>`;
+  $('#view').innerHTML=`<div class="chat-layout"><aside class="poet-profile"><img src="${asset('avatar.webp')}" width="480" height="600" alt="${esc(poetName())}"><h2>${esc(poetName())}</h2><p>${esc(poem.authorBio)}</p></aside><div class="chat-tool"><div class="chat-messages" id="chat-messages" role="log" aria-live="polite"><div class="chat-message"><img src="${asset('avatar.webp')}" width="32" height="32" alt="${esc(poem.author)}"><div class="chat-bubble">${esc(chatGreeting())}</div></div>${messages.map((m,i)=>chatMessage(m,i)).join('')}</div><div class="chat-suggestions">${chatSuggestions().map((q,i)=>`<button data-action="chat-suggestion" data-value="${i}">${esc(q)}</button>`).join('')}</div><form class="chat-form" id="chat-form"><textarea id="chat-input" aria-label="想和詩人聊的話" placeholder="我想聊……" rows="2" maxlength="1000" required></textarea><button type="button" class="icon-button chat-voice" id="chat-voice" data-action="chat-voice" aria-label="用說話輸入" title="用說話輸入">${icon('mic')}</button><button type="submit" class="icon-button" id="chat-send" aria-label="傳送問題" title="傳送問題">${icon('send')}</button></form><p id="chat-voice-status" class="chat-voice-status" role="status" aria-live="polite"></p><div id="chat-error" class="chat-error" role="status"></div></div></div>`;
   $('#chat-form').addEventListener('submit',event=>{event.preventDefault();sendChat($('#chat-input').value.trim());});
   $('#chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('#chat-form').requestSubmit();}});icons();
   chatVoiceUI();
@@ -1763,12 +1766,14 @@ window.addEventListener('pagehide',()=>{if(sessionLocked)return;stopMedia();canc
 onSchoolSessionInvalid(()=>{sessionLocked=true;routeVersion++;activityLoad++;reportGeneration++;stopMedia();cancelRecording();requests.forEach(controller=>controller.abort());scoringRequests.forEach((_,controller)=>controller.abort());libraryShishi?.destroy();libraryShishi=null;teacherReset?.destroy();teacherReset=null;challenge?.destroy();challenge=null;exploration?.destroy();exploration=null;disposeAnimation?.();disposeAnimation=null;research.stop();});
 async function init(){
   try{
-    const [[data,pronunciation],preview]=await Promise.all([loadCurriculum(),school.enabled&&school.user?.previewPoems===true?loadPreviewCurriculum().catch(()=>null):null]);
+    const [[data,pronunciation],preview2,round3]=await Promise.all([loadCurriculum(),school.enabled&&school.user?.previewPoems===true?loadPreviewCurriculum().catch(()=>null):null,school.enabled&&school.user?.round3Poems===true&&round3Site()?loadRound3Curriculum().catch(()=>null):null]);
+    const previewSets=[preview2,round3].filter(set=>Array.isArray(set?.poems));
+    const preview=previewSets.length?{poems:previewSets.flatMap(set=>set.poems)}:null;
     if(sessionLocked)return;
     if(!Array.isArray(data.poems)||!data.poems.length)throw new Error('catalog');
     // Preview poems join the library by grade, after that grade's current poem.
     const catalog=Array.isArray(preview?.poems)?[...data.poems,...preview.poems].sort((a,b)=>a.grade-b.grade||a.id-b.id):data.poems;
-    if(Array.isArray(preview?.poems))addScenePreviews(preview.scenePreviews);
+    for(const set of previewSets)addScenePreviews(set.scenePreviews);
     poems=school.enabled&&!allGrades ? catalog.filter(p=>p.grade===Number(school.user.grade)) : catalog;
     if(!poems.length)throw new Error('catalog-grade');
     // The resource pack follows the library: an own-grade pupil downloads that grade's poem and the shared files only.

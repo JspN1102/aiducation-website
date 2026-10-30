@@ -14,12 +14,24 @@ const loaders={
  'qi-bu-shi':()=>import('./seven-steps.mjs?v=20261007-school46').then(m=>m.mountSevenSteps),
  'jue-ju':()=>import('./couplet.mjs?v=20261009-school54').then(m=>m.mountCouplet),
  'zheng-ren-mai-lu':()=>import('./shoe-market.mjs?v=20261007-school46').then(m=>m.mountShoeMarket),
- 'ke-zhi':()=>import('./guest.mjs?v=20261009-school54').then(m=>m.mountGuest)
+ 'ke-zhi':()=>import('./guest.mjs?v=20261009-school54').then(m=>m.mountGuest),
+ 'chun-xiao':()=>import('./spring-birds.mjs?v=20261030-round3').then(m=>m.mountSpringBirds),
+ 'min-nong':()=>import('./rice-bowls.mjs?v=20261030-round3').then(m=>m.mountRiceBowls),
+ 'xiao-chi':()=>import('./pond-dragonfly.mjs?v=20261030-round3').then(m=>m.mountPondDragonfly),
+ 'wang-mei-zhi-ke':()=>import('./plum-march.mjs?v=20261030-round3').then(m=>m.mountPlumMarch),
+ 'you-zi-yin':()=>import('./stitch-robe.mjs?v=20261030-round3').then(m=>m.mountStitchRobe),
+ 'zeng-liu-jing-wen':()=>import('./fruit-sort.mjs?v=20261030-round3').then(m=>m.mountFruitSort),
+ 'feng-qiao-ye-bo':()=>import('./bell-tones.mjs?v=20261030-round3').then(m=>m.mountBellTones),
+ 'jin-lv-yi':()=>import('./flower-pick.mjs?v=20261030-round3').then(m=>m.mountFlowerPick),
+ 'shi-hui-yin':()=>import('./limestone.mjs?v=20261030-round3').then(m=>m.mountLimestone),
+ 'chang-ge-xing':()=>import('./morning-dew.mjs?v=20261030-round3').then(m=>m.mountMorningDew),
+ 'quan-xue':()=>import('./earth-mountain.mjs?v=20261030-round3').then(m=>m.mountEarthMountain),
+ 'shu-du-jing-si':()=>import('./three-arrivals.mjs?v=20261030-round3').then(m=>m.mountThreeArrivals)
 };
 // 小老師找錯 and 讀音小偵探 are the same two games for every poem, with each poem's words.
 const practice={
- spot:()=>import('./teacher-spot.mjs?v=20261029-school74').then(m=>m.mountTeacherSpot),
- rule:()=>import('./sound-rule.mjs?v=20261029-school74').then(m=>m.mountSoundRule)
+ spot:()=>import('./teacher-spot.mjs?v=20261030-round3').then(m=>m.mountTeacherSpot),
+ rule:()=>import('./sound-rule.mjs?v=20261030-round3').then(m=>m.mountSoundRule)
 };
 export function mountPoemGame(holder,{slug,game:kind,...options}={}){
  const loader=kind?practice[kind]:loaders[slug];

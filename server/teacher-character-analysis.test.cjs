@@ -33,7 +33,8 @@ test('best chooses the highest scored recording per learner and line; unmeasured
 test('long poem excludes punctuation from SOE indices and retains punctuation in the reference',()=>{
  const data=analysis([row({grade:5,words:[{index:5,char:'草',score:78},{index:6,char:'盛',score:84},{index:7,char:'錯',score:99},{index:99,char:'豆',score:100}]})],{grade:5});
  const line=data.poems[0].lines[0];assert.equal(line.words.length,10);assert.equal(line.text,'種豆南山下，草盛豆苗稀');assert.equal(line.words[5].char,'草');assert.equal(line.words[5].meanScore,78);assert.equal(line.words[6].pinyin,'shèng');assert.equal(line.words[7].meanScore,null);
- const all=analysis([]);assert.equal(all.poems.length,12);assert.equal(all.poems.flatMap(poem=>poem.lines.flatMap(line=>line.words)).length,poems.flatMap(poem=>poem.lines.flatMap(line=>[...line.text].filter(char=>/\p{Script=Han}/u.test(char)))).length);
+ // Unfiltered lists 1-12; round three (13-24) appears only as a selected poem.
+ const all=analysis([]);assert.equal(all.poems.length,12);assert.equal(all.poems.flatMap(poem=>poem.lines.flatMap(line=>line.words)).length,poems.filter(poem=>poem.round!==3).flatMap(poem=>poem.lines.flatMap(line=>[...line.text].filter(char=>/\p{Script=Han}/u.test(char)))).length);
 });
 test('character averages retain the true value around 80 rather than rounding across the colour boundary',()=>{
  const data=analysis([row({words:words(79.99,80,100)}),row({student:'r_test_beta',words:words(80,80,0)})],{grade:1});

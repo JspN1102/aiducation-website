@@ -1,0 +1,1222 @@
+{
+  "schemaVersion": 1,
+  "id": "round3-readings-20261030",
+  "source": "Education Bureau putonghua recitations for the third batch of poems (積累與感興, 新12)",
+  "processing": {
+    "speed": 1,
+    "pitchChanged": false,
+    "denoising": false,
+    "sampleRate": 44100,
+    "channels": 1,
+    "codec": "mp3",
+    "bitrate": 160000,
+    "edgeFadeSeconds": 0.01,
+    "notes": "Clip edges sit in the quiet gaps around each spoken unit (about 0.12 s lead-in, 0.15 s tail, never closer than 0.04 s to the neighbouring unit); sentence-internal pauses preserved. 10 ms fades affect the quiet clip edges only."
+  },
+  "poems": [
+    {
+      "poemId": 13,
+      "grade": 1,
+      "slug": "chun-xiao",
+      "title": "春曉",
+      "author": "孟浩然",
+      "sourceFile": "021_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "3d3ecc910cb697b0a4ed72b421cebdfeb45a9580f987218807d2edb2cb4bfa89",
+      "sourceDurationSeconds": 25.7306,
+      "segments": {
+        "title": {
+          "text": "春曉",
+          "src": "media/round3-readings-20261030/p13-title.mp3",
+          "sourceStartSeconds": 4.41,
+          "sourceEndSeconds": 5.67,
+          "contentDurationSeconds": 1.26,
+          "encodedDurationSeconds": 1.306,
+          "bytes": 26689,
+          "sha256": "22afabe87d6a17f5abb99a427d197366a62e4e3973e4e019da98b96e2cf2ef88"
+        },
+        "author": {
+          "text": "孟浩然",
+          "src": "media/round3-readings-20261030/p13-author.mp3",
+          "sourceStartSeconds": 6.61,
+          "sourceEndSeconds": 8.04,
+          "contentDurationSeconds": 1.43,
+          "encodedDurationSeconds": 1.463,
+          "bytes": 29824,
+          "sha256": "6b253fe2cb3b215addd752cd8268a5334de7a3085fbf7f6030e740a5aef5cf1c"
+        },
+        "line1": {
+          "text": "春眠不覺曉，",
+          "src": "media/round3-readings-20261030/p13-line1.mp3",
+          "sourceStartSeconds": 10.1,
+          "sourceEndSeconds": 12.82,
+          "contentDurationSeconds": 2.72,
+          "encodedDurationSeconds": 2.769,
+          "bytes": 55947,
+          "sha256": "2b1e2e1a03d75c4fe0fc863b5f1af7fe1f227303ac0e88b71e430cade424e07b"
+        },
+        "line2": {
+          "text": "處處聞啼鳥。",
+          "src": "media/round3-readings-20261030/p13-line2.mp3",
+          "sourceStartSeconds": 13.5,
+          "sourceEndSeconds": 16.4,
+          "contentDurationSeconds": 2.9,
+          "encodedDurationSeconds": 2.952,
+          "bytes": 59604,
+          "sha256": "cce4914b5069df1ff7632e07113aff5c2f7609729b66382062560c2872395801"
+        },
+        "line3": {
+          "text": "夜來風雨聲，",
+          "src": "media/round3-readings-20261030/p13-line3.mp3",
+          "sourceStartSeconds": 17.42,
+          "sourceEndSeconds": 19.94,
+          "contentDurationSeconds": 2.52,
+          "encodedDurationSeconds": 2.56,
+          "bytes": 51767,
+          "sha256": "b7947e82c4ee02ec678e5aecd25080bca19e2f90d35905c8e86015241d5a04b9"
+        },
+        "line4": {
+          "text": "花落知多少？",
+          "src": "media/round3-readings-20261030/p13-line4.mp3",
+          "sourceStartSeconds": 20.71,
+          "sourceEndSeconds": 24.05,
+          "contentDurationSeconds": 3.34,
+          "encodedDurationSeconds": 3.37,
+          "bytes": 67963,
+          "sha256": "1351c7737f1eae7db6fcc71860ba856b00b390f7b248eba03a426e6dadacafc5"
+        },
+        "poem": {
+          "text": "春眠不覺曉，處處聞啼鳥。夜來風雨聲，花落知多少？",
+          "src": "media/round3-readings-20261030/p13-poem.mp3",
+          "sourceStartSeconds": 10.1,
+          "sourceEndSeconds": 24.05,
+          "contentDurationSeconds": 13.95,
+          "encodedDurationSeconds": 14.002,
+          "bytes": 280600,
+          "sha256": "d814e670d5daf89e748519e138df41a4c21a4b0778f4982b6427fdcb5245f3f1"
+        }
+      }
+    },
+    {
+      "poemId": 14,
+      "grade": 2,
+      "slug": "xiao-chi",
+      "title": "小池",
+      "author": "楊萬里",
+      "sourceFile": "085_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "502eb1dffc41da42a94effba063274e24fbf6b3bdaf7310a8e30c8ae471d0a7a",
+      "sourceDurationSeconds": 28.13385,
+      "segments": {
+        "title": {
+          "text": "小池",
+          "src": "media/round3-readings-20261030/p14-title.mp3",
+          "sourceStartSeconds": 4.92,
+          "sourceEndSeconds": 6.28,
+          "contentDurationSeconds": 1.36,
+          "encodedDurationSeconds": 1.411,
+          "bytes": 28779,
+          "sha256": "e767ffca94f7a846c57021513a7e01d586ba9fc90b2d233d44c23fe2c80ed355"
+        },
+        "author": {
+          "text": "楊萬里",
+          "src": "media/round3-readings-20261030/p14-author.mp3",
+          "sourceStartSeconds": 6.98,
+          "sourceEndSeconds": 8.38,
+          "contentDurationSeconds": 1.4,
+          "encodedDurationSeconds": 1.437,
+          "bytes": 29302,
+          "sha256": "2a0d52f8487e2a82c46c7616651967f9df1ddcd8470913d44232afaecce58470"
+        },
+        "line1": {
+          "text": "泉眼無聲惜細流，",
+          "src": "media/round3-readings-20261030/p14-line1.mp3",
+          "sourceStartSeconds": 10.79,
+          "sourceEndSeconds": 13.96,
+          "contentDurationSeconds": 3.17,
+          "encodedDurationSeconds": 3.213,
+          "bytes": 64828,
+          "sha256": "a815ee615f27a5e90ecb6f065d48ff34bcba1b80588f34c06e98c9fdc23b8dc4"
+        },
+        "line2": {
+          "text": "樹陰照水愛晴柔。",
+          "src": "media/round3-readings-20261030/p14-line2.mp3",
+          "sourceStartSeconds": 14.52,
+          "sourceEndSeconds": 18.05,
+          "contentDurationSeconds": 3.53,
+          "encodedDurationSeconds": 3.579,
+          "bytes": 72143,
+          "sha256": "9e6159ba78a4c0422fd9f8f53f8fde0c58e39c650886f45ca2a638b732e71cdc"
+        },
+        "line3": {
+          "text": "小荷才露尖尖角，",
+          "src": "media/round3-readings-20261030/p14-line3.mp3",
+          "sourceStartSeconds": 19.2,
+          "sourceEndSeconds": 22.47,
+          "contentDurationSeconds": 3.27,
+          "encodedDurationSeconds": 3.318,
+          "bytes": 66918,
+          "sha256": "5bc96fe2aefa2f0965b0cd5822e98dacf779db8cb566252c6a9b5712ed5857b2"
+        },
+        "line4": {
+          "text": "早有蜻蜓立上頭。",
+          "src": "media/round3-readings-20261030/p14-line4.mp3",
+          "sourceStartSeconds": 22.9,
+          "sourceEndSeconds": 26.42,
+          "contentDurationSeconds": 3.52,
+          "encodedDurationSeconds": 3.553,
+          "bytes": 71620,
+          "sha256": "486fe720af87f72d04d605db7ead14dbca0d914032d07a321251222074c00b3c"
+        },
+        "poem": {
+          "text": "泉眼無聲惜細流，樹陰照水愛晴柔。小荷才露尖尖角，早有蜻蜓立上頭。",
+          "src": "media/round3-readings-20261030/p14-poem.mp3",
+          "sourceStartSeconds": 10.79,
+          "sourceEndSeconds": 26.42,
+          "contentDurationSeconds": 15.63,
+          "encodedDurationSeconds": 15.673,
+          "bytes": 314036,
+          "sha256": "0d158fad17882328d7a7336b0825a7ee563c5f023791a3b3fb2bdf94fb8b4fae"
+        }
+      }
+    },
+    {
+      "poemId": 15,
+      "grade": 3,
+      "slug": "jin-lv-yi",
+      "title": "金縷衣",
+      "author": "杜秋娘",
+      "sourceFile": "060_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "1f6901b6866b8844055e7e2e2fe4d36a2d6e66a0840e0159cf36dbf34dce4e94",
+      "sourceDurationSeconds": 27.6898,
+      "segments": {
+        "title": {
+          "text": "金縷衣",
+          "src": "media/round3-readings-20261030/p15-title.mp3",
+          "sourceStartSeconds": 3.78,
+          "sourceEndSeconds": 5.22,
+          "contentDurationSeconds": 1.44,
+          "encodedDurationSeconds": 1.489,
+          "bytes": 30347,
+          "sha256": "fb234da136ff1b89e1d4043c90d517d6cdb86706cad195108de22f68c8bc5cdf"
+        },
+        "author": {
+          "text": "杜秋娘",
+          "src": "media/round3-readings-20261030/p15-author.mp3",
+          "sourceStartSeconds": 6.16,
+          "sourceEndSeconds": 7.58,
+          "contentDurationSeconds": 1.42,
+          "encodedDurationSeconds": 1.463,
+          "bytes": 29824,
+          "sha256": "ce4b1740c06b0df78ed968230c2229d3005cc4cfa92d71b51d3bf9165d152830"
+        },
+        "line1": {
+          "text": "勸君莫惜金縷衣，",
+          "src": "media/round3-readings-20261030/p15-line1.mp3",
+          "sourceStartSeconds": 9.7,
+          "sourceEndSeconds": 13.1,
+          "contentDurationSeconds": 3.4,
+          "encodedDurationSeconds": 3.448,
+          "bytes": 69530,
+          "sha256": "ca30ebfa15afb778403d9105e8837b9020e3a9f4deec467be142bc94fc1b01fd"
+        },
+        "line2": {
+          "text": "勸君惜取少年時！",
+          "src": "media/round3-readings-20261030/p15-line2.mp3",
+          "sourceStartSeconds": 14.01,
+          "sourceEndSeconds": 17.3,
+          "contentDurationSeconds": 3.29,
+          "encodedDurationSeconds": 3.318,
+          "bytes": 66918,
+          "sha256": "7dae7a0789e923492193f627058eeb5c51457b9537481867c3d1eb081d4addf2"
+        },
+        "line3": {
+          "text": "花開堪折直須折，",
+          "src": "media/round3-readings-20261030/p15-line3.mp3",
+          "sourceStartSeconds": 18.43,
+          "sourceEndSeconds": 21.66,
+          "contentDurationSeconds": 3.23,
+          "encodedDurationSeconds": 3.265,
+          "bytes": 65873,
+          "sha256": "2bd325da2564b786d12f9f7e434155881527622a463578a2ed7e72876e8d25ec"
+        },
+        "line4": {
+          "text": "莫待無花空折枝。",
+          "src": "media/round3-readings-20261030/p15-line4.mp3",
+          "sourceStartSeconds": 22.38,
+          "sourceEndSeconds": 25.96,
+          "contentDurationSeconds": 3.58,
+          "encodedDurationSeconds": 3.631,
+          "bytes": 73187,
+          "sha256": "e1574da2814c5543b5e22a683857e6947c62f99a643f43a6bbf0ea8f4af09624"
+        },
+        "poem": {
+          "text": "勸君莫惜金縷衣，勸君惜取少年時！花開堪折直須折，莫待無花空折枝。",
+          "src": "media/round3-readings-20261030/p15-poem.mp3",
+          "sourceStartSeconds": 9.7,
+          "sourceEndSeconds": 25.96,
+          "contentDurationSeconds": 16.26,
+          "encodedDurationSeconds": 16.3,
+          "bytes": 326575,
+          "sha256": "08da03380c698b48772665ac0c7ebfcf0d38a4a17877aa09dc5ca44d063ff0dd"
+        }
+      }
+    },
+    {
+      "poemId": 16,
+      "grade": 4,
+      "slug": "feng-qiao-ye-bo",
+      "title": "楓橋夜泊",
+      "author": "張繼",
+      "sourceFile": "045_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "b6e65e238e876e97da1ce960c68478acddec9b280c166fa74b130160b52afd28",
+      "sourceDurationSeconds": 30.3543,
+      "segments": {
+        "title": {
+          "text": "楓橋夜泊",
+          "src": "media/round3-readings-20261030/p16-title.mp3",
+          "sourceStartSeconds": 4.51,
+          "sourceEndSeconds": 6.73,
+          "contentDurationSeconds": 2.22,
+          "encodedDurationSeconds": 2.247,
+          "bytes": 45498,
+          "sha256": "d389f8fa6c13393bb7d06b075c071522698c3076c91773e26a732cfc13d17e49"
+        },
+        "author": {
+          "text": "張繼",
+          "src": "media/round3-readings-20261030/p16-author.mp3",
+          "sourceStartSeconds": 7.61,
+          "sourceEndSeconds": 8.66,
+          "contentDurationSeconds": 1.05,
+          "encodedDurationSeconds": 1.097,
+          "bytes": 22510,
+          "sha256": "1c7e565316aa8feb4c52438877ba9dfcb97782eece86ea7c1a69120c734c7975"
+        },
+        "line1": {
+          "text": "月落烏啼霜滿天，",
+          "src": "media/round3-readings-20261030/p16-line1.mp3",
+          "sourceStartSeconds": 10.88,
+          "sourceEndSeconds": 14.71,
+          "contentDurationSeconds": 3.83,
+          "encodedDurationSeconds": 3.866,
+          "bytes": 77889,
+          "sha256": "1437ab050bf2a766227eac25c545624f006c67c5fc2102754f3d6bb1de73cbd5"
+        },
+        "line2": {
+          "text": "江楓漁火對愁眠。",
+          "src": "media/round3-readings-20261030/p16-line2.mp3",
+          "sourceStartSeconds": 15.62,
+          "sourceEndSeconds": 19.57,
+          "contentDurationSeconds": 3.95,
+          "encodedDurationSeconds": 3.997,
+          "bytes": 80502,
+          "sha256": "cbdeaf679b835a8f4f181fac9355c9a902f023a3a5b03d64c52fdf4b7ce5a688"
+        },
+        "line3": {
+          "text": "姑蘇城外寒山寺，",
+          "src": "media/round3-readings-20261030/p16-line3.mp3",
+          "sourceStartSeconds": 20.66,
+          "sourceEndSeconds": 23.96,
+          "contentDurationSeconds": 3.3,
+          "encodedDurationSeconds": 3.344,
+          "bytes": 67441,
+          "sha256": "2839bf72e872f85777961b565391dbb30074f44185f00f6475dd609f64ee7579"
+        },
+        "line4": {
+          "text": "夜半鐘聲到客船。",
+          "src": "media/round3-readings-20261030/p16-line4.mp3",
+          "sourceStartSeconds": 24.44,
+          "sourceEndSeconds": 28.5,
+          "contentDurationSeconds": 4.06,
+          "encodedDurationSeconds": 4.101,
+          "bytes": 82592,
+          "sha256": "c0f780529ec8d344da5b0b9c9ff5a23a2bf6d76e33f5bdb35dce4c69c6f3c60b"
+        },
+        "poem": {
+          "text": "月落烏啼霜滿天，江楓漁火對愁眠。姑蘇城外寒山寺，夜半鐘聲到客船。",
+          "src": "media/round3-readings-20261030/p16-poem.mp3",
+          "sourceStartSeconds": 10.88,
+          "sourceEndSeconds": 28.5,
+          "contentDurationSeconds": 17.62,
+          "encodedDurationSeconds": 17.659,
+          "bytes": 353743,
+          "sha256": "54e36660c4175e00e9aa432be093b090949474fb483e553f7a8e2cb0155ebdc7"
+        }
+      }
+    },
+    {
+      "poemId": 17,
+      "grade": 5,
+      "slug": "shi-hui-yin",
+      "title": "石灰吟",
+      "author": "于謙",
+      "sourceFile": "096_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "24b6d7ebf43a2e102d3730d93ccac005a04481d04e0faab72991e324a37ad4f7",
+      "sourceDurationSeconds": 23.6408,
+      "segments": {
+        "title": {
+          "text": "石灰吟",
+          "src": "media/round3-readings-20261030/p17-title.mp3",
+          "sourceStartSeconds": 4.67,
+          "sourceEndSeconds": 6.1,
+          "contentDurationSeconds": 1.43,
+          "encodedDurationSeconds": 1.463,
+          "bytes": 29824,
+          "sha256": "f58e83f9d70b2bab478a06e07632ff5566e4c4fe97e36e4b073a47a7657ff17c"
+        },
+        "author": {
+          "text": "于謙",
+          "src": "media/round3-readings-20261030/p17-author.mp3",
+          "sourceStartSeconds": 6.62,
+          "sourceEndSeconds": 7.59,
+          "contentDurationSeconds": 0.97,
+          "encodedDurationSeconds": 1.019,
+          "bytes": 20943,
+          "sha256": "a837ffd042d59c8fecc0c8883088f69f82bfa966f73bfd12d1fa4cd0e97cd1c0"
+        },
+        "line1": {
+          "text": "千錘萬擊出深山，",
+          "src": "media/round3-readings-20261030/p17-line1.mp3",
+          "sourceStartSeconds": 8.89,
+          "sourceEndSeconds": 11.85,
+          "contentDurationSeconds": 2.96,
+          "encodedDurationSeconds": 3.004,
+          "bytes": 60649,
+          "sha256": "6e618a8415ae1c7fe03ba56c312d067ec4c35016eca8e2408b5efe2d5632a7d3"
+        },
+        "line2": {
+          "text": "烈火焚燒若等閑。",
+          "src": "media/round3-readings-20261030/p17-line2.mp3",
+          "sourceStartSeconds": 12.56,
+          "sourceEndSeconds": 15.36,
+          "contentDurationSeconds": 2.8,
+          "encodedDurationSeconds": 2.847,
+          "bytes": 57514,
+          "sha256": "56d4958bf514d3512549f2dc883165a486ec6bfd4dafd43f9c218698ced5cbd4"
+        },
+        "line3": {
+          "text": "粉骨碎身全不怕，",
+          "src": "media/round3-readings-20261030/p17-line3.mp3",
+          "sourceStartSeconds": 16.15,
+          "sourceEndSeconds": 18.92,
+          "contentDurationSeconds": 2.77,
+          "encodedDurationSeconds": 2.821,
+          "bytes": 56992,
+          "sha256": "a9c0e65029963307aea4c4f055c3908e87637cd800c9a1c8b880fa2ed48b5b54"
+        },
+        "line4": {
+          "text": "要留清白在人間。",
+          "src": "media/round3-readings-20261030/p17-line4.mp3",
+          "sourceStartSeconds": 19.41,
+          "sourceEndSeconds": 22.39,
+          "contentDurationSeconds": 2.98,
+          "encodedDurationSeconds": 3.03,
+          "bytes": 61171,
+          "sha256": "19d485521dde8ced5b8bdb16f31ab16f84b7b9240f93fe859503d587f7aabe0b"
+        },
+        "poem": {
+          "text": "千錘萬擊出深山，烈火焚燒若等閑。粉骨碎身全不怕，要留清白在人間。",
+          "src": "media/round3-readings-20261030/p17-poem.mp3",
+          "sourceStartSeconds": 8.89,
+          "sourceEndSeconds": 22.39,
+          "contentDurationSeconds": 13.5,
+          "encodedDurationSeconds": 13.531,
+          "bytes": 271196,
+          "sha256": "8e6151823ddcefdf0fdd5e064ba80f9ca0706eea5708e5815e0c1d7059ef6629"
+        }
+      }
+    },
+    {
+      "poemId": 18,
+      "grade": 6,
+      "slug": "quan-xue",
+      "title": "勸學（節錄）",
+      "author": "荀子",
+      "sourceFile": "007_jilei_wen(putonghua).mp3",
+      "sourceSHA256": "fa94f31f9f2aa04e173b26dd2374776e20ac04c7a7a40183a6d19d0ab815fc6c",
+      "sourceDurationSeconds": 55.58855,
+      "segments": {
+        "title": {
+          "text": "勸學（節錄）",
+          "src": "media/round3-readings-20261030/p18-title.mp3",
+          "sourceStartSeconds": 4.07,
+          "sourceEndSeconds": 6.42,
+          "contentDurationSeconds": 2.35,
+          "encodedDurationSeconds": 2.377,
+          "bytes": 48110,
+          "sha256": "cc80f4dac29e7d9a998ab8eaf3dfb403708c010246a6fc8ccc239d3f6306941c"
+        },
+        "author": {
+          "text": "荀子",
+          "src": "media/round3-readings-20261030/p18-author.mp3",
+          "sourceStartSeconds": 6.99,
+          "sourceEndSeconds": 8.0,
+          "contentDurationSeconds": 1.01,
+          "encodedDurationSeconds": 1.045,
+          "bytes": 21465,
+          "sha256": "090871a3c0b6318d2c1a9fbcd74bf36d82fc0a21feb82bede4a40ccf8028e2a5"
+        },
+        "line1": {
+          "text": "積土成山，風雨興焉；積水成淵，蛟龍生焉；",
+          "src": "media/round3-readings-20261030/p18-line1.mp3",
+          "sourceStartSeconds": 11.23,
+          "sourceEndSeconds": 19.19,
+          "contentDurationSeconds": 7.96,
+          "encodedDurationSeconds": 7.993,
+          "bytes": 160436,
+          "sha256": "b7f96fe27e00259d8d5b5c0c02ee6a3efe7db4847412edfeb50734a9db7bac08"
+        },
+        "line2": {
+          "text": "積善成德，而神明自得，聖心備焉。",
+          "src": "media/round3-readings-20261030/p18-line2.mp3",
+          "sourceStartSeconds": 20.42,
+          "sourceEndSeconds": 25.92,
+          "contentDurationSeconds": 5.5,
+          "encodedDurationSeconds": 5.538,
+          "bytes": 111326,
+          "sha256": "5af013dd1fd5475b0003c16384d22cd72c1d9161a544138d272caa9532988a6f"
+        },
+        "line3": {
+          "text": "故不積蹞步，無以至千里；",
+          "src": "media/round3-readings-20261030/p18-line3.mp3",
+          "sourceStartSeconds": 27.25,
+          "sourceEndSeconds": 31.04,
+          "contentDurationSeconds": 3.79,
+          "encodedDurationSeconds": 3.84,
+          "bytes": 77367,
+          "sha256": "095f81e520fbffd85081287989d250777195a53590850b0f12e4172f6cdfcf7c"
+        },
+        "line4": {
+          "text": "不積小流，無以成江海。",
+          "src": "media/round3-readings-20261030/p18-line4.mp3",
+          "sourceStartSeconds": 32.6,
+          "sourceEndSeconds": 36.44,
+          "contentDurationSeconds": 3.84,
+          "encodedDurationSeconds": 3.866,
+          "bytes": 77889,
+          "sha256": "0c0981cb40aa74c465856d90c4510725542c30769983a68a45e8d43525b08f1d"
+        },
+        "line5": {
+          "text": "騏驥一躍，不能十步；駑馬十駕，功在不舍。",
+          "src": "media/round3-readings-20261030/p18-line5.mp3",
+          "sourceStartSeconds": 37.65,
+          "sourceEndSeconds": 44.91,
+          "contentDurationSeconds": 7.26,
+          "encodedDurationSeconds": 7.288,
+          "bytes": 146330,
+          "sha256": "6a3518f59b29c33fd914e650bf6ddc07da14d148e0612bf22b6f7f57acf70aaf"
+        },
+        "line6": {
+          "text": "鍥而舍之，朽木不折；鍥而不舍，金石可鏤。",
+          "src": "media/round3-readings-20261030/p18-line6.mp3",
+          "sourceStartSeconds": 46.19,
+          "sourceEndSeconds": 53.75,
+          "contentDurationSeconds": 7.56,
+          "encodedDurationSeconds": 7.602,
+          "bytes": 152600,
+          "sha256": "a32eca2fdc21af7109a7f30967a759666846637e25ed693c394bf499e04ade03"
+        },
+        "poem": {
+          "text": "積土成山，風雨興焉；積水成淵，蛟龍生焉；積善成德，而神明自得，聖心備焉。故不積蹞步，無以至千里；不積小流，無以成江海。騏驥一躍，不能十步；駑馬十駕，功在不舍。鍥而舍之，朽木不折；鍥而不舍，金石可鏤。",
+          "src": "media/round3-readings-20261030/p18-poem.mp3",
+          "sourceStartSeconds": 11.23,
+          "sourceEndSeconds": 53.75,
+          "contentDurationSeconds": 42.52,
+          "encodedDurationSeconds": 42.553,
+          "bytes": 851636,
+          "sha256": "356e052b42b0680e60128545dd6134ee044301c0602783a09f80d9f3041efa1f"
+        }
+      }
+    },
+    {
+      "poemId": 19,
+      "grade": 1,
+      "slug": "min-nong",
+      "title": "憫農（其二）",
+      "author": "李紳",
+      "sourceFile": "KS1_13_p.mp3",
+      "sourceSHA256": "f7a434455996385cafa3c205d4c3affdd44edf8ba0f6c0f983f7e44d99a04352",
+      "sourceDurationSeconds": 25.8351,
+      "segments": {
+        "title": {
+          "text": "憫農（其二）",
+          "src": "media/round3-readings-20261030/p19-title.mp3",
+          "sourceStartSeconds": 4.39,
+          "sourceEndSeconds": 7.05,
+          "contentDurationSeconds": 2.66,
+          "encodedDurationSeconds": 2.691,
+          "bytes": 54379,
+          "sha256": "dfe3d401cd4a013ff71e9100150819bc5d99ccef72ebe55234c18c960772eda5"
+        },
+        "author": {
+          "text": "李紳",
+          "src": "media/round3-readings-20261030/p19-author.mp3",
+          "sourceStartSeconds": 7.09,
+          "sourceEndSeconds": 8.6,
+          "contentDurationSeconds": 1.51,
+          "encodedDurationSeconds": 1.541,
+          "bytes": 31392,
+          "sha256": "40fd1c637de87088c25b9cc06de0749757ec7d1d17ced8e711949a8be8940850"
+        },
+        "line1": {
+          "text": "鋤禾日當午，",
+          "src": "media/round3-readings-20261030/p19-line1.mp3",
+          "sourceStartSeconds": 9.33,
+          "sourceEndSeconds": 12.14,
+          "contentDurationSeconds": 2.81,
+          "encodedDurationSeconds": 2.847,
+          "bytes": 57514,
+          "sha256": "6ca380e53e0cb938d7fab296e26f65afae8cca2db1324b1008b74e96d30ed112"
+        },
+        "line2": {
+          "text": "汗滴禾下土。",
+          "src": "media/round3-readings-20261030/p19-line2.mp3",
+          "sourceStartSeconds": 12.87,
+          "sourceEndSeconds": 15.83,
+          "contentDurationSeconds": 2.96,
+          "encodedDurationSeconds": 3.004,
+          "bytes": 60649,
+          "sha256": "a3e512da2f9f341dc0a99309e70171c138af3e8b6ee9c1f62495523d4cb5f2ef"
+        },
+        "line3": {
+          "text": "誰知盤中飧，",
+          "src": "media/round3-readings-20261030/p19-line3.mp3",
+          "sourceStartSeconds": 17.04,
+          "sourceEndSeconds": 19.82,
+          "contentDurationSeconds": 2.78,
+          "encodedDurationSeconds": 2.821,
+          "bytes": 56992,
+          "sha256": "d743a5cd7f1b53152d61f656f719a4db0879c2a87e5848948da7a6ddaae8823e"
+        },
+        "line4": {
+          "text": "粒粒皆辛苦？",
+          "src": "media/round3-readings-20261030/p19-line4.mp3",
+          "sourceStartSeconds": 20.57,
+          "sourceEndSeconds": 23.79,
+          "contentDurationSeconds": 3.22,
+          "encodedDurationSeconds": 3.265,
+          "bytes": 65873,
+          "sha256": "d271c897ebe6cd5b82c8d89643dabb6f1a10d0c56795afbdfcbb5b98dfb12019"
+        },
+        "poem": {
+          "text": "鋤禾日當午，汗滴禾下土。誰知盤中飧，粒粒皆辛苦？",
+          "src": "media/round3-readings-20261030/p19-poem.mp3",
+          "sourceStartSeconds": 9.33,
+          "sourceEndSeconds": 23.79,
+          "contentDurationSeconds": 14.46,
+          "encodedDurationSeconds": 14.498,
+          "bytes": 290526,
+          "sha256": "78b2be8a548b4aebfa10cf1ff65f9dba0da110db31009240c020aaf6bebd32a6"
+        }
+      }
+    },
+    {
+      "poemId": 20,
+      "grade": 2,
+      "slug": "you-zi-yin",
+      "title": "遊子吟",
+      "author": "孟郊",
+      "sourceFile": "048_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "a696b81356b4851cfaded5ee36b887cca144577da29711bc91d4a8d38e903fa1",
+      "sourceDurationSeconds": 32.2612,
+      "segments": {
+        "title": {
+          "text": "遊子吟",
+          "src": "media/round3-readings-20261030/p20-title.mp3",
+          "sourceStartSeconds": 4.27,
+          "sourceEndSeconds": 6.02,
+          "contentDurationSeconds": 1.75,
+          "encodedDurationSeconds": 1.776,
+          "bytes": 36094,
+          "sha256": "85fb213078f4f6cc6bbe17c1867ced90d898e9a60b2b89bd7e648c687d0cbb83"
+        },
+        "author": {
+          "text": "孟郊",
+          "src": "media/round3-readings-20261030/p20-author.mp3",
+          "sourceStartSeconds": 6.67,
+          "sourceEndSeconds": 7.89,
+          "contentDurationSeconds": 1.22,
+          "encodedDurationSeconds": 1.254,
+          "bytes": 25645,
+          "sha256": "19e36fbc488547f0e0b4822483bf8e53662a0fc7d1c459c43a720704c63496aa"
+        },
+        "verse1": {
+          "text": "慈母手中線",
+          "src": "media/round3-readings-20261030/p20-verse1.mp3",
+          "sourceStartSeconds": 9.14,
+          "sourceEndSeconds": 11.87,
+          "contentDurationSeconds": 2.73,
+          "encodedDurationSeconds": 2.769,
+          "bytes": 55947,
+          "sha256": "4c894c249f33db77f1d2f004067912bbb00658e1a4d03f0cf03e41024f7c2c69"
+        },
+        "verse2": {
+          "text": "遊子身上衣",
+          "src": "media/round3-readings-20261030/p20-verse2.mp3",
+          "sourceStartSeconds": 13.14,
+          "sourceEndSeconds": 15.93,
+          "contentDurationSeconds": 2.79,
+          "encodedDurationSeconds": 2.821,
+          "bytes": 56992,
+          "sha256": "cf17bb9722f5f7d387a13ff07e355b008f93a2a79a5b01309dfa5b6d5ee6bb52"
+        },
+        "verse3": {
+          "text": "臨行密密縫",
+          "src": "media/round3-readings-20261030/p20-verse3.mp3",
+          "sourceStartSeconds": 17.0,
+          "sourceEndSeconds": 19.54,
+          "contentDurationSeconds": 2.54,
+          "encodedDurationSeconds": 2.586,
+          "bytes": 52289,
+          "sha256": "e841c8548ca89a83b5d82af13f82824efab27375adaccbebc9cb2dd2dae33cac"
+        },
+        "verse4": {
+          "text": "意恐遲遲歸",
+          "src": "media/round3-readings-20261030/p20-verse4.mp3",
+          "sourceStartSeconds": 20.19,
+          "sourceEndSeconds": 22.83,
+          "contentDurationSeconds": 2.64,
+          "encodedDurationSeconds": 2.691,
+          "bytes": 54379,
+          "sha256": "5aa330fbe34914157510363e562b440e13492e791e4119d41b3f9a2b04ec61e0"
+        },
+        "verse5": {
+          "text": "誰言寸草心",
+          "src": "media/round3-readings-20261030/p20-verse5.mp3",
+          "sourceStartSeconds": 23.98,
+          "sourceEndSeconds": 26.48,
+          "contentDurationSeconds": 2.5,
+          "encodedDurationSeconds": 2.534,
+          "bytes": 51245,
+          "sha256": "fa8093394b57cdc2aa2e671cb50120f78c28bd445adf14f428623b3240a1a02e"
+        },
+        "verse6": {
+          "text": "報得三春暉",
+          "src": "media/round3-readings-20261030/p20-verse6.mp3",
+          "sourceStartSeconds": 27.19,
+          "sourceEndSeconds": 30.22,
+          "contentDurationSeconds": 3.03,
+          "encodedDurationSeconds": 3.056,
+          "bytes": 61694,
+          "sha256": "07edbb32002076a2c4d6cd6b384191f2b3bc3c69f073a51c04f9d33038d3cf71"
+        },
+        "line1": {
+          "text": "慈母手中線，遊子身上衣。",
+          "src": "media/round3-readings-20261030/p20-line1.mp3",
+          "sourceStartSeconds": 9.14,
+          "sourceEndSeconds": 15.93,
+          "contentDurationSeconds": 6.79,
+          "encodedDurationSeconds": 6.818,
+          "bytes": 136926,
+          "sha256": "3b0c3c3ab4bf65fa669e7241030f7f264fa3a72eef121a106865c791eb206004"
+        },
+        "line2": {
+          "text": "臨行密密縫，意恐遲遲歸。",
+          "src": "media/round3-readings-20261030/p20-line2.mp3",
+          "sourceStartSeconds": 17.0,
+          "sourceEndSeconds": 22.83,
+          "contentDurationSeconds": 5.83,
+          "encodedDurationSeconds": 5.878,
+          "bytes": 118118,
+          "sha256": "b9e99c4171b8e0d1be2589ef8e371e1f57830a5d0f9e058cab12a7f039ef0d4c"
+        },
+        "line3": {
+          "text": "誰言寸草心，報得三春暉。",
+          "src": "media/round3-readings-20261030/p20-line3.mp3",
+          "sourceStartSeconds": 23.98,
+          "sourceEndSeconds": 30.22,
+          "contentDurationSeconds": 6.24,
+          "encodedDurationSeconds": 6.269,
+          "bytes": 125955,
+          "sha256": "c7528a7031f1d24b8b46c75df7d6037f2f0326764f6dfb772b395ad8f7d7dfd3"
+        },
+        "poem": {
+          "text": "慈母手中線，遊子身上衣。臨行密密縫，意恐遲遲歸。誰言寸草心，報得三春暉。",
+          "src": "media/round3-readings-20261030/p20-poem.mp3",
+          "sourceStartSeconds": 9.14,
+          "sourceEndSeconds": 30.22,
+          "contentDurationSeconds": 21.08,
+          "encodedDurationSeconds": 21.107,
+          "bytes": 422706,
+          "sha256": "ddb8489763c0886c05d0c652f77f84f51a05ebd4f0358b028f6c1499abca587f"
+        }
+      }
+    },
+    {
+      "poemId": 21,
+      "grade": 3,
+      "slug": "zeng-liu-jing-wen",
+      "title": "贈劉景文",
+      "author": "蘇軾",
+      "sourceFile": "082_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "5ab97d7514debbc60ef7c7f84a0ca43fd75e9513551cf9bb4b70c2d7e0b73af2",
+      "sourceDurationSeconds": 26.4098,
+      "segments": {
+        "title": {
+          "text": "贈劉景文",
+          "src": "media/round3-readings-20261030/p21-title.mp3",
+          "sourceStartSeconds": 4.62,
+          "sourceEndSeconds": 6.32,
+          "contentDurationSeconds": 1.7,
+          "encodedDurationSeconds": 1.75,
+          "bytes": 35571,
+          "sha256": "c97b388a6b20b92fc7f9e7a7a6c31ca2d055fcd291c60e54aa4172c17958a8fb"
+        },
+        "author": {
+          "text": "蘇軾",
+          "src": "media/round3-readings-20261030/p21-author.mp3",
+          "sourceStartSeconds": 6.47,
+          "sourceEndSeconds": 7.61,
+          "contentDurationSeconds": 1.14,
+          "encodedDurationSeconds": 1.176,
+          "bytes": 24077,
+          "sha256": "5841d853309dcea84cd6bbcedaba57efceccb1be30a35c79f2a6d9964f20d618"
+        },
+        "line1": {
+          "text": "荷盡已無擎雨蓋，",
+          "src": "media/round3-readings-20261030/p21-line1.mp3",
+          "sourceStartSeconds": 8.74,
+          "sourceEndSeconds": 12.23,
+          "contentDurationSeconds": 3.49,
+          "encodedDurationSeconds": 3.527,
+          "bytes": 71098,
+          "sha256": "ef0329459844676fd84367a976d6b9f6fee5c314f4dcd8dbc71c8151e7f6d9ef"
+        },
+        "line2": {
+          "text": "菊殘猶有傲霜枝。",
+          "src": "media/round3-readings-20261030/p21-line2.mp3",
+          "sourceStartSeconds": 13.21,
+          "sourceEndSeconds": 16.63,
+          "contentDurationSeconds": 3.42,
+          "encodedDurationSeconds": 3.448,
+          "bytes": 69530,
+          "sha256": "e3321e5e5287097aeb2c2a8b2c43c5eddddbdcec7a73a849d96cddf925d0dab1"
+        },
+        "line3": {
+          "text": "一年好景君須記，",
+          "src": "media/round3-readings-20261030/p21-line3.mp3",
+          "sourceStartSeconds": 17.91,
+          "sourceEndSeconds": 21.05,
+          "contentDurationSeconds": 3.14,
+          "encodedDurationSeconds": 3.187,
+          "bytes": 64306,
+          "sha256": "38061893bc2a99265272cf6de5bb0d2da1415097385d15add6452fc72b2f28d4"
+        },
+        "line4": {
+          "text": "最是橙黃橘綠時。",
+          "src": "media/round3-readings-20261030/p21-line4.mp3",
+          "sourceStartSeconds": 21.45,
+          "sourceEndSeconds": 24.98,
+          "contentDurationSeconds": 3.53,
+          "encodedDurationSeconds": 3.579,
+          "bytes": 72143,
+          "sha256": "379638268e19468ed09b8b7de13115128df02dd042bd23fca0d24520e43dc36d"
+        },
+        "poem": {
+          "text": "荷盡已無擎雨蓋，菊殘猶有傲霜枝。一年好景君須記，最是橙黃橘綠時。",
+          "src": "media/round3-readings-20261030/p21-poem.mp3",
+          "sourceStartSeconds": 8.74,
+          "sourceEndSeconds": 24.98,
+          "contentDurationSeconds": 16.24,
+          "encodedDurationSeconds": 16.274,
+          "bytes": 326053,
+          "sha256": "1e8d93b27a080870350c0faaac2bd0ad2b36fef4d5f85473f6993f5c2a9c6a20"
+        }
+      }
+    },
+    {
+      "poemId": 22,
+      "grade": 4,
+      "slug": "wang-mei-zhi-ke",
+      "title": "望梅止渴",
+      "author": "劉義慶",
+      "sourceFile": "026_jilei_wen(putonghua).mp3",
+      "sourceSHA256": "b914385a1d66c3b27a378feea18bfa05325f177086cb34369ccccb594a477a39",
+      "sourceDurationSeconds": 30.22365,
+      "segments": {
+        "title": {
+          "text": "望梅止渴",
+          "src": "media/round3-readings-20261030/p22-title.mp3",
+          "sourceStartSeconds": 4.16,
+          "sourceEndSeconds": 6.08,
+          "contentDurationSeconds": 1.92,
+          "encodedDurationSeconds": 1.959,
+          "bytes": 39751,
+          "sha256": "8241e9e4b78a047b7976655233f728ab4594aadebc10ccc887bd601e500ea630"
+        },
+        "author": {
+          "text": "世說新語",
+          "src": "media/round3-readings-20261030/p22-author.mp3",
+          "sourceStartSeconds": 6.08,
+          "sourceEndSeconds": 8.1,
+          "contentDurationSeconds": 2.02,
+          "encodedDurationSeconds": 2.064,
+          "bytes": 41841,
+          "sha256": "c803916180a6996ac539a5f2c7b3d3c82cefb05ca4b56f61736189355824e15d"
+        },
+        "line1": {
+          "text": "魏武行役失汲道，軍皆渴，",
+          "src": "media/round3-readings-20261030/p22-line1.mp3",
+          "sourceStartSeconds": 9.91,
+          "sourceEndSeconds": 14.04,
+          "contentDurationSeconds": 4.13,
+          "encodedDurationSeconds": 4.18,
+          "bytes": 84159,
+          "sha256": "0ce3a1e8a11d307b4a58a4f7bff7f4f61400e0c1206497e90ba08ac32a1b2a41"
+        },
+        "line2": {
+          "text": "乃令曰：「前有大梅林，饒子，甘酸可以解渴。」",
+          "src": "media/round3-readings-20261030/p22-line2.mp3",
+          "sourceStartSeconds": 14.33,
+          "sourceEndSeconds": 21.85,
+          "contentDurationSeconds": 7.52,
+          "encodedDurationSeconds": 7.549,
+          "bytes": 151555,
+          "sha256": "e02bec7b03832966cbd1e11ff3194a07e30cbd1de6377d72cc4e8375d23128e4"
+        },
+        "line3": {
+          "text": "士卒聞之，口皆出水，",
+          "src": "media/round3-readings-20261030/p22-line3.mp3",
+          "sourceStartSeconds": 22.51,
+          "sourceEndSeconds": 25.74,
+          "contentDurationSeconds": 3.23,
+          "encodedDurationSeconds": 3.265,
+          "bytes": 65873,
+          "sha256": "70303ebc75b8d0282bf22c94b51aca657668daf7578093dbf200f465ec8d3a45"
+        },
+        "line4": {
+          "text": "乘此得及前源。",
+          "src": "media/round3-readings-20261030/p22-line4.mp3",
+          "sourceStartSeconds": 25.76,
+          "sourceEndSeconds": 28.43,
+          "contentDurationSeconds": 2.67,
+          "encodedDurationSeconds": 2.717,
+          "bytes": 54902,
+          "sha256": "c48ffa97024c7e5cb90145ed688b50f74c8faa3577aaf5ec2dfe79d00be6e134"
+        },
+        "poem": {
+          "text": "魏武行役失汲道，軍皆渴，乃令曰：「前有大梅林，饒子，甘酸可以解渴。」士卒聞之，口皆出水，乘此得及前源。",
+          "src": "media/round3-readings-20261030/p22-poem.mp3",
+          "sourceStartSeconds": 9.91,
+          "sourceEndSeconds": 28.43,
+          "contentDurationSeconds": 18.52,
+          "encodedDurationSeconds": 18.547,
+          "bytes": 371506,
+          "sha256": "f7f6e974c9feb540627330bed048742e150a6f8e1a2dd64c1b3e7cb691258859"
+        }
+      }
+    },
+    {
+      "poemId": 23,
+      "grade": 5,
+      "slug": "chang-ge-xing",
+      "title": "長歌行",
+      "author": "漢樂府",
+      "sourceFile": "003_jilei_shi(putonghua).mp3",
+      "sourceSHA256": "7115102a24d87ed721a7b8eb95ee1657bf524c8004864be629f0b4929dbeac87",
+      "sourceDurationSeconds": 41.14285,
+      "segments": {
+        "title": {
+          "text": "長歌行",
+          "src": "media/round3-readings-20261030/p23-title.mp3",
+          "sourceStartSeconds": 3.96,
+          "sourceEndSeconds": 5.5,
+          "contentDurationSeconds": 1.54,
+          "encodedDurationSeconds": 1.567,
+          "bytes": 31914,
+          "sha256": "a1e06c9e58b9fbd8aff8d642cd6b91b660aaf266634175cc5a2d4f903a9bc0f5"
+        },
+        "author": {
+          "text": "漢樂府",
+          "src": "media/round3-readings-20261030/p23-author.mp3",
+          "sourceStartSeconds": 6.12,
+          "sourceEndSeconds": 7.52,
+          "contentDurationSeconds": 1.4,
+          "encodedDurationSeconds": 1.437,
+          "bytes": 29302,
+          "sha256": "82eead39259342609bf91e274a4c92040c2c710967f415399295ad7fdc01f7b0"
+        },
+        "verse1": {
+          "text": "青青園中葵",
+          "src": "media/round3-readings-20261030/p23-verse1.mp3",
+          "sourceStartSeconds": 9.18,
+          "sourceEndSeconds": 11.83,
+          "contentDurationSeconds": 2.65,
+          "encodedDurationSeconds": 2.691,
+          "bytes": 54379,
+          "sha256": "e0144c60615118931869e814a792f2380ca7219f4b87e90e4133a606de80e737"
+        },
+        "verse2": {
+          "text": "朝露待日晞",
+          "src": "media/round3-readings-20261030/p23-verse2.mp3",
+          "sourceStartSeconds": 12.52,
+          "sourceEndSeconds": 14.91,
+          "contentDurationSeconds": 2.39,
+          "encodedDurationSeconds": 2.429,
+          "bytes": 49155,
+          "sha256": "9937186fdd8e94804e13a8adbf96bbe820117a24e36dcbca61cd237688136bf9"
+        },
+        "verse3": {
+          "text": "陽春布德澤",
+          "src": "media/round3-readings-20261030/p23-verse3.mp3",
+          "sourceStartSeconds": 15.91,
+          "sourceEndSeconds": 18.23,
+          "contentDurationSeconds": 2.32,
+          "encodedDurationSeconds": 2.351,
+          "bytes": 47587,
+          "sha256": "744c231559cdd4d0f91d1fccc11a5b538aad0932a32c2f98d47d2cfc0e8485ca"
+        },
+        "verse4": {
+          "text": "萬物生光輝",
+          "src": "media/round3-readings-20261030/p23-verse4.mp3",
+          "sourceStartSeconds": 18.7,
+          "sourceEndSeconds": 21.11,
+          "contentDurationSeconds": 2.41,
+          "encodedDurationSeconds": 2.456,
+          "bytes": 49677,
+          "sha256": "870efc9bac511e8df4b11ba7b1cc8c87fcadb4c2784e4b28b6fc9cf8e9c92ef8"
+        },
+        "verse5": {
+          "text": "常恐秋節至",
+          "src": "media/round3-readings-20261030/p23-verse5.mp3",
+          "sourceStartSeconds": 22.21,
+          "sourceEndSeconds": 24.51,
+          "contentDurationSeconds": 2.3,
+          "encodedDurationSeconds": 2.351,
+          "bytes": 47587,
+          "sha256": "3d81b2664b149fe1c750a9d7890cec512d43a38975aeb7a51740637c938ddb2c"
+        },
+        "verse6": {
+          "text": "焜黃華葉衰",
+          "src": "media/round3-readings-20261030/p23-verse6.mp3",
+          "sourceStartSeconds": 25.06,
+          "sourceEndSeconds": 27.55,
+          "contentDurationSeconds": 2.49,
+          "encodedDurationSeconds": 2.534,
+          "bytes": 51245,
+          "sha256": "b16359871ac20b8b55e2fd24e49bfb08b4669bcb0271b4dda97b037c59885b94"
+        },
+        "verse7": {
+          "text": "百川東到海",
+          "src": "media/round3-readings-20261030/p23-verse7.mp3",
+          "sourceStartSeconds": 28.61,
+          "sourceEndSeconds": 30.9,
+          "contentDurationSeconds": 2.29,
+          "encodedDurationSeconds": 2.325,
+          "bytes": 47065,
+          "sha256": "f92dfc818f982d5dc404f4cacd442bdae6cb846b4ab27d411beae2a95736654f"
+        },
+        "verse8": {
+          "text": "何時復西歸",
+          "src": "media/round3-readings-20261030/p23-verse8.mp3",
+          "sourceStartSeconds": 31.1,
+          "sourceEndSeconds": 33.54,
+          "contentDurationSeconds": 2.44,
+          "encodedDurationSeconds": 2.482,
+          "bytes": 50200,
+          "sha256": "c6167e7247452d0b580ecb868f0941c8829d872202d909b292839a78ab57ad1f"
+        },
+        "verse9": {
+          "text": "少壯不努力",
+          "src": "media/round3-readings-20261030/p23-verse9.mp3",
+          "sourceStartSeconds": 34.46,
+          "sourceEndSeconds": 36.34,
+          "contentDurationSeconds": 1.88,
+          "encodedDurationSeconds": 1.907,
+          "bytes": 38706,
+          "sha256": "3167fb249121c999fd87efb87454e4c83184d7f9f791aa74d46edb1c798ff804"
+        },
+        "verse10": {
+          "text": "老大徒傷悲",
+          "src": "media/round3-readings-20261030/p23-verse10.mp3",
+          "sourceStartSeconds": 36.85,
+          "sourceEndSeconds": 39.36,
+          "contentDurationSeconds": 2.51,
+          "encodedDurationSeconds": 2.56,
+          "bytes": 51767,
+          "sha256": "ca20fa0f9330c12abc3a0c5514137bfe574c77a3d41516a597a40aad796718c0"
+        },
+        "line1": {
+          "text": "青青園中葵，朝露待日晞。",
+          "src": "media/round3-readings-20261030/p23-line1.mp3",
+          "sourceStartSeconds": 9.18,
+          "sourceEndSeconds": 14.91,
+          "contentDurationSeconds": 5.73,
+          "encodedDurationSeconds": 5.773,
+          "bytes": 116028,
+          "sha256": "40978a740f586a84f78de1a992842b6a4a56614d3ff9abbe3c04dd6f9d96c986"
+        },
+        "line2": {
+          "text": "陽春布德澤，萬物生光輝。",
+          "src": "media/round3-readings-20261030/p23-line2.mp3",
+          "sourceStartSeconds": 15.91,
+          "sourceEndSeconds": 21.11,
+          "contentDurationSeconds": 5.2,
+          "encodedDurationSeconds": 5.251,
+          "bytes": 105579,
+          "sha256": "b556116810e52eada8e77088c07307ce426b9dff452be6747a57a04e112259df"
+        },
+        "line3": {
+          "text": "常恐秋節至，焜黃華葉衰。",
+          "src": "media/round3-readings-20261030/p23-line3.mp3",
+          "sourceStartSeconds": 22.21,
+          "sourceEndSeconds": 27.55,
+          "contentDurationSeconds": 5.34,
+          "encodedDurationSeconds": 5.381,
+          "bytes": 108192,
+          "sha256": "04867cb0e5b12ab1aff77bf836f10cb648a7be33a9f30177baefdc742a204036"
+        },
+        "line4": {
+          "text": "百川東到海，何時復西歸。",
+          "src": "media/round3-readings-20261030/p23-line4.mp3",
+          "sourceStartSeconds": 28.61,
+          "sourceEndSeconds": 33.54,
+          "contentDurationSeconds": 4.93,
+          "encodedDurationSeconds": 4.963,
+          "bytes": 99832,
+          "sha256": "a3524e9c7bc7ce65dac05247fd0606fe98b88819579b6cfeb695ef666f0d9b8e"
+        },
+        "line5": {
+          "text": "少壯不努力，老大徒傷悲！",
+          "src": "media/round3-readings-20261030/p23-line5.mp3",
+          "sourceStartSeconds": 34.46,
+          "sourceEndSeconds": 39.36,
+          "contentDurationSeconds": 4.9,
+          "encodedDurationSeconds": 4.937,
+          "bytes": 99310,
+          "sha256": "6705d9a656d1291f1597489c6c70f5590dd5aac87814e1aff23ef4615cb634a0"
+        },
+        "poem": {
+          "text": "青青園中葵，朝露待日晞。陽春布德澤，萬物生光輝。常恐秋節至，焜黃華葉衰。百川東到海，何時復西歸。少壯不努力，老大徒傷悲！",
+          "src": "media/round3-readings-20261030/p23-poem.mp3",
+          "sourceStartSeconds": 9.18,
+          "sourceEndSeconds": 39.36,
+          "contentDurationSeconds": 30.18,
+          "encodedDurationSeconds": 30.224,
+          "bytes": 605041,
+          "sha256": "18d303ddf6be0c71580e0881bb33759d7c91a8a6a99ed15a6277c253347dbb07"
+        }
+      }
+    },
+    {
+      "poemId": 24,
+      "grade": 6,
+      "slug": "shu-du-jing-si",
+      "title": "熟讀精思",
+      "author": "朱熹",
+      "sourceFile": "042_jilei_wen(putonghua).mp3",
+      "sourceSHA256": "fdcc5e0949c41174f85a68d0ab969afc72b00f60817ad45174be0069151982da",
+      "sourceDurationSeconds": 86.30855,
+      "segments": {
+        "title": {
+          "text": "熟讀精思",
+          "src": "media/round3-readings-20261030/p24-title.mp3",
+          "sourceStartSeconds": 4.29,
+          "sourceEndSeconds": 6.12,
+          "contentDurationSeconds": 1.83,
+          "encodedDurationSeconds": 1.881,
+          "bytes": 38183,
+          "sha256": "4ed9e22c2522b21645d205008c2c9274fbf109c84741bf34ca9cb991ad499b3e"
+        },
+        "author": {
+          "text": "朱熹",
+          "src": "media/round3-readings-20261030/p24-author.mp3",
+          "sourceStartSeconds": 6.39,
+          "sourceEndSeconds": 7.33,
+          "contentDurationSeconds": 0.94,
+          "encodedDurationSeconds": 0.967,
+          "bytes": 19898,
+          "sha256": "5c3b6c25b2245485bf91eb220b3a888b8ae4d37a40043bd0f146d39524cee296"
+        },
+        "line1": {
+          "text": "凡讀書，須整頓几案，令潔淨端正，將書冊齊整頓放，",
+          "src": "media/round3-readings-20261030/p24-line1.mp3",
+          "sourceStartSeconds": 9.17,
+          "sourceEndSeconds": 16.88,
+          "contentDurationSeconds": 7.71,
+          "encodedDurationSeconds": 7.758,
+          "bytes": 155734,
+          "sha256": "857b4fcb6d2ee32f0f056bbb60cbeddcf2788b9649c1aee230e94461191a7034"
+        },
+        "line2": {
+          "text": "正身體，對書冊，詳緩看字，仔細分明讀之。",
+          "src": "media/round3-readings-20261030/p24-line2.mp3",
+          "sourceStartSeconds": 17.24,
+          "sourceEndSeconds": 23.31,
+          "contentDurationSeconds": 6.07,
+          "encodedDurationSeconds": 6.113,
+          "bytes": 122820,
+          "sha256": "0b5bf4e96749f632f533282da3194784ef2ac1a3c5f04dd316ff5b782c206e7b"
+        },
+        "line3": {
+          "text": "須要讀得字字響亮，不可誤一字，不可少一字，不可多一字，不可倒一字，",
+          "src": "media/round3-readings-20261030/p24-line3.mp3",
+          "sourceStartSeconds": 24.06,
+          "sourceEndSeconds": 34.12,
+          "contentDurationSeconds": 10.06,
+          "encodedDurationSeconds": 10.109,
+          "bytes": 202755,
+          "sha256": "be97770492aa671f653efb73ff7d28f139b9edd38b09df84e8f37496cdeee955"
+        },
+        "line4": {
+          "text": "不可牽強暗記，只是要多誦數遍，自然上口，久遠不忘。",
+          "src": "media/round3-readings-20261030/p24-line4.mp3",
+          "sourceStartSeconds": 35.25,
+          "sourceEndSeconds": 42.56,
+          "contentDurationSeconds": 7.31,
+          "encodedDurationSeconds": 7.34,
+          "bytes": 147375,
+          "sha256": "38e79499a6d1f242a365eeed63c67b28fe79f0258575d2fc47c9ab15897ad821"
+        },
+        "line5": {
+          "text": "古人云：「讀書千遍，其義自見。」謂讀得熟，則不待解說，自曉其義也。",
+          "src": "media/round3-readings-20261030/p24-line5.mp3",
+          "sourceStartSeconds": 43.5,
+          "sourceEndSeconds": 53.59,
+          "contentDurationSeconds": 10.09,
+          "encodedDurationSeconds": 10.136,
+          "bytes": 203277,
+          "sha256": "55b1c235fda94efed8892a68863a03487833302549a4cebadda556f7eb416bc9"
+        },
+        "line6": {
+          "text": "余嘗謂，讀書有三到，謂心到、眼到、口到。",
+          "src": "media/round3-readings-20261030/p24-line6.mp3",
+          "sourceStartSeconds": 54.74,
+          "sourceEndSeconds": 62.31,
+          "contentDurationSeconds": 7.57,
+          "encodedDurationSeconds": 7.602,
+          "bytes": 152600,
+          "sha256": "dc00bfbea682137dc00020c686defa6c95a7548a0d6d21be8f71ea5371558669"
+        },
+        "line7": {
+          "text": "心不在此，則眼不看仔細，心眼既不專一，卻只漫浪誦讀，決不能記，記亦不能久也。",
+          "src": "media/round3-readings-20261030/p24-line7.mp3",
+          "sourceStartSeconds": 62.9,
+          "sourceEndSeconds": 75.94,
+          "contentDurationSeconds": 13.04,
+          "encodedDurationSeconds": 13.087,
+          "bytes": 262314,
+          "sha256": "10039e25a8d099045e345e8594c83bbd144308fbe1b0ff747834419aa882acbb"
+        },
+        "line8": {
+          "text": "三到之中，心到最急。心既到矣，眼口豈不到乎？",
+          "src": "media/round3-readings-20261030/p24-line8.mp3",
+          "sourceStartSeconds": 76.73,
+          "sourceEndSeconds": 84.35,
+          "contentDurationSeconds": 7.62,
+          "encodedDurationSeconds": 7.654,
+          "bytes": 153645,
+          "sha256": "16f0f1ba34b064c9dcd67fc638941e8fd17c3a5c46ba7decd545752070701191"
+        },
+        "poem": {
+          "text": "凡讀書，須整頓几案，令潔淨端正，將書冊齊整頓放，正身體，對書冊，詳緩看字，仔細分明讀之。須要讀得字字響亮，不可誤一字，不可少一字，不可多一字，不可倒一字，不可牽強暗記，只是要多誦數遍，自然上口，久遠不忘。古人云：「讀書千遍，其義自見。」謂讀得熟，則不待解說，自曉其義也。余嘗謂，讀書有三到，謂心到、眼到、口到。心不在此，則眼不看仔細，心眼既不專一，卻只漫浪誦讀，決不能記，記亦不能久也。三到之中，心到最急。心既到矣，眼口豈不到乎？",
+          "src": "media/round3-readings-20261030/p24-poem.mp3",
+          "sourceStartSeconds": 9.17,
+          "sourceEndSeconds": 84.35,
+          "contentDurationSeconds": 75.18,
+          "encodedDurationSeconds": 75.207,
+          "bytes": 1504698,
+          "sha256": "84410201e17678722ae9a2ef8223fa588a2c575110e1508e4a28cf25e53bc0b1"
+        }
+      }
+    }
+  ]
+}

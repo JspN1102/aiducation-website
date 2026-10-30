@@ -1,0 +1,3063 @@
+{
+  "poems": [
+    {
+      "id": 13,
+      "slug": "chun-xiao",
+      "title": "春曉",
+      "author": "孟浩然",
+      "dynasty": "唐",
+      "grade": 1,
+      "preview": true,
+      "round": 3,
+      "description": "春天睡得香甜，天亮了也不知道；醒來聽見到處都是鳥叫，想起昨夜的風雨聲，不知道打落了多少花。",
+      "authorBio": "孟浩然是唐代山水田園詩人，襄陽人。他年輕時在家鄉的鹿門山隱居讀書，後來到過長安，又到江南遊覽名山大川；李白、杜甫都很欣賞他的詩。",
+      "theme": "春日惜花",
+      "lines": [
+        {
+          "text": "春眠不覺曉",
+          "simplified": "春眠不觉晓",
+          "pinyin": [
+            "chūn",
+            "mián",
+            "bù",
+            "jué",
+            "xiǎo"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "處處聞啼鳥",
+          "simplified": "处处闻啼鸟",
+          "pinyin": [
+            "chù",
+            "chù",
+            "wén",
+            "tí",
+            "niǎo"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "夜來風雨聲",
+          "simplified": "夜来风雨声",
+          "pinyin": [
+            "yè",
+            "lái",
+            "fēng",
+            "yǔ",
+            "shēng"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "花落知多少",
+          "simplified": "花落知多少",
+          "pinyin": [
+            "huā",
+            "luò",
+            "zhī",
+            "duō",
+            "shǎo"
+          ],
+          "punctuation": "？",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "春",
+          "pinyin": "chūn",
+          "word": "春天"
+        },
+        {
+          "char": "眠",
+          "pinyin": "mián",
+          "word": "睡眠"
+        },
+        {
+          "char": "處",
+          "pinyin": "chù",
+          "word": "到處"
+        },
+        {
+          "char": "聞",
+          "pinyin": "wén",
+          "word": "新聞"
+        },
+        {
+          "char": "鳥",
+          "pinyin": "niǎo",
+          "word": "小鳥"
+        },
+        {
+          "char": "夜",
+          "pinyin": "yè",
+          "word": "夜晚"
+        },
+        {
+          "char": "風",
+          "pinyin": "fēng",
+          "word": "大風"
+        },
+        {
+          "char": "雨",
+          "pinyin": "yǔ",
+          "word": "下雨"
+        },
+        {
+          "char": "落",
+          "pinyin": "luò",
+          "word": "落下"
+        },
+        {
+          "char": "少",
+          "pinyin": "shǎo",
+          "word": "多少"
+        }
+      ],
+      "suggestions": [
+        "您為甚麼天亮了還不知道？",
+        "「處處聞啼鳥」的「處」為甚麼讀 chù？",
+        "昨夜的風雨，打落了多少花？"
+      ],
+      "phonics": [
+        {
+          "id": "chun-xiao-tone",
+          "label": "四聲",
+          "prompt": "「啼」 是第幾聲？",
+          "options": [
+            "第一聲",
+            "第二聲",
+            "第三聲"
+          ],
+          "answer": 1,
+          "explanation": "tí 是第二聲，聲音由低向高上揚。",
+          "audio": {
+            "char": "啼",
+            "pinyin": "tí"
+          }
+        },
+        {
+          "id": "chun-xiao-chu",
+          "label": "四聲",
+          "prompt": "「處處聞啼鳥」的「處」應讀哪一個音？",
+          "options": [
+            "chǔ",
+            "chù",
+            "cù"
+          ],
+          "answer": 1,
+          "explanation": "「處處」是到處、每個地方，「處」讀第四聲 chù；「相處」的「處」才讀 chǔ。",
+          "audio": {
+            "char": "處",
+            "pinyin": "chù"
+          }
+        },
+        {
+          "id": "chun-xiao-shao",
+          "label": "四聲",
+          "prompt": "「花落知多少」的「少」應讀哪一個音？",
+          "options": [
+            "shǎo",
+            "shào",
+            "sǎo"
+          ],
+          "answer": 0,
+          "explanation": "「多少」的「少」讀第三聲 shǎo；「少年」的「少」才讀 shào。",
+          "audio": {
+            "char": "少",
+            "pinyin": "shǎo"
+          }
+        },
+        {
+          "id": "chun-xiao-u",
+          "label": "i/u/ü",
+          "prompt": "「雨」 的韻母是哪一個？",
+          "options": [
+            "i",
+            "u",
+            "ü"
+          ],
+          "answer": 2,
+          "explanation": "yǔ 的韻母是 ü；ü 前面沒有聲母時寫成 yu，要去掉兩點。讀的時候嘴唇圓圓的。",
+          "audio": {
+            "char": "雨",
+            "pinyin": "yǔ"
+          }
+        },
+        {
+          "id": "chun-xiao-m",
+          "label": "b/p/m/f",
+          "prompt": "「眠」 的聲母是哪一個？",
+          "options": [
+            "b",
+            "p",
+            "m"
+          ],
+          "answer": 2,
+          "explanation": "mián 的聲母是 m，雙唇合上，讓聲音從鼻子出來。",
+          "audio": {
+            "char": "眠",
+            "pinyin": "mián"
+          }
+        },
+        {
+          "id": "chun-xiao-n",
+          "label": "d/t/n/l",
+          "prompt": "「鳥」 的聲母是哪一個？",
+          "options": [
+            "d",
+            "n",
+            "l"
+          ],
+          "answer": 1,
+          "explanation": "niǎo 的聲母是鼻音 n，聲音從鼻子出來，不要讀成 liǎo。",
+          "audio": {
+            "char": "鳥",
+            "pinyin": "niǎo"
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "slug": "xiao-chi",
+      "title": "小池",
+      "author": "楊萬里",
+      "dynasty": "宋",
+      "grade": 2,
+      "preview": true,
+      "round": 3,
+      "description": "泉水悄悄流進小池，樹陰映在晴光下的水面；嫩荷葉剛露出尖尖的角，蜻蜓已經站在上面了。",
+      "authorBio": "楊萬里，號誠齋，是南宋詩人。他性格剛直，不怕權貴。他一生寫詩極多，今天還留下四千多首；他的詩新奇風趣、生動活潑，人稱「誠齋體」。",
+      "theme": "初夏寫景",
+      "lines": [
+        {
+          "text": "泉眼無聲惜細流",
+          "simplified": "泉眼无声惜细流",
+          "pinyin": [
+            "quán",
+            "yǎn",
+            "wú",
+            "shēng",
+            "xī",
+            "xì",
+            "liú"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "樹陰照水愛晴柔",
+          "simplified": "树阴照水爱晴柔",
+          "pinyin": [
+            "shù",
+            "yīn",
+            "zhào",
+            "shuǐ",
+            "ài",
+            "qíng",
+            "róu"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "小荷才露尖尖角",
+          "simplified": "小荷才露尖尖角",
+          "pinyin": [
+            "xiǎo",
+            "hé",
+            "cái",
+            "lù",
+            "jiān",
+            "jiān",
+            "jiǎo"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "早有蜻蜓立上頭",
+          "simplified": "早有蜻蜓立上头",
+          "pinyin": [
+            "zǎo",
+            "yǒu",
+            "qīng",
+            "tíng",
+            "lì",
+            "shàng",
+            "tóu"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "泉",
+          "pinyin": "quán",
+          "word": "泉水"
+        },
+        {
+          "char": "細",
+          "pinyin": "xì",
+          "word": "細小"
+        },
+        {
+          "char": "流",
+          "pinyin": "liú",
+          "word": "河流"
+        },
+        {
+          "char": "樹",
+          "pinyin": "shù",
+          "word": "樹木"
+        },
+        {
+          "char": "晴",
+          "pinyin": "qíng",
+          "word": "晴天"
+        },
+        {
+          "char": "荷",
+          "pinyin": "hé",
+          "word": "荷花"
+        },
+        {
+          "char": "尖",
+          "pinyin": "jiān",
+          "word": "筆尖"
+        },
+        {
+          "char": "角",
+          "pinyin": "jiǎo",
+          "word": "牛角"
+        },
+        {
+          "char": "早",
+          "pinyin": "zǎo",
+          "word": "早上"
+        }
+      ],
+      "suggestions": [
+        "您為甚麼說泉眼「惜」細流？",
+        "「尖尖角」的「角」怎樣讀？",
+        "蜻蜓為甚麼這麼早就飛來了？"
+      ],
+      "phonics": [
+        {
+          "id": "xiao-chi-iu",
+          "label": "iao/iu",
+          "prompt": "「細流」的「流」，韻母是哪一個？",
+          "options": [
+            "iu",
+            "iao",
+            "ou"
+          ],
+          "answer": 0,
+          "explanation": "liú 的韻母是 iou，跟聲母相拼時寫成 iu。",
+          "audio": {
+            "char": "流",
+            "pinyin": "liú"
+          }
+        },
+        {
+          "id": "xiao-chi-jiao",
+          "label": "iao/iu",
+          "prompt": "「尖尖角」的「角」應讀哪一個音？",
+          "options": [
+            "jiǎo",
+            "jué",
+            "jiào"
+          ],
+          "answer": 0,
+          "explanation": "這裏指荷葉尖尖的角，讀 jiǎo，韻母是 iao；「角色」的「角」才讀 jué。",
+          "audio": {
+            "char": "角",
+            "pinyin": "jiǎo"
+          }
+        },
+        {
+          "id": "xiao-chi-ian",
+          "label": "ian/in",
+          "prompt": "「尖尖角」的「尖」，韻母是哪一個？",
+          "options": [
+            "ian",
+            "in",
+            "an"
+          ],
+          "answer": 0,
+          "explanation": "jiān 的韻母是 ian；「樹陰」的「陰」yīn 韻母才是 in。",
+          "audio": {
+            "char": "尖",
+            "pinyin": "jiān"
+          }
+        },
+        {
+          "id": "xiao-chi-in",
+          "label": "ian/in",
+          "prompt": "「樹陰」的「陰」，正確拼音是哪一個？",
+          "options": [
+            "yīn",
+            "yīng",
+            "yān"
+          ],
+          "answer": 0,
+          "explanation": "「陰」讀 yīn，是前鼻韻母 in，收尾時舌尖抵住上齒齦，不要讀成後鼻音 yīng。",
+          "audio": {
+            "char": "陰",
+            "pinyin": "yīn"
+          }
+        },
+        {
+          "id": "xiao-chi-ing",
+          "label": "iang/ing/iong",
+          "prompt": "「蜻蜓」的「蜻」，韻母是哪一個？",
+          "options": [
+            "ing",
+            "in",
+            "iong"
+          ],
+          "answer": 0,
+          "explanation": "qīng 的韻母是後鼻韻母 ing，收尾時舌根往後縮，聲音從鼻子出來。",
+          "audio": {
+            "char": "蜻",
+            "pinyin": "qīng"
+          }
+        },
+        {
+          "id": "xiao-chi-ui",
+          "label": "uai/ui",
+          "prompt": "「照水」的「水」，韻母在拼音中寫成甚麼？",
+          "options": [
+            "uai",
+            "ui",
+            "iu"
+          ],
+          "answer": 1,
+          "explanation": "shuǐ 的韻母 uei 跟聲母相拼時縮寫成 ui；「流」liú 的韻母才寫作 iu。",
+          "audio": {
+            "char": "水",
+            "pinyin": "shuǐ"
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "slug": "jin-lv-yi",
+      "title": "金縷衣",
+      "author": "杜秋娘",
+      "dynasty": "唐",
+      "grade": 3,
+      "preview": true,
+      "round": 3,
+      "description": "詩人勸人不要愛惜華貴的金縷衣，而要珍惜少年時光；就像花開了就該及時摘下，不要等到花謝了，只能折下空枝。",
+      "authorBio": "杜秋娘是唐代女詩人，金陵（今江蘇南京）人。她留下的作品很少，這首《金縷衣》用折花作比喻，勸人珍惜少年時光，流傳很廣。後來詩人杜牧聽到她的故事，還為她寫了一首長詩。",
+      "theme": "珍惜光陰",
+      "lines": [
+        {
+          "text": "勸君莫惜金縷衣",
+          "simplified": "劝君莫惜金缕衣",
+          "pinyin": [
+            "quàn",
+            "jūn",
+            "mò",
+            "xī",
+            "jīn",
+            "lǚ",
+            "yī"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "勸君惜取少年時",
+          "simplified": "劝君惜取少年时",
+          "pinyin": [
+            "quàn",
+            "jūn",
+            "xī",
+            "qǔ",
+            "shào",
+            "nián",
+            "shí"
+          ],
+          "punctuation": "！",
+          "scene": 2
+        },
+        {
+          "text": "花開堪折直須折",
+          "simplified": "花开堪折直须折",
+          "pinyin": [
+            "huā",
+            "kāi",
+            "kān",
+            "zhé",
+            "zhí",
+            "xū",
+            "zhé"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "莫待無花空折枝",
+          "simplified": "莫待无花空折枝",
+          "pinyin": [
+            "mò",
+            "dài",
+            "wú",
+            "huā",
+            "kōng",
+            "zhé",
+            "zhī"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "勸",
+          "pinyin": "quàn",
+          "word": "勸告"
+        },
+        {
+          "char": "惜",
+          "pinyin": "xī",
+          "word": "可惜"
+        },
+        {
+          "char": "金",
+          "pinyin": "jīn",
+          "word": "金色"
+        },
+        {
+          "char": "衣",
+          "pinyin": "yī",
+          "word": "衣服"
+        },
+        {
+          "char": "少",
+          "pinyin": "shào",
+          "word": "少年"
+        },
+        {
+          "char": "時",
+          "pinyin": "shí",
+          "word": "時間"
+        },
+        {
+          "char": "開",
+          "pinyin": "kāi",
+          "word": "開花"
+        },
+        {
+          "char": "折",
+          "pinyin": "zhé",
+          "word": "折斷"
+        },
+        {
+          "char": "枝",
+          "pinyin": "zhī",
+          "word": "樹枝"
+        },
+        {
+          "char": "空",
+          "pinyin": "kōng",
+          "word": "天空"
+        }
+      ],
+      "suggestions": [
+        "金縷衣是怎樣的衣服？",
+        "「少年時」的「少」為甚麼讀 shào？",
+        "怎樣才算珍惜少年時光？"
+      ],
+      "phonics": [
+        {
+          "id": "jin-lv-yi-shao",
+          "label": "zh/ch/sh/r",
+          "prompt": "「惜取少年時」的「少」應讀哪一個音？",
+          "options": [
+            "shǎo",
+            "shào",
+            "sào"
+          ],
+          "answer": 1,
+          "explanation": "「少年」是年紀輕，「少」讀第四聲 shào，聲母是翹舌音 sh；「多少」的「少」才讀 shǎo。",
+          "audio": {
+            "char": "少",
+            "pinyin": "shào"
+          }
+        },
+        {
+          "id": "jin-lv-yi-zh",
+          "label": "zh/ch/sh/r",
+          "prompt": "「花開堪折」的「折」，聲母是哪一個？",
+          "options": [
+            "z",
+            "zh",
+            "j"
+          ],
+          "answer": 1,
+          "explanation": "「折」在這裏是摘下，讀 zhé，聲母是翹舌音 zh，舌尖要翹起。",
+          "audio": {
+            "char": "折",
+            "pinyin": "zhé"
+          }
+        },
+        {
+          "id": "jin-lv-yi-z",
+          "label": "z/c/s",
+          "prompt": "「空折枝」的「枝」，聲母是哪一個？",
+          "options": [
+            "z",
+            "zh",
+            "j"
+          ],
+          "answer": 1,
+          "explanation": "zhī 的聲母是翹舌音 zh；平舌音 z 的「資」zī 讀法不同，要分清。",
+          "audio": {
+            "char": "枝",
+            "pinyin": "zhī"
+          }
+        },
+        {
+          "id": "jin-lv-yi-xi",
+          "label": "zi/ci/si",
+          "prompt": "「莫惜」的「惜」，正確拼音是哪一個？",
+          "options": [
+            "sī",
+            "xī",
+            "shī"
+          ],
+          "answer": 1,
+          "explanation": "「惜」讀 xī，聲母是舌面音 x；整體認讀音節 si 的「絲」sī 讀法不同，不要讀成平舌音。",
+          "audio": {
+            "char": "惜",
+            "pinyin": "xī"
+          }
+        },
+        {
+          "id": "jin-lv-yi-v",
+          "label": "u/ua/uo",
+          "prompt": "「金縷衣」的「縷」，韻母是哪一個？",
+          "options": [
+            "u",
+            "ü",
+            "uo"
+          ],
+          "answer": 1,
+          "explanation": "「縷」讀 lǚ，韻母是 ü；ü 跟 l 相拼時，上面的兩點不能省去，嘴唇要圓起來。",
+          "audio": {
+            "char": "縷",
+            "pinyin": "lǚ"
+          }
+        },
+        {
+          "id": "jin-lv-yi-ua",
+          "label": "u/ua/uo",
+          "prompt": "「花開」的「花」，韻母是哪一個？",
+          "options": [
+            "u",
+            "ua",
+            "uo"
+          ],
+          "answer": 1,
+          "explanation": "huā 的韻母是 ua，由 u 很快滑到 a，嘴巴慢慢張大。",
+          "audio": {
+            "char": "花",
+            "pinyin": "huā"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "slug": "feng-qiao-ye-bo",
+      "title": "楓橋夜泊",
+      "author": "張繼",
+      "dynasty": "唐",
+      "grade": 4,
+      "preview": true,
+      "round": 3,
+      "description": "詩人坐船停泊在楓橋邊，月落烏啼、寒霜滿天，江楓和漁火陪着睡不着的他；半夜，寒山寺的鐘聲傳到了客船上。",
+      "authorBio": "張繼，字懿孫，是唐代詩人，襄州人。他在天寶年間考中進士，做過一些小官。他的詩語言樸素自然，流傳下來的只有四十多首；因為這首《楓橋夜泊》，楓橋和寒山寺都成了有名的地方。",
+      "theme": "旅途愁思",
+      "lines": [
+        {
+          "text": "月落烏啼霜滿天",
+          "simplified": "月落乌啼霜满天",
+          "pinyin": [
+            "yuè",
+            "luò",
+            "wū",
+            "tí",
+            "shuāng",
+            "mǎn",
+            "tiān"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "江楓漁火對愁眠",
+          "simplified": "江枫渔火对愁眠",
+          "pinyin": [
+            "jiāng",
+            "fēng",
+            "yú",
+            "huǒ",
+            "duì",
+            "chóu",
+            "mián"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "姑蘇城外寒山寺",
+          "simplified": "姑苏城外寒山寺",
+          "pinyin": [
+            "gū",
+            "sū",
+            "chéng",
+            "wài",
+            "hán",
+            "shān",
+            "sì"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "夜半鐘聲到客船",
+          "simplified": "夜半钟声到客船",
+          "pinyin": [
+            "yè",
+            "bàn",
+            "zhōng",
+            "shēng",
+            "dào",
+            "kè",
+            "chuán"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "霜",
+          "pinyin": "shuāng",
+          "word": "冰霜"
+        },
+        {
+          "char": "楓",
+          "pinyin": "fēng",
+          "word": "楓葉"
+        },
+        {
+          "char": "漁",
+          "pinyin": "yú",
+          "word": "漁夫"
+        },
+        {
+          "char": "愁",
+          "pinyin": "chóu",
+          "word": "憂愁"
+        },
+        {
+          "char": "眠",
+          "pinyin": "mián",
+          "word": "睡眠"
+        },
+        {
+          "char": "城",
+          "pinyin": "chéng",
+          "word": "城市"
+        },
+        {
+          "char": "寺",
+          "pinyin": "sì",
+          "word": "寺廟"
+        },
+        {
+          "char": "鐘",
+          "pinyin": "zhōng",
+          "word": "鐘聲"
+        },
+        {
+          "char": "客",
+          "pinyin": "kè",
+          "word": "客人"
+        }
+      ],
+      "suggestions": [
+        "您為甚麼晚上睡不着？",
+        "「寒山寺」的「寺」是平舌音還是翹舌音？",
+        "半夜的鐘聲，讓您想到甚麼？"
+      ],
+      "phonics": [
+        {
+          "id": "feng-qiao-ye-bo-s",
+          "label": "z/c/s",
+          "prompt": "「姑蘇」的「蘇」，聲母是哪一個？",
+          "options": [
+            "s",
+            "sh",
+            "x"
+          ],
+          "answer": 0,
+          "explanation": "sū 的聲母是平舌音 s，舌尖靠前，不要翹起來。",
+          "audio": {
+            "char": "蘇",
+            "pinyin": "sū"
+          }
+        },
+        {
+          "id": "feng-qiao-ye-bo-si",
+          "label": "zi/ci/si",
+          "prompt": "「寒山寺」的「寺」，正確拼音是哪一個？",
+          "options": [
+            "shì",
+            "sì",
+            "xì"
+          ],
+          "answer": 1,
+          "explanation": "「寺」讀 sì，是整體認讀音節 si 的第四聲，平舌音；不要讀成翹舌的 shì。",
+          "audio": {
+            "char": "寺",
+            "pinyin": "sì"
+          }
+        },
+        {
+          "id": "feng-qiao-ye-bo-sh",
+          "label": "zh/ch/sh/r",
+          "prompt": "「霜滿天」的「霜」，聲母是哪一個？",
+          "options": [
+            "s",
+            "sh",
+            "x"
+          ],
+          "answer": 1,
+          "explanation": "shuāng 的聲母是翹舌音 sh，舌尖要翹起，不能讀成平舌音 s。",
+          "audio": {
+            "char": "霜",
+            "pinyin": "shuāng"
+          }
+        },
+        {
+          "id": "feng-qiao-ye-bo-ch",
+          "label": "zh/ch/sh/r",
+          "prompt": "「對愁眠」的「愁」，聲母是哪一個？",
+          "options": [
+            "c",
+            "ch",
+            "q"
+          ],
+          "answer": 1,
+          "explanation": "chóu 的聲母是翹舌音 ch，舌尖翹起，送氣較強。",
+          "audio": {
+            "char": "愁",
+            "pinyin": "chóu"
+          }
+        },
+        {
+          "id": "feng-qiao-ye-bo-uo",
+          "label": "u/ua/uo",
+          "prompt": "「漁火」的「火」，韻母是哪一個？",
+          "options": [
+            "uo",
+            "ua",
+            "u"
+          ],
+          "answer": 0,
+          "explanation": "huǒ 的韻母是 uo，嘴唇先攏圓，再慢慢張開。",
+          "audio": {
+            "char": "火",
+            "pinyin": "huǒ"
+          }
+        },
+        {
+          "id": "feng-qiao-ye-bo-ui",
+          "label": "uai/ui",
+          "prompt": "「對愁眠」的「對」，韻母在拼音中寫成甚麼？",
+          "options": [
+            "uai",
+            "ui",
+            "iu"
+          ],
+          "answer": 1,
+          "explanation": "uei 跟聲母相拼時縮寫成 ui，所以「對」寫作 duì。",
+          "audio": {
+            "char": "對",
+            "pinyin": "duì"
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "slug": "shi-hui-yin",
+      "title": "石灰吟",
+      "author": "于謙",
+      "dynasty": "明",
+      "grade": 5,
+      "preview": true,
+      "round": 3,
+      "description": "石灰石經過千錘萬擊、烈火焚燒，粉骨碎身也不怕，只要把清白留在人間；詩人借石灰說出自己的志向。",
+      "authorBio": "于謙，字廷益，是明代錢塘（今浙江杭州）人。他做官清正，不畏強權。外敵進逼北京時，他擔任兵部尚書，帶領軍民打退敵人。他寫這首詩時只有十六歲，詩風質樸剛勁。",
+      "theme": "借物言志",
+      "lines": [
+        {
+          "text": "千錘萬擊出深山",
+          "simplified": "千锤万击出深山",
+          "pinyin": [
+            "qiān",
+            "chuí",
+            "wàn",
+            "jī",
+            "chū",
+            "shēn",
+            "shān"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "烈火焚燒若等閑",
+          "simplified": "烈火焚烧若等闲",
+          "pinyin": [
+            "liè",
+            "huǒ",
+            "fén",
+            "shāo",
+            "ruò",
+            "děng",
+            "xián"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "粉骨碎身全不怕",
+          "simplified": "粉骨碎身全不怕",
+          "pinyin": [
+            "fěn",
+            "gǔ",
+            "suì",
+            "shēn",
+            "quán",
+            "bú",
+            "pà"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "要留清白在人間",
+          "simplified": "要留清白在人间",
+          "pinyin": [
+            "yào",
+            "liú",
+            "qīng",
+            "bái",
+            "zài",
+            "rén",
+            "jiān"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "擊",
+          "pinyin": "jī",
+          "word": "打擊"
+        },
+        {
+          "char": "深",
+          "pinyin": "shēn",
+          "word": "深山"
+        },
+        {
+          "char": "烈",
+          "pinyin": "liè",
+          "word": "熱烈"
+        },
+        {
+          "char": "燒",
+          "pinyin": "shāo",
+          "word": "燃燒"
+        },
+        {
+          "char": "粉",
+          "pinyin": "fěn",
+          "word": "粉筆"
+        },
+        {
+          "char": "碎",
+          "pinyin": "suì",
+          "word": "破碎"
+        },
+        {
+          "char": "怕",
+          "pinyin": "pà",
+          "word": "害怕"
+        },
+        {
+          "char": "留",
+          "pinyin": "liú",
+          "word": "留下"
+        },
+        {
+          "char": "清",
+          "pinyin": "qīng",
+          "word": "清水"
+        }
+      ],
+      "suggestions": [
+        "您為甚麼要寫石灰？",
+        "「烈火焚燒若等閑」的「閑」怎樣讀？",
+        "「要留清白在人間」是甚麼意思？"
+      ],
+      "phonics": [
+        {
+          "id": "shi-hui-yin-xian",
+          "label": "一四聲/二三聲",
+          "prompt": "「烈火焚燒若等閑」的「閑」應讀哪一個音？",
+          "options": [
+            "xián",
+            "xiān",
+            "xiàn"
+          ],
+          "answer": 0,
+          "explanation": "「閑」讀第二聲 xián。「等閑」是平常、不當一回事。",
+          "audio": {
+            "char": "閑",
+            "pinyin": "xián"
+          }
+        },
+        {
+          "id": "shi-hui-yin-bu",
+          "label": "一四聲/二三聲",
+          "prompt": "「全不怕」的「不」，在詩中怎樣讀？",
+          "options": [
+            "bù",
+            "bú",
+            "bū"
+          ],
+          "answer": 1,
+          "explanation": "「不」單獨讀是第四聲 bù；後面的「怕」也是第四聲，所以「不」要變讀第二聲 bú。",
+          "audio": {
+            "char": "不",
+            "pinyin": "bú",
+            "text": "不怕",
+            "parts": [
+              {
+                "char": "不",
+                "pinyin": "bú"
+              },
+              {
+                "char": "怕",
+                "pinyin": "pà"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shi-hui-yin-p",
+          "label": "b/p",
+          "prompt": "「怕」 的聲母是哪一個？",
+          "options": [
+            "b",
+            "p",
+            "f"
+          ],
+          "answer": 1,
+          "explanation": "pà 的聲母是 p，是送氣音，氣流較強；b 是不送氣音。",
+          "audio": {
+            "char": "怕",
+            "pinyin": "pà"
+          }
+        },
+        {
+          "id": "shi-hui-yin-d",
+          "label": "d/t",
+          "prompt": "「若等閑」的「等」，聲母是哪一個？",
+          "options": [
+            "d",
+            "t",
+            "n"
+          ],
+          "answer": 0,
+          "explanation": "děng 的聲母是 d，不送氣；t 才是送氣音。",
+          "audio": {
+            "char": "等",
+            "pinyin": "děng"
+          }
+        },
+        {
+          "id": "shi-hui-yin-l",
+          "label": "n/l",
+          "prompt": "「烈火」的「烈」，聲母是哪一個？",
+          "options": [
+            "n",
+            "l",
+            "r"
+          ],
+          "answer": 1,
+          "explanation": "liè 的聲母是邊音 l，氣流從舌頭兩側通過，不要讀成鼻音 n。",
+          "audio": {
+            "char": "烈",
+            "pinyin": "liè"
+          }
+        },
+        {
+          "id": "shi-hui-yin-h",
+          "label": "g/k/h",
+          "prompt": "「烈火」的「火」，聲母是哪一個？",
+          "options": [
+            "g",
+            "k",
+            "h"
+          ],
+          "answer": 2,
+          "explanation": "huǒ 的聲母是 h。粵語「火」用 f 開頭，讀普通話時不要讀成 fǒ。",
+          "audio": {
+            "char": "火",
+            "pinyin": "huǒ"
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "slug": "quan-xue",
+      "title": "勸學（節錄）",
+      "author": "荀子",
+      "dynasty": "戰國",
+      "persona": "思想家",
+      "grade": 6,
+      "preview": true,
+      "round": 3,
+      "description": "荀子用積土成山、積水成淵、駑馬十駕、鍥而不舍等比喻，說明學習要一點一滴地積累，堅持不懈、用心專一。",
+      "authorBio": "荀子名況，是戰國時趙國人，儒家學派的一位大師。他曾在齊國三次擔任祭酒（教育界的領袖），後來在楚國做蘭陵令；韓非和李斯都是他的學生。他特別重視學習，文章善用比喻，說理清楚。",
+      "theme": "堅持學習",
+      "lines": [
+        {
+          "text": "積土成山，風雨興焉；積水成淵，蛟龍生焉",
+          "simplified": "积土成山，风雨兴焉；积水成渊，蛟龙生焉",
+          "pinyin": [
+            "jī",
+            "tǔ",
+            "chéng",
+            "shān",
+            "fēng",
+            "yǔ",
+            "xīng",
+            "yān",
+            "jī",
+            "shuǐ",
+            "chéng",
+            "yuān",
+            "jiāo",
+            "lóng",
+            "shēng",
+            "yān"
+          ],
+          "punctuation": "；",
+          "scene": 1
+        },
+        {
+          "text": "積善成德，而神明自得，聖心備焉",
+          "simplified": "积善成德，而神明自得，圣心备焉",
+          "pinyin": [
+            "jī",
+            "shàn",
+            "chéng",
+            "dé",
+            "ér",
+            "shén",
+            "míng",
+            "zì",
+            "dé",
+            "shèng",
+            "xīn",
+            "bèi",
+            "yān"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "故不積蹞步，無以至千里",
+          "simplified": "故不积蹞步，无以至千里",
+          "pinyin": [
+            "gù",
+            "bù",
+            "jī",
+            "kuǐ",
+            "bù",
+            "wú",
+            "yǐ",
+            "zhì",
+            "qiān",
+            "lǐ"
+          ],
+          "punctuation": "；",
+          "scene": 3
+        },
+        {
+          "text": "不積小流，無以成江海",
+          "simplified": "不积小流，无以成江海",
+          "pinyin": [
+            "bù",
+            "jī",
+            "xiǎo",
+            "liú",
+            "wú",
+            "yǐ",
+            "chéng",
+            "jiāng",
+            "hǎi"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        },
+        {
+          "text": "騏驥一躍，不能十步；駑馬十駕，功在不舍",
+          "simplified": "骐骥一跃，不能十步；驽马十驾，功在不舍",
+          "pinyin": [
+            "qí",
+            "jì",
+            "yí",
+            "yuè",
+            "bù",
+            "néng",
+            "shí",
+            "bù",
+            "nú",
+            "mǎ",
+            "shí",
+            "jià",
+            "gōng",
+            "zài",
+            "bù",
+            "shě"
+          ],
+          "punctuation": "。",
+          "scene": 5
+        },
+        {
+          "text": "鍥而舍之，朽木不折；鍥而不舍，金石可鏤",
+          "simplified": "锲而舍之，朽木不折；锲而不舍，金石可镂",
+          "pinyin": [
+            "qiè",
+            "ér",
+            "shě",
+            "zhī",
+            "xiǔ",
+            "mù",
+            "bù",
+            "zhé",
+            "qiè",
+            "ér",
+            "bù",
+            "shě",
+            "jīn",
+            "shí",
+            "kě",
+            "lòu"
+          ],
+          "punctuation": "。",
+          "scene": 6
+        }
+      ],
+      "dictation": [
+        {
+          "char": "積",
+          "pinyin": "jī",
+          "word": "積累"
+        },
+        {
+          "char": "淵",
+          "pinyin": "yuān",
+          "word": "深淵"
+        },
+        {
+          "char": "龍",
+          "pinyin": "lóng",
+          "word": "龍舟"
+        },
+        {
+          "char": "善",
+          "pinyin": "shàn",
+          "word": "善良"
+        },
+        {
+          "char": "德",
+          "pinyin": "dé",
+          "word": "品德"
+        },
+        {
+          "char": "步",
+          "pinyin": "bù",
+          "word": "跑步"
+        },
+        {
+          "char": "躍",
+          "pinyin": "yuè",
+          "word": "跳躍"
+        },
+        {
+          "char": "功",
+          "pinyin": "gōng",
+          "word": "成功"
+        },
+        {
+          "char": "折",
+          "pinyin": "zhé",
+          "word": "折斷"
+        },
+        {
+          "char": "石",
+          "pinyin": "shí",
+          "word": "石頭"
+        }
+      ],
+      "suggestions": [
+        "「功在不舍」的「舍」為甚麼讀 shě？",
+        "駑馬跑得慢，為甚麼也能走得很遠？",
+        "「鍥而不舍」可以用在我們的學習上嗎？"
+      ],
+      "phonics": [
+        {
+          "id": "quan-xue-j",
+          "label": "j/z/zh",
+          "prompt": "「積土成山」的「積」，聲母是哪一個？",
+          "options": [
+            "j",
+            "z",
+            "zh"
+          ],
+          "answer": 0,
+          "explanation": "jī 的聲母是舌面音 j。粵語「積」的聲母像 z，讀普通話時不要讀成 zī。",
+          "audio": {
+            "char": "積",
+            "pinyin": "jī"
+          }
+        },
+        {
+          "id": "quan-xue-zhe",
+          "label": "j/z/zh",
+          "prompt": "「朽木不折」的「折」應讀哪一個音？",
+          "options": [
+            "zhé",
+            "zhē",
+            "shé"
+          ],
+          "answer": 0,
+          "explanation": "「折」在這裏是斷裂，讀第二聲 zhé，聲母是翹舌音 zh。",
+          "audio": {
+            "char": "折",
+            "pinyin": "zhé"
+          }
+        },
+        {
+          "id": "quan-xue-qie",
+          "label": "q/c/ch",
+          "prompt": "「鍥而不舍」的「鍥」應讀哪一個音？",
+          "options": [
+            "qì",
+            "qiè",
+            "chè"
+          ],
+          "answer": 1,
+          "explanation": "「鍥」是雕刻，讀 qiè，聲母是舌面音 q。",
+          "audio": {
+            "char": "鍥",
+            "pinyin": "qiè"
+          }
+        },
+        {
+          "id": "quan-xue-she",
+          "label": "x/s/sh",
+          "prompt": "「功在不舍」的「舍」應讀哪一個音？",
+          "options": [
+            "shè",
+            "shě",
+            "sě"
+          ],
+          "answer": 1,
+          "explanation": "「舍」在這裏通「捨」，是放棄，讀第三聲 shě，聲母是翹舌音 sh；指房屋時才讀 shè。",
+          "audio": {
+            "char": "舍",
+            "pinyin": "shě"
+          }
+        },
+        {
+          "id": "quan-xue-xing",
+          "label": "x/s/sh",
+          "prompt": "「風雨興焉」的「興」應讀哪一個音？",
+          "options": [
+            "xīng",
+            "xìng",
+            "shēng"
+          ],
+          "answer": 0,
+          "explanation": "「興」在這裏是興起、產生，讀第一聲 xīng，聲母是舌面音 x；「高興」的「興」才讀 xìng。",
+          "audio": {
+            "char": "興",
+            "pinyin": "xīng"
+          }
+        },
+        {
+          "id": "quan-xue-an",
+          "label": "an/ang",
+          "prompt": "「積善成德」的「善」，韻母是哪一個？",
+          "options": [
+            "an",
+            "ang",
+            "en"
+          ],
+          "answer": 0,
+          "explanation": "shàn 的韻母是前鼻韻母 an，收尾時舌尖抵住上齒齦；「上」shàng 的韻母才是 ang。",
+          "audio": {
+            "char": "善",
+            "pinyin": "shàn"
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "slug": "min-nong",
+      "title": "憫農（其二）",
+      "author": "李紳",
+      "dynasty": "唐",
+      "grade": 1,
+      "preview": true,
+      "round": 3,
+      "description": "正午太陽猛烈，農民還在田裏鋤草，汗水滴進泥土；盤中的每一粒米飯，都是農民辛辛苦苦種出來的。",
+      "authorBio": "李紳是唐代詩人，無錫人，後來做到宰相。他和白居易、元稹是好朋友，寫詩關心百姓的生活。《憫農》共有兩首，這是第二首。",
+      "theme": "愛惜糧食",
+      "lines": [
+        {
+          "text": "鋤禾日當午",
+          "simplified": "锄禾日当午",
+          "pinyin": [
+            "chú",
+            "hé",
+            "rì",
+            "dāng",
+            "wǔ"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "汗滴禾下土",
+          "simplified": "汗滴禾下土",
+          "pinyin": [
+            "hàn",
+            "dī",
+            "hé",
+            "xià",
+            "tǔ"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "誰知盤中飧",
+          "simplified": "谁知盘中飧",
+          "pinyin": [
+            "shuí",
+            "zhī",
+            "pán",
+            "zhōng",
+            "sūn"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "粒粒皆辛苦",
+          "simplified": "粒粒皆辛苦",
+          "pinyin": [
+            "lì",
+            "lì",
+            "jiē",
+            "xīn",
+            "kǔ"
+          ],
+          "punctuation": "？",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "禾",
+          "pinyin": "hé",
+          "word": "禾苗"
+        },
+        {
+          "char": "日",
+          "pinyin": "rì",
+          "word": "日出"
+        },
+        {
+          "char": "午",
+          "pinyin": "wǔ",
+          "word": "中午"
+        },
+        {
+          "char": "汗",
+          "pinyin": "hàn",
+          "word": "汗水"
+        },
+        {
+          "char": "土",
+          "pinyin": "tǔ",
+          "word": "泥土"
+        },
+        {
+          "char": "知",
+          "pinyin": "zhī",
+          "word": "知道"
+        },
+        {
+          "char": "盤",
+          "pinyin": "pán",
+          "word": "盤子"
+        },
+        {
+          "char": "粒",
+          "pinyin": "lì",
+          "word": "米粒"
+        },
+        {
+          "char": "辛",
+          "pinyin": "xīn",
+          "word": "辛苦"
+        },
+        {
+          "char": "苦",
+          "pinyin": "kǔ",
+          "word": "苦瓜"
+        }
+      ],
+      "suggestions": [
+        "農民為甚麼中午還在田裏工作？",
+        "「盤中飧」的「飧」怎樣讀？",
+        "我們可以怎樣愛惜糧食？"
+      ],
+      "phonics": [
+        {
+          "id": "min-nong-tone",
+          "label": "四聲",
+          "prompt": "「汗」 是第幾聲？",
+          "options": [
+            "第二聲",
+            "第三聲",
+            "第四聲"
+          ],
+          "answer": 2,
+          "explanation": "hàn 是第四聲，聲音由高向低降下來。",
+          "audio": {
+            "char": "汗",
+            "pinyin": "hàn"
+          }
+        },
+        {
+          "id": "min-nong-sun",
+          "label": "四聲",
+          "prompt": "「盤中飧」的「飧」應讀哪一個音？",
+          "options": [
+            "sūn",
+            "cān",
+            "sǔn"
+          ],
+          "answer": 0,
+          "explanation": "「飧」是煮好的飯菜，讀第一聲 sūn，不要讀成「餐」cān。",
+          "audio": {
+            "char": "飧",
+            "pinyin": "sūn"
+          }
+        },
+        {
+          "id": "min-nong-e",
+          "label": "a/o/e",
+          "prompt": "「鋤禾」的「禾」，單韻母是哪一個？",
+          "options": [
+            "a",
+            "o",
+            "e"
+          ],
+          "answer": 2,
+          "explanation": "hé 的單韻母是 e。",
+          "audio": {
+            "char": "禾",
+            "pinyin": "hé"
+          }
+        },
+        {
+          "id": "min-nong-u",
+          "label": "i/u/ü",
+          "prompt": "「土」 的韻母是哪一個？",
+          "options": [
+            "i",
+            "u",
+            "ü"
+          ],
+          "answer": 1,
+          "explanation": "tǔ 的韻母是 u，讀的時候嘴唇攏圓。",
+          "audio": {
+            "char": "土",
+            "pinyin": "tǔ"
+          }
+        },
+        {
+          "id": "min-nong-p",
+          "label": "b/p/m/f",
+          "prompt": "「盤」 的聲母是哪一個？",
+          "options": [
+            "b",
+            "p",
+            "m"
+          ],
+          "answer": 1,
+          "explanation": "pán 的聲母是 p，發音時有較明顯的氣流。",
+          "audio": {
+            "char": "盤",
+            "pinyin": "pán"
+          }
+        },
+        {
+          "id": "min-nong-l",
+          "label": "d/t/n/l",
+          "prompt": "「粒粒皆辛苦」的「粒」，聲母是哪一個？",
+          "options": [
+            "d",
+            "n",
+            "l"
+          ],
+          "answer": 2,
+          "explanation": "lì 的聲母是 l，氣流從舌頭兩邊出來，不要讀成鼻音 n。",
+          "audio": {
+            "char": "粒",
+            "pinyin": "lì"
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "slug": "you-zi-yin",
+      "title": "遊子吟",
+      "author": "孟郊",
+      "dynasty": "唐",
+      "grade": 2,
+      "preview": true,
+      "round": 3,
+      "description": "母親在兒子出遠門前，一針一線密密地縫衣服，怕他遲遲不回家；兒女像小草，怎能報答春天陽光一樣的母愛？",
+      "authorBio": "孟郊，字東野，是唐代詩人。他早年隱居苦讀，考了好幾次，到四十六歲才考中進士，一生過得清貧。他和韓愈一見如故，成了一輩子的好朋友；他的詩多是五言古詩。",
+      "theme": "母愛",
+      "lines": [
+        {
+          "text": "慈母手中線，遊子身上衣",
+          "simplified": "慈母手中线，游子身上衣",
+          "pinyin": [
+            "cí",
+            "mǔ",
+            "shǒu",
+            "zhōng",
+            "xiàn",
+            "yóu",
+            "zǐ",
+            "shēn",
+            "shàng",
+            "yī"
+          ],
+          "punctuation": "。",
+          "scene": 1
+        },
+        {
+          "text": "臨行密密縫，意恐遲遲歸",
+          "simplified": "临行密密缝，意恐迟迟归",
+          "pinyin": [
+            "lín",
+            "xíng",
+            "mì",
+            "mì",
+            "féng",
+            "yì",
+            "kǒng",
+            "chí",
+            "chí",
+            "guī"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "誰言寸草心，報得三春暉",
+          "simplified": "谁言寸草心，报得三春晖",
+          "pinyin": [
+            "shuí",
+            "yán",
+            "cùn",
+            "cǎo",
+            "xīn",
+            "bào",
+            "dé",
+            "sān",
+            "chūn",
+            "huī"
+          ],
+          "punctuation": "。",
+          "scene": 3
+        }
+      ],
+      "dictation": [
+        {
+          "char": "母",
+          "pinyin": "mǔ",
+          "word": "母親"
+        },
+        {
+          "char": "線",
+          "pinyin": "xiàn",
+          "word": "針線"
+        },
+        {
+          "char": "衣",
+          "pinyin": "yī",
+          "word": "衣服"
+        },
+        {
+          "char": "縫",
+          "pinyin": "féng",
+          "word": "縫補"
+        },
+        {
+          "char": "恐",
+          "pinyin": "kǒng",
+          "word": "恐怕"
+        },
+        {
+          "char": "遲",
+          "pinyin": "chí",
+          "word": "遲到"
+        },
+        {
+          "char": "歸",
+          "pinyin": "guī",
+          "word": "回歸"
+        },
+        {
+          "char": "草",
+          "pinyin": "cǎo",
+          "word": "小草"
+        },
+        {
+          "char": "報",
+          "pinyin": "bào",
+          "word": "報答"
+        }
+      ],
+      "suggestions": [
+        "媽媽為甚麼要「密密縫」？",
+        "「密密縫」的「縫」為甚麼讀 féng？",
+        "「寸草心」和「三春暉」比喻甚麼？"
+      ],
+      "phonics": [
+        {
+          "id": "you-zi-yin-feng",
+          "label": "四聲複習",
+          "prompt": "「臨行密密縫」的「縫」應讀哪一個音？",
+          "options": [
+            "féng",
+            "fèng",
+            "fēng"
+          ],
+          "answer": 0,
+          "explanation": "用針線縫衣服，「縫」是動作，讀第二聲 féng；「門縫」的「縫」才讀 fèng。",
+          "audio": {
+            "char": "縫",
+            "pinyin": "féng"
+          }
+        },
+        {
+          "id": "you-zi-yin-xing",
+          "label": "四聲複習",
+          "prompt": "「臨行」的「行」應讀哪一個音？",
+          "options": [
+            "xíng",
+            "háng",
+            "xìng"
+          ],
+          "answer": 0,
+          "explanation": "「臨行」是快要出門的時候，「行」讀第二聲 xíng；「一行白鷺」的「行」才讀 háng。",
+          "audio": {
+            "char": "行",
+            "pinyin": "xíng"
+          }
+        },
+        {
+          "id": "you-zi-yin-e",
+          "label": "a/o/e",
+          "prompt": "「報得」的「得」，單韻母是哪一個？",
+          "options": [
+            "a",
+            "o",
+            "e"
+          ],
+          "answer": 2,
+          "explanation": "dé 的單韻母是 e。「報得」就是報答得了。",
+          "audio": {
+            "char": "得",
+            "pinyin": "dé"
+          }
+        },
+        {
+          "id": "you-zi-yin-u",
+          "label": "i/u/ü",
+          "prompt": "「慈母」的「母」，韻母是哪一個？",
+          "options": [
+            "i",
+            "u",
+            "ü"
+          ],
+          "answer": 1,
+          "explanation": "mǔ 的韻母是 u，讀的時候嘴唇攏圓、向前突出。",
+          "audio": {
+            "char": "母",
+            "pinyin": "mǔ"
+          }
+        },
+        {
+          "id": "you-zi-yin-l",
+          "label": "b/p/m/f/d/t/n/l",
+          "prompt": "「臨行」的「臨」，聲母是哪一個？",
+          "options": [
+            "n",
+            "l",
+            "r"
+          ],
+          "answer": 1,
+          "explanation": "lín 的聲母是邊音 l，氣流從舌頭兩邊出來，不要讀成鼻音 nín。",
+          "audio": {
+            "char": "臨",
+            "pinyin": "lín"
+          }
+        },
+        {
+          "id": "you-zi-yin-h",
+          "label": "g/k/h",
+          "prompt": "「三春暉」的「暉」，聲母是哪一個？",
+          "options": [
+            "g",
+            "k",
+            "h"
+          ],
+          "answer": 2,
+          "explanation": "huī 的聲母是 h。粵語「暉」用 f 開頭，讀普通話時不要讀成 fēi。",
+          "audio": {
+            "char": "暉",
+            "pinyin": "huī"
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "slug": "zeng-liu-jing-wen",
+      "title": "贈劉景文",
+      "author": "蘇軾",
+      "dynasty": "宋",
+      "grade": 3,
+      "preview": true,
+      "round": 3,
+      "description": "初冬時節，荷葉枯了，菊花也謝了，只剩挺直的枝幹；詩人提醒好友：一年最好的風景，正是橙黃橘綠的時候。",
+      "authorBio": "蘇軾，字子瞻，號東坡居士，是北宋文學家。他和父親蘇洵、弟弟蘇轍合稱「三蘇」，詩、詞、文章、書法都很出色。這首詩是他在杭州做官時，送給好朋友劉景文的。",
+      "theme": "初冬好景",
+      "lines": [
+        {
+          "text": "荷盡已無擎雨蓋",
+          "simplified": "荷尽已无擎雨盖",
+          "pinyin": [
+            "hé",
+            "jìn",
+            "yǐ",
+            "wú",
+            "qíng",
+            "yǔ",
+            "gài"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "菊殘猶有傲霜枝",
+          "simplified": "菊残犹有傲霜枝",
+          "pinyin": [
+            "jú",
+            "cán",
+            "yóu",
+            "yǒu",
+            "ào",
+            "shuāng",
+            "zhī"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "一年好景君須記",
+          "simplified": "一年好景君须记",
+          "pinyin": [
+            "yì",
+            "nián",
+            "hǎo",
+            "jǐng",
+            "jūn",
+            "xū",
+            "jì"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "最是橙黃橘綠時",
+          "simplified": "最是橙黄橘绿时",
+          "pinyin": [
+            "zuì",
+            "shì",
+            "chéng",
+            "huáng",
+            "jú",
+            "lǜ",
+            "shí"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "荷",
+          "pinyin": "hé",
+          "word": "荷花"
+        },
+        {
+          "char": "菊",
+          "pinyin": "jú",
+          "word": "菊花"
+        },
+        {
+          "char": "霜",
+          "pinyin": "shuāng",
+          "word": "冰霜"
+        },
+        {
+          "char": "枝",
+          "pinyin": "zhī",
+          "word": "樹枝"
+        },
+        {
+          "char": "景",
+          "pinyin": "jǐng",
+          "word": "風景"
+        },
+        {
+          "char": "記",
+          "pinyin": "jì",
+          "word": "記得"
+        },
+        {
+          "char": "橙",
+          "pinyin": "chéng",
+          "word": "橙色"
+        },
+        {
+          "char": "黃",
+          "pinyin": "huáng",
+          "word": "黃色"
+        },
+        {
+          "char": "橘",
+          "pinyin": "jú",
+          "word": "橘子"
+        },
+        {
+          "char": "綠",
+          "pinyin": "lǜ",
+          "word": "綠色"
+        }
+      ],
+      "suggestions": [
+        "劉景文是您的甚麼人？",
+        "「擎雨蓋」的「擎」怎樣讀？",
+        "您為甚麼說橙黃橘綠時是一年好景？"
+      ],
+      "phonics": [
+        {
+          "id": "zeng-liu-jing-wen-qing",
+          "label": "四聲複習",
+          "prompt": "「擎雨蓋」的「擎」應讀哪一個音？",
+          "options": [
+            "qíng",
+            "qǐng",
+            "jìng"
+          ],
+          "answer": 0,
+          "explanation": "「擎」是舉起，讀第二聲 qíng。",
+          "audio": {
+            "char": "擎",
+            "pinyin": "qíng"
+          }
+        },
+        {
+          "id": "zeng-liu-jing-wen-yi",
+          "label": "四聲複習",
+          "prompt": "「一年好景」的「一」，在詩中怎樣讀？",
+          "options": [
+            "yī",
+            "yí",
+            "yì"
+          ],
+          "answer": 2,
+          "explanation": "「一」單獨讀是 yī；後面的「年」是第二聲，所以「一」變讀第四聲 yì。",
+          "audio": {
+            "char": "一",
+            "pinyin": "yì",
+            "text": "一年",
+            "parts": [
+              {
+                "char": "一",
+                "pinyin": "yì"
+              },
+              {
+                "char": "年",
+                "pinyin": "nián"
+              }
+            ]
+          }
+        },
+        {
+          "id": "zeng-liu-jing-wen-e",
+          "label": "a/o/e",
+          "prompt": "「荷盡」的「荷」，單韻母是哪一個？",
+          "options": [
+            "a",
+            "o",
+            "e"
+          ],
+          "answer": 2,
+          "explanation": "hé 的單韻母是 e。「荷盡」是荷葉都枯萎了。",
+          "audio": {
+            "char": "荷",
+            "pinyin": "hé"
+          }
+        },
+        {
+          "id": "zeng-liu-jing-wen-v",
+          "label": "i/u/ü",
+          "prompt": "「橘綠」的「綠」，韻母是哪一個？",
+          "options": [
+            "i",
+            "u",
+            "ü"
+          ],
+          "answer": 2,
+          "explanation": "lǜ 的韻母是 ü；ü 跟 l 相拼時，上面的兩點不能省去。",
+          "audio": {
+            "char": "綠",
+            "pinyin": "lǜ"
+          }
+        },
+        {
+          "id": "zeng-liu-jing-wen-n",
+          "label": "b/p/m/f/d/t/n/l",
+          "prompt": "「一年」的「年」，聲母是哪一個？",
+          "options": [
+            "n",
+            "l",
+            "r"
+          ],
+          "answer": 0,
+          "explanation": "nián 的聲母是鼻音 n，聲音從鼻子出來，不要讀成 lián。",
+          "audio": {
+            "char": "年",
+            "pinyin": "nián"
+          }
+        },
+        {
+          "id": "zeng-liu-jing-wen-h",
+          "label": "g/k/h",
+          "prompt": "「橙黃橘綠」的「黃」，聲母是哪一個？",
+          "options": [
+            "g",
+            "k",
+            "h"
+          ],
+          "answer": 2,
+          "explanation": "huáng 的聲母是 h。粵語「黃」沒有 h 這個聲母，讀普通話時不要讀成 wáng。",
+          "audio": {
+            "char": "黃",
+            "pinyin": "huáng"
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "slug": "wang-mei-zhi-ke",
+      "title": "望梅止渴",
+      "author": "劉義慶",
+      "dynasty": "南朝宋",
+      "persona": "文學家",
+      "grade": 4,
+      "preview": true,
+      "round": 3,
+      "description": "曹操帶兵行軍，找不到水源，士兵都很口渴；他說前面有一大片梅林，士兵聽了口裏都流出口水，趁着這股勁走到了前面有水的地方。",
+      "authorBio": "劉義慶是南朝宋的臨川王，喜愛文學，身邊聚集了許多有名的文士。他和門客一起編成《世說新語》，記錄漢末、魏、晉人物的言談和趣事；書中不少故事後來成了成語。",
+      "theme": "急中生智",
+      "lines": [
+        {
+          "text": "魏武行役失汲道，軍皆渴",
+          "simplified": "魏武行役失汲道，军皆渴",
+          "pinyin": [
+            "wèi",
+            "wǔ",
+            "xíng",
+            "yì",
+            "shī",
+            "jí",
+            "dào",
+            "jūn",
+            "jiē",
+            "kě"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "乃令曰：「前有大梅林，饒子，甘酸可以解渴。」",
+          "simplified": "乃令曰：「前有大梅林，饶子，甘酸可以解渴。」",
+          "pinyin": [
+            "nǎi",
+            "lìng",
+            "yuē",
+            "qián",
+            "yǒu",
+            "dà",
+            "méi",
+            "lín",
+            "ráo",
+            "zǐ",
+            "gān",
+            "suān",
+            "kě",
+            "yǐ",
+            "jiě",
+            "kě"
+          ],
+          "punctuation": "",
+          "scene": 2
+        },
+        {
+          "text": "士卒聞之，口皆出水",
+          "simplified": "士卒闻之，口皆出水",
+          "pinyin": [
+            "shì",
+            "zú",
+            "wén",
+            "zhī",
+            "kǒu",
+            "jiē",
+            "chū",
+            "shuǐ"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "乘此得及前源",
+          "simplified": "乘此得及前源",
+          "pinyin": [
+            "chéng",
+            "cǐ",
+            "dé",
+            "jí",
+            "qián",
+            "yuán"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        }
+      ],
+      "dictation": [
+        {
+          "char": "渴",
+          "pinyin": "kě",
+          "word": "口渴"
+        },
+        {
+          "char": "軍",
+          "pinyin": "jūn",
+          "word": "軍人"
+        },
+        {
+          "char": "前",
+          "pinyin": "qián",
+          "word": "前面"
+        },
+        {
+          "char": "梅",
+          "pinyin": "méi",
+          "word": "梅子"
+        },
+        {
+          "char": "林",
+          "pinyin": "lín",
+          "word": "樹林"
+        },
+        {
+          "char": "酸",
+          "pinyin": "suān",
+          "word": "酸甜"
+        },
+        {
+          "char": "解",
+          "pinyin": "jiě",
+          "word": "解決"
+        },
+        {
+          "char": "口",
+          "pinyin": "kǒu",
+          "word": "口水"
+        },
+        {
+          "char": "水",
+          "pinyin": "shuǐ",
+          "word": "喝水"
+        },
+        {
+          "char": "源",
+          "pinyin": "yuán",
+          "word": "水源"
+        }
+      ],
+      "suggestions": [
+        "曹操為甚麼要說前面有梅林？",
+        "「乘此得及前源」的「乘」怎樣讀？",
+        "想到梅子，為甚麼口裏會流口水？"
+      ],
+      "phonics": [
+        {
+          "id": "wang-mei-zhi-ke-ian",
+          "label": "ian/in",
+          "prompt": "「前有大梅林」的「前」，韻母是哪一個？",
+          "options": [
+            "ian",
+            "in",
+            "an"
+          ],
+          "answer": 0,
+          "explanation": "qián 的韻母是 ian；「梅林」的「林」lín 韻母才是 in。",
+          "audio": {
+            "char": "前",
+            "pinyin": "qián"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-in",
+          "label": "ian/in",
+          "prompt": "「梅林」的「林」，正確拼音是哪一個？",
+          "options": [
+            "lín",
+            "líng",
+            "nín"
+          ],
+          "answer": 0,
+          "explanation": "「林」讀 lín，是前鼻韻母 in，收尾時舌尖抵住上齒齦；聲母是 l，不是 n。",
+          "audio": {
+            "char": "林",
+            "pinyin": "lín"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-ie",
+          "label": "ia/ie",
+          "prompt": "「解渴」的「解」，韻母是哪一個？",
+          "options": [
+            "ia",
+            "ie",
+            "ei"
+          ],
+          "answer": 1,
+          "explanation": "jiě 的韻母是 ie，嘴巴由扁慢慢張開。",
+          "audio": {
+            "char": "解",
+            "pinyin": "jiě"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-ing",
+          "label": "iang/ing/iong",
+          "prompt": "「乃令曰」的「令」，韻母是哪一個？",
+          "options": [
+            "in",
+            "ing",
+            "iang"
+          ],
+          "answer": 1,
+          "explanation": "lìng 的韻母是後鼻韻母 ing，收尾時舌根往後縮。",
+          "audio": {
+            "char": "令",
+            "pinyin": "lìng"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-ui",
+          "label": "uai/ui",
+          "prompt": "「口皆出水」的「水」，韻母在拼音中寫成甚麼？",
+          "options": [
+            "uai",
+            "ui",
+            "iu"
+          ],
+          "answer": 1,
+          "explanation": "shuǐ 的韻母 uei 跟聲母相拼時縮寫成 ui。",
+          "audio": {
+            "char": "水",
+            "pinyin": "shuǐ"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-cheng",
+          "label": "四聲",
+          "prompt": "「乘此得及前源」的「乘」應讀哪一個音？",
+          "options": [
+            "chéng",
+            "shèng",
+            "chèng"
+          ],
+          "answer": 0,
+          "explanation": "「乘」在這裏是趁着，讀第二聲 chéng；「千乘之國」的「乘」才讀 shèng。",
+          "audio": {
+            "char": "乘",
+            "pinyin": "chéng"
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "slug": "chang-ge-xing",
+      "title": "長歌行",
+      "author": "漢樂府",
+      "dynasty": "漢",
+      "grade": 5,
+      "preview": true,
+      "round": 3,
+      "description": "園中葵菜在春天沐浴陽光，秋天一到卻會枯黃；河水向東流進大海不再回來，就像時光一去不返，所以年輕時要努力。",
+      "authorBio": "《長歌行》是漢代樂府民歌，作者沒有留下名字。「樂府」本是漢武帝時設立、管理音樂的官署，會到各地收集民間歌謠，配上樂曲歌唱；後來人們把這些歌辭叫做「樂府詩」或「樂府民歌」。",
+      "voice": {
+        "identity": "漢代一位唱樂府民歌的無名歌者",
+        "name": "樂府歌者",
+        "note": "《長歌行》是漢代樂府民歌，作者沒有留下名字。學生問你是誰、叫甚麼名字時，說自己是當年唱這首歌的一位無名歌者，名字沒有流傳下來；不要編造姓名、家人或生平，也不要自稱漢樂府這個官署。這一點優先於下面「說出自己的名字」的要求。"
+      },
+      "theme": "珍惜時光",
+      "lines": [
+        {
+          "text": "青青園中葵，朝露待日晞",
+          "simplified": "青青园中葵，朝露待日晞",
+          "pinyin": [
+            "qīng",
+            "qīng",
+            "yuán",
+            "zhōng",
+            "kuí",
+            "zhāo",
+            "lù",
+            "dài",
+            "rì",
+            "xī"
+          ],
+          "punctuation": "。",
+          "scene": 1
+        },
+        {
+          "text": "陽春布德澤，萬物生光輝",
+          "simplified": "阳春布德泽，万物生光辉",
+          "pinyin": [
+            "yáng",
+            "chūn",
+            "bù",
+            "dé",
+            "zé",
+            "wàn",
+            "wù",
+            "shēng",
+            "guāng",
+            "huī"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "常恐秋節至，焜黃華葉衰",
+          "simplified": "常恐秋节至，焜黄华叶衰",
+          "pinyin": [
+            "cháng",
+            "kǒng",
+            "qiū",
+            "jié",
+            "zhì",
+            "kūn",
+            "huáng",
+            "huā",
+            "yè",
+            "shuāi"
+          ],
+          "punctuation": "。",
+          "scene": 3
+        },
+        {
+          "text": "百川東到海，何時復西歸",
+          "simplified": "百川东到海，何时复西归",
+          "pinyin": [
+            "bǎi",
+            "chuān",
+            "dōng",
+            "dào",
+            "hǎi",
+            "hé",
+            "shí",
+            "fù",
+            "xī",
+            "guī"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        },
+        {
+          "text": "少壯不努力，老大徒傷悲",
+          "simplified": "少壮不努力，老大徒伤悲",
+          "pinyin": [
+            "shào",
+            "zhuàng",
+            "bù",
+            "nǔ",
+            "lì",
+            "lǎo",
+            "dà",
+            "tú",
+            "shāng",
+            "bēi"
+          ],
+          "punctuation": "！",
+          "scene": 5
+        }
+      ],
+      "dictation": [
+        {
+          "char": "園",
+          "pinyin": "yuán",
+          "word": "公園"
+        },
+        {
+          "char": "露",
+          "pinyin": "lù",
+          "word": "露水"
+        },
+        {
+          "char": "陽",
+          "pinyin": "yáng",
+          "word": "太陽"
+        },
+        {
+          "char": "光",
+          "pinyin": "guāng",
+          "word": "陽光"
+        },
+        {
+          "char": "秋",
+          "pinyin": "qiū",
+          "word": "秋天"
+        },
+        {
+          "char": "葉",
+          "pinyin": "yè",
+          "word": "樹葉"
+        },
+        {
+          "char": "川",
+          "pinyin": "chuān",
+          "word": "山川"
+        },
+        {
+          "char": "海",
+          "pinyin": "hǎi",
+          "word": "大海"
+        },
+        {
+          "char": "努",
+          "pinyin": "nǔ",
+          "word": "努力"
+        },
+        {
+          "char": "傷",
+          "pinyin": "shāng",
+          "word": "傷心"
+        }
+      ],
+      "suggestions": [
+        "「朝露待日晞」的「朝」為甚麼讀 zhāo？",
+        "百川東到海，為甚麼不會流回來？",
+        "「少壯不努力，老大徒傷悲」是甚麼意思？"
+      ],
+      "phonics": [
+        {
+          "id": "chang-ge-xing-zhao",
+          "label": "一四聲/二三聲",
+          "prompt": "「朝露待日晞」的「朝」應讀哪一個音？",
+          "options": [
+            "zhāo",
+            "cháo",
+            "zhào"
+          ],
+          "answer": 0,
+          "explanation": "「朝露」是早晨的露水，「朝」讀第一聲 zhāo；「朝代」的「朝」才讀 cháo。",
+          "audio": {
+            "char": "朝",
+            "pinyin": "zhāo"
+          }
+        },
+        {
+          "id": "chang-ge-xing-hua",
+          "label": "一四聲/二三聲",
+          "prompt": "「焜黃華葉衰」的「華」應讀哪一個音？",
+          "options": [
+            "huá",
+            "huā",
+            "huà"
+          ],
+          "answer": 1,
+          "explanation": "「華」在這裏同「花」，讀第一聲 huā；「中華」的「華」才讀 huá。",
+          "audio": {
+            "char": "華",
+            "pinyin": "huā"
+          }
+        },
+        {
+          "id": "chang-ge-xing-b",
+          "label": "b/p",
+          "prompt": "「百川」的「百」，聲母是哪一個？",
+          "options": [
+            "b",
+            "p",
+            "m"
+          ],
+          "answer": 0,
+          "explanation": "bǎi 的聲母是 b，不送氣；p 才是送氣音。",
+          "audio": {
+            "char": "百",
+            "pinyin": "bǎi"
+          }
+        },
+        {
+          "id": "chang-ge-xing-t",
+          "label": "d/t",
+          "prompt": "「老大徒傷悲」的「徒」，聲母是哪一個？",
+          "options": [
+            "d",
+            "t",
+            "n"
+          ],
+          "answer": 1,
+          "explanation": "tú 的聲母是 t，是送氣音，氣流較強；d 不送氣。",
+          "audio": {
+            "char": "徒",
+            "pinyin": "tú"
+          }
+        },
+        {
+          "id": "chang-ge-xing-n",
+          "label": "n/l",
+          "prompt": "「努力」的「努」，聲母是哪一個？",
+          "options": [
+            "n",
+            "l",
+            "r"
+          ],
+          "answer": 0,
+          "explanation": "nǔ 的聲母是鼻音 n；後面的「力」lì 才是邊音 l。兩個字要分清楚。",
+          "audio": {
+            "char": "努",
+            "pinyin": "nǔ",
+            "text": "努力",
+            "parts": [
+              {
+                "char": "努",
+                "pinyin": "nǔ"
+              },
+              {
+                "char": "力",
+                "pinyin": "lì"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chang-ge-xing-k",
+          "label": "g/k/h",
+          "prompt": "「園中葵」的「葵」，聲母是哪一個？",
+          "options": [
+            "g",
+            "k",
+            "h"
+          ],
+          "answer": 1,
+          "explanation": "kuí 的聲母是 k，是送氣音；韻母 uei 跟聲母相拼時寫成 ui。",
+          "audio": {
+            "char": "葵",
+            "pinyin": "kuí"
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "slug": "shu-du-jing-si",
+      "title": "熟讀精思",
+      "author": "朱熹",
+      "dynasty": "宋",
+      "persona": "理學家",
+      "grade": 6,
+      "preview": true,
+      "round": 3,
+      "description": "朱熹教人讀書：先把書桌收拾整齊、坐正身體，一字一字讀得響亮，多讀幾遍自然記得；讀書要心到、眼到、口到，其中心到最要緊。",
+      "authorBio": "朱熹，字元晦，號晦庵，是南宋理學家、教育家。他整理和解釋了許多古代經典，編寫的《四書章句集注》成為後世讀書人必讀的書。本文選自記錄他和學生問答的《朱子語類》。",
+      "theme": "讀書方法",
+      "lines": [
+        {
+          "text": "凡讀書，須整頓几案，令潔淨端正，將書冊齊整頓放",
+          "simplified": "凡读书，须整顿几案，令洁净端正，将书册齐整顿放",
+          "pinyin": [
+            "fán",
+            "dú",
+            "shū",
+            "xū",
+            "zhěng",
+            "dùn",
+            "jī",
+            "àn",
+            "lìng",
+            "jié",
+            "jìng",
+            "duān",
+            "zhèng",
+            "jiāng",
+            "shū",
+            "cè",
+            "qí",
+            "zhěng",
+            "dùn",
+            "fàng"
+          ],
+          "punctuation": "，",
+          "scene": 1
+        },
+        {
+          "text": "正身體，對書冊，詳緩看字，仔細分明讀之",
+          "simplified": "正身体，对书册，详缓看字，仔细分明读之",
+          "pinyin": [
+            "zhèng",
+            "shēn",
+            "tǐ",
+            "duì",
+            "shū",
+            "cè",
+            "xiáng",
+            "huǎn",
+            "kàn",
+            "zì",
+            "zǐ",
+            "xì",
+            "fēn",
+            "míng",
+            "dú",
+            "zhī"
+          ],
+          "punctuation": "。",
+          "scene": 2
+        },
+        {
+          "text": "須要讀得字字響亮，不可誤一字，不可少一字，不可多一字，不可倒一字",
+          "simplified": "须要读得字字响亮，不可误一字，不可少一字，不可多一字，不可倒一字",
+          "pinyin": [
+            "xū",
+            "yào",
+            "dú",
+            "de",
+            "zì",
+            "zì",
+            "xiǎng",
+            "liàng",
+            "bù",
+            "kě",
+            "wù",
+            "yí",
+            "zì",
+            "bù",
+            "kě",
+            "shǎo",
+            "yí",
+            "zì",
+            "bù",
+            "kě",
+            "duō",
+            "yí",
+            "zì",
+            "bù",
+            "kě",
+            "dào",
+            "yí",
+            "zì"
+          ],
+          "punctuation": "，",
+          "scene": 3
+        },
+        {
+          "text": "不可牽強暗記，只是要多誦數遍，自然上口，久遠不忘",
+          "simplified": "不可牵强暗记，只是要多诵数遍，自然上口，久远不忘",
+          "pinyin": [
+            "bù",
+            "kě",
+            "qiān",
+            "qiǎng",
+            "àn",
+            "jì",
+            "zhǐ",
+            "shì",
+            "yào",
+            "duō",
+            "sòng",
+            "shù",
+            "biàn",
+            "zì",
+            "rán",
+            "shàng",
+            "kǒu",
+            "jiǔ",
+            "yuǎn",
+            "bú",
+            "wàng"
+          ],
+          "punctuation": "。",
+          "scene": 4
+        },
+        {
+          "text": "古人云：「讀書千遍，其義自見。」謂讀得熟，則不待解說，自曉其義也",
+          "simplified": "古人云：「读书千遍，其义自见。」谓读得熟，则不待解说，自晓其义也",
+          "pinyin": [
+            "gǔ",
+            "rén",
+            "yún",
+            "dú",
+            "shū",
+            "qiān",
+            "biàn",
+            "qí",
+            "yì",
+            "zì",
+            "xiàn",
+            "wèi",
+            "dú",
+            "de",
+            "shú",
+            "zé",
+            "bú",
+            "dài",
+            "jiě",
+            "shuō",
+            "zì",
+            "xiǎo",
+            "qí",
+            "yì",
+            "yě"
+          ],
+          "punctuation": "。",
+          "scene": 5
+        },
+        {
+          "text": "余嘗謂，讀書有三到，謂心到、眼到、口到",
+          "simplified": "余尝谓，读书有三到，谓心到、眼到、口到",
+          "pinyin": [
+            "yú",
+            "cháng",
+            "wèi",
+            "dú",
+            "shū",
+            "yǒu",
+            "sān",
+            "dào",
+            "wèi",
+            "xīn",
+            "dào",
+            "yǎn",
+            "dào",
+            "kǒu",
+            "dào"
+          ],
+          "punctuation": "。",
+          "scene": 6
+        },
+        {
+          "text": "心不在此，則眼不看仔細，心眼既不專一，卻只漫浪誦讀，決不能記，記亦不能久也",
+          "simplified": "心不在此，则眼不看仔细，心眼既不专一，却只漫浪诵读，决不能记，记亦不能久也",
+          "pinyin": [
+            "xīn",
+            "bú",
+            "zài",
+            "cǐ",
+            "zé",
+            "yǎn",
+            "bú",
+            "kàn",
+            "zǐ",
+            "xì",
+            "xīn",
+            "yǎn",
+            "jì",
+            "bù",
+            "zhuān",
+            "yī",
+            "què",
+            "zhǐ",
+            "màn",
+            "làng",
+            "sòng",
+            "dú",
+            "jué",
+            "bù",
+            "néng",
+            "jì",
+            "jì",
+            "yì",
+            "bù",
+            "néng",
+            "jiǔ",
+            "yě"
+          ],
+          "punctuation": "。",
+          "scene": 7
+        },
+        {
+          "text": "三到之中，心到最急。心既到矣，眼口豈不到乎",
+          "simplified": "三到之中，心到最急。心既到矣，眼口岂不到乎",
+          "pinyin": [
+            "sān",
+            "dào",
+            "zhī",
+            "zhōng",
+            "xīn",
+            "dào",
+            "zuì",
+            "jí",
+            "xīn",
+            "jì",
+            "dào",
+            "yǐ",
+            "yǎn",
+            "kǒu",
+            "qǐ",
+            "bú",
+            "dào",
+            "hū"
+          ],
+          "punctuation": "？",
+          "scene": 8
+        }
+      ],
+      "dictation": [
+        {
+          "char": "讀",
+          "pinyin": "dú",
+          "word": "讀書"
+        },
+        {
+          "char": "整",
+          "pinyin": "zhěng",
+          "word": "整齊"
+        },
+        {
+          "char": "潔",
+          "pinyin": "jié",
+          "word": "清潔"
+        },
+        {
+          "char": "淨",
+          "pinyin": "jìng",
+          "word": "乾淨"
+        },
+        {
+          "char": "細",
+          "pinyin": "xì",
+          "word": "仔細"
+        },
+        {
+          "char": "響",
+          "pinyin": "xiǎng",
+          "word": "響亮"
+        },
+        {
+          "char": "誦",
+          "pinyin": "sòng",
+          "word": "朗誦"
+        },
+        {
+          "char": "遍",
+          "pinyin": "biàn",
+          "word": "一遍"
+        },
+        {
+          "char": "眼",
+          "pinyin": "yǎn",
+          "word": "眼睛"
+        },
+        {
+          "char": "專",
+          "pinyin": "zhuān",
+          "word": "專心"
+        }
+      ],
+      "suggestions": [
+        "讀書為甚麼要心到、眼到、口到？",
+        "「整頓几案」的「几」為甚麼讀 jī？",
+        "「讀書千遍，其義自見」的「見」怎樣讀？"
+      ],
+      "phonics": [
+        {
+          "id": "shu-du-jing-si-ji",
+          "label": "j/z/zh",
+          "prompt": "「整頓几案」的「几」應讀哪一個音？",
+          "options": [
+            "jǐ",
+            "jī",
+            "zhī"
+          ],
+          "answer": 1,
+          "explanation": "「几案」是桌子，「几」讀第一聲 jī；「幾個」的「幾」才讀 jǐ。",
+          "audio": {
+            "char": "几",
+            "pinyin": "jī"
+          }
+        },
+        {
+          "id": "shu-du-jing-si-zh",
+          "label": "j/z/zh",
+          "prompt": "「心眼既不專一」的「專」，聲母是哪一個？",
+          "options": [
+            "j",
+            "z",
+            "zh"
+          ],
+          "answer": 2,
+          "explanation": "zhuān 的聲母是翹舌音 zh，舌尖要翹起。",
+          "audio": {
+            "char": "專",
+            "pinyin": "zhuān"
+          }
+        },
+        {
+          "id": "shu-du-jing-si-qiang",
+          "label": "q/c/ch",
+          "prompt": "「不可牽強暗記」的「強」應讀哪一個音？",
+          "options": [
+            "qiáng",
+            "qiǎng",
+            "jiàng"
+          ],
+          "answer": 1,
+          "explanation": "「牽強」是勉強，「強」讀第三聲 qiǎng；「強大」的「強」才讀 qiáng。",
+          "audio": {
+            "char": "強",
+            "pinyin": "qiǎng"
+          }
+        },
+        {
+          "id": "shu-du-jing-si-xian",
+          "label": "x/s/sh",
+          "prompt": "「其義自見」的「見」應讀哪一個音？",
+          "options": [
+            "jiàn",
+            "xiàn",
+            "xiǎn"
+          ],
+          "answer": 1,
+          "explanation": "「見」在這裏同「現」，是顯現出來，讀 xiàn，聲母是舌面音 x。",
+          "audio": {
+            "char": "見",
+            "pinyin": "xiàn"
+          }
+        },
+        {
+          "id": "shu-du-jing-si-shu",
+          "label": "x/s/sh",
+          "prompt": "「多誦數遍」的「數」應讀哪一個音？",
+          "options": [
+            "shǔ",
+            "shù",
+            "sù"
+          ],
+          "answer": 1,
+          "explanation": "「數遍」是好幾遍，「數」讀第四聲 shù，聲母是翹舌音 sh；動手數一數時才讀 shǔ。",
+          "audio": {
+            "char": "數",
+            "pinyin": "shù"
+          }
+        },
+        {
+          "id": "shu-du-jing-si-ang",
+          "label": "an/ang",
+          "prompt": "「漫浪誦讀」中，哪一個字的韻母是後鼻韻母 ang？",
+          "options": [
+            "漫",
+            "浪",
+            "兩個都是"
+          ],
+          "answer": 1,
+          "explanation": "「浪」làng 的韻母是後鼻韻母 ang；「漫」màn 的韻母是前鼻韻母 an。",
+          "audio": {
+            "char": "浪",
+            "pinyin": "làng",
+            "text": "漫，浪。",
+            "parts": [
+              {
+                "char": "漫",
+                "pinyin": "màn"
+              },
+              {
+                "char": "浪",
+                "pinyin": "làng"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

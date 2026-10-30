@@ -1,0 +1,8 @@
+/* 《春曉》「小鳥回枝頭」 (spring-birds.mjs on ear-core.css): four tone branches, the bird in the open sky between them. */
+.poem-ear-game.eg-spring{--eg-accent:#c96a7c;--eg-accent-soft:#fbe9ec;--cx:50%;--cy:50%;--cw:14%;--bx:78%;--by:-14%;--py:52%;--ey:50%}
+.poem-ear-game.eg-spring .eg-choice-take{box-shadow:0 4px 0 #9a4a5a}
+.poem-ear-game.eg-spring .eg-go,.poem-ear-game.eg-spring .eg-again{box-shadow:0 4px 0 #9a4a5a}
+.poem-ear-game.eg-spring .eg-tag .eg-tone{color:#b0475e}
+/* The characters a branch has gathered perch along its top, like birds. */
+.poem-ear-game.eg-spring .eg-nest{align-self:start;margin-top:-.4em}
+.poem-ear-game.eg-spring .eg-target:nth-child(2n) .eg-target-art{transform:scaleX(-1)}

@@ -10,9 +10,12 @@ function normalizeFilters(input={}) {
   const copy={...input};for(const key of ['grade','poemId'])if(Number.isInteger(copy[key]))copy[key]=String(copy[key]);
   return research.filtersFrom(copy);
 }
-function requireTeacherScope(filters){
+// With an actor, a poem the teacher cannot open yet (round three, 13-24, outside
+// the preview teachers) is answered like a poem from another grade.
+function requireTeacherScope(filters,actor){
   if(filters.grade===undefined||filters.poemId===undefined)throw new research.ResearchError('TEACHER_SCOPE_REQUIRED',400);
-  if(!poems.some(poem=>poem.id===Number(filters.poemId)&&poem.grade===Number(filters.grade)))throw new research.ResearchError('POEM_GRADE_MISMATCH',400);
+  const poem=poems.find(item=>item.id===Number(filters.poemId)&&item.grade===Number(filters.grade));
+  if(!poem||actor&&!auth.poemReleased(actor,poem))throw new research.ResearchError('POEM_GRADE_MISMATCH',400);
   return filters;
 }
 function fingerprint(filters,students,rows) {

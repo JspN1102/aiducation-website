@@ -71,7 +71,7 @@
     },
     {
       "name": "event.poemId",
-      "type": "integer 1..12 | null",
+      "type": "integer 1..24 | null",
       "meaning": "Curriculum poem ID; null for navigation not associated with a poem."
     },
     {

@@ -11,7 +11,19 @@ const POEM_DETAILS = Object.freeze({
   'qi-bu-shi': {motif:'beans'},
   'jue-ju': {motif:'oriole'},
   'zheng-ren-mai-lu': {motif:'shoe'},
-  'ke-zhi': {motif:'cup'}
+  'ke-zhi': {motif:'cup'},
+  'chun-xiao': {motif:'petals'},
+  'xiao-chi': {motif:'dragonfly'},
+  'jin-lv-yi': {motif:'flower'},
+  'feng-qiao-ye-bo': {motif:'bell'},
+  'shi-hui-yin': {motif:'hammer'},
+  'quan-xue': {motif:'footprints'},
+  'min-nong': {motif:'rice'},
+  'you-zi-yin': {motif:'needle'},
+  'zeng-liu-jing-wen': {motif:'orange'},
+  'wang-mei-zhi-ke': {motif:'plum'},
+  'chang-ge-xing': {motif:'dew'},
+  'shu-du-jing-si': {motif:'book'}
 });
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
   record:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',

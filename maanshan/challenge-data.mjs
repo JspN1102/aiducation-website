@@ -3,7 +3,8 @@
 // explanations and curriculum metadata must never become pre-answer captions or aria labels.
 import {DICTATION_BANK} from './challenge-dictation-bank.mjs?v=20260918c';
 import {PREVIEW_SETS} from './challenge-preview-sets.mjs?v=20261005-school40';
-import {PRACTICE_GAMES} from './practice-games-data.mjs?v=20261029-school74';
+import {ROUND3_SETS} from './challenge-round3-sets.mjs?v=20261030-round3';
+import {PRACTICE_GAMES} from './practice-games-data.mjs?v=20261030-round3';
 export const CHALLENGE_VERSION = 2;
 
 const toneOptions = () => [
@@ -195,15 +196,28 @@ export const POEM_GAME_ITEMS = Object.freeze(Object.fromEntries([
   ['qi-bu-shi', 3, '七步煮豆', '一步一步煮豆、燒萁，走完曹植的七步。', '豆和豆萁從同一條根長出來，比喻親兄弟。「相煎何太急」是勸哥哥不要互相傷害。', 'p9-play-20261005'],
   ['jue-ju', 4, '草堂窗前畫春景', '刷綠柳樹、請白鷺上青天、推窗看雪山，再把東吳來的船泊好。', '杜甫在草堂窗前寫下四句詩：黃鸝在翠柳上鳴叫，白鷺飛上青天，窗外遠望西嶺積雪，門前停泊着從東吳來的船。近景遠景交錯，有聲有色，有動有靜。', 'p10-play-20261005'],
   ['zheng-ren-mai-lu', 5, '鄭人買鞋記', '跟着鄭人從腳跟量到腳尖，趕集、試鞋，找出最合腳的一雙。', '鄭國人寧可相信量好的尺碼，也不相信自己的腳。做事要從實際出發，懂得變通。', 'p11-play-20261005'],
-  ['ke-zhi', 6, '草堂迎客', '掃花徑、開蓬門、端菜倒酒，再隔着籬笆請鄰翁。', '杜甫家貧，只有家常菜和舊酒，卻真誠熱情地招待客人，還隔着籬笆請鄰居一起喝酒。', 'p12-play-20261005']
+  ['ke-zhi', 6, '草堂迎客', '掃花徑、開蓬門、端菜倒酒，再隔着籬笆請鄰翁。', '杜甫家貧，只有家常菜和舊酒，卻真誠熱情地招待客人，還隔着籬笆請鄰居一起喝酒。', 'p12-play-20261005'],
+  // Round three poems 13-24; ids name the poem.
+  ['chun-xiao', 1, '春天的早晨', '走進詩裏的春天早晨，聽一聽、找一找。', '春天睡得香，天亮了也不知道。到處都是鳥兒的叫聲，想起昨夜的風雨聲，不知道打落了多少花。', 'p13-play-20261030'],
+  ['xiao-chi', 2, '小池塘', '走進小池塘，找一找詩裏的景物。', '泉眼靜靜流出細細的泉水，樹陰照在水面上。小荷葉才露出尖尖的角，早就有蜻蜓站在上面了。', 'p14-play-20261030'],
+  ['jin-lv-yi', 3, '花開要及時', '跟着詩句動一動，把握好時候。', '金縷衣是金線織成的華貴衣服，壞了還可以再做；少年時光過去了就不會回來。花開了能摘就要摘，不要等到花謝了，只折到空枝。', 'p15-play-20261030'],
+  ['feng-qiao-ye-bo', 4, '楓橋夜裏的鐘聲', '走進楓橋的夜晚，看一看、聽一聽。', '月亮落下，烏鴉啼叫，寒霜滿天。江邊楓樹和漁船燈火陪着難以入睡的詩人。半夜裏，寒山寺的鐘聲傳到客船上。', 'p16-play-20261030'],
+  ['shi-hui-yin', 5, '石灰的旅程', '跟着詩句走一遍石灰的旅程。', '石灰石經過千錘萬擊從深山開採出來，又經過烈火焚燒，粉骨碎身也不怕，只要把清白留在人間。詩人借石灰說出自己的志向。', 'p17-play-20261030'],
+  ['quan-xue', 6, '一步一步到千里', '一點一點積累，完成這個小挑戰。', '積土成山，積水成淵。不積蹞步，無以至千里。駑馬十駕，功在不舍；鍥而不舍，金石可鏤。學習要一點一滴積累，堅持下去。', 'p18-play-20261030'],
+  ['min-nong', 1, '一粒米的故事', '跟着詩句看看米飯是怎樣來的。', '中午太陽很大，農夫在田裏鋤草，汗水滴進禾苗下的泥土。盤中的每一粒米飯，都是農夫辛苦種出來的，要好好珍惜喔。', 'p19-play-20261030'],
+  ['you-zi-yin', 2, '媽媽縫的衣服', '跟着詩句動一動，感受媽媽的愛。', '媽媽手中的線，變成孩子身上的衣服。孩子快要出門了，媽媽一針一針縫得密密的，怕孩子很久才回家。小草一樣的心意，怎能報答春天陽光一樣的母愛呢？', 'p20-play-20261030'],
+  ['zeng-liu-jing-wen', 3, '一年好景', '找一找初冬裏的荷、菊、橙和橘。', '荷花謝了，再沒有像傘一樣擋雨的荷葉；菊花殘了，還有不怕霜的花枝。蘇軾說，一年最好的風景，是橙子黃、橘子綠的時候。', 'p21-play-20261030'],
+  ['wang-mei-zhi-ke', 4, '前面有梅林', '跟着曹操的軍隊往前走，找到水源。', '曹操行軍找不到水，士兵都很口渴。他說前面有一大片梅林，梅子又甜又酸。士兵一聽，口水都流出來了，趁着這股勁走到了有水的地方。', 'p22-play-20261030'],
+  ['chang-ge-xing', 5, '時光不回頭', '跟着詩句看看萬物和時光的變化。', '園中的葵菜沾着朝露，春天的陽光讓萬物發出光輝；秋天一到，花葉就枯黃了。河水向東流到大海，不會再向西流回來。少壯不努力，老大徒傷悲。', 'p23-play-20261030'],
+  ['shu-du-jing-si', 6, '讀書有三到', '整理好書桌，做到心到、眼到、口到。', '朱熹說，讀書先要把書桌收拾整潔，坐正身體，仔細讀，不錯字、不漏字、不多字、不顛倒。讀書有三到：心到、眼到、口到，其中心到最重要。', 'p24-play-20261030']
 ].map(([slug, grade, title, prompt, explanation, id = `g${grade}-play-20260918`]) => [slug, Object.freeze({
   id, type: 'microgame', slug, title, prompt, explanation, difficulty: 1
 })])));
 
 // Keep the original five IDs available for version-one saved attempts. New attempts
 // draw from bank and store their five selected IDs; set.items is never a live attempt.
-// Preview sets carry their own extra sounds and words; their ids start p<poem id>.
-export const CHALLENGE_SETS = Object.freeze(Object.fromEntries(Object.entries({...LEGACY_SETS, ...PREVIEW_SETS}).map(([slug, source]) => {
+// Preview and round-three sets carry their own extra sounds and words; their ids start p<poem id>.
+export const CHALLENGE_SETS = Object.freeze(Object.fromEntries(Object.entries({...LEGACY_SETS, ...PREVIEW_SETS, ...ROUND3_SETS}).map(([slug, source]) => {
   const {moreSounds = MORE_SOUNDS[slug], variedSounds = VARIED_SOUNDS[slug], dictationBank = DICTATION_BANK[slug], idPrefix = `g${source.grade}`, ...set} = source;
   const additions = dictationBank.filter(word => !set.items.some(item => item.type === 'dictation' && item.target.char === word.char)).map(word => ({
     id: `${idPrefix}-d-${word.char.codePointAt(0).toString(16)}`, type: 'dictation',

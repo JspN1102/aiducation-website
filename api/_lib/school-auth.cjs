@@ -71,27 +71,32 @@ function validateDirectory(data) {
 function publicActor(account) {
   return {...Object.fromEntries(['id', 'researchId', 'role', 'login', 'displayName', 'grade', 'cls', 'classNo'].map(key => [key, account[key]])),
     isTest: account.isTest === true, learningScope: allGrades(account) ? 'all-grades' : 'own-grade', researchEnabled: researchEligible(account),
-    previewPoems: previewPoems(account), siteAdmin: siteAdmin(account), readingLog: readingLog(account)};
+    previewPoems: previewPoems(account), round3Poems: round3Poems(account), siteAdmin: siteAdmin(account), readingLog: readingLog(account)};
 }
 function allGrades(actor) { return actor?.role === 'teacher' || actor?.role === 'student' && actor.isTest === true && actor.learningScope === 'all-grades'; }
 function researchEligible(actor) { return actor?.role === 'student' && actor.isTest !== true; }
 // The second set of poems (poems-preview.json, 7-12) was released to every
 // teacher and pupil on 2026-10-13; pupils still see only their own grade's poems.
 function previewPoems(actor) { return actor?.role === 'teacher' || actor?.role === 'student'; }
+// The third set (poems-round3.json, 13-24, round 3) went in on 2026-10-30 for the
+// preview teachers to check first; other teachers and every pupil see none of it yet.
+const ROUND3_LOGINS = new Set(['jasper', 'molly']);
+function round3Poems(actor) { return actor?.role === 'teacher' && ROUND3_LOGINS.has(actor.login); }
+function poemReleased(actor, poem) { return (!poem.preview || previewPoems(actor)) && (poem.round !== 3 || round3Poems(actor)); }
 // Only this teacher sees the site monitor (server, relay and error aggregates).
 const SITE_ADMIN_LOGINS = new Set(['jasper']);
 function siteAdmin(actor) { return actor?.role === 'teacher' && SITE_ADMIN_LOGINS.has(actor.login); }
 // 朗讀測評次數 in the teacher dashboard: each named pupil's line readings and scores.
 const READING_LOG_LOGINS = new Set(['jasper', 'molly', 'llp-pslau']);
 function readingLog(actor) { return actor?.role === 'teacher' && READING_LOG_LOGINS.has(actor.login); }
-function poemVisible(actor, poem) { return (!poem.preview || previewPoems(actor)) && (allGrades(actor) || actor?.role === 'student' && poem.grade === actor.grade); }
+function poemVisible(actor, poem) { return poemReleased(actor, poem) && (allGrades(actor) || actor?.role === 'student' && poem.grade === actor.grade); }
 function allowedPoemIds(actor) { return require('./poems.js').catalog.filter(poem => poemVisible(actor, poem)).map(poem => poem.id); }
 function assertPoemAccess(actor, poemId) {
   const poem = require('./poems.js').getPoem(poemId, null);
   if (!poem) fail(400, 'INVALID_LEARNING_CONTEXT');
   if (!['student','teacher'].includes(actor?.role)) fail(403, 'ROLE_FORBIDDEN');
   // Same code as a wrong grade, so queued saves are dropped rather than retried.
-  if (poem.preview && !previewPoems(actor)) fail(422, 'POEM_GRADE_FORBIDDEN');
+  if (!poemReleased(actor, poem)) fail(422, 'POEM_GRADE_FORBIDDEN');
   if (!allGrades(actor) && poem.grade !== actor.grade) fail(422, 'POEM_GRADE_FORBIDDEN');
   return poem;
 }
@@ -436,5 +441,5 @@ function sendError(res, error) {
 }
 const singleton = createAuth();
 module.exports = { NAMESPACE, COOKIE, SESSION_MS, TERMS_VERSION, FORMAT, SCHEMA, AuthError, Conflict, MAX_OBJECT,
-  hashPassword, verifyPassword, normalizeLogin, validateDirectory, directoryHash, validAccount, publicActor, allGrades, researchEligible, previewPoems, siteAdmin, readingLog, allowedPoemIds, assertPoemAccess,
+  hashPassword, verifyPassword, normalizeLogin, validateDirectory, directoryHash, validAccount, publicActor, allGrades, researchEligible, previewPoems, round3Poems, poemReleased, siteAdmin, readingLog, allowedPoemIds, assertPoemAccess,
   createBlobStore, createPostgresStore, getStore, createAuth, sendError, ...singleton };

@@ -20,8 +20,8 @@ function createHandler({requireTeacher=req=>auth.requireActor(req,{roles:['teach
       work=(async()=>{
         let report,dataset;
         if(body.reportId){report=await getReport(body.reportId);if(!report)throw new data.TeacherDataError('REPORT_NOT_FOUND',404);if(report.reportId!==body.reportId)throw new data.TeacherDataError('REPORT_SNAPSHOT_INVALID',409);dataset=report.dataset;documents.assertDataset(dataset);}
-        else dataset=await loadDataset(req,data.requireTeacherScope(data.normalizeFilters(body.filters||{})));
-        data.requireTeacherScope(dataset.filters);
+        else dataset=await loadDataset(req,data.requireTeacherScope(data.normalizeFilters(body.filters||{}),actor));
+        data.requireTeacherScope(dataset.filters,actor);
         const bytes=await(body.action==='xlsx'?xlsx(dataset):docx(report));
         if(bytes.length>documents.MAX_BYTES)throw new data.TeacherDataError('EXPORT_TOO_LARGE',413);
         return {bytes,dataset};

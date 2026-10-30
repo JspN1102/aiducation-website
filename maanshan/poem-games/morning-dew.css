@@ -1,0 +1,30 @@
+/* 長歌行：朝露待日晞 — overlays on the five paintings. */
+.gt-morning-dew .gt-overlay g{opacity:0;transition:opacity .6s}
+.gt-md-dew circle{fill:rgba(255,255,255,.85);stroke:rgba(150,190,200,.9);stroke-width:2;transform-box:fill-box;transform-origin:center;transition:transform .8s ease-in,opacity .8s ease-in;animation:gt-md-glint 2.4s ease-in-out infinite}
+.gt-md-dew .d1{animation-delay:.8s}.gt-md-dew .d2{animation-delay:1.6s}
+@keyframes gt-md-glint{50%{fill:#fffbe8;stroke:#f2d68a}}
+.gt-morning-dew[data-round="0"] .gt-md-dew{opacity:1}
+.gt-morning-dew[data-round="0"][data-step="1"] .d0,
+.gt-morning-dew[data-round="0"][data-step="2"] :is(.d0,.d1),
+.gt-morning-dew[data-round="0"][data-step="3"] circle{transform:scale(0);opacity:0}
+.gt-md-sun circle{fill:rgba(255,226,150,.55);filter:blur(40px);transform-box:fill-box;transform-origin:center;transform:scale(.6);transition:transform .8s}
+.gt-morning-dew[data-round="0"][data-step="3"] .gt-md-sun{opacity:.8}
+.gt-morning-dew[data-round="1"] .gt-md-sun{opacity:1}
+.gt-morning-dew[data-round="1"][data-step="1"] .gt-md-sun circle{transform:scale(1)}
+.gt-morning-dew[data-round="1"][data-step="2"] .gt-md-sun circle{transform:scale(1.4)}
+.gt-morning-dew[data-round="1"][data-step="3"] .gt-md-sun circle{transform:scale(1.9)}
+.gt-md-leaves path{fill:#c9a24a;stroke:#8d6d2a;stroke-width:1.5;opacity:0;transform:translate(var(--x),-40px)}
+.gt-morning-dew[data-round="2"] .gt-md-leaves{opacity:1}
+.gt-morning-dew[data-round="2"]:is([data-step="1"],[data-step="2"],[data-step="3"]) .l0,
+.gt-morning-dew[data-round="2"]:is([data-step="2"],[data-step="3"]) .l1,
+.gt-morning-dew[data-round="2"][data-step="3"] .l2{animation:gt-md-fall 4.2s linear infinite;animation-delay:var(--d)}
+@keyframes gt-md-fall{0%{opacity:0;transform:translate(var(--x),-40px) rotate(0)}10%{opacity:.95}50%{transform:translate(calc(var(--x) + 70px),480px) rotate(200deg)}90%{opacity:.9}100%{opacity:0;transform:translate(calc(var(--x) + 20px),980px) rotate(400deg)}}
+.gt-md-flow path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:5;stroke-linecap:round;stroke-dasharray:40 70;opacity:0;transition:opacity .6s}
+.gt-morning-dew[data-round="3"] .gt-md-flow{opacity:1}
+.gt-morning-dew[data-round="3"] .gt-md-flow path{animation:gt-md-flow 2.2s linear infinite}
+.gt-morning-dew[data-round="3"]:not([data-step="0"]) .f0,
+.gt-morning-dew[data-round="3"]:is([data-step="2"],[data-step="3"]) .f1,
+.gt-morning-dew[data-round="3"][data-step="3"] .f2{opacity:1}
+@keyframes gt-md-flow{to{stroke-dashoffset:-220}}
+.gt-morning-dew:is([data-round="4"],[data-round="5"],.is-done) .gt-md-sun{opacity:.5}
+.gt-morning-dew:is([data-round="4"],[data-round="5"],.is-done) .gt-md-sun circle{transform:translate(48px,40px) scale(.9)}

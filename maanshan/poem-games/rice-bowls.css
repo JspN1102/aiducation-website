@@ -1,0 +1,5 @@
+/* 《憫農（其二）》「米粒回碗」 (rice-bowls.mjs on ear-core.css): two bowls on the field path, the rice grain above. */
+.poem-ear-game.eg-rice{--eg-accent:#c98a3a;--eg-accent-soft:#fbefdc;--cx:50%;--cy:30%;--cw:8.5%;--bx:96%;--by:-4%;--py:50%;--ey:24%}
+/* The grains already sent sit inside the bowl's mouth. */
+.poem-ear-game.eg-rice .eg-nest{align-self:start;margin-top:8%;max-width:80%}
+.poem-ear-game.eg-rice .eg-nest i{background:#fffaf0;border:1.5px solid #e8dcc2}
