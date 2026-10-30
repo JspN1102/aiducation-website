@@ -21,3 +21,14 @@ How they were made:
 | autumn.webp | 1104×736 | 121404 | `31b51af6e3dd5707` | 第3關：秋天枯黃的冬葵與落葉 |
 | rivers.webp | 1200×800 | 111664 | `3703be74126abc37` | 第4關：百川東流入海 |
 | youth.webp | 1104×736 | 113868 | `4b5e069153631ea4` | 第5關＋結局：少年清晨窗前讀書 |
+
+## east-river（百川東到海，2026-10-30）
+
+| 檔案 | 尺寸 | 來源 |
+|---|---|---|
+| dew-round.webp / dew-drop.webp / dew-cluster.webp | 200×188 / 134×200 / 200×139 | gpt-image-2（1536×1024 high，參考 scene-1.webp）生成 props_a.png，洋紅色鍵摳圖 + 去溢色，裁格縮至長邊 200，webp q90 |
+| leaf-maple.webp / leaf-elm.webp / leaf-heart.webp | 220×206 / 220×199 / 158×220 | 同一張 props_a.png，長邊 220 |
+| crown-gold.webp | 510×450 | 直接取自 scene-3.webp 樹冠區（px 520–1030 × 0–450），羽化多邊形遮罩 |
+| crown-green.webp | 510×450 | 同上區塊，HSV 色相把黃葉轉綠；遊戲裏用透明度漸漸褪去，露出原本的黃樹冠 |
+
+場景底圖沿用 ../scene-1.webp 至 ../scene-5.webp，未重畫。舊的 autumn/dew/rivers/spring/youth.webp 仍供 morning-dew.mjs 使用，未刪。

@@ -1,0 +1,208 @@
+/* poem-games/season-dial.css：《贈劉景文》季節盤。所有畫面疊加物都用 16:9 畫面的 % 座標。 */
+.poem-season-dial{--sd-ink:#2f4a3c;--sd-soft:#5d7163;--sd-paper:#fffdf7;--sd-line:#ddd6c4;--sd-gold:#e3a548;--sd-wood:#7a4a2c;display:block;width:100%;max-width:900px;margin-inline:auto;align-self:start;align-self:safe center;color:var(--sd-ink);font-family:var(--sans);min-width:0}
+.poem-season-dial *{box-sizing:border-box}
+.poem-season-dial [hidden]{display:none!important}
+.poem-season-dial button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-season-dial button:focus-visible,.poem-season-dial .sd-dial:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
+.poem-season-dial img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.poem-season-dial .sd-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;height:100%;align-content:center}
+.poem-season-dial .sd-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-season-dial .sd-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42}
+.poem-season-dial .sd-instruction span{display:inline-block}
+.poem-season-dial .sd-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#edf3e7;color:#3c6447;font-size:19px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.poem-season-dial.is-done .sd-progress{background:#f6e5c8;color:#8a4f24}
+
+/* 畫面 */
+.poem-season-dial .sd-stage{--sum:1;--win:0;container-type:inline-size;grid-area:stage;position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#e6e0cf;border:1px solid #d6d0bd;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 鏡頭：第二步推近菊枝。--zs 放大倍數，--zl/--zt 左邊/上面藏起的 %。 */
+.poem-season-dial .sd-cam{--zs:1.4;--zl:28;--zt:28.5;position:absolute;inset:0;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.45,.05,.25,1)}
+.poem-season-dial[data-step="1"] .sd-cam{transform:translate(calc(var(--zl) * var(--zs) * -1%),calc(var(--zt) * var(--zs) * -1%)) scale(var(--zs))}
+.poem-season-dial .sd-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.poem-season-dial :is(.sd-scene-2,.sd-scene-3,.sd-scene-4){opacity:0;transition:opacity 1.1s ease,filter 1.6s ease}
+.poem-season-dial .sd-scene.is-on{opacity:1}
+.poem-season-dial[data-step="2"] .sd-scene-4{opacity:var(--win);transition:opacity .6s ease,filter 1.6s ease}
+.poem-season-dial .sd-scene-4.is-misty{filter:saturate(.3) brightness(1.1) contrast(.88)}
+/* 夏天的荷塘（只蓋左邊荷塘；第三步遮到人物前就淡出） */
+.poem-season-dial .sd-summer{position:absolute;left:0;top:16.6667%;width:84.375%;height:83.3333%;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-summer{opacity:var(--sum)}
+.poem-season-dial[data-step="2"] .sd-summer{-webkit-mask-image:linear-gradient(90deg,#000 0 69%,transparent 79%);mask-image:linear-gradient(90deg,#000 0 69%,transparent 79%)}
+.poem-season-dial.is-turning :is(.sd-summer,.sd-scene-4,.sd-leaf,.sd-ripple,.sd-bead,.sd-wheel,.sd-sector){transition:none!important}
+/* 雨 */
+.poem-season-dial .sd-rain{position:absolute;left:0;top:0;width:72%;height:100%;pointer-events:none;display:none}
+.poem-season-dial[data-step="0"] .sd-rain{display:block}
+.poem-season-dial .sd-rain i{position:absolute;left:var(--rx);top:-12%;width:2.5px;height:10%;border-radius:2px;background:linear-gradient(#ffffff00,#f4fbfdf2);box-shadow:0 0 2px #5a7f8c66;transform:rotate(8deg);animation:sd-rain 1.15s linear var(--rd) infinite}
+.poem-season-dial .sd-ripple{position:absolute;left:var(--x);top:var(--y);width:5.5%;aspect-ratio:2.8;border-radius:50%;border:2px solid #f4fbfcd0;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:none}
+.poem-season-dial[data-step="0"] .sd-ripple{display:block;animation:sd-ring 1.5s ease-out var(--d) infinite}
+.poem-season-dial .sd-leaf{position:absolute;left:var(--l);top:var(--t);width:var(--w);transform-origin:50% 100%;opacity:0;pointer-events:none;display:none;transition:opacity .6s ease,transform .6s ease,filter .6s ease}
+.poem-season-dial[data-step="0"] .sd-leaf{display:block;opacity:var(--sum);transform:rotate(calc((1 - var(--sum)) * 28deg)) scale(calc(.55 + var(--sum) * .45));filter:sepia(calc(1 - var(--sum))) saturate(calc(.5 + var(--sum) * .5)) drop-shadow(0 4px 5px #1d2a2240)}
+.poem-season-dial .sd-leaf>img{display:block;width:100%;height:auto}
+.poem-season-dial .sd-bead{position:absolute;left:var(--x);top:var(--y);width:7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d5edf3 45%,#8fbccb);box-shadow:0 1px 2px #2a4a5566;animation:sd-bead 1.6s ease-in-out var(--d) infinite alternate}
+/* 菊枝：三節，各自繞節點轉；霜壓下來彎，放開彈回去。 */
+.poem-season-dial .sd-branch{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:var(--h);pointer-events:none;display:none;filter:drop-shadow(0 4px 6px #2a1d1040)}
+.poem-season-dial[data-step="1"] .sd-branch{display:block}
+.poem-season-dial .sd-seg{position:absolute;inset:0}
+.poem-season-dial .sd-seg-low{--b:6;transform-origin:49.75% 100%}
+.poem-season-dial .sd-seg-mid{--b:10;transform-origin:49.75% 60.36%}
+.poem-season-dial .sd-seg-top{--b:16;transform-origin:49.75% 35.41%}
+.poem-season-dial .sd-part{position:absolute;left:var(--pl);top:var(--pt);width:var(--pw);height:auto}
+.poem-season-dial .sd-bloom{filter:saturate(.72) sepia(.18)}
+.poem-season-dial .sd-branch .sd-seg{transition:transform .45s cubic-bezier(.5,0,.8,.6)}
+.poem-season-dial .sd-branch.is-press .sd-seg{transform:rotate(calc(var(--b) * 1deg))}
+.poem-season-dial .sd-branch.is-spring .sd-seg{animation:sd-spring 1.1s cubic-bezier(.2,.7,.3,1) both}
+.poem-season-dial .sd-frost-on{position:absolute;left:27%;top:3%;width:46%;height:auto;opacity:0;filter:saturate(.35) brightness(1.25);transform:translateY(-30%);transition:opacity .25s ease,transform .35s ease-in}
+.poem-season-dial .sd-branch.is-press .sd-frost-on{opacity:.8;transform:none}
+.poem-season-dial .sd-branch.is-spring .sd-frost-on{opacity:0;transform:translateY(-14%) scale(.8);transition:opacity .9s ease .1s,transform .9s ease}
+.poem-season-dial .sd-target{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:var(--h);min-width:48px;min-height:48px;padding:0;border:2.5px dashed transparent;border-radius:46% 46% 40% 40%;background:none;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.poem-season-dial .sd-target.is-cue{border-color:#fffaeef2;box-shadow:0 0 0 2px #4a332055,0 0 16px 5px #fff4d655;animation:sd-call 1.6s ease-in-out infinite}
+.poem-season-dial .sd-target.is-over{border-style:solid;border-color:#ffd27a;background:radial-gradient(closest-side,#fff3c94d,#ffe6a01f 70%,transparent);box-shadow:0 0 0 4px #ffcf7366,0 0 22px 8px #ffd98a55}
+.poem-season-dial .sd-target:disabled{cursor:default}
+.poem-season-dial .sd-frost{position:absolute;left:var(--x);top:var(--y);z-index:3;display:grid;justify-items:center;width:var(--w);min-width:48px;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:grab;touch-action:none;transition:transform .2s,opacity .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-season-dial .sd-frost img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 0 6px #ffffffcc) drop-shadow(0 3px 4px #2a3d4a44);animation:sd-float 2.6s ease-in-out infinite alternate}
+.poem-season-dial .sd-frost span{margin-top:-8%;padding:1px 10px;border-radius:999px;background:#fffaf0f0;color:#2f4a5c;font-size:clamp(11px,1.6cqw,19px);font-weight:700;line-height:1.35;box-shadow:0 2px 5px #2a1d1033}
+.poem-season-dial .sd-frost[aria-pressed=true]{transform:translate(-50%,-50%) scale(1.12)}
+.poem-season-dial .sd-frost[aria-pressed=true] img{filter:drop-shadow(0 0 4px #ffe7a6) drop-shadow(0 0 12px #ffd27a)}
+.poem-season-dial .sd-frost.is-source{opacity:.35}
+.poem-season-dial .sd-frost:disabled{cursor:default}
+/* 橙和橘：霜霧裏灰灰的，點一下亮起來。 */
+.poem-season-dial .sd-fruit{position:absolute;left:var(--x);top:var(--y);z-index:2;width:5.4%;min-width:48px;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);cursor:pointer}
+.poem-season-dial .sd-fruit img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:saturate(.25) brightness(1.12) opacity(.9);transition:filter .5s ease,transform .5s ease}
+.poem-season-dial .sd-fruit:not(:disabled)::before{content:'';position:absolute;inset:-8%;border-radius:50%;border:2px dashed #fffaeecc;animation:sd-call 2s ease-in-out infinite}
+.poem-season-dial .sd-fruit.is-lit img{filter:saturate(1.25) brightness(1.06) drop-shadow(0 0 7px #ffe39a) drop-shadow(0 0 16px #ffd36a99);animation:sd-pop .6s ease both}
+.poem-season-dial .sd-fruit.is-tangerine.is-lit img{filter:saturate(1.3) brightness(1.06) drop-shadow(0 0 7px #e4ffb0) drop-shadow(0 0 16px #b6e36a99)}
+.poem-season-dial .sd-fruit:disabled{cursor:default}
+.poem-season-dial .sd-bubble{position:absolute;left:80%;top:15%;z-index:3;margin:0;padding:4px 14px;border-radius:16px;background:#fffaf0f2;color:#7b3e22;font-size:clamp(12px,2.2cqw,24px);font-weight:700;letter-spacing:.08em;line-height:1.4;transform:translate(-50%,-50%);box-shadow:0 3px 10px #2a1d1033;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.poem-season-dial .sd-bubble::after{content:'';position:absolute;left:46%;top:100%;border:8px solid transparent;border-top-color:#fffaf0f2}
+.poem-season-dial[data-step="2"] .sd-bubble{opacity:1;animation:sd-rise .7s ease .4s both}
+.poem-season-dial .sd-fx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.poem-season-dial .sd-spark{position:absolute;left:var(--x);top:var(--y);width:1.2%;min-width:6px;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #fff7d6;animation:sd-spark 1.1s ease-out var(--d) both}
+.poem-season-dial .sd-touch{position:absolute;z-index:6;width:4.6%;min-width:30px;aspect-ratio:1;border-radius:50%;background:#ffffffd9;border:2px solid #fff;box-shadow:0 0 0 3px #00000022,0 3px 8px #0003;transform:translate(-50%,-50%);pointer-events:none;display:none}
+.poem-season-dial.is-demo:is([data-step="1"],[data-step="3"]) .sd-touch{display:block;animation:sd-touch 2.4s ease-in-out both}
+.poem-season-dial.is-demo .sd-touch::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff;animation:sd-ring 1s ease-out .2s 2}
+.poem-season-dial .sd-loading{position:absolute;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;background:#f5f2eae8;font-size:20px;line-height:1.5;text-align:center}
+.poem-season-dial .sd-loading button{min-height:48px;padding:10px 22px;border:1px solid #97ad9b;border-radius:14px;background:#fffefa;font-weight:600;font-size:19px;cursor:pointer}
+.poem-season-dial .sd-ghost{position:fixed;left:0;top:0;z-index:80;width:96px;transform:translate(-50%,-55%);pointer-events:none;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 8px 10px #2a1d1045)}
+.poem-season-dial .sd-ghost img{display:block;width:100%;height:auto}
+
+/* 側欄 */
+.poem-season-dial .sd-side{grid-area:side;display:flex;flex-direction:column;gap:12px;min-width:0}
+.poem-season-dial .sd-verse{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0;margin:0;padding:4px 8px;border-radius:16px;background:#fbf7ec;border:1px solid #e8e0cc;font-size:clamp(22px,2.8vw,28px);font-weight:650;letter-spacing:.06em;line-height:1.2}
+.poem-season-dial .sd-verse>span{padding-bottom:6px}
+.poem-season-dial .sd-key{display:inline-grid;justify-items:center;min-width:48px;min-height:52px;padding:2px 2px 5px;border:0;border-radius:12px;background:none;font-size:inherit;font-weight:inherit;line-height:1.1;color:#9b8f78;cursor:pointer;transition:color .35s,background .35s}
+.poem-season-dial .sd-key small{font-size:15px;font-weight:600;letter-spacing:0;color:#b2a68e}
+.poem-season-dial .sd-key.is-lit{color:#9a3f2c;background:#fff1d6}
+.poem-season-dial .sd-key.is-lit small{color:#a8613a}
+.poem-season-dial .sd-card{display:grid;justify-items:center;min-height:66px}
+.poem-season-dial .sd-dialbox{--d:clamp(150px,22vw,190px);display:grid;grid-template-columns:auto var(--d) auto;grid-template-areas:"l dial r" "cap cap cap";align-items:center;justify-items:center;gap:6px 10px}
+.poem-season-dial .sd-turn{grid-area:l;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1.5px solid var(--sd-line);border-radius:50%;background:var(--sd-paper);box-shadow:0 3px 0 #e6e1d2;cursor:pointer}
+.poem-season-dial .sd-turn[data-sd-turn="1"]{grid-area:r}
+.poem-season-dial .sd-turn svg{width:26px;height:26px;fill:none;stroke:var(--sd-wood);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.poem-season-dial .sd-turn:disabled{opacity:.5;cursor:default}
+.poem-season-dial .sd-dial{grid-area:dial;position:relative;width:var(--d);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-season-dial.is-turning .sd-dial{cursor:grabbing}
+.poem-season-dial .sd-dial[aria-disabled=true]{cursor:default}
+.poem-season-dial .sd-nudge{position:absolute;inset:0}
+.poem-season-dial .sd-wheel{--rot:0deg;position:absolute;inset:0;transform:rotate(var(--rot));transition:transform .6s cubic-bezier(.3,1.35,.5,1)}
+.poem-season-dial .sd-face{position:absolute;inset:7%;border-radius:50%;background:radial-gradient(closest-side,#fffaf0 0 22%,transparent 60%),conic-gradient(from -45deg,#cfe3bf 0 90deg,#f6d6dc 90deg 180deg,#f3ddb3 180deg 270deg,#ead2a6 270deg 360deg);box-shadow:inset 0 0 12px #6b4a2a40}
+.poem-season-dial .sd-rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 4px 6px #3b2a1a40)}
+.poem-season-dial .sd-sector{position:absolute;left:var(--sx);top:var(--sy);width:50px;height:50px;padding:0;border:2px solid #fff8ea;border-radius:50%;background:#fffaf0e6;color:var(--sd-wood);font-size:24px;font-weight:700;line-height:1;transform:translate(-50%,-50%) rotate(calc(var(--rot) * -1));transition:transform .6s cubic-bezier(.3,1.35,.5,1),background .3s,color .3s;box-shadow:0 2px 5px #3b2a1a40;cursor:pointer;touch-action:none}
+.poem-season-dial .sd-sector.is-summer{color:#2f6b3d}
+.poem-season-dial .sd-sector.is-autumn{color:#9a5a1e}
+.poem-season-dial .sd-sector.is-winter{color:#3d6b8a}
+.poem-season-dial .sd-sector.is-spring{color:#b04a66}
+.poem-season-dial .sd-sector.is-current{background:#7a4a2c;color:#fff7e6;border-color:#f3c77a;box-shadow:0 0 0 3px #e3a54888,0 2px 6px #3b2a1a55}
+.poem-season-dial .sd-sector:disabled{cursor:default}
+.poem-season-dial .sd-pointer{position:absolute;left:50%;top:-7px;z-index:2;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid #b5523b;transform:translateX(-50%);filter:drop-shadow(0 2px 2px #3b2a1a55)}
+.poem-season-dial .sd-orbit{position:absolute;inset:-4%;border-radius:50%;pointer-events:none;display:none}
+.poem-season-dial .sd-orbit b{position:absolute;left:50%;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#ffffffe6;border:2px solid #fff;box-shadow:0 0 0 3px #00000026,0 3px 8px #0003}
+.poem-season-dial.is-demo:is([data-step="0"],[data-step="2"]) .sd-orbit{display:block;animation:sd-orbit 2.4s ease-in-out both}
+.poem-season-dial.is-demo:is([data-step="0"],[data-step="2"]) .sd-nudge{animation:sd-nudge 2.4s ease-in-out both}
+.poem-season-dial .sd-cap{grid-area:cap;margin:0;padding:3px 14px;border-radius:999px;background:#f4ecdb;color:#6b4a2a;font-size:19px;font-weight:650;line-height:1.4}
+.poem-season-dial :is(.sd-presses,.sd-fruits){display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;border-radius:16px;background:#f3f5ee;font-size:19px;font-weight:600;color:var(--sd-soft)}
+.poem-season-dial :is(.sd-press-icons,.sd-fruit-icons){display:flex;gap:6px}
+.poem-season-dial :is(.sd-press-icons,.sd-fruit-icons) img{width:34px;height:34px;object-fit:contain;opacity:.35;filter:grayscale(1);transition:opacity .3s,filter .3s}
+.poem-season-dial :is(.sd-press-icons,.sd-fruit-icons) img.is-on{opacity:1;filter:none}
+.poem-season-dial .sd-summary{width:100%;padding:12px 16px;border-radius:16px;background:#fbf4e4;border:1px solid #ecdcbc;text-align:center}
+.poem-season-dial .sd-summary b{display:block;font-size:21px;letter-spacing:.1em;color:#7b3e22}
+.poem-season-dial .sd-summary p{margin:6px 0 0;font-size:19px;line-height:1.55;color:#4b5f50;text-align:left}
+.poem-season-dial .sd-verserow{display:flex;align-items:center;gap:8px;min-width:0}
+.poem-season-dial .sd-verserow .sd-verse{flex:1 1 auto;min-width:0}
+.poem-season-dial .sd-listen{flex:none;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid #b9cbae;border-radius:50%;background:#fffef7;color:#356148;cursor:pointer;box-shadow:0 3px 0 #e2e8da}
+.poem-season-dial .sd-listen svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.poem-season-dial .sd-listen svg path:first-child{fill:currentColor}
+.poem-season-dial .sd-feedback{margin:0;min-height:3em;font-size:19px;line-height:1.5;color:#4a6a59;text-align:center;text-wrap:pretty}
+
+@keyframes sd-rain{from{top:-12%}to{top:104%}}
+@keyframes sd-ring{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{opacity:calc(1 - var(--sum,0))}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+@keyframes sd-bead{from{transform:translateY(0)}to{transform:translateY(12%)}}
+@keyframes sd-spring{0%{transform:rotate(calc(var(--b) * 1deg))}30%{transform:rotate(calc(var(--b) * -.5deg))}55%{transform:rotate(calc(var(--b) * .25deg))}78%{transform:rotate(calc(var(--b) * -.1deg))}100%{transform:rotate(0)}}
+@keyframes sd-float{from{transform:translateY(-3%)}to{transform:translateY(3%)}}
+@keyframes sd-call{50%{box-shadow:0 0 0 4px #ffd27a59,0 0 20px 8px #ffd98a4d}}
+@keyframes sd-pop{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes sd-rise{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes sd-spark{0%{opacity:0;transform:translate(-50%,-50%)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
+@keyframes sd-touch{0%{left:var(--x1);top:var(--y1);opacity:0;transform:translate(-50%,-50%) scale(1.2)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{left:var(--x2);top:var(--y2);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:0}}
+@keyframes sd-orbit{0%{transform:rotate(-20deg);opacity:0}15%{opacity:1}75%{transform:rotate(80deg);opacity:1}100%{transform:rotate(90deg);opacity:0}}
+@keyframes sd-nudge{0%,100%{transform:rotate(0)}30%{transform:rotate(16deg)}55%{transform:rotate(-5deg)}75%{transform:rotate(3deg)}}
+
+/* 直立平板：側欄分兩欄，左邊季節盤/計數，右邊詩句和提示。 */
+@media (min-width:600px){
+ .poem-season-dial .sd-side{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card verse" "card fb";gap:10px 18px;align-items:start}
+ .poem-season-dial .sd-verserow{grid-area:verse}
+ .poem-season-dial .sd-card{grid-area:card;align-self:center}
+ .poem-season-dial .sd-feedback{grid-area:fb;text-align:left}
+ .poem-season-dial.is-done .sd-side{grid-template-columns:minmax(0,1fr);grid-template-areas:"verse" "card" "fb"}
+}
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-season-dial{max-width:1280px}
+ .poem-season-dial .sd-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;row-gap:12px;align-items:center}
+ .poem-season-dial .sd-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:center}
+ .poem-season-dial .sd-head{align-self:end}
+ .poem-season-dial .sd-side{align-self:start}
+ .poem-season-dial .sd-side{display:flex}
+ .poem-season-dial .sd-dialbox{--d:clamp(140px,14vw,200px)}
+}
+@media (orientation:landscape) and (min-width:1100px) and (min-height:700px){
+ .poem-season-dial .sd-instruction{font-size:26px}
+ .poem-season-dial .sd-feedback{font-size:20px}
+}
+/* 很矮的手機橫屏：畫面佔滿高度，右欄只留季節盤、詩句和提示。 */
+@media (orientation:landscape) and (max-height:500px){
+ .poem-season-dial .sd-layout{grid-template-columns:min(calc((100cqh - 2px) * 16 / 9),56%) minmax(0,1fr);column-gap:12px;row-gap:5px;align-items:start}
+ .poem-season-dial .sd-stage{width:100%;border-radius:12px}
+ .poem-season-dial .sd-head{gap:8px;align-self:start}
+ .poem-season-dial .sd-instruction{font-size:17px;line-height:1.3}
+ .poem-season-dial .sd-progress{min-width:50px;padding:2px 8px;font-size:15px}
+ .poem-season-dial .sd-side{gap:5px}
+ .poem-season-dial .sd-verse{padding:2px 6px;font-size:19px}
+ .poem-season-dial .sd-key{min-height:44px;min-width:44px}
+ .poem-season-dial .sd-key small{font-size:12px}
+ .poem-season-dial .sd-dialbox{--d:110px;grid-template-columns:auto var(--d) auto auto;grid-template-areas:"l dial r cap";gap:4px 6px}
+ .poem-season-dial .sd-turn{width:44px;height:44px}
+ .poem-season-dial .sd-sector{width:34px;height:34px;font-size:17px}
+ .poem-season-dial .sd-cap{font-size:14px;padding:2px 8px}
+ .poem-season-dial :is(.sd-presses,.sd-fruits){padding:3px 8px;font-size:15px}
+ .poem-season-dial :is(.sd-press-icons,.sd-fruit-icons) img{width:24px;height:24px}
+ .poem-season-dial .sd-summary{padding:5px 10px}
+ .poem-season-dial .sd-summary b{display:none}
+ .poem-season-dial .sd-summary p{margin:0;font-size:14px;line-height:1.45}
+ .poem-season-dial .sd-listen{min-height:44px;padding:4px 11px;font-size:15px}
+ .poem-season-dial .sd-feedback{min-height:2.8em;font-size:15px;line-height:1.4;text-align:left}
+}
+@media (max-width:420px){
+ .poem-season-dial .sd-feedback{font-size:19px;text-align:left}
+ .poem-season-dial .sd-dialbox{--d:170px}
+ .poem-season-dial .sd-verserow{gap:4px}
+ .poem-season-dial .sd-verserow .sd-listen{width:44px;height:44px}
+ .poem-season-dial .sd-verse{flex-wrap:nowrap;padding:4px 3px;font-size:20px;letter-spacing:0}
+ .poem-season-dial .sd-verse>span{padding-inline:0}
+ .poem-season-dial .sd-key{min-width:42px;padding-inline:0}
+ .poem-season-dial .sd-key small{font-size:13px}
+}
+.poem-season-dial.is-reduced :is(.sd-cam,.sd-scene,.sd-summer,.sd-leaf,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
+.poem-season-dial.is-reduced :is(.sd-rain i,.sd-ripple,.sd-bead,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-nudge,.sd-touch,.sd-touch::after){animation:none!important}
+.poem-season-dial.is-reduced[data-step="0"] .sd-ripple{opacity:calc(1 - var(--sum));transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){
+ .poem-season-dial :is(.sd-cam,.sd-scene,.sd-summer,.sd-leaf,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
+ .poem-season-dial :is(.sd-rain i,.sd-ripple,.sd-bead,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-nudge,.sd-touch,.sd-touch::after){animation:none!important}
+ .poem-season-dial[data-step="0"] .sd-ripple{opacity:calc(1 - var(--sum));transform:translate(-50%,-50%)}
+}

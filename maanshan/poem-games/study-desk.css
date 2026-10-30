@@ -1,0 +1,241 @@
+.poem-study-desk{--sd-ink:#3b3226;--sd-soft:#6e6250;--sd-paper:#fffcf3;--sd-line:#e2d8c2;--sd-gold:#e3a548;--sd-green:#4e6e58;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--sd-ink);font-family:var(--sans);min-width:0}
+.poem-study-desk *{box-sizing:border-box}
+.poem-study-desk [hidden]{display:none!important}
+.poem-study-desk button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-study-desk button:disabled{opacity:1}
+.poem-study-desk img{max-width:none}
+.poem-study-desk button:focus-visible,.poem-study-desk [role=button]:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
+.poem-study-desk .sd-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;height:100%;align-content:center}
+.poem-study-desk .sd-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-study-desk .sd-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-study-desk .sd-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#f1ebdc;color:#6b5132;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.poem-study-desk.is-done .sd-progress{background:#f6e5c8;color:#8a4f24}
+
+/* 舞台：16:9 畫面；鏡頭層 .sd-cam 內的東西跟畫一起縮放，.sd-ui 不縮放。 */
+.poem-study-desk .sd-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#ebe3d0;border:1px solid #d9cfb8;box-shadow:0 6px 20px #3a2c1a14;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-study-desk .sd-cam{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.4,.1,.2,1)}
+.poem-study-desk .sd-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;-webkit-user-drag:none;transition:opacity .9s ease}
+.poem-study-desk .sd-scene.is-on{opacity:1}
+.poem-study-desk .sd-layer{position:absolute;inset:0;z-index:2}
+.poem-study-desk .sd-layer img{-webkit-user-drag:none;pointer-events:none}
+.poem-study-desk .sd-ui{z-index:4;pointer-events:none}
+.poem-study-desk .sd-ui>*{pointer-events:auto}
+
+/* 第一步：書桌。 */
+.poem-study-desk .sd-desk{position:absolute;left:5%;top:75%;width:80%;height:22%;z-index:1;padding:0;border:0;border-radius:18px;background:none;cursor:pointer;transition:box-shadow .3s,background .3s}
+.poem-study-desk .sd-desk:disabled{cursor:default;pointer-events:none}
+.poem-study-desk .sd-desk.is-cue,.poem-study-desk .sd-desk.is-over{background:#fff6d633;box-shadow:inset 0 0 0 3px #f2c56acc}
+.poem-study-desk .sd-spot{position:absolute;left:var(--x);top:var(--y);z-index:2;width:var(--w);transform:translate(-50%,-50%) rotate(var(--r));opacity:0;pointer-events:none;transition:opacity .3s}
+.poem-study-desk .sd-spot img{display:block;width:100%;height:auto;filter:grayscale(1) brightness(1.6) opacity(.55) drop-shadow(0 0 3px #fff)}
+.poem-study-desk .sd-spot.is-cue{opacity:1}
+.poem-study-desk.is-tidy .sd-spot{display:none}
+.poem-study-desk .sd-prop{position:absolute;left:var(--x);top:var(--y);z-index:3;width:var(--w);min-width:48px;min-height:48px;padding:0;border:0;border-radius:12px;background:none;transform:translate(-50%,-50%) rotate(var(--r));touch-action:none;cursor:grab;transition:left .55s cubic-bezier(.3,1.2,.5,1),top .55s cubic-bezier(.3,1.2,.5,1),transform .55s ease,filter .2s}
+.poem-study-desk .sd-prop img{display:block;width:100%;height:auto;filter:drop-shadow(1px 3px 2px #3b2a1a55)}
+.poem-study-desk .sd-prop:not(:disabled){animation:sd-wiggle 3.2s ease-in-out infinite}
+.poem-study-desk .sd-prop[aria-pressed=true]{animation:none;filter:drop-shadow(0 0 6px #ffd36a) drop-shadow(0 0 2px #fff6d6)}
+.poem-study-desk .sd-prop.is-source{opacity:.35}
+.poem-study-desk .sd-prop.is-placed{left:var(--tx);top:var(--ty);transform:translate(-50%,-50%) rotate(var(--tr));cursor:default;animation:none;pointer-events:none}
+.poem-study-desk .sd-dust{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(72px,12%);aspect-ratio:80/36;min-height:48px;padding:0;border:0;border-radius:40%;background:none;transform:translate(-50%,-50%);touch-action:none;cursor:pointer;transition:opacity .45s ease,transform .45s ease}
+.poem-study-desk .sd-dust svg{display:block;width:100%;height:100%;overflow:visible}
+.poem-study-desk .sd-dust.is-gone{opacity:0;transform:translate(-30%,-50%) scale(.6);pointer-events:none}
+
+/* 第二步：書頁上的字。 */
+.poem-study-desk .sd-page{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);padding:1.4cqw 2.4cqw;border-radius:10px;background:#fbf4e1f2;box-shadow:0 4px 14px #3a2c1a33,inset 0 0 0 1px #d8c79f;text-align:center;line-height:1;white-space:nowrap}
+.poem-study-desk .sd-char{width:clamp(44px,7cqw,66px);height:clamp(44px,7cqw,66px);margin:2px;padding:0;border:0;border-radius:10px;background:none;color:#b8ab93;font-family:var(--serif,serif);font-size:clamp(24px,4.4cqw,40px);font-weight:700;cursor:default;transition:color .3s,background .3s,box-shadow .3s}
+.poem-study-desk .sd-char.is-read{color:#3b3226}
+.poem-study-desk .sd-char.is-lit{color:#7b3e22;background:#fff0c4;box-shadow:0 0 0 3px #f2c56a,0 0 14px 4px #ffd98a88;cursor:pointer;animation:sd-pulse 1.4s ease-in-out infinite}
+.poem-study-desk .sd-punct{display:inline-block;width:clamp(16px,2.6cqw,26px);color:#7a6c55;font-family:var(--serif,serif);font-size:clamp(22px,4cqw,36px);font-weight:700;vertical-align:middle}
+
+/* 第三步：對照書上，改正小青念的句子。 */
+.poem-study-desk .sd-ref{position:absolute;left:3%;top:4%;margin:0;padding:.6cqw 1.6cqw;border-radius:10px;background:#fbf4e1f2;box-shadow:0 3px 10px #3a2c1a33,inset 0 0 0 1px #d8c79f;font-family:var(--serif,serif);font-size:clamp(19px,3.1cqw,30px);font-weight:700;letter-spacing:.08em;line-height:1.35;max-width:62%}
+.poem-study-desk .sd-ref small{display:block;font-family:var(--sans);font-size:clamp(14px,1.8cqw,17px);letter-spacing:0;color:#7a6c55}
+.poem-study-desk .sd-tray{position:absolute;right:3%;top:4%;display:flex;flex-direction:column;align-items:center;gap:.4cqw;padding:.6cqw 1cqw 1cqw;border-radius:12px;background:#e9dcbcf0;box-shadow:inset 0 0 0 2px #c3ab7a,0 3px 10px #3a2c1a33}
+.poem-study-desk .sd-tray small{font-size:clamp(14px,1.8cqw,17px);font-weight:600;color:#6b5132}
+.poem-study-desk .sd-traybox{display:flex;gap:.8cqw;min-height:clamp(42px,6.4cqw,62px);align-items:center}
+.poem-study-desk .sd-traybox em{font-size:clamp(14px,1.8cqw,17px);font-style:normal;color:#8a7a5f;padding:0 1cqw}
+.poem-study-desk .sd-bin{position:absolute;right:3%;top:39%;display:grid;place-items:center;min-width:clamp(56px,10cqw,96px);min-height:clamp(48px,7cqw,64px);padding:0 1.4cqw;border-radius:14px;border:2px dashed #b48a5a;background:#fff8ebe8;color:#8a4f24;font-size:clamp(17px,2.4cqw,22px);font-weight:700;cursor:pointer;touch-action:manipulation;transition:background .2s,box-shadow .2s}
+.poem-study-desk .sd-bin.is-cue,.poem-study-desk .sd-bin.is-over{background:#ffe9c4;box-shadow:0 0 0 3px #f2c56a}
+.poem-study-desk .sd-bubble{position:absolute;left:3%;right:3%;bottom:3%;display:flex;align-items:center;gap:1.6cqw;padding:1cqw 1.6cqw;border-radius:18px;background:#fffaf0f5;box-shadow:0 4px 14px #2a1d1033}
+.poem-study-desk .sd-bubble::before{content:'';position:absolute;left:44%;bottom:calc(100% - 1px);width:16px;height:12px;background:inherit;clip-path:polygon(0 100%,100% 100%,30% 0)}
+.poem-study-desk .sd-misread{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:56px;padding:4px 8px;border:1px solid #d8c79f;border-radius:14px;background:#fffef7;color:#6b5132;font-size:clamp(13px,1.6cqw,16px);font-weight:600;cursor:pointer}
+.poem-study-desk .sd-misread svg,.poem-study-desk .sd-listen svg{width:22px;height:22px;flex:none;stroke-linecap:round;stroke-linejoin:round}
+.poem-study-desk .sd-strip{flex:1;min-width:0;text-align:center;line-height:1}
+.poem-study-desk .sd-tile{display:inline-grid;place-items:center;width:clamp(36px,6.2cqw,60px);height:clamp(40px,6.4cqw,62px);margin:2px 1px;border-radius:9px;background:#fffdf6;box-shadow:inset 0 0 0 1px #d8c79f,0 2px 0 #d8c79f;font-family:var(--serif,serif);font-size:clamp(22px,4cqw,38px);font-weight:700;vertical-align:middle;cursor:grab;touch-action:none;transition:background .2s,box-shadow .2s,transform .15s}
+.poem-study-desk .sd-tile.is-gap{background:#f3ead4;box-shadow:inset 0 0 0 2px #c7b089;border:0;outline:2px dashed #b48a5a;outline-offset:-6px;cursor:pointer}
+.poem-study-desk .sd-tile.is-fixed{color:#3f7a52;background:#eef6e6;box-shadow:inset 0 0 0 1px #9cc2a3,0 2px 0 #9cc2a3;cursor:default;animation:sd-pop .45s ease}
+.poem-study-desk .sd-tile.is-selected{background:#fff0c4;box-shadow:0 0 0 3px #f2c56a,0 2px 0 #d8c79f;transform:translateY(-3px)}
+.poem-study-desk .sd-tile.is-hint{animation:sd-pulse 1.2s ease-in-out infinite;box-shadow:0 0 0 3px #f0a64a,0 0 12px 3px #ffc87a99}
+.poem-study-desk .sd-tile.is-over{background:#fff3d0;box-shadow:0 0 0 3px #f2c56a}
+.poem-study-desk .sd-tile.is-tray{background:#fffaf0}
+.poem-study-desk .sd-bin.is-hint{animation:sd-pulse 1.2s ease-in-out infinite}
+.poem-study-desk .sd-strip .sd-punct{width:clamp(14px,2.2cqw,22px);font-size:clamp(20px,3.4cqw,32px)}
+.poem-study-desk .sd-ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform:translate(-50%,-55%) scale(1.08);filter:drop-shadow(0 6px 6px #3b2a1a55)}
+.poem-study-desk .sd-ghost img{display:block;width:100%;height:auto}
+.poem-study-desk .sd-ghost.is-edit{display:grid;place-items:center;width:58px;height:60px;border-radius:10px;background:#fff0c4;box-shadow:0 0 0 3px #f2c56a;font-family:var(--serif,serif);font-size:36px;font-weight:700}
+
+/* 第四步：硬背還是多讀？多誦數遍、其義自見。 */
+.poem-study-desk .sd-choices{position:absolute;left:50%;bottom:4%;display:flex;gap:2.4cqw;transform:translateX(-50%)}
+.poem-study-desk .sd-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:clamp(120px,22cqw,210px);min-height:clamp(64px,11cqw,104px);padding:8px 14px;border:2px solid #d8c79f;border-radius:18px;background:#fffaf0f5;box-shadow:0 4px 12px #2a1d1033;font-size:clamp(17px,2.4cqw,22px);line-height:1.3;cursor:pointer;transition:transform .15s,border-color .2s}
+.poem-study-desk .sd-choice b{font-size:clamp(19px,2.9cqw,27px);color:#6b3a1e}
+.poem-study-desk .sd-choice:hover:not(:disabled){transform:translateY(-2px);border-color:#e0b46a}
+.poem-study-desk .sd-choice.is-shake{animation:sd-shake .45s ease}
+.poem-study-desk .sd-book{position:absolute;left:var(--x);top:var(--y);z-index:3;width:var(--w);aspect-ratio:1.4;min-width:56px;padding:0;border:0;border-radius:24%;background:radial-gradient(closest-side,#fff6d600 40%,#fff1c488 70%,#fff1c400);transform:translate(-50%,-50%);cursor:pointer;animation:sd-call 2s ease-in-out infinite}
+.poem-study-desk .sd-glow{position:absolute;left:var(--x);top:var(--y);z-index:3;width:var(--w);aspect-ratio:1.5;min-width:64px;padding:0;border:0;border-radius:50%;background:radial-gradient(closest-side,#fffbe8ee 20%,#ffe9a8aa 55%,#ffd36a00);transform:translate(-50%,-50%);cursor:pointer;animation:sd-glow 1.8s ease-in-out infinite}
+.poem-study-desk .sd-float{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.poem-study-desk .sd-run{position:absolute;left:50%;top:52%;width:0;height:0}
+.poem-study-desk .sd-run span{position:absolute;left:0;top:0;font-family:var(--serif,serif);font-size:clamp(18px,3cqw,30px);font-weight:700;color:#7b3e22;text-shadow:0 0 6px #fffbe8,0 0 2px #fff;opacity:0;animation:sd-rise 2.2s ease-out calc(var(--i) * 70ms) both;--dx:calc((var(--i) - 6.5) * 2.6cqw)}
+.poem-study-desk .sd-run.is-r2 span{--dx:calc((var(--i) - 6.5) * -2.4cqw)}
+.poem-study-desk .sd-count{position:absolute;left:50%;top:5%;margin:0;padding:0 14px;border-radius:14px;background:#fffaf0e0;transform:translateX(-50%);font-size:clamp(17px,2.4cqw,22px);font-weight:700;color:#6b3a1e;line-height:1.7}
+.poem-study-desk .sd-count:empty{display:none}
+.poem-study-desk .sd-caption{position:absolute;left:50%;top:6%;margin:0;padding:4px 18px;border-radius:14px;background:#fffaf0ee;box-shadow:0 3px 10px #2a1d1026;transform:translate(-50%,8px);font-family:var(--serif,serif);font-size:clamp(19px,3.2cqw,32px);font-weight:700;letter-spacing:.14em;color:#7b3e22;opacity:0;transition:opacity .8s ease .6s,transform .8s ease .6s;pointer-events:none}
+.poem-study-desk .sd-caption.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* 第五步：趕走蝴蝶、蟋蟀。 */
+.poem-study-desk .sd-critter{position:absolute;left:var(--x);top:var(--y);z-index:3;width:var(--w);min-width:52px;min-height:48px;padding:0;border:0;background:none;transform:translate(-50%,-50%) rotate(var(--r));cursor:pointer;transition:left 1.1s ease-in,top 1.1s ease-in,opacity 1.1s ease,transform 1.1s ease}
+.poem-study-desk .sd-critter img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px #2a1d1040)}
+.poem-study-desk .sd-critter:not(:disabled) img{animation:sd-flutter 1.1s ease-in-out infinite}
+.poem-study-desk .sd-critter[data-sd-critter=cricket]:not(:disabled) img{animation:sd-hop 1.6s ease-in-out infinite}
+.poem-study-desk .sd-critter.is-tint img{transform:scaleX(-1);filter:hue-rotate(150deg) saturate(1.2) drop-shadow(0 2px 2px #2a1d1040)}
+.poem-study-desk .sd-critter.is-gone{left:92%;top:-12%;opacity:0;transform:translate(-50%,-50%) rotate(30deg) scale(.5);pointer-events:none}
+.poem-study-desk .sd-critter[data-sd-critter=cricket].is-gone{left:105%;top:60%}
+
+/* 第六步：眼、口、心。 */
+.poem-study-desk .sd-ring{position:absolute;left:var(--x);top:var(--y);width:4.6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.4);background:radial-gradient(closest-side,#fffbe8ee,#ffe39a99 55%,#ffd36a00);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
+.poem-study-desk .sd-ring[data-sd-ring=heart]{width:8%}
+.poem-study-desk .sd-ring.is-lit{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.poem-study-desk .sd-ring.is-flicker{animation:sd-flicker 1.2s ease both}
+.poem-study-desk .sd-ring[data-sd-ring=mouth].is-lit{transition-delay:.35s}
+.poem-study-desk .sd-ring[data-sd-ring=eye].is-lit{transition-delay:.7s}
+.poem-study-desk .sd-badge{position:absolute;z-index:5;display:grid;place-items:center;width:clamp(52px,8cqw,76px);height:clamp(52px,8cqw,76px);padding:0;border:3px solid #d8c79f;border-radius:50%;background:#fffaf0f2;box-shadow:0 4px 12px #2a1d1040;font-family:var(--serif,serif);font-size:clamp(24px,4cqw,38px);font-weight:700;color:#6b5132;transform:translate(-50%,-50%);cursor:pointer;transition:background .4s,border-color .4s,color .4s,box-shadow .4s}
+.poem-study-desk [data-sd-ui="5"]:not([hidden]) .sd-badge{animation:sd-in .4s ease 1.5s both}
+.poem-study-desk .sd-badge[data-sd-badge=heart]{border-color:#e6a6a0;color:#a3423a}
+.poem-study-desk .sd-ui .sd-badge.is-flicker{animation:sd-flicker-b 1.2s ease both}
+.poem-study-desk .sd-badge.is-lit{background:#ffe9a8;border-color:#f2b84a;color:#7b3e22;box-shadow:0 0 0 4px #ffd98a88,0 0 20px 6px #ffd36a88}
+.poem-study-desk .sd-badge[data-sd-badge=mouth].is-lit{transition-delay:.35s}
+.poem-study-desk .sd-badge[data-sd-badge=eye].is-lit{transition-delay:.7s}
+
+.poem-study-desk .sd-hand{position:absolute;left:0;top:0;z-index:8;width:clamp(36px,5.6cqw,52px);opacity:0;pointer-events:none;transform:translate(var(--fx),var(--fy))}
+.poem-study-desk .sd-hand svg{display:block;width:100%;height:auto;transform:translate(-30%,-8%);filter:drop-shadow(0 3px 3px #2a1d1055)}
+.poem-study-desk .sd-hand.is-on{animation:sd-demo 2.8s ease-in-out both}
+.poem-study-desk .sd-end{position:absolute;right:3.5%;top:5%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px;border-radius:14px;background:#fefbf0e8;color:#4a3b28;box-shadow:0 4px 14px #2a1d1026;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .7s ease 1.2s,transform .7s ease 1.2s}
+.poem-study-desk .sd-end b{font-size:clamp(16px,3cqw,28px);letter-spacing:.16em;color:#7b3e22}
+.poem-study-desk .sd-end small{font-size:clamp(14px,1.9cqw,17px);font-weight:600;letter-spacing:.04em}
+.poem-study-desk .sd-end.is-on{opacity:1;transform:none}
+@container (max-width:520px){.poem-study-desk .sd-end{right:2.5%;top:3.5%;padding:3px 12px}.poem-study-desk .sd-end small{display:none}}
+.poem-study-desk .sd-loading{position:absolute;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;background:#f4efe0eb;font-size:20px;line-height:1.5;text-align:center}
+.poem-study-desk .sd-loading button{min-height:48px;padding:10px 22px;border:1px solid #b9a882;border-radius:14px;background:#fffefa;font-weight:600;font-size:19px;cursor:pointer}
+
+/* 窄畫面（手機直屏）：舞台很小，字塊縮小、排成兩行。 */
+@container (max-width:560px){
+ .poem-study-desk .sd-ref{left:2%;top:3%;padding:2px 6px;font-size:15px;letter-spacing:0;max-width:66%}
+ .poem-study-desk .sd-ref small{display:inline;font-size:13px}
+ .poem-study-desk .sd-tray{right:2%;top:3%;padding:2px 4px 4px;gap:0}
+ .poem-study-desk .sd-tray small{font-size:12px}
+ .poem-study-desk .sd-traybox{gap:3px;min-height:36px}
+ .poem-study-desk .sd-bin{left:2%;right:auto;top:27%;min-width:52px;min-height:34px;padding:0 6px;font-size:15px;border-radius:10px}
+ .poem-study-desk .sd-bubble{left:2%;right:2%;bottom:2%;padding:3px 5px;gap:4px;border-radius:12px}
+ .poem-study-desk .sd-bubble::before{left:56%}
+ .poem-study-desk .sd-misread{min-width:40px;min-height:40px;padding:2px}
+ .poem-study-desk .sd-misread span{display:none}
+ .poem-study-desk .sd-tile{width:28px;height:34px;margin:1px 0;border-radius:6px;font-size:19px}
+ .poem-study-desk .sd-strip .sd-punct{width:10px;font-size:18px}
+ .poem-study-desk .sd-page{padding:3px 8px}
+ .poem-study-desk .sd-char{width:38px;height:38px;margin:1px;font-size:22px}
+ .poem-study-desk .sd-page .sd-punct{width:12px;font-size:20px}
+ .poem-study-desk .sd-choices{gap:8px;bottom:3%}
+ .poem-study-desk .sd-choice{min-width:112px;min-height:54px;padding:3px 8px;font-size:14px;border-radius:12px}
+ .poem-study-desk .sd-choice b{font-size:17px}
+ .poem-study-desk .sd-badge{width:42px;height:42px;font-size:22px;border-width:2px}
+ .poem-study-desk .sd-caption{font-size:17px;padding:2px 10px}
+ .poem-study-desk .sd-count{font-size:15px}
+}
+
+/* iPad 橫屏舞台約 440–560px 寬：字塊和書上那句放大，孩子手指點得準、看得清。 */
+@container (min-width:440px) and (max-width:560px){
+ .poem-study-desk .sd-ref{font-size:19px;padding:3px 8px}
+ .poem-study-desk .sd-ref small{font-size:14px}
+ .poem-study-desk .sd-tray small{font-size:14px}
+ .poem-study-desk .sd-traybox{min-height:48px}
+ .poem-study-desk .sd-bin{min-width:60px;min-height:46px;font-size:18px}
+ .poem-study-desk .sd-tile{width:40px;height:46px;margin:1px;font-size:25px}
+ .poem-study-desk .sd-strip .sd-punct{width:12px;font-size:22px}
+ .poem-study-desk .sd-char{width:44px;height:44px;font-size:26px}
+ .poem-study-desk .sd-choice{min-width:132px;min-height:60px;font-size:16px}
+ .poem-study-desk .sd-choice b{font-size:19px}
+ .poem-study-desk .sd-badge{width:50px;height:50px;font-size:25px}
+ .poem-study-desk .sd-caption{font-size:19px}
+ .poem-study-desk .sd-count{font-size:17px}
+}
+
+/* 側欄 */
+.poem-study-desk .sd-side{grid-area:side;display:flex;flex-direction:column;gap:12px;min-width:0}
+.poem-study-desk .sd-verse{margin:0;padding:10px 14px;border:1px solid #e6dcc4;border-radius:16px;background:#f8f3e6;color:#4a3b28;font-family:var(--serif,serif);font-size:clamp(20px,2.4vw,23px);font-weight:600;line-height:1.55;letter-spacing:.06em;text-align:left;text-wrap:pretty}
+.poem-study-desk .sd-summary{padding:12px 16px;border-radius:16px;background:#fbf3e2;border:1px solid #ecdcbc;text-align:center}
+.poem-study-desk .sd-summary b{display:block;font-size:21px;letter-spacing:.12em;color:#7b3e22}
+.poem-study-desk .sd-summary p{margin:6px 0 0;font-size:19px;line-height:1.6;color:#5a4a35;text-align:left}
+.poem-study-desk .sd-actionline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.poem-study-desk .sd-primary{flex:1 1 150px;min-height:52px;padding:10px 20px;border:0;border-radius:16px;background:var(--sd-green);color:#fff!important;font-size:20px;font-weight:650;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 0 #344b3b;transition:background .2s,transform .1s}
+.poem-study-desk .sd-primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #344b3b}
+.poem-study-desk .sd-primary.is-next{background:#b8743a;box-shadow:0 3px 0 #8a5426}
+.poem-study-desk .sd-primary:disabled{opacity:.5;cursor:default}
+.poem-study-desk .sd-listen{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;margin-left:auto;padding:8px 18px;border:1px solid #d3c5a5;border-radius:999px;background:#fffef7;color:#6b5132!important;font-size:19px;font-weight:600;cursor:pointer}
+.poem-study-desk .sd-listen.is-busy{opacity:.7;cursor:default}
+.poem-study-desk .sd-feedback{margin:0;min-height:3em;font-size:19px;line-height:1.5;color:#6b5a3e;text-align:center;text-wrap:pretty}
+
+@keyframes sd-wiggle{0%,86%,100%{rotate:0deg}90%{rotate:-4deg}95%{rotate:3deg}}
+@keyframes sd-in{from{opacity:0}}
+@keyframes sd-pulse{50%{transform:scale(1.06)}}
+@keyframes sd-pop{40%{transform:scale(1.18)}}
+@keyframes sd-shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes sd-call{50%{box-shadow:0 0 0 4px #ffd27a59,0 0 22px 8px #ffd98a66}}
+@keyframes sd-glow{50%{opacity:.7;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes sd-rise{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-14cqw) scale(1)}}
+@keyframes sd-flutter{50%{transform:translateY(-6%) scaleY(.82)}}
+@keyframes sd-hop{0%,70%,100%{transform:none}80%{transform:translateY(-14%)}}
+@keyframes sd-flicker{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@keyframes sd-flicker-b{25%{background:#ffe9a8;box-shadow:0 0 0 4px #ffd98a88}100%{background:#fffaf0f2}}
+@keyframes sd-demo{0%{opacity:0;transform:translate(var(--fx),var(--fy))}15%,30%{opacity:1;transform:translate(var(--fx),var(--fy))}75%{opacity:1;transform:translate(var(--tx),var(--ty))}100%{opacity:0;transform:translate(var(--tx),var(--ty))}}
+
+/* 橫屏：畫在左，詩句和按鈕在右。 */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-study-desk{max-width:1280px}
+ .poem-study-desk .sd-layout{grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;row-gap:12px;align-items:center}
+ .poem-study-desk .sd-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+ .poem-study-desk .sd-head{align-self:end;align-items:flex-start}
+ .poem-study-desk .sd-side{align-self:start}
+}
+@media (orientation:landscape) and (min-width:1100px) and (min-height:700px){
+ .poem-study-desk .sd-instruction{font-size:26px}
+ .poem-study-desk .sd-feedback{font-size:20px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-study-desk .sd-layout{grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);column-gap:14px;row-gap:6px}
+ .poem-study-desk .sd-stage{border-radius:14px;width:min(100%,calc((100cqh - 8px) * 16 / 9))}
+ .poem-study-desk .sd-instruction{font-size:17px;line-height:1.35}
+ .poem-study-desk .sd-progress{min-width:52px;padding:3px 8px;font-size:15px}
+ .poem-study-desk .sd-side{gap:6px}
+ .poem-study-desk .sd-verse{padding:4px 8px;font-size:16px;letter-spacing:.02em;border-radius:12px}
+ .poem-study-desk .sd-summary{padding:6px 10px}.poem-study-desk .sd-summary b{font-size:16px}.poem-study-desk .sd-summary p{font-size:15px;line-height:1.45;margin-top:2px}
+ .poem-study-desk .sd-primary{min-height:44px;padding:5px 12px;font-size:17px;flex-basis:100px}
+ .poem-study-desk .sd-listen{min-height:44px;padding:5px 12px;font-size:15px}
+ .poem-study-desk .sd-feedback{font-size:15px;line-height:1.4;min-height:2.8em;text-align:left}
+}
+@media (max-width:420px){
+ .poem-study-desk .sd-layout{gap:10px}
+ .poem-study-desk .sd-instruction{font-size:19px;min-height:2.84em}
+ .poem-study-desk .sd-progress{min-width:56px;padding:4px 8px;font-size:16px}
+ .poem-study-desk .sd-stage{border-radius:15px}
+ .poem-study-desk .sd-verse{font-size:19px;letter-spacing:0;padding:8px 10px}
+ .poem-study-desk .sd-primary{font-size:19px;padding:10px 14px}
+ .poem-study-desk .sd-listen{padding:8px 14px;font-size:17px}
+ .poem-study-desk .sd-feedback{font-size:17px;text-align:left}
+ .poem-study-desk .sd-end{padding:4px 9px;border-radius:10px}
+}
+.poem-study-desk.is-reduced .sd-cam,.poem-study-desk.is-reduced .sd-scene,.poem-study-desk.is-reduced .sd-prop,.poem-study-desk.is-reduced .sd-dust,.poem-study-desk.is-reduced .sd-critter,.poem-study-desk.is-reduced .sd-ring,.poem-study-desk.is-reduced .sd-badge,.poem-study-desk.is-reduced .sd-caption,.poem-study-desk.is-reduced .sd-end,.poem-study-desk.is-reduced .sd-char{transition:none}
+.poem-study-desk.is-reduced .sd-prop,.poem-study-desk.is-reduced .sd-char,.poem-study-desk.is-reduced .sd-tile,.poem-study-desk.is-reduced .sd-bin,.poem-study-desk.is-reduced .sd-book,.poem-study-desk.is-reduced .sd-glow,.poem-study-desk.is-reduced .sd-critter img,.poem-study-desk.is-reduced .sd-ring,.poem-study-desk.is-reduced .sd-badge,.poem-study-desk.is-reduced .sd-choice{animation:none!important}
+.poem-study-desk.is-reduced .sd-hand.is-on{animation:none;opacity:1;transform:translate(var(--tx),var(--ty))}
+@media (prefers-reduced-motion:reduce){
+ .poem-study-desk .sd-cam,.poem-study-desk .sd-scene,.poem-study-desk .sd-prop,.poem-study-desk .sd-dust,.poem-study-desk .sd-critter,.poem-study-desk .sd-ring,.poem-study-desk .sd-badge,.poem-study-desk .sd-caption,.poem-study-desk .sd-end,.poem-study-desk .sd-char{transition:none}
+ .poem-study-desk .sd-prop,.poem-study-desk .sd-char,.poem-study-desk .sd-tile,.poem-study-desk .sd-bin,.poem-study-desk .sd-book,.poem-study-desk .sd-glow,.poem-study-desk .sd-critter img,.poem-study-desk .sd-ring,.poem-study-desk .sd-badge,.poem-study-desk .sd-choice,.poem-study-desk .sd-run span{animation:none!important}
+ .poem-study-desk .sd-hand.is-on{animation:none;opacity:1;transform:translate(var(--tx),var(--ty))}
+}

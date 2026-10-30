@@ -220,7 +220,12 @@
             "pinyin": "niǎo"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/chun-xiao/animation-20261030.mp4",
+        "poster": "media/chun-xiao/animation-poster-20261030.webp",
+        "caption": "跟着孟浩然聽聽窗外的鳥叫，數數落了多少花"
+      }
     },
     {
       "id": 14,
@@ -445,7 +450,12 @@
             "pinyin": "shuǐ"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/xiao-chi/animation-20261030.mp4",
+        "poster": "media/xiao-chi/animation-poster-20261030.webp",
+        "caption": "跟着楊萬里到小池邊，看小荷和蜻蜓"
+      }
     },
     {
       "id": 15,
@@ -580,8 +590,88 @@
       ],
       "phonics": [
         {
+          "id": "jin-lv-yi-tone",
+          "label": "四聲複習",
+          "prompt": "「勸君莫惜」的「勸」是第幾聲？",
+          "options": [
+            "第一聲",
+            "第三聲",
+            "第四聲"
+          ],
+          "answer": 2,
+          "explanation": "「勸」讀 quàn，是第四聲，聲音從高處往下降。",
+          "audio": {
+            "char": "勸",
+            "pinyin": "quàn"
+          }
+        },
+        {
+          "id": "jin-lv-yi-o",
+          "label": "a/o/e",
+          "prompt": "「莫待」的「莫」，單韻母是哪一個？",
+          "options": [
+            "a",
+            "e",
+            "o"
+          ],
+          "answer": 2,
+          "explanation": "mò 由聲母 m 和單韻母 o 組成，嘴巴要圓圓的。",
+          "audio": {
+            "char": "莫",
+            "pinyin": "mò"
+          }
+        },
+        {
+          "id": "jin-lv-yi-v",
+          "label": "i/u/ü",
+          "prompt": "「金縷衣」的「縷」，韻母是哪一個？",
+          "options": [
+            "u",
+            "ü",
+            "i"
+          ],
+          "answer": 1,
+          "explanation": "「縷」讀 lǚ，韻母是 ü，嘴脣撮圓再發 i 的音；不要讀成 lǔ。",
+          "audio": {
+            "char": "縷",
+            "pinyin": "lǚ"
+          }
+        },
+        {
+          "id": "jin-lv-yi-d",
+          "label": "b/p/m/f/d/t/n/l",
+          "prompt": "「莫待無花」的「待」，聲母是哪一個？",
+          "options": [
+            "t",
+            "d",
+            "n"
+          ],
+          "answer": 1,
+          "explanation": "dài 的聲母是 d，不送氣；t 要送氣，氣流較強。",
+          "audio": {
+            "char": "待",
+            "pinyin": "dài"
+          }
+        },
+        {
+          "id": "jin-lv-yi-k",
+          "label": "g/k/h",
+          "prompt": "「花開堪折」的「開」，聲母是哪一個？",
+          "options": [
+            "g",
+            "k",
+            "h"
+          ],
+          "answer": 1,
+          "explanation": "kāi 的聲母是 k，送氣較強；g 不送氣。",
+          "audio": {
+            "char": "開",
+            "pinyin": "kāi"
+          }
+        },
+        {
           "id": "jin-lv-yi-shao",
-          "label": "zh/ch/sh/r",
+          "label": "四聲複習",
           "prompt": "「惜取少年時」的「少」應讀哪一個音？",
           "options": [
             "shǎo",
@@ -589,93 +679,18 @@
             "sào"
           ],
           "answer": 1,
-          "explanation": "「少年」是年紀輕，「少」讀第四聲 shào，聲母是翹舌音 sh；「多少」的「少」才讀 shǎo。",
+          "explanation": "「少年」是年紀輕，「少」讀第四聲 shào；「多少」的「少」才讀 shǎo。",
           "audio": {
             "char": "少",
             "pinyin": "shào"
           }
-        },
-        {
-          "id": "jin-lv-yi-zh",
-          "label": "zh/ch/sh/r",
-          "prompt": "「花開堪折」的「折」，聲母是哪一個？",
-          "options": [
-            "z",
-            "zh",
-            "j"
-          ],
-          "answer": 1,
-          "explanation": "「折」在這裏是摘下，讀 zhé，聲母是翹舌音 zh，舌尖要翹起。",
-          "audio": {
-            "char": "折",
-            "pinyin": "zhé"
-          }
-        },
-        {
-          "id": "jin-lv-yi-z",
-          "label": "z/c/s",
-          "prompt": "「空折枝」的「枝」，聲母是哪一個？",
-          "options": [
-            "z",
-            "zh",
-            "j"
-          ],
-          "answer": 1,
-          "explanation": "zhī 的聲母是翹舌音 zh；平舌音 z 的「資」zī 讀法不同，要分清。",
-          "audio": {
-            "char": "枝",
-            "pinyin": "zhī"
-          }
-        },
-        {
-          "id": "jin-lv-yi-xi",
-          "label": "zi/ci/si",
-          "prompt": "「莫惜」的「惜」，正確拼音是哪一個？",
-          "options": [
-            "sī",
-            "xī",
-            "shī"
-          ],
-          "answer": 1,
-          "explanation": "「惜」讀 xī，聲母是舌面音 x；整體認讀音節 si 的「絲」sī 讀法不同，不要讀成平舌音。",
-          "audio": {
-            "char": "惜",
-            "pinyin": "xī"
-          }
-        },
-        {
-          "id": "jin-lv-yi-v",
-          "label": "u/ua/uo",
-          "prompt": "「金縷衣」的「縷」，韻母是哪一個？",
-          "options": [
-            "u",
-            "ü",
-            "uo"
-          ],
-          "answer": 1,
-          "explanation": "「縷」讀 lǚ，韻母是 ü；ü 跟 l 相拼時，上面的兩點不能省去，嘴唇要圓起來。",
-          "audio": {
-            "char": "縷",
-            "pinyin": "lǚ"
-          }
-        },
-        {
-          "id": "jin-lv-yi-ua",
-          "label": "u/ua/uo",
-          "prompt": "「花開」的「花」，韻母是哪一個？",
-          "options": [
-            "u",
-            "ua",
-            "uo"
-          ],
-          "answer": 1,
-          "explanation": "huā 的韻母是 ua，由 u 很快滑到 a，嘴巴慢慢張大。",
-          "audio": {
-            "char": "花",
-            "pinyin": "huā"
-          }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/jin-lv-yi/animation-20261030.mp4",
+        "poster": "media/jin-lv-yi/animation-poster-20261030.webp",
+        "caption": "聽詩人勸我們珍惜少年時光"
+      }
     },
     {
       "id": 16,
@@ -1657,7 +1672,12 @@
             "pinyin": "lì"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/min-nong/animation-20261030.mp4",
+        "poster": "media/min-nong/animation-poster-20261030.webp",
+        "caption": "跟着農夫在太陽下鋤禾，想想一粒米從哪裏來"
+      }
     },
     {
       "id": 20,
@@ -1781,102 +1801,107 @@
       ],
       "phonics": [
         {
-          "id": "you-zi-yin-feng",
-          "label": "四聲複習",
-          "prompt": "「臨行密密縫」的「縫」應讀哪一個音？",
+          "id": "you-zi-yin-ie",
+          "label": "ia/ie",
+          "prompt": "拓展字「謝」和「夏」，哪一個字的韻母是 ie？",
           "options": [
-            "féng",
-            "fèng",
-            "fēng"
+            "謝",
+            "夏",
+            "兩個都是"
           ],
           "answer": 0,
-          "explanation": "用針線縫衣服，「縫」是動作，讀第二聲 féng；「門縫」的「縫」才讀 fèng。",
+          "explanation": "「謝」xiè 的韻母是 ie；「夏」xià 的韻母是 ia。",
           "audio": {
-            "char": "縫",
-            "pinyin": "féng"
+            "char": "謝",
+            "pinyin": "xiè"
           }
         },
         {
-          "id": "you-zi-yin-xing",
-          "label": "四聲複習",
-          "prompt": "「臨行」的「行」應讀哪一個音？",
+          "id": "you-zi-yin-iu",
+          "label": "iao/iu",
+          "prompt": "「遊子」的「遊」，韻母是哪一個？",
           "options": [
-            "xíng",
-            "háng",
-            "xìng"
+            "iao",
+            "iou",
+            "ou"
+          ],
+          "answer": 1,
+          "explanation": "yóu 的韻母是 iou，前面沒有聲母時寫作 you；跟聲母相拼時寫作 iu，例如「九」jiǔ。",
+          "audio": {
+            "char": "遊",
+            "pinyin": "yóu"
+          }
+        },
+        {
+          "id": "you-zi-yin-ian",
+          "label": "ian/in",
+          "prompt": "「手中線」的「線」，韻母是哪一個？",
+          "options": [
+            "ian",
+            "in",
+            "ing"
           ],
           "answer": 0,
-          "explanation": "「臨行」是快要出門的時候，「行」讀第二聲 xíng；「一行白鷺」的「行」才讀 háng。",
+          "explanation": "xiàn 的韻母是 ian；「臨行」的「臨」lín，韻母才是 in。",
+          "audio": {
+            "char": "線",
+            "pinyin": "xiàn"
+          }
+        },
+        {
+          "id": "you-zi-yin-ing",
+          "label": "iang/ing/iong",
+          "prompt": "「臨行」的「行」，韻母是哪一個？",
+          "options": [
+            "iang",
+            "iong",
+            "ing"
+          ],
+          "answer": 2,
+          "explanation": "「臨行」是快要出門，「行」讀 xíng，韻母是 ing。",
           "audio": {
             "char": "行",
             "pinyin": "xíng"
           }
         },
         {
-          "id": "you-zi-yin-e",
-          "label": "a/o/e",
-          "prompt": "「報得」的「得」，單韻母是哪一個？",
+          "id": "you-zi-yin-uo",
+          "label": "ua/uo",
+          "prompt": "「誰言」就是「誰說」。「說」的韻母是哪一個？",
           "options": [
-            "a",
-            "o",
-            "e"
-          ],
-          "answer": 2,
-          "explanation": "dé 的單韻母是 e。「報得」就是報答得了。",
-          "audio": {
-            "char": "得",
-            "pinyin": "dé"
-          }
-        },
-        {
-          "id": "you-zi-yin-u",
-          "label": "i/u/ü",
-          "prompt": "「慈母」的「母」，韻母是哪一個？",
-          "options": [
-            "i",
-            "u",
-            "ü"
+            "ua",
+            "uo",
+            "ou"
           ],
           "answer": 1,
-          "explanation": "mǔ 的韻母是 u，讀的時候嘴唇攏圓、向前突出。",
+          "explanation": "拓展字「說」讀 shuō，韻母是 uo。",
           "audio": {
-            "char": "母",
-            "pinyin": "mǔ"
+            "char": "說",
+            "pinyin": "shuō"
           }
         },
         {
-          "id": "you-zi-yin-l",
-          "label": "b/p/m/f/d/t/n/l",
-          "prompt": "「臨行」的「臨」，聲母是哪一個？",
+          "id": "you-zi-yin-ui",
+          "label": "uai/ui",
+          "prompt": "「三春暉」的「暉」，韻母在拼音中寫成甚麼？",
           "options": [
-            "n",
-            "l",
-            "r"
+            "uai",
+            "ui",
+            "iu"
           ],
           "answer": 1,
-          "explanation": "lín 的聲母是邊音 l，氣流從舌頭兩邊出來，不要讀成鼻音 nín。",
-          "audio": {
-            "char": "臨",
-            "pinyin": "lín"
-          }
-        },
-        {
-          "id": "you-zi-yin-h",
-          "label": "g/k/h",
-          "prompt": "「三春暉」的「暉」，聲母是哪一個？",
-          "options": [
-            "g",
-            "k",
-            "h"
-          ],
-          "answer": 2,
-          "explanation": "huī 的聲母是 h。粵語「暉」用 f 開頭，讀普通話時不要讀成 fēi。",
+          "explanation": "「暉」讀 huī。uei 跟聲母相拼時縮寫成 ui，所以寫作 huī。",
           "audio": {
             "char": "暉",
             "pinyin": "huī"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/you-zi-yin/animation-20261030.mp4",
+        "poster": "media/you-zi-yin/animation-poster-20261030.webp",
+        "caption": "看慈母一針一線為遠行的孩子縫衣"
+      }
     },
     {
       "id": 21,
@@ -2265,67 +2290,83 @@
       ],
       "phonics": [
         {
-          "id": "wang-mei-zhi-ke-ian",
-          "label": "ian/in",
-          "prompt": "「前有大梅林」的「前」，韻母是哪一個？",
+          "id": "wang-mei-zhi-ke-z",
+          "label": "z/c/s",
+          "prompt": "「士卒」的「卒」，聲母是哪一個？",
           "options": [
-            "ian",
-            "in",
-            "an"
+            "z",
+            "zh",
+            "j"
           ],
           "answer": 0,
-          "explanation": "qián 的韻母是 ian；「梅林」的「林」lín 韻母才是 in。",
+          "explanation": "zú 的聲母是平舌音 z，舌尖不用翹起。",
           "audio": {
-            "char": "前",
-            "pinyin": "qián"
+            "char": "卒",
+            "pinyin": "zú"
           }
         },
         {
-          "id": "wang-mei-zhi-ke-in",
-          "label": "ian/in",
-          "prompt": "「梅林」的「林」，正確拼音是哪一個？",
+          "id": "wang-mei-zhi-ke-sh",
+          "label": "zh/ch/sh/r",
+          "prompt": "「失汲道」的「失」，聲母是哪一個？",
           "options": [
-            "lín",
-            "líng",
-            "nín"
+            "s",
+            "sh",
+            "x"
+          ],
+          "answer": 1,
+          "explanation": "shī 的聲母是翹舌音 sh，舌尖要翹起。",
+          "audio": {
+            "char": "失",
+            "pinyin": "shī"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-r",
+          "label": "zh/ch/sh/r",
+          "prompt": "「饒子」的「饒」，聲母是哪一個？",
+          "options": [
+            "y",
+            "r",
+            "l"
+          ],
+          "answer": 1,
+          "explanation": "ráo 的聲母是 r，舌尖翹起，聲帶要振動；不要讀成 yáo。",
+          "audio": {
+            "char": "饒",
+            "pinyin": "ráo"
+          }
+        },
+        {
+          "id": "wang-mei-zhi-ke-zi",
+          "label": "zi/ci/si",
+          "prompt": "「饒子」的「子」，正確拼音是哪一個？",
+          "options": [
+            "zǐ",
+            "zhǐ",
+            "jǐ"
           ],
           "answer": 0,
-          "explanation": "「林」讀 lín，是前鼻韻母 in，收尾時舌尖抵住上齒齦；聲母是 l，不是 n。",
+          "explanation": "「子」讀 zǐ，是整體認讀音節 zi；「止渴」的「止」讀 zhǐ，是翹舌音。",
           "audio": {
-            "char": "林",
-            "pinyin": "lín"
+            "char": "子",
+            "pinyin": "zǐ"
           }
         },
         {
-          "id": "wang-mei-zhi-ke-ie",
-          "label": "ia/ie",
-          "prompt": "「解渴」的「解」，韻母是哪一個？",
+          "id": "wang-mei-zhi-ke-u",
+          "label": "u/ua/uo",
+          "prompt": "「魏武」的「武」，韻母是哪一個？",
           "options": [
-            "ia",
-            "ie",
-            "ei"
+            "uo",
+            "ua",
+            "u"
           ],
-          "answer": 1,
-          "explanation": "jiě 的韻母是 ie，嘴巴由扁慢慢張開。",
+          "answer": 2,
+          "explanation": "wǔ 的韻母是 u；u 前面沒有聲母時，音節寫成 wu。",
           "audio": {
-            "char": "解",
-            "pinyin": "jiě"
-          }
-        },
-        {
-          "id": "wang-mei-zhi-ke-ing",
-          "label": "iang/ing/iong",
-          "prompt": "「乃令曰」的「令」，韻母是哪一個？",
-          "options": [
-            "in",
-            "ing",
-            "iang"
-          ],
-          "answer": 1,
-          "explanation": "lìng 的韻母是後鼻韻母 ing，收尾時舌根往後縮。",
-          "audio": {
-            "char": "令",
-            "pinyin": "lìng"
+            "char": "武",
+            "pinyin": "wǔ"
           }
         },
         {
@@ -2338,26 +2379,10 @@
             "iu"
           ],
           "answer": 1,
-          "explanation": "shuǐ 的韻母 uei 跟聲母相拼時縮寫成 ui。",
+          "explanation": "「水」讀 shuǐ。uei 跟聲母相拼時縮寫成 ui，所以寫作 shuǐ。",
           "audio": {
             "char": "水",
             "pinyin": "shuǐ"
-          }
-        },
-        {
-          "id": "wang-mei-zhi-ke-cheng",
-          "label": "四聲",
-          "prompt": "「乘此得及前源」的「乘」應讀哪一個音？",
-          "options": [
-            "chéng",
-            "shèng",
-            "chèng"
-          ],
-          "answer": 0,
-          "explanation": "「乘」在這裏是趁着，讀第二聲 chéng；「千乘之國」的「乘」才讀 shèng。",
-          "audio": {
-            "char": "乘",
-            "pinyin": "chéng"
           }
         }
       ]

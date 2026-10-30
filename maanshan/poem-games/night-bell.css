@@ -1,0 +1,178 @@
+/* poem-games/night-bell.css：《楓橋夜泊》「夜半鐘聲」（night-bell.mjs）。所有選擇器都以 .poem-night-bell 開頭。 */
+.poem-night-bell{--nb-ink:#2f3446;--nb-gold:#e9b44c;--nb-warm:#ffcf73;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--nb-ink);font-family:var(--sans);min-width:0}
+.poem-night-bell *{box-sizing:border-box}
+.poem-night-bell [hidden]{display:none!important}
+.poem-night-bell button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-night-bell button:focus-visible,.poem-night-bell input:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
+.poem-night-bell img{max-width:none;-webkit-user-drag:none}
+.poem-night-bell .nb-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:10px;align-content:center}
+.poem-night-bell .nb-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-night-bell .nb-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-night-bell .nb-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#e7ebf4;color:#3c4a73;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+
+/* 舞台：16:9，疊層用 % 座標；cqi = 舞台寬的 1%。 */
+.poem-night-bell .nb-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;overflow:hidden;overflow:clip;border-radius:20px;background:#1e2638;border:1px solid #c9cfdc;box-shadow:0 6px 20px #1a203a2e;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-night-bell .nb-cam{position:absolute;inset:0;transform-origin:0 0;transition:transform 2.4s cubic-bezier(.45,.05,.25,1)}
+.poem-night-bell.is-finale .nb-cam{transform:translate(var(--tx),var(--ty)) scale(var(--zs))}
+.poem-night-bell .nb-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.poem-night-bell .nb-scene.is-on{opacity:1}
+.poem-night-bell .nb-s1,.poem-night-bell .nb-s2,.poem-night-bell .nb-s3,.poem-night-bell .nb-s4{position:absolute;inset:0;pointer-events:none;display:none}
+.poem-night-bell[data-step="0"] .nb-s1,.poem-night-bell[data-step="1"] .nb-s2,.poem-night-bell[data-step="2"] .nb-s3,.poem-night-bell[data-step="3"] .nb-s4,.poem-night-bell[data-step="4"] .nb-s4{display:block}
+
+/* 第一步：夜色、月落、烏啼、霜 */
+.poem-night-bell .nb-moon-patch{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:auto}
+.poem-night-bell .nb-dusk{position:absolute;inset:0;background:linear-gradient(180deg,#f3a35c 0%,#f6c27e55 45%,#f6c27e00 75%);mix-blend-mode:multiply;opacity:var(--dusk,1)}
+.poem-night-bell .nb-darken{position:absolute;inset:0;background:linear-gradient(180deg,#0d1836 0%,#1a2a4d 60%,#22325a 100%);opacity:var(--night,0)}
+.poem-night-bell .nb-moon{position:absolute;left:var(--mx,76%);top:var(--my,9%);width:var(--w);aspect-ratio:1;transform:translate(-50%,-50%);opacity:var(--moon,1)}
+.poem-night-bell .nb-moon svg{display:block;width:100%;height:100%}
+.poem-night-bell .nb-frost{position:absolute;inset:0;width:100%;height:100%;opacity:var(--frost,0);stroke:#f4f8ff;stroke-width:2.2;stroke-linecap:round;fill:none}
+.poem-night-bell .nb-crow-glide{position:absolute;left:-14%;top:var(--y);width:10cqi;height:auto;opacity:0}
+.poem-night-bell.is-glide:not(.is-crow) .nb-crow-glide{animation:nb-glide 3.2s ease-in-out forwards}
+.poem-night-bell .nb-crow{position:absolute;left:var(--x);top:var(--y);width:9cqi;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.poem-night-bell.is-crow .nb-crow{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.poem-night-bell .nb-crow img{display:block;width:100%;height:auto;filter:drop-shadow(0 .3cqi .4cqi #0006)}
+.poem-night-bell .nb-crow i{position:absolute;left:8%;top:22%;width:5cqi;aspect-ratio:1;border:.35cqi solid #fff6dccc;border-color:#fff6dccc transparent transparent #fff6dccc;border-radius:50%;transform:translate(-50%,-50%) rotate(-45deg) scale(.4);opacity:0}
+.poem-night-bell.is-crow .nb-crow i{animation:nb-caw 1.4s ease-out 3}
+.poem-night-bell.is-crow .nb-crow i:nth-of-type(2){animation-delay:.25s}
+.poem-night-bell.is-crow .nb-crow i:nth-of-type(3){animation-delay:.5s}
+
+/* 第二步：漁火 */
+.poem-night-bell .nb-glow{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#ffc76a55 0 25%,#ffc76a00 68%);mix-blend-mode:screen;opacity:0;transition:opacity 1.2s}
+.poem-night-bell .nb-glow.is-on{opacity:1}
+.poem-night-bell .nb-fire{position:absolute;left:var(--x);top:var(--y);width:4cqi;height:9cqi;transform:translate(-50%,-62%)}
+.poem-night-bell .nb-fire .nb-off{position:absolute;left:50%;top:62%;width:7cqi;aspect-ratio:1.3;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#16203acc 0 22%,#16203a80 42%,#16203a00 70%);filter:blur(.4cqi);transition:opacity .8s}
+.poem-night-bell .nb-fire .nb-halo{position:absolute;left:50%;top:40%;width:11cqi;aspect-ratio:1;transform:translate(-50%,-50%) scale(.3);border-radius:50%;background:radial-gradient(circle,#ffd98acc 0 14%,#ffb84a55 34%,#ffb84a00 66%);opacity:0;transition:opacity .8s,transform .8s}
+.poem-night-bell .nb-fire .nb-streak{position:absolute;left:50%;top:100%;width:2.2cqi;height:14cqi;transform:translateX(-50%) scaleY(.2);transform-origin:50% 0;background:linear-gradient(180deg,#ffcf73cc,#ffcf7300);filter:blur(.3cqi);opacity:0;transition:opacity 1s .3s,transform 1s .3s}
+.poem-night-bell .nb-fire img{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%) scale(.2);transform-origin:50% 100%;opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+.poem-night-bell .nb-fire.is-lit .nb-off{opacity:0}
+.poem-night-bell .nb-fire.is-lit .nb-halo{opacity:1;transform:translate(-50%,-50%) scale(1);animation:nb-flicker 1.8s ease-in-out infinite}
+.poem-night-bell .nb-fire.is-lit .nb-streak{opacity:.85;transform:translateX(-50%) scaleY(1)}
+.poem-night-bell .nb-fire.is-lit img{opacity:1;transform:translateX(-50%) scale(1)}
+
+/* 第三步：燈籠照路、姑蘇城、寒山寺 */
+.poem-night-bell .nb-dark{position:absolute;inset:0;background:radial-gradient(circle at var(--lx) var(--ly),#0a122400 0 9cqi,#0a122488 16cqi,#0a1224c4 32cqi);transition:opacity 1.4s}
+.poem-night-bell.is-outside .nb-dark{background:radial-gradient(circle at var(--lx) var(--ly),#0a122400 0 9cqi,#0a122477 16cqi,#0a1224b0 32cqi)}
+.poem-night-bell.is-revealed .nb-dark{opacity:0}
+.poem-night-bell .nb-outside{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffd98a;stroke-width:5;stroke-dasharray:12 14;stroke-linecap:round;opacity:0;transition:opacity .8s}
+.poem-night-bell.is-outside .nb-outside{opacity:.9;animation:nb-dash 1.6s linear infinite}
+.poem-night-bell .nb-chip{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) scale(.7);padding:.1em .6em;border-radius:1em;background:#fffaf0eb;border:2px solid #d6b06a;color:#6b3d14;font-size:max(19px,2.2cqi);font-weight:700;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .5s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.poem-night-bell .nb-chip.is-on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.poem-night-bell .nb-chip-out{background:#2b3a62e6;border-color:#ffd98a;color:#fff3d4}
+
+/* 第四步：聲波過江、客船亮起 */
+.poem-night-bell .nb-waves{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
+.poem-night-bell .nb-waves i{position:absolute;left:0;top:0;width:var(--d);aspect-ratio:2.2;transform:translate(-50%,-50%) scale(.02);border:.5cqi solid #ffe7a8;border-radius:50%;opacity:0;animation:nb-wave 2.8s cubic-bezier(.2,.6,.4,1) forwards;box-shadow:0 0 1.2cqi #ffd98a88}
+.poem-night-bell .nb-boat-glow{position:absolute;left:var(--x);top:var(--y);width:34cqi;aspect-ratio:2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#ffe2a066 0 30%,#ffe2a000 70%);mix-blend-mode:screen;opacity:0}
+.poem-night-bell .nb-boat-glow.is-on{animation:nb-boat 1.6s ease-out}
+.poem-night-bell.is-done .nb-boat-glow{opacity:.8;animation:none}
+
+/* 可點、可拖的目標（漁船、地方、燈籠） */
+.poem-night-bell .nb-hot{position:absolute;inset:0;z-index:3;pointer-events:none}
+.poem-night-bell .nb-hot button{pointer-events:auto}
+.poem-night-bell .nb-target{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:0;border:0;background:transparent;cursor:pointer}
+.poem-night-bell .nb-boat{width:max(56px,8cqi);aspect-ratio:1;border-radius:50%}
+.poem-night-bell .nb-boat::after{content:"";position:absolute;inset:14%;border:3px dashed #ffe7b0cc;border-radius:50%;animation:nb-ring 2s ease-in-out infinite}
+.poem-night-bell .nb-boat.is-cue::after,.poem-night-bell .nb-boat.is-over::after{border-style:solid;border-color:#ffd36b;box-shadow:0 0 0 5px #ffd36b55,inset 0 0 1.5cqi #ffd36b88}
+.poem-night-bell .nb-place{width:max(64px,var(--w));aspect-ratio:2;border-radius:50%}
+.poem-night-bell .nb-place::after{content:"";position:absolute;inset:8%;border-radius:50%;border:3px dashed #ffe7b099;opacity:.7;animation:nb-ring 2.4s ease-in-out infinite}
+.poem-night-bell .nb-place.is-over::after{border-style:solid;border-color:#ffd36b;opacity:1;box-shadow:0 0 0 5px #ffd36b55}
+.poem-night-bell .nb-lantern{position:absolute;left:var(--x);top:var(--y);z-index:2;width:max(52px,6.5cqi);aspect-ratio:140/220;transform:translate(-50%,-62%);padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
+.poem-night-bell .nb-lantern img{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 0 1.6cqi #ffb84acc);animation:nb-sway 2.6s ease-in-out infinite;transform-origin:50% 0}
+.poem-night-bell .nb-lantern.is-source{cursor:grabbing}
+
+/* 鐘樓小窗：銅鐘 + 撞鐘木頭 */
+.poem-night-bell .nb-leader{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;fill:none;stroke:#ffe7b0;stroke-width:3;stroke-dasharray:6 8;opacity:.75}
+.poem-night-bell .nb-belfry{position:absolute;left:var(--x);top:var(--y);z-index:4;width:var(--w);min-width:112px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:18px;background:radial-gradient(circle at 50% 40%,#3b4a74f0,#1b2440f5);border:2px solid #d6b06a;box-shadow:0 6px 18px #0008}
+.poem-night-bell .nb-bell{position:absolute;left:58%;top:8%;height:80%;width:auto;transform:translateX(-50%);transform-origin:50% 4%;pointer-events:none;filter:drop-shadow(0 .4cqi .6cqi #0008)}
+.poem-night-bell.is-hit .nb-bell{animation:nb-bell .9s ease-out}
+.poem-night-bell .nb-striker{position:absolute;left:-6%;top:30%;width:max(64px,46%);aspect-ratio:300/274;padding:0;border:0;background:transparent;touch-action:none;cursor:grab;transform:translateX(calc(var(--pull,0) * -38%)) rotate(calc(var(--pull,0) * 8deg));transform-origin:100% 0}
+.poem-night-bell .nb-striker img{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 .3cqi .4cqi #0008)}
+.poem-night-bell .nb-striker:not(:disabled)::after{content:"";position:absolute;inset:-6%;border:3px dashed #ffe7b0aa;border-radius:40%;animation:nb-ring 2s ease-in-out infinite}
+.poem-night-bell .nb-striker.is-pulling{transition:none}
+.poem-night-bell.is-hit .nb-striker:not(.is-pulling){animation:nb-swing .5s cubic-bezier(.4,1.8,.5,1)}
+.poem-night-bell .nb-ring{position:absolute;left:58%;top:50%;width:90%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.3);border:.5cqi solid #ffe7a8;border-radius:50%;opacity:0;pointer-events:none}
+.poem-night-bell.is-hit .nb-ring{animation:nb-ringout 1s ease-out}
+
+/* 夜色滑桿 */
+.poem-night-bell .nb-band{position:absolute;left:4%;right:4%;bottom:3%;z-index:4;display:flex;align-items:center;gap:10px;padding:4px 14px;border-radius:30px;background:#16203cb3;color:#fff3d4}
+.poem-night-bell .nb-band-end{flex:none;font-size:19px;font-weight:700;text-shadow:0 1px 3px #000a}
+.poem-night-bell .nb-range{flex:1;min-width:0;height:48px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
+.poem-night-bell .nb-range::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#f3b067,#6d6fa3 55%,#1a2650)}
+.poem-night-bell .nb-range::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#f3b067,#6d6fa3 55%,#1a2650)}
+.poem-night-bell .nb-range::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-16px;border-radius:50%;border:3px solid #fff3d4;background:radial-gradient(circle at 40% 40%,#fff9e6,#f6e1ad 60%,#d8b56a);box-shadow:0 0 12px #ffe7a8cc}
+.poem-night-bell .nb-range::-moz-range-thumb{width:40px;height:40px;border-radius:50%;border:3px solid #fff3d4;background:radial-gradient(circle at 40% 40%,#fff9e6,#f6e1ad 60%,#d8b56a);box-shadow:0 0 12px #ffe7a8cc}
+.poem-night-bell .nb-range:disabled{cursor:default;opacity:.75}
+
+/* 手勢示範、句子字幕、載入 */
+.poem-night-bell .nb-hand{position:absolute;left:var(--x,50%);top:var(--y,50%);z-index:6;width:max(40px,5cqi);transform:translate(-30%,-10%);opacity:0;pointer-events:none;fill:#fffdf5;stroke:#3a3a4a;stroke-width:2.5;filter:drop-shadow(0 2px 4px #0007)}
+.poem-night-bell .nb-hand svg{display:block;width:100%;height:auto}
+.poem-night-bell.is-demo .nb-hand{opacity:1}
+.poem-night-bell.is-demo .nb-hand[data-kind="tap"]{animation:nb-tap 1.2s ease-in-out infinite}
+.poem-night-bell.is-demo .nb-hand[data-kind="slide"]{animation:nb-slide 2s ease-in-out infinite}
+.poem-night-bell.is-demo .nb-hand[data-kind="pull"]{animation:nb-pull 1.8s ease-in-out infinite}
+.poem-night-bell .nb-caption{position:absolute;left:50%;top:6%;z-index:5;margin:0;transform:translate(-50%,-30%);padding:.2em .9em;border-radius:1em;background:#fffaf0e6;color:#5a2f12;font-size:max(20px,3cqi);font-weight:700;letter-spacing:.08em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
+.poem-night-bell .nb-caption.is-on{opacity:1;transform:translate(-50%,0)}
+.poem-night-bell .nb-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#eef0f6e6;font-size:19px;text-align:center}
+.poem-night-bell .nb-ghost{position:fixed;z-index:50;width:44px;transform:translate(-50%,-70%);pointer-events:none}
+.poem-night-bell .nb-ghost img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 10px #ffb84a)}
+
+/* 側欄 */
+.poem-night-bell .nb-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
+.poem-night-bell .nb-poem{display:flex;flex-direction:column;gap:4px;padding:6px 10px 8px;border-radius:14px;background:#f5f6fa;border:1px solid #dde1ec}
+.poem-night-bell .nb-line{margin:0;display:flex;justify-content:center;gap:.12em;font-size:clamp(23px,2.8vw,28px);line-height:1.15;color:#9aa0b2}
+.poem-night-bell .nb-line.is-past{font-size:clamp(19px,2.2vw,22px);color:#4a5070}
+.poem-night-bell .nb-line span{display:inline-flex;flex-direction:column-reverse;align-items:center;min-width:1.1em}
+.poem-night-bell .nb-line small{min-height:1.1em;font-size:max(13px,.5em);color:#7a7f95;font-family:system-ui,sans-serif;line-height:1.1}
+.poem-night-bell .nb-line.is-past small{display:none}
+.poem-night-bell .nb-line b{font-weight:600;transition:color .4s,transform .4s}
+.poem-night-bell .nb-line.is-now span.is-lit b{color:#b4561c;transform:scale(1.12)}
+.poem-night-bell .nb-line.is-past span.is-lit b{color:#4a5070}
+.poem-night-bell .nb-line.is-now span.is-lit small{color:#b4561c}
+.poem-night-bell .nb-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.poem-night-bell .nb-tools:not(:has(button:not([hidden]),.nb-count:not([hidden]))){display:none}
+.poem-night-bell .nb-later,.poem-night-bell .nb-listen,.poem-night-bell .nb-loading button{min-height:48px;padding:8px 18px;border:1px solid #9aa3c0;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
+.poem-night-bell .nb-later{background:#2f3d68;border-color:#2f3d68;color:#fff7e2}
+.poem-night-bell .nb-later:disabled,.poem-night-bell .nb-item:disabled{opacity:.5;cursor:default}
+.poem-night-bell .nb-item{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:4px 16px 4px 10px;border:2px solid #d6b06a;border-radius:16px;background:#2a3557;color:#fff3d4;font-size:19px;font-weight:700;touch-action:none;cursor:grab}
+.poem-night-bell .nb-item img{height:44px;width:auto;pointer-events:none}
+.poem-night-bell .nb-item[aria-pressed="true"]{background:#3d4d80;box-shadow:0 0 0 4px #ffd36b88}
+.poem-night-bell .nb-item.is-source{opacity:.5}
+.poem-night-bell .nb-count{margin:0;font-size:19px;font-weight:600;color:#4a5070;font-variant-numeric:tabular-nums}
+.poem-night-bell .nb-actionline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.poem-night-bell .nb-method{flex:1 1 12em;font-size:17px;line-height:1.4;color:#5d6380}
+.poem-night-bell .nb-listen{display:inline-flex;align-items:center;gap:6px}
+.poem-night-bell .nb-listen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.poem-night-bell .nb-listen[aria-disabled="true"]{opacity:.65}
+.poem-night-bell .nb-summary{padding:10px 14px;border-radius:14px;background:#eef1f8;border:1px solid #cfd6e8}
+.poem-night-bell .nb-summary b{font-size:22px;color:#3c4a73}
+.poem-night-bell .nb-summary p{margin:4px 0 0;font-size:19px;line-height:1.5}
+.poem-night-bell .nb-feedback{margin:0;min-height:1.5em;font-size:18px;line-height:1.5}
+
+/* 橫屏：左畫右文。 */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-night-bell{max-width:1280px}
+ .poem-night-bell .nb-layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;align-items:center}
+ .poem-night-bell .nb-stage{align-self:start}
+}
+@media (max-width:480px){
+ .poem-night-bell .nb-band{left:2%;right:2%;bottom:2%;padding:0 8px;gap:6px}
+ .poem-night-bell .nb-band-end{font-size:17px}
+}
+
+@keyframes nb-glide{0%{left:-14%;opacity:0}12%{opacity:1}100%{left:16%;top:calc(var(--y) + 1%);opacity:0}}
+@keyframes nb-caw{0%{opacity:0;transform:translate(-50%,-50%) rotate(-45deg) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(-80%,-80%) rotate(-45deg) scale(1.3)}}
+@keyframes nb-flicker{50%{transform:translate(-50%,-50%) scale(1.12);opacity:.85}}
+@keyframes nb-dash{to{stroke-dashoffset:-52}}
+@keyframes nb-wave{0%{opacity:.95;transform:translate(-50%,-50%) scale(.02)}70%{opacity:.6}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes nb-boat{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+@keyframes nb-ring{50%{transform:scale(1.1);opacity:.55}}
+@keyframes nb-sway{50%{transform:rotate(4deg)}}
+@keyframes nb-bell{15%{transform:translateX(-50%) rotate(7deg)}40%{transform:translateX(-50%) rotate(-5deg)}65%{transform:translateX(-50%) rotate(3deg)}85%{transform:translateX(-50%) rotate(-1deg)}}
+@keyframes nb-swing{0%{transform:translateX(-30%)}50%{transform:translateX(8%)}100%{transform:translateX(0)}}
+@keyframes nb-ringout{0%{opacity:.9;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+@keyframes nb-tap{0%,100%{transform:translate(-30%,-10%) scale(1)}50%{transform:translate(-30%,-10%) scale(.85)}}
+@keyframes nb-slide{0%{transform:translate(-30%,-10%)}70%,100%{transform:translate(calc(-30% + 18cqi),-10%)}}
+@keyframes nb-pull{0%{transform:translate(-30%,-10%)}60%{transform:translate(calc(-30% - 6cqi),-10%)}100%{transform:translate(-30%,-10%)}}
+
+.poem-night-bell.is-reduced *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.poem-night-bell *{transition:none!important;animation:none!important}}

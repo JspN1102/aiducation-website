@@ -1,6 +1,6 @@
 import {createProcessResearch} from './research.mjs?v=20260920a';
-import {createPracticeFrame, esc, hanOf, count} from './practice-common.mjs?v=20261030-round3';
-import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261030-round3';
+import {createPracticeFrame, esc, hanOf, count} from './practice-common.mjs?v=20261030-r3b';
+import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261030-r3b';
 
 /** 小老師找錯: 書童小墨 reads, the pupil is the teacher.
  * judge (grades 1-2): one word at a time, 讀對了 or 讀錯了.

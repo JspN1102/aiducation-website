@@ -1,0 +1,161 @@
+/* poem-games/golden-scale.css：金縷衣「天平和花枝」。所有選擇器以 .poem-golden-scale 開頭。 */
+.poem-golden-scale{--gs-ink:#294c3b;--gs-soft:#5f7566;--gs-gold:#e3a548;--tilt:0deg;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--gs-ink);font-family:var(--sans);min-width:0}
+.poem-golden-scale *{box-sizing:border-box}
+.poem-golden-scale [hidden]{display:none!important}
+.poem-golden-scale button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-golden-scale button:disabled{opacity:1}
+.poem-golden-scale button:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
+.poem-golden-scale img{max-width:none;-webkit-user-drag:none}
+.poem-golden-scale .gs-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;height:100%;align-content:center}
+.poem-golden-scale .gs-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-golden-scale .gs-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-golden-scale .gs-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#edf3e7;color:#3c6447;font-size:19px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.poem-golden-scale.is-done .gs-progress{background:#f6e5c8;color:#8a4f24}
+
+/* 舞台：16:9；overflow:clip 防止聚焦熱點時畫面被捲動。 */
+.poem-golden-scale .gs-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e2d2;border:1px solid #d6d2c1;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-golden-scale .gs-cam{position:absolute;inset:0;transform-origin:0 0;transform:translate(var(--tx,0%),var(--ty,0%)) scale(var(--s,1));transition:transform 1.4s cubic-bezier(.45,.05,.3,1)}
+.poem-golden-scale .gs-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.poem-golden-scale .gs-scene.is-on{opacity:1}
+
+/* 天平：以支點為原點，單位 --u = 秤桿長度。 */
+.poem-golden-scale .gs-bal{--bx:80%;--by:40%;--bw:27;--u:calc(var(--bw) * 1cqi);position:absolute;left:var(--bx);top:var(--by);z-index:3;width:0;height:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+.poem-golden-scale .gs-bal.is-on{opacity:1;visibility:visible;transition:opacity .6s ease}
+.poem-golden-scale .gs-bal img{display:block;pointer-events:none}
+.poem-golden-scale .gs-stand{position:absolute;width:calc(.2926 * var(--u));left:calc(-.1463 * var(--u));top:calc(-.036 * var(--u));filter:drop-shadow(0 4px 4px #3b2a1a40)}
+.poem-golden-scale .gs-arm{position:absolute;width:var(--u);height:calc(.122 * var(--u));left:calc(-.5 * var(--u));top:calc(-.0293 * var(--u));transform-origin:50% 24%;transform:rotate(var(--tilt));transition:transform 1.3s cubic-bezier(.3,1.45,.5,1)}
+.poem-golden-scale .gs-beam{width:100%;height:100%;filter:drop-shadow(0 2px 2px #3b2a1a40)}
+.poem-golden-scale .gs-hang{position:absolute;top:90%;width:0;height:0;transform:rotate(calc(var(--tilt) * -1));transition:transform 1.3s cubic-bezier(.3,1.45,.5,1)}
+.poem-golden-scale .gs-hang-l{left:2.8%}
+.poem-golden-scale .gs-hang-r{left:97%}
+.poem-golden-scale .gs-pan{position:absolute;left:calc(-.215 * var(--u));top:0;width:calc(.43 * var(--u));height:calc(.577 * var(--u))}
+.poem-golden-scale .gs-pan-img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 3px #3b2a1a38)}
+.poem-golden-scale .gs-load{position:absolute;opacity:0;transform:translateY(-30%) scale(.9);transition:opacity .35s ease,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.poem-golden-scale .gs-load.is-on{opacity:1;transform:none}
+.poem-golden-scale .gs-load-robe{width:80%;left:10%;bottom:12%}
+.poem-golden-scale .gs-load-glass{width:34%;left:33%;bottom:12%}
+.poem-golden-scale .gs-target{position:absolute;left:-4%;right:-4%;bottom:-4%;height:62%;min-width:48px;min-height:48px;padding:0;border:3px dashed #fffaeef2;border-radius:50%;background:radial-gradient(closest-side,#fff8e440,#fff8e414 70%,transparent);box-shadow:0 0 0 2px #8a6a3a33;cursor:pointer;animation:gs-breathe 2.2s ease-in-out infinite}
+.poem-golden-scale .gs-target.is-cue,.poem-golden-scale .gs-target.is-over{border-style:solid;border-color:#ffd27a;background:radial-gradient(closest-side,#fff3c980,#ffe6a033 70%,transparent);box-shadow:0 0 18px 6px #ffdb8a99}
+
+/* 可拖的金縷衣、沙漏 */
+.poem-golden-scale .gs-item{position:absolute;z-index:4;padding:0;border:0;background:none;transform:translate(-50%,-50%);touch-action:none;cursor:grab;min-width:48px;min-height:48px}
+.poem-golden-scale .gs-item-robe{left:20%;top:80%;width:15cqi}
+.poem-golden-scale .gs-item-glass{left:8%;top:70%;width:7.5cqi}
+.poem-golden-scale .gs-item-img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 5px 5px #3b2a1a4d)}
+.poem-golden-scale .gs-item::before{content:'';position:absolute;inset:-14%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#fff6d0cc,#fff6d000);opacity:0;transition:opacity .3s}
+.poem-golden-scale .gs-item.is-cue::before{opacity:.8;animation:gs-breathe 2.2s ease-in-out infinite}
+.poem-golden-scale .gs-item[aria-pressed="true"]{transform:translate(-50%,-58%) scale(1.06)}
+.poem-golden-scale .gs-item[aria-pressed="true"]::before{opacity:1;background:radial-gradient(closest-side,#ffe9a0,#ffe9a000)}
+.poem-golden-scale .gs-item.is-source{opacity:.35}
+.poem-golden-scale .gs-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);padding:2px 11px;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(14px,1.7cqi);font-weight:700;line-height:1.4;letter-spacing:.08em;white-space:nowrap;box-shadow:0 2px 6px #3b2a1a26;pointer-events:none}
+.poem-golden-scale .gs-ghost{position:fixed;z-index:60;transform:translate(-50%,-50%) scale(1.06);pointer-events:none;filter:drop-shadow(0 10px 8px #3b2a1a55)}
+.poem-golden-scale .gs-ghost img{display:block;width:100%;height:100%}
+
+/* 花枝：從右邊伸進來；花和枝都用枝條框的 % 座標。 */
+.poem-golden-scale .gs-branch{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
+.poem-golden-scale .gs-branch.is-on{opacity:1;visibility:visible;transition:opacity .8s ease}
+.poem-golden-scale .gs-deco{position:absolute;width:6.5cqi;height:6.5cqi;transform:translate(-50%,-70%);pointer-events:none}
+.poem-golden-scale .gs-deco[data-gs-deco="0"]{left:87%;top:14%}
+.poem-golden-scale .gs-deco[data-gs-deco="1"]{left:95%;top:25%}
+.poem-golden-scale .gs-deco img{position:absolute;left:0;width:100%;pointer-events:none;transition:opacity .5s ease}
+.poem-golden-scale .gs-deco-bloom{top:0}
+.poem-golden-scale .gs-deco-wilt{top:30%;opacity:0}
+.poem-golden-scale .gs-deco.is-gone .gs-deco-bloom{opacity:0}
+.poem-golden-scale .gs-deco.is-gone .gs-deco-wilt{animation:gs-drop 1.7s ease-in forwards}
+.poem-golden-scale .gs-petal{position:absolute;left:45%;top:40%;width:22%;height:22%;opacity:0;pointer-events:none}
+.poem-golden-scale .gs-deco.is-gone .gs-petal,.poem-golden-scale .gs-flower[data-phase="wilt"] .gs-petal{animation:gs-petal 1.6s ease-in calc(var(--i) * .15s) forwards}
+.poem-golden-scale .gs-petal:nth-of-type(2n){--dx:-120%}
+.poem-golden-scale .gs-petal:nth-of-type(2n+1){--dx:140%}
+
+.poem-golden-scale .gs-flower{position:absolute;left:85%;top:17%;z-index:2;width:10.5cqi;height:10.5cqi;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-82%);cursor:pointer}
+.poem-golden-scale .gs-f{position:absolute;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .6s ease,filter .4s ease;transform:scale(.85)}
+.poem-golden-scale .gs-f-bud{height:62%;left:50%;bottom:4%;translate:-50% 0;transform-origin:50% 100%}
+.poem-golden-scale .gs-f-half{height:76%;left:50%;bottom:4%;translate:-50% 0;transform-origin:50% 100%}
+.poem-golden-scale .gs-f-bloom{width:100%;left:0;top:4%}
+.poem-golden-scale .gs-f-wilt{width:80%;left:10%;top:40%;transform-origin:50% 0}
+.poem-golden-scale .gs-flower[data-phase="bud"] .gs-f-bud,.poem-golden-scale .gs-flower[data-phase="half"] .gs-f-half,.poem-golden-scale .gs-flower[data-phase="bloom"] .gs-f-bloom,.poem-golden-scale .gs-flower[data-phase="wilt"] .gs-f-wilt{opacity:1;transform:none}
+.poem-golden-scale .gs-flower[data-phase="bloom"] .gs-f-bloom{filter:drop-shadow(0 0 6px #fff6c8) drop-shadow(0 0 14px #ffe38a)}
+.poem-golden-scale .gs-shine{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,#fff8d8e6,#ffe9a066 55%,#ffe9a000);opacity:0;pointer-events:none;transition:opacity .4s}
+.poem-golden-scale .gs-flower[data-phase="bloom"] .gs-shine{opacity:1;animation:gs-shine 1.1s ease-in-out infinite}
+.poem-golden-scale .gs-flower.is-shake{animation:gs-shake .45s ease}
+.poem-golden-scale .gs-flower.is-picked{pointer-events:none;animation:gs-pick 1.1s ease-in forwards}
+.poem-golden-scale .gs-flower.is-picked .gs-f-bloom{opacity:1;transform:none}
+
+.poem-golden-scale .gs-snap{position:absolute;left:86%;top:16%;z-index:2;width:11cqi;height:11cqi;min-width:48px;min-height:48px;padding:0;border:3px dashed #fffaeef2;border-radius:50%;background:radial-gradient(closest-side,#fff8e440,#fff8e414 70%,transparent);transform:translate(-50%,-50%);cursor:pointer;animation:gs-breathe 2.2s ease-in-out infinite}
+.poem-golden-scale .gs-snap span{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);padding:2px 12px;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(15px,1.8cqi);font-weight:700;box-shadow:0 2px 6px #3b2a1a26}
+
+/* 沙漏：點一下翻過來 */
+.poem-golden-scale .gs-sand{position:absolute;left:30%;top:75%;z-index:4;width:8cqi;min-width:48px;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer}
+.poem-golden-scale .gs-sand-img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 5px 5px #3b2a1a4d);transition:transform .9s cubic-bezier(.5,0,.3,1.2)}
+.poem-golden-scale .gs-sand.is-flip .gs-sand-img{transform:rotate(180deg)}
+.poem-golden-scale .gs-sand.is-noanim .gs-sand-img{transition:none}
+.poem-golden-scale .gs-sand::before{content:'';position:absolute;inset:-18%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#fff6d0cc,#fff6d000);opacity:0}
+.poem-golden-scale .gs-sand.is-cue::before{opacity:.85;animation:gs-breathe 2.2s ease-in-out infinite}
+.poem-golden-scale .gs-sand:disabled .gs-tag{opacity:0}
+
+/* 折到的花枝／空枝：舞台上的小紙卡；完成時並排對比。 */
+.poem-golden-scale .gs-keep{position:absolute;left:2%;bottom:3%;z-index:6;display:flex;gap:1.6cqi;pointer-events:none;transition:left .8s ease,bottom .8s ease,transform .8s ease}
+.poem-golden-scale .gs-card{margin:0;width:23cqi;padding:.8cqi 1cqi .6cqi;border-radius:12px;background:#fffaf0f0;border:1px solid #e3d6b8;box-shadow:0 4px 12px #3b2a1a2e;opacity:0;transform:translateY(20%) scale(.8);transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.4,.5,1),width .8s ease}
+.poem-golden-scale .gs-card.is-on{opacity:1;transform:none}
+.poem-golden-scale .gs-card-img{display:block;width:100%}
+.poem-golden-scale .gs-card figcaption{margin-top:.3cqi;font-size:max(12px,1.5cqi);font-weight:700;line-height:1.3;color:#6b3c22;text-align:center}
+.poem-golden-scale .gs-keep.is-compare{left:50%;bottom:50%;transform:translate(-50%,62%);gap:3cqi}
+.poem-golden-scale .gs-keep.is-compare .gs-card{width:30cqi;padding:1.4cqi 1.6cqi 1cqi}
+.poem-golden-scale .gs-keep.is-compare figcaption{font-size:max(15px,2.2cqi)}
+.poem-golden-scale .gs-end{position:absolute;left:50%;top:6%;z-index:6;padding:.8cqi 3cqi;border-radius:999px;background:#fffaf0f0;color:#7b3e22;font-size:max(18px,3cqi);letter-spacing:.14em;transform:translate(-50%,-30%);opacity:0;transition:opacity .6s ease .3s,transform .6s ease .3s;box-shadow:0 4px 12px #3b2a1a2e;pointer-events:none;white-space:nowrap}
+.poem-golden-scale .gs-end.is-on{opacity:1;transform:translate(-50%,0)}
+@container (max-width:520px){
+ .poem-golden-scale .gs-keep.is-compare .gs-card{width:40cqi;padding:1.2cqi}
+ .poem-golden-scale .gs-keep.is-compare figcaption{font-size:12px}
+ .poem-golden-scale .gs-keep:not(.is-compare) figcaption{display:none}
+ .poem-golden-scale .gs-tag{top:auto;bottom:100%;transform:translate(-50%,-3px);font-size:12px;padding:1px 8px}
+}
+
+/* 閒置示範手勢 */
+.poem-golden-scale .gs-hand{position:absolute;left:var(--x0,50%);top:var(--y0,50%);z-index:8;width:max(40px,6.5cqi);opacity:0;pointer-events:none;transform:translate(-30%,-8%)}
+.poem-golden-scale .gs-hand svg{display:block;width:100%;filter:drop-shadow(0 3px 3px #2c1f1240)}
+.poem-golden-scale .gs-hand.is-on{animation:gs-tap 1.1s ease-in-out 3}
+.poem-golden-scale .gs-hand.is-on.is-drag{animation:gs-hand-drag 2.1s ease-in-out 2}
+
+.poem-golden-scale .gs-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#f7f3e9e6;font-size:19px;text-align:center}
+.poem-golden-scale .gs-loading button{min-height:48px;padding:8px 18px;border:1px solid #97ad9b;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
+
+/* 側欄 */
+.poem-golden-scale .gs-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
+.poem-golden-scale .gs-verse{margin:0;padding:6px 8px;border-radius:14px;background:#f5f8ef;border:1px solid #e1e8d6;display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:0;font-size:clamp(20px,2.3vw,26px);line-height:1.2}
+.poem-golden-scale .gs-ch{display:inline-flex;align-items:flex-end;justify-content:center;min-width:1.15em;padding-bottom:6px}
+.poem-golden-scale .gs-punct{min-width:.6em}
+.poem-golden-scale .gs-key{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:44px;min-height:58px;padding:2px 1px 5px;border:1px solid transparent;border-radius:10px;background:none;font-size:inherit;cursor:pointer;transition:background .3s,border-color .3s}
+.poem-golden-scale .gs-key small{font-size:15px;line-height:1.2;color:#8a7a62;font-weight:600}
+.poem-golden-scale .gs-key b{font-weight:600}
+.poem-golden-scale .gs-key.is-lit{background:#fff1c9;border-color:#e8c178}
+.poem-golden-scale .gs-key.is-lit small{color:#a5512a}
+.poem-golden-scale .gs-key.is-lit b{color:#9a3f1d}
+.poem-golden-scale .gs-summary{padding:10px 14px;border-radius:14px;background:#fdf3e1;border:1px solid #efd9b0}
+.poem-golden-scale .gs-summary b{font-size:20px;color:#8a4f24}
+.poem-golden-scale .gs-summary p{margin:4px 0 0;font-size:19px;line-height:1.5}
+.poem-golden-scale .gs-actionline{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.poem-golden-scale .gs-next{min-height:48px;padding:8px 22px;border:0;border-radius:14px;background:#3f6b4c;color:#fffdf5;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #2b4d36;animation:gs-breathe 2.2s ease-in-out infinite}
+.poem-golden-scale .gs-next:disabled{background:#9db3a2;box-shadow:none;animation:none;cursor:default}
+.poem-golden-scale .gs-listen{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:8px 18px;border:1px solid #97ad9b;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
+.poem-golden-scale .gs-listen svg{width:20px;height:20px}
+.poem-golden-scale .gs-listen.is-busy{opacity:.7}
+.poem-golden-scale .gs-feedback{margin:0;min-height:1.5em;font-size:19px;line-height:1.5;color:var(--gs-soft);text-align:center}
+
+@keyframes gs-breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 6px #ffe3a0)}}
+@keyframes gs-shine{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
+@keyframes gs-shake{0%,100%{transform:translate(-50%,-82%) rotate(0)}25%{transform:translate(-50%,-82%) rotate(-7deg)}75%{transform:translate(-50%,-82%) rotate(7deg)}}
+@keyframes gs-pick{0%{transform:translate(-50%,-82%) scale(1);opacity:1}40%{transform:translate(-50%,-90%) scale(1.15);opacity:1}100%{transform:translate(-120%,40%) scale(.5);opacity:0}}
+@keyframes gs-drop{0%{opacity:0;transform:none}18%{opacity:1}55%{opacity:1;transform:none}100%{opacity:0;transform:translateY(260%) rotate(50deg)}}
+@keyframes gs-petal{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,80%),700%) rotate(220deg)}}
+@keyframes gs-tap{0%{opacity:0;transform:translate(-30%,10%)}30%{opacity:1;transform:translate(-30%,-8%)}50%{transform:translate(-30%,-8%) scale(.9)}70%{opacity:1;transform:translate(-30%,-8%)}100%{opacity:0}}
+@keyframes gs-hand-drag{0%{left:var(--x0);top:var(--y0);opacity:0}12%{left:var(--x0);top:var(--y0);opacity:1}75%{left:var(--x1);top:var(--y1);opacity:1}90%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x1);top:var(--y1);opacity:0}}
+
+/* 橫屏：左畫右文。 */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-golden-scale{max-width:1280px}
+ .poem-golden-scale .gs-layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;align-items:center}
+ .poem-golden-scale .gs-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+}
+.poem-golden-scale.is-reduced *,.poem-golden-scale.is-reduced *::before{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.poem-golden-scale *,.poem-golden-scale *::before{transition:none!important;animation:none!important}}

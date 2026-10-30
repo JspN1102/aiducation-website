@@ -25,18 +25,18 @@ const SPOT = {
     {text: '乘舟', right: s('chéng zhōu')},
     {text: '歌聲', right: s('gē shēng'), said: s('gē shēn'), wrong: 1},
     {text: '汪倫', right: s('wāng lún')},
-    {text: '送我情', right: s('sòng wǒ qíng'), said: s('sòng wǒ qín'), wrong: 2}
+    {text: '潭水', right: s('tán shuǐ'), said: s('táng shuǐ'), wrong: 0}
   ]},
   'hua-ji': {mode: 'judge', rounds: [
     {text: '紅冠', right: s('hóng guān')},
-    {text: '平生', right: s('píng shēng'), said: s('pín shēng'), wrong: 0},
+    {text: '萬戶', right: s('wàn hù'), said: s('wàng hù'), wrong: 0},
     {text: '雪白', right: s('xuě bái')},
     {text: '走將來', right: s('zǒu jiāng lái'), said: s('zǒu jiān lái'), wrong: 1}
   ]},
   // Grades 3-6: 書童讀一句, 一個字讀錯了. 點出來, 再選對的讀音.
   'ti-xi-lin-bi': {mode: 'find', rounds: [
     {text: '橫看成嶺側成峯', right: s('héng kàn chéng lǐng cè chéng fēng'), wrong: 2, said: 'céng', options: ['chéng', 'céng']},
-    {text: '不識廬山真面目', right: s('bù shí lú shān zhēn miàn mù'), wrong: 1, said: 'sí', options: ['sí', 'shí']},
+    {text: '不識廬山真面目', right: s('bù shí lú shān zhēn miàn mù'), wrong: 3, said: 'sān', options: ['sān', 'shān']},
     {text: '只緣身在此山中', right: s('zhǐ yuán shēn zài cǐ shān zhōng'), wrong: 6, said: 'zōng', options: ['zhōng', 'zōng']}
   ]},
   'qi-bu-shi': {mode: 'find', rounds: [
@@ -47,17 +47,17 @@ const SPOT = {
   'bo-chuan-gua-zhou': {mode: 'find', rounds: [
     {text: '京口瓜洲一水間', right: s('jīng kǒu guā zhōu yì shuǐ jiān'), wrong: 6, said: 'jiāng', options: ['jiān', 'jiāng']},
     {text: '春風又綠江南岸', right: s('chūn fēng yòu lǜ jiāng nán àn'), wrong: 1, said: 'fēn', options: ['fēn', 'fēng']},
-    {text: '明月何時照我還', right: s('míng yuè hé shí zhào wǒ huán'), wrong: 0, said: 'mín', options: ['míng', 'mín']}
+    {text: '明月何時照我還', right: s('míng yuè hé shí zhào wǒ huán'), wrong: 4, said: 'zào', options: ['zhào', 'zào']}
   ]},
   'jue-ju': {mode: 'find', rounds: [
-    {text: '兩個黃鸝鳴翠柳', right: s('liǎng gè huáng lí míng cuì liǔ'), wrong: 4, said: 'mín', options: ['mín', 'míng']},
-    {text: '一行白鷺上青天', right: s('yì háng bái lù shàng qīng tiān'), wrong: 5, said: 'qīn', options: ['qīng', 'qīn']},
+    {text: '兩個黃鸝鳴翠柳', right: s('liǎng gè huáng lí míng cuì liǔ'), wrong: 2, said: 'wáng', options: ['wáng', 'huáng']},
+    {text: '一行白鷺上青天', right: s('yì háng bái lù shàng qīng tiān'), wrong: 1, said: 'xíng', options: ['háng', 'xíng']},
     {text: '門泊東吳萬里船', right: s('mén bó dōng wú wàn lǐ chuán'), wrong: 6, said: 'chuáng', options: ['chuáng', 'chuán']}
   ]},
   'gui-yuan-tian-ju': {mode: 'find', rounds: [
     {text: '種豆南山下', right: s('zhòng dòu nán shān xià'), wrong: 2, said: 'lán', options: ['lán', 'nán', 'láng']},
-    {text: '草盛豆苗稀', right: s('cǎo shèng dòu miáo xī'), wrong: 1, said: 'sèng', options: ['shèng', 'sèng', 'xìng']},
-    {text: '帶月荷鋤歸', right: s('dài yuè hè chú guī'), wrong: 3, said: 'cú', options: ['qú', 'cú', 'chú']}
+    {text: '草盛豆苗稀', right: s('cǎo shèng dòu miáo xī'), wrong: 0, said: 'chǎo', options: ['cǎo', 'chǎo', 'zǎo']},
+    {text: '帶月荷鋤歸', right: s('dài yuè hè chú guī'), wrong: 3, said: 'qú', options: ['qú', 'cú', 'chú']}
   ]},
   'zheng-ren-mai-lu': {mode: 'find', rounds: [
     {text: '鄭人有且置履者', right: s('zhèng rén yǒu qiě zhì lǚ zhě'), wrong: 0, said: 'zèng', options: ['zèng', 'jìng', 'zhèng']},
@@ -75,37 +75,39 @@ const SPOT = {
     {text: '隔籬呼取盡餘杯', right: s('gé lí hū qǔ jìn yú bēi'), wrong: 1, said: 'ní', options: ['yí', 'lí', 'ní']}
   ]},
   // Round three (poems 13-24), same modes by grade. 每日溫故 uses the first two rounds.
+  // The mistakes are ones Cantonese-speaking pupils really make (粵音 f/h、m/w、h/k、g/j、
+  // r→y、平翹舌、前後鼻音、有邊讀邊、粵語同音字), not tone slips the ear can hardly catch.
   'chun-xiao': {mode: 'judge', rounds: [
     {text: '春眠', right: s('chūn mián')},
-    {text: '啼鳥', right: s('tí niǎo'), said: s('tì niǎo'), wrong: 0},
+    {text: '花落', right: s('huā luò'), said: s('fā luò'), wrong: 0},
     {text: '風雨', right: s('fēng yǔ')},
-    {text: '花落', right: s('huā luò'), said: s('huà luò'), wrong: 0}
+    {text: '聞啼鳥', right: s('wén tí niǎo'), said: s('mén tí niǎo'), wrong: 0}
   ]},
   'min-nong': {mode: 'judge', rounds: [
     {text: '鋤禾', right: s('chú hé')},
-    {text: '當午', right: s('dāng wǔ'), said: s('dàng wǔ'), wrong: 0},
-    {text: '辛苦', right: s('xīn kǔ')},
+    {text: '辛苦', right: s('xīn kǔ'), said: s('xīn fǔ'), wrong: 1},
+    {text: '汗滴', right: s('hàn dī')},
     {text: '盤中飧', right: s('pán zhōng sūn'), said: s('pán zhōng cān'), wrong: 2}
   ]},
   'xiao-chi': {mode: 'judge', rounds: [
     {text: '泉眼', right: s('quán yǎn')},
-    {text: '蜻蜓', right: s('qīng tíng'), said: s('qīn tíng'), wrong: 0},
+    {text: '晴柔', right: s('qíng róu'), said: s('qíng yóu'), wrong: 1},
     {text: '小荷', right: s('xiǎo hé')},
-    {text: '樹陰', right: s('shù yīn'), said: s('shù yīng'), wrong: 1}
+    {text: '細流', right: s('xì liú'), said: s('xì lóu'), wrong: 1}
   ]},
   'you-zi-yin': {mode: 'judge', rounds: [
     {text: '慈母', right: s('cí mǔ')},
-    {text: '遊子', right: s('yóu zǐ'), said: s('yōu zǐ'), wrong: 0},
+    {text: '春暉', right: s('chūn huī'), said: s('chūn fēi'), wrong: 1},
     {text: '寸草', right: s('cùn cǎo')},
-    {text: '春暉', right: s('chūn huī'), said: s('chūn huí'), wrong: 1}
+    {text: '意恐', right: s('yì kǒng'), said: s('yì hǒng'), wrong: 1}
   ]},
   'zeng-liu-jing-wen': {mode: 'find', rounds: [
-    {text: '荷盡已無擎雨蓋', right: s('hé jìn yǐ wú qíng yǔ gài'), wrong: 4, said: 'jìng', options: ['qíng', 'jìng']},
-    {text: '菊殘猶有傲霜枝', right: s('jú cán yóu yǒu ào shuāng zhī'), wrong: 4, said: 'áo', options: ['áo', 'ào']},
-    {text: '最是橙黃橘綠時', right: s('zuì shì chéng huáng jú lǜ shí'), wrong: 2, said: 'chén', options: ['chén', 'chéng']}
+    {text: '荷盡已無擎雨蓋', right: s('hé jìn yǐ wú qíng yǔ gài'), wrong: 4, said: 'qióng', options: ['qíng', 'qióng']},
+    {text: '菊殘猶有傲霜枝', right: s('jú cán yóu yǒu ào shuāng zhī'), wrong: 5, said: 'sāng', options: ['sāng', 'shuāng']},
+    {text: '最是橙黃橘綠時', right: s('zuì shì chéng huáng jú lǜ shí'), wrong: 3, said: 'wáng', options: ['huáng', 'wáng']}
   ]},
   'feng-qiao-ye-bo': {mode: 'find', rounds: [
-    {text: '江楓漁火對愁眠', right: s('jiāng fēng yú huǒ duì chóu mián'), wrong: 1, said: 'fēn', options: ['fēn', 'fēng']},
+    {text: '江楓漁火對愁眠', right: s('jiāng fēng yú huǒ duì chóu mián'), wrong: 0, said: 'gāng', options: ['gāng', 'jiāng']},
     {text: '姑蘇城外寒山寺', right: s('gū sū chéng wài hán shān sì'), wrong: 6, said: 'shì', options: ['sì', 'shì']},
     {text: '夜半鐘聲到客船', right: s('yè bàn zhōng shēng dào kè chuán'), wrong: 2, said: 'zōng', options: ['zōng', 'zhōng']}
   ]},
@@ -116,27 +118,27 @@ const SPOT = {
   ]},
   'jin-lv-yi': {mode: 'find', rounds: [
     {text: '勸君莫惜金縷衣', right: s('quàn jūn mò xī jīn lǚ yī'), wrong: 5, said: 'lóu', options: ['lǚ', 'lóu']},
-    {text: '花開堪折直須折', right: s('huā kāi kān zhé zhí xū zhé'), wrong: 3, said: 'shé', options: ['shé', 'zhé']},
-    {text: '莫待無花空折枝', right: s('mò dài wú huā kōng zhé zhī'), wrong: 4, said: 'kòng', options: ['kōng', 'kòng']}
+    {text: '花開堪折直須折', right: s('huā kāi kān zhé zhí xū zhé'), wrong: 2, said: 'hān', options: ['hān', 'kān']},
+    {text: '莫待無花空折枝', right: s('mò dài wú huā kōng zhé zhī'), wrong: 4, said: 'hōng', options: ['kōng', 'hōng']}
   ]},
   'shi-hui-yin': {mode: 'find', rounds: [
-    {text: '千錘萬擊出深山', right: s('qiān chuí wàn jī chū shēn shān'), wrong: 1, said: 'cuí', options: ['cuí', 'chuí', 'chuǐ']},
-    {text: '烈火焚燒若等閑', right: s('liè huǒ fén shāo ruò děng xián'), wrong: 0, said: 'niè', options: ['niè', 'liè', 'lüè']},
+    {text: '千錘萬擊出深山', right: s('qiān chuí wàn jī chū shēn shān'), wrong: 1, said: 'zhuī', options: ['zhuī', 'chuí', 'chuǐ']},
+    {text: '烈火焚燒若等閑', right: s('liè huǒ fén shāo ruò děng xián'), wrong: 6, said: 'hán', options: ['hán', 'xián', 'xiān']},
     {text: '粉骨碎身全不怕', right: s('fěn gǔ suì shēn quán bú pà'), wrong: 5, said: 'bù', options: ['bù', 'bú', 'pú']}
   ]},
   'chang-ge-xing': {mode: 'find', rounds: [
-    {text: '青青園中葵，朝露待日晞', right: s('qīng qīng yuán zhōng kuí zhāo lù dài rì xī'), wrong: 9, said: 'xí', options: ['xí', 'xī', 'xì']},
-    {text: '常恐秋節至，焜黃華葉衰', right: s('cháng kǒng qiū jié zhì kūn huáng huā yè shuāi'), wrong: 7, said: 'huá', options: ['huá', 'huā', 'huà']},
+    {text: '青青園中葵，朝露待日晞', right: s('qīng qīng yuán zhōng kuí zhāo lù dài rì xī'), wrong: 5, said: 'cháo', options: ['cháo', 'zhāo', 'zhào']},
+    {text: '常恐秋節至，焜黃華葉衰', right: s('cháng kǒng qiū jié zhì kūn huáng huā yè shuāi'), wrong: 6, said: 'wáng', options: ['wáng', 'huáng', 'huàng']},
     {text: '少壯不努力，老大徒傷悲', right: s('shào zhuàng bù nǔ lì lǎo dà tú shāng bēi'), wrong: 3, said: 'lǔ', options: ['lǔ', 'nǔ', 'nù']}
   ]},
   'quan-xue': {mode: 'find', rounds: [
-    {text: '鍥而舍之，朽木不折', right: s('qiè ér shě zhī xiǔ mù bù zhé'), wrong: 0, said: 'qì', options: ['qì', 'qiè', 'xiè']},
-    {text: '鍥而不舍，金石可鏤', right: s('qiè ér bù shě jīn shí kě lòu'), wrong: 3, said: 'shè', options: ['shè', 'shě', 'shē']},
-    {text: '騏驥一躍，不能十步', right: s('qí jì yí yuè bù néng shí bù'), wrong: 2, said: 'yī', options: ['yī', 'yí', 'yì']}
+    {text: '鍥而舍之，朽木不折', right: s('qiè ér shě zhī xiǔ mù bù zhé'), wrong: 0, said: 'jiē', options: ['jiē', 'qiè', 'qì']},
+    {text: '鍥而不舍，金石可鏤', right: s('qiè ér bù shě jīn shí kě lòu'), wrong: 7, said: 'lóu', options: ['lóu', 'lòu', 'lǚ']},
+    {text: '騏驥一躍，不能十步', right: s('qí jì yí yuè bù néng shí bù'), wrong: 3, said: 'yào', options: ['yào', 'yuè', 'yuē']}
   ]},
   'shu-du-jing-si': {mode: 'find', rounds: [
     {text: '凡讀書，須整頓几案', right: s('fán dú shū xū zhěng dùn jī àn'), wrong: 6, said: 'jǐ', options: ['jǐ', 'jī', 'jì']},
-    {text: '不可牽強暗記', right: s('bù kě qiān qiǎng àn jì'), wrong: 3, said: 'qiáng', options: ['qiáng', 'qiǎng', 'jiàng']},
+    {text: '不可牽強暗記', right: s('bù kě qiān qiǎng àn jì'), wrong: 3, said: 'jiàng', options: ['qiáng', 'qiǎng', 'jiàng']},
     {text: '讀書千遍，其義自見', right: s('dú shū qiān biàn qí yì zì xiàn'), wrong: 7, said: 'jiàn', options: ['jiàn', 'xiàn', 'xiān']}
   ]}
 };
@@ -234,15 +236,15 @@ const RULE = {
     {text: '多少', right: s('duō shǎo'), other: s('duō shào'), rightFirst: true},
     {text: '不覺', right: s('bù jué'), other: s('bú jiào'), rightFirst: false}
   ]},
-  'min-nong': {mode: 'pick', rule: YI_RULE, rounds: [
-    {text: '一粒', right: s('yí lì'), other: s('yī lì'), rightFirst: true},
-    {text: '一盤', right: s('yì pán'), other: s('yí pán'), rightFirst: false},
-    {text: '一滴', right: s('yì dī'), other: s('yí dī'), rightFirst: true}
+  'min-nong': {mode: 'pick', rule: 'zh、ch、sh、r 是翹舌音，讀的時候舌尖要翹起來：「日」讀 rì，「中」讀 zhōng，「知」讀 zhī，不要讀成 yì、zōng、zī 喔。', rounds: [
+    {text: '日當午', right: s('rì dāng wǔ'), other: s('yì dāng wǔ'), rightFirst: true},
+    {text: '盤中', right: s('pán zhōng'), other: s('pán zōng'), rightFirst: false},
+    {text: '誰知', right: s('shuí zhī'), other: s('shuí zī'), rightFirst: true}
   ]},
-  'xiao-chi': {mode: 'pick', rule: '拼音最後是 n 的，叫前鼻音，例如「尖」jiān；最後是 ng 的，叫後鼻音，例如「聲」shēng、「晴」qíng。讀的時候要分清楚喔。', rounds: [
+  'xiao-chi': {mode: 'pick', rule: '拼音最後是 n 的，叫前鼻音，例如「眼」yǎn、「尖」jiān；最後是 ng 的，叫後鼻音，例如「聲」shēng。讀的時候要分清楚喔。', rounds: [
     {text: '無聲', right: s('wú shēng'), other: s('wú shēn'), rightFirst: true},
-    {text: '晴柔', right: s('qíng róu'), other: s('qín róu'), rightFirst: false},
-    {text: '尖尖角', right: s('jiān jiān jiǎo'), other: s('jiāng jiāng jiǎo'), rightFirst: true}
+    {text: '尖尖角', right: s('jiān jiān jiǎo'), other: s('jiāng jiāng jiǎo'), rightFirst: false},
+    {text: '泉眼', right: s('quán yǎn'), other: s('quán yǎng'), rightFirst: true}
   ]},
   'you-zi-yin': {mode: 'pick', rule: '一個字有幾個讀音，要按意思來讀：「臨行」是要出門，讀 xíng；「密密縫」是用針線縫，讀 féng；「報得」的「得」讀 dé。', rounds: [
     {text: '臨行', right: s('lín xíng'), other: s('lín háng'), rightFirst: true},
@@ -326,6 +328,117 @@ function clipsOf(slug) {
 
 export const PRACTICE_GAMES = Object.freeze(Object.fromEntries(Object.keys(SPOT).map(slug => [slug, Object.freeze({spot: SPOT[slug], rule: RULE[slug]})])));
 export const PRACTICE_GAME_CLIPS = Object.freeze(Object.keys(SPOT).flatMap(clipsOf));
+// What the synthesiser is sent instead of the shown text. Tencent ignores <phoneme> on a character
+// that has only one reading, so a wrong (or rare) reading is spoken through a character that is
+// read that way by itself: same length, punctuation in the same places. The screen keeps clip.text.
+export const CLIP_SPEECH = Object.freeze({
+  'yong-e-spot-1-said': '佰毛',
+  'yong-e-spot-3-said': '轟掌',
+  'yong-e-rule-0-other': '伊隻鵝',
+  'yong-e-rule-1-other': '伊個',
+  'yong-e-rule-2-other': '宜條魚',
+  'yong-xue-spot-1-said': '美花',
+  'yong-xue-spot-3-said': '揪十片',
+  'yong-xue-rule-0-other': '衣片',
+  'yong-xue-rule-0-right': '移片',
+  'yong-xue-rule-1-other': '布見',
+  'yong-xue-rule-2-other': '宜朵花',
+  'zeng-wang-lun-spot-1-said': '歌身',
+  'zeng-wang-lun-spot-3-said': '糖水',
+  'zeng-wang-lun-rule-0-other': '布是',
+  'zeng-wang-lun-rule-1-other': '醭及',
+  'zeng-wang-lun-rule-2-other': '布要',
+  'hua-ji-spot-1-said': '望戶',
+  'hua-ji-spot-3-said': '走堅來',
+  'hua-ji-rule-0-other': '布用',
+  'hua-ji-rule-1-other': '醭敢',
+  'hua-ji-rule-2-other': '伊叫',
+  'ti-xi-lin-bi-spot-0-said': '橫看層嶺側成峯',
+  'ti-xi-lin-bi-spot-1-said': '不識廬三真面目',
+  'ti-xi-lin-bi-spot-2-said': '只緣身在此山宗',
+  'qi-bu-shi-spot-0-said': '祖豆持作羹',
+  'qi-bu-shi-spot-1-said': '萁在釜下蘭',
+  'qi-bu-shi-spot-2-said': '本是同根僧',
+  'bo-chuan-gua-zhou-spot-0-said': '京口瓜洲一水江',
+  'bo-chuan-gua-zhou-spot-1-said': '春芬又綠江南岸',
+  'bo-chuan-gua-zhou-spot-2-said': '明月何時造我還',
+  'jue-ju-spot-0-said': '兩個王鸝鳴翠柳',
+  'jue-ju-spot-1-said': '一形白鷺上青天',
+  'jue-ju-spot-2-said': '門泊東吳萬里床',
+  'gui-yuan-tian-ju-spot-0-said': '種豆蘭山下',
+  'gui-yuan-tian-ju-spot-1-said': '炒盛豆苗稀',
+  'gui-yuan-tian-ju-spot-2-said': '帶月荷渠歸',
+  'zheng-ren-mai-lu-spot-0-said': '贈人有且置履者',
+  'zheng-ren-mai-lu-spot-1-said': '先自奪其竹',
+  'zheng-ren-mai-lu-spot-1-right': '先自奪其足',
+  'zheng-ren-mai-lu-spot-2-said': '另信度，無自信也',
+  'zheng-ren-mai-lu-spot-2-right': '甯信度，無自信也',
+  'zao-chun-spot-0-said': '天街小雨韻如酥',
+  'zao-chun-spot-1-said': '草社遙看近卻無',
+  'zao-chun-spot-2-said': '最四一年春好處',
+  'ke-zhi-spot-0-said': '但見群鷗易日來',
+  'ke-zhi-spot-1-said': '花徑不曾緣客少',
+  'ke-zhi-spot-2-said': '隔霓呼取盡餘杯',
+  'chun-xiao-spot-1-said': '發落',
+  'chun-xiao-spot-3-said': '門啼鳥',
+  'chun-xiao-rule-0-other': '楚楚',
+  'chun-xiao-rule-1-other': '多邵',
+  'chun-xiao-rule-2-other': '不叫',
+  'min-nong-spot-1-said': '辛府',
+  'min-nong-spot-3-said': '盤中餐',
+  'min-nong-spot-3-right': '盤中孫',
+  'min-nong-rule-0-other': '意當午',
+  'min-nong-rule-1-other': '盤宗',
+  'min-nong-rule-2-other': '誰資',
+  'xiao-chi-spot-1-said': '晴油',
+  'xiao-chi-spot-3-said': '細樓',
+  'xiao-chi-rule-0-other': '無深',
+  'xiao-chi-rule-1-other': '江江角',
+  'xiao-chi-rule-2-other': '泉養',
+  'you-zi-yin-spot-1-said': '春飛',
+  'you-zi-yin-spot-3-said': '意哄',
+  'you-zi-yin-rule-0-other': '臨航',
+  'you-zi-yin-rule-1-right': '密密逢',
+  'you-zi-yin-rule-1-other': '密密鳳',
+  'you-zi-yin-rule-2-right': '報德',
+  'you-zi-yin-rule-2-other': '報的',
+  'zeng-liu-jing-wen-spot-0-said': '荷盡已無瓊雨蓋',
+  'zeng-liu-jing-wen-spot-1-said': '菊殘猶有傲桑枝',
+  'zeng-liu-jing-wen-spot-2-said': '最是橙王橘綠時',
+  'feng-qiao-ye-bo-spot-0-said': '剛楓漁火對愁眠',
+  'feng-qiao-ye-bo-spot-1-said': '姑蘇城外寒山室',
+  'feng-qiao-ye-bo-spot-2-said': '夜半宗聲到客船',
+  'wang-mei-zhi-ke-spot-0-said': '魏武行役失吸道，軍皆渴',
+  'wang-mei-zhi-ke-spot-1-said': '乃令曰：「前有大梅林，遙子，甘酸可以解渴。」',
+  'wang-mei-zhi-ke-spot-2-said': '剩此得及前源',
+  'jin-lv-yi-spot-0-said': '勸君莫惜金樓衣',
+  'jin-lv-yi-spot-1-said': '花開酣折直須折',
+  'jin-lv-yi-spot-2-said': '莫待無花轟折枝',
+  'shi-hui-yin-spot-0-said': '千錐萬擊出深山',
+  'shi-hui-yin-spot-1-said': '烈火焚燒若等寒',
+  'shi-hui-yin-spot-2-said': '粉骨碎身全布怕',
+  'chang-ge-xing-spot-0-said': '青青園中葵，潮露待日晞',
+  'chang-ge-xing-spot-0-right': '青青園中葵，昭露待日晞',
+  'chang-ge-xing-spot-1-said': '常恐秋節至，坤王花葉衰',
+  'chang-ge-xing-spot-1-right': '常恐秋節至，坤黃花葉衰',
+  'chang-ge-xing-spot-2-said': '少壯不虜力，老大徒傷悲',
+  'quan-xue-spot-0-said': '揭而捨之，朽木不折',
+  'quan-xue-spot-0-right': '怯而捨之，朽木不折',
+  'quan-xue-spot-1-said': '怯而不捨，金石可樓',
+  'quan-xue-spot-1-right': '怯而不捨，金石可陋',
+  'quan-xue-spot-2-said': '騏驥一藥，不能十步',
+  'shu-du-jing-si-spot-0-said': '凡讀書，須整頓擠案',
+  'shu-du-jing-si-spot-0-right': '凡讀書，須整頓基案',
+  'shu-du-jing-si-spot-1-said': '不可牽匠暗記',
+  'shu-du-jing-si-spot-2-said': '讀書千遍，其義自建',
+  'shu-du-jing-si-spot-2-right': '讀書千遍，其義自現'
+});
+for (const [id, speech] of Object.entries(CLIP_SPEECH)) {
+  const clip = PRACTICE_GAME_CLIPS.find(value => value.id === id);
+  const a = Array.from(speech), b = Array.from(clip?.text || '');
+  if (!clip || a.length !== b.length || a.some((char, i) => /\p{Script=Han}/u.test(char) !== /\p{Script=Han}/u.test(b[i]) || (!/\p{Script=Han}/u.test(char) && char !== b[i])))
+    throw new Error('CLIP_SPEECH does not fit its clip: ' + id);
+}
 // The reading a clip is synthesised with: numbered pinyin, 3+3 sandhi on the written tones
 // (一 and 不 are already written changed). Punctuation ends a run.
 const MARKS = ['āēīōūǖ', 'áéíóúǘ', 'ǎěǐǒǔǚ', 'àèìòùǜ'];
@@ -334,8 +447,9 @@ const numbered = value => value.normalize('NFD').replace(/[\u0304\u0301\u030c\u0
 export function clipMarkup(id) {
   const clip = PRACTICE_GAME_CLIPS.find(value => value.id === id);
   if (!clip) return null;
+  const speech = Array.from(CLIP_SPEECH[id] ?? clip.text);
   let at = 0;
-  const units = Array.from(clip.text, char => /\p{Script=Han}/u.test(char) ? {char, ph: numbered(clip.spoken[at++])} : {char});
+  const units = speech.map(char => /\p{Script=Han}/u.test(char) ? {char, ph: numbered(clip.spoken[at++])} : {char});
   return '<speak>' + units.map((unit, i) => !unit.ph ? unit.char
     : `<phoneme alphabet="py" ph="${unit.ph.endsWith('3') && units[i + 1]?.ph?.endsWith('3') ? unit.ph.slice(0, -1) + '2' : unit.ph}">${unit.char}</phoneme>`).join('') + '</speak>';
 }

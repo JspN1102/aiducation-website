@@ -1,22 +1,18 @@
 # 勸學 game art (`media/quan-xue/game/`)
 
-Used only by `poem-games/earth-mountain.mjs` (`mountEarthMountain`, 積土成山), which runs on the shared engine `poem-games/chant-trail.mjs`.
-The folder holds 4 files, 458,092 bytes in total. Each file is under 120 KB, and every file is loaded by the game as a round's stage picture.
+Used by `poem-games/steady-steps.mjs` (`mountSteadySteps`).
 
-## AI-generated art
+## 2026-10-30 steady-steps.mjs（「功在不舍」重製）用到的 6 張精靈圖
 
-Licence for every file: AI-generated project asset (gpt-image-2 via project account), prompt summary, date 2026-10-30. Provider account terms apply; no Creative Commons or public-domain licence is asserted.
+- 生成：gpt-image-2，1536×1024，工筆淡彩米紙風格，純綠 #00FF00 底；提示詞見 C:/tmp/r3/rm-quan-xue 生成記錄（horses / items 兩張整圖）。
+- 處理：Python PIL 色鍵摳圖、去綠邊、裁切、縮放，存 WebP q90。
+- 授權：AI 生成圖，本項目自用，不主張任何 Creative Commons 授權。
 
-How they were made:
-- Each was generated with gpt-image-2 at 1536×1024 through the project account, one request at a time, on 2026-10-30.
-- Style prompt: fine Chinese gongbi light colour with ink wash on off-white rice paper, soft grey-blue palette, fine line work.
-- Rules in every prompt: no text, no inscriptions, no seals, no cartoon and no 3D.
-- The first picture used the round-2 客至 scene as its style reference. The later pictures used the first picture of the same poem as their reference.
-- Each picture was scaled to 3:2 (1024 to 1200 px wide) and saved as WebP at the highest quality that stays under 120 KB.
-
-| File | Size (px) | Bytes | SHA-256 (first 16) | Use |
+| 文件 | 尺寸 | 字節 | SHA-256 前 12 位 | 內容 |
 |---|---|---|---|---|
-| pool.webp | 1104×736 | 116360 | `8077a59c7580c850` | 第1關＋結局：雲霧高山與深潭 |
-| road.webp | 1200×800 | 119874 | `695b3a7197e8fe36` | 第2關：古道、小溪匯成江海 |
-| horses.webp | 1200×800 | 111202 | `bbaf09e68653f20a` | 第3關：騏驥躍起、駑馬拉車 |
-| carving.webp | 1200×800 | 110656 | `23bac37ab81b7ebf` | 第4關：刻刀、朽木、刻滿花紋的青石與銅板 |
+| steed-leap.webp | 420×292 | 32428 | 27d9709cb3f3 | 騏驥躍起 |
+| steed-graze.webp | 380×281 | 39512 | 3e7289894f32 | 騏驥低頭吃草 |
+| cart-horse.webp | 440×227 | 41678 | 72568b59e944 | 駑馬拉車（馬頭朝右） |
+| soil-basket.webp | 260×179 | 24484 | 34f47aee148e | 一筐土 |
+| water-bowl.webp | 260×169 | 17778 | b234eece1e02 | 一碗水 |
+| peaches.webp | 240×169 | 12744 | e06360778f7d | 兩個桃子 |

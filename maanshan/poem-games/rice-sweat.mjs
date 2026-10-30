@@ -1,0 +1,479 @@
+// poem-games/rice-sweat.mjs：《憫農（其二）》「一滴汗，一粒米」。
+// 一步一句詩：① 中午幫農夫鋤三下（鋤禾日當午）② 鏡頭推到農夫臉上，點汗珠，汗珠滴進泥土（汗滴禾下土）
+// ③ 米粒寶寶一粒一粒跳出飯碗，聽字音送回翹舌藍碗或平舌棕碗（誰知盤中飧）④ 把桌上掉下的米粒放回碗裏（粒粒皆辛苦）。
+// 拖動和「先點米粒、再點碗」都可以；汗珠可以點，也可以往下拖。
+import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
+import {imageAsset} from '../media-images.mjs?v=20261007-school46';
+import {createProcessResearch} from './research.mjs?v=20260920a';
+
+const file = path => new URL(imageAsset(`media/${path}`), import.meta.url).href;
+
+export const RICE_SWEAT = Object.freeze({
+  title: '一滴汗，一粒米',
+  slug: 'min-nong',
+  art: Object.freeze({
+    scenes: Object.freeze(['min-nong/scene-1.webp', 'min-nong/scene-2.webp', 'min-nong/scene-3.webp', 'min-nong/scene-4.webp']),
+    drop: 'min-nong/game/sweat-drop.webp',
+    grain: 'min-nong/game/grain-v2.webp',
+    happy: 'min-nong/game/grain-happy-v2.webp',
+    bowlQiao: 'min-nong/game/bowl-blue.webp',
+    bowlPing: 'min-nong/game/bowl-brown.webp'
+  }),
+  // 與 poems-round3.json 的 text+punctuation 逐字一致 → 播教育局真人朗讀
+  lines: Object.freeze(['鋤禾日當午，', '汗滴禾下土。', '誰知盤中飧，', '粒粒皆辛苦？']),
+  pinyin: Object.freeze([['chú', 'hé', 'rì', 'dāng', 'wǔ'], ['hàn', 'dī', 'hé', 'xià', 'tǔ'], ['shuí', 'zhī', 'pán', 'zhōng', 'sūn'], ['lì', 'lì', 'jiē', 'xīn', 'kǔ']]),
+  // 第一步：每鋤一下念一個重點字（第三下念整句）
+  hoeSounds: Object.freeze([{char: '鋤', pinyin: 'chú', index: 0}, {char: '當', pinyin: 'dāng', index: 3}]),
+  // 第二步：三顆汗珠
+  drops: Object.freeze([
+    {id: 'a', x: 43, y: 11, char: '汗', pinyin: 'hàn', index: 0},
+    {id: 'b', x: 33, y: 31, char: '滴', pinyin: 'dī', index: 1},
+    {id: 'c', x: 59, y: 29, char: '土', pinyin: 'tǔ', index: 4}
+  ]),
+  // 第三步：米粒寶寶（照原來「米粒回碗」的字）
+  bowls: Object.freeze([
+    {id: 'qiao', label: '翹舌', sub: 'zh ch sh', aria: '藍色青花碗：翹舌音 zh ch sh', x: 62, y: 83, example: {char: '十', pinyin: 'shí'}},
+    {id: 'ping', label: '平舌', sub: 'z c s', aria: '棕色陶碗：平舌音 z c s', x: 84, y: 83, example: {char: '四', pinyin: 'sì'}}
+  ]),
+  grains: Object.freeze([
+    {id: 'zhi', char: '知', pinyin: 'zhī', word: '誰知', target: 'qiao'},
+    {id: 'zao', char: '早', pinyin: 'zǎo', word: '早上', target: 'ping'},
+    {id: 'chu', char: '鋤', pinyin: 'chú', word: '鋤禾', target: 'qiao'},
+    {id: 'sun', char: '飧', pinyin: 'sūn', word: '盤中飧', target: 'ping'},
+    {id: 'zhong', char: '中', pinyin: 'zhōng', word: '盤中', target: 'qiao'},
+    {id: 'cao', char: '草', pinyin: 'cǎo', word: '青草', target: 'ping'},
+    {id: 'shui', char: '誰', pinyin: 'shuí', word: '誰知', target: 'qiao'},
+    {id: 'cai', char: '菜', pinyin: 'cài', word: '青菜', target: 'ping'}
+  ]),
+  // 第四步：桌上掉下的三粒米
+  spilled: Object.freeze([
+    {id: 'p1', x: 38, y: 90, r: -64, char: '粒', pinyin: 'lì', index: 0},
+    {id: 'p2', x: 49, y: 93, r: 58, char: '辛', pinyin: 'xīn', index: 3},
+    {id: 'p3', x: 75, y: 89, r: -40, char: '苦', pinyin: 'kǔ', index: 4}
+  ]),
+  knowledge: '碗裏的每一粒米，都是農夫的一滴汗喔。'
+});
+
+const C = RICE_SWEAT, STEPS = 4, HOES = 3, KNOWLEDGE = C.knowledge;
+const HOE = {x: 58, y: 77, w: 18}, FACE = {x: 50, y: 24}, CHIN = {x: 43, y: 53}, SOIL = {x: 43, y: 90}, BOWL4 = {x: 58, y: 70, w: 19}, STAND = {x: 43, y: 45};
+const TASKS = [
+  '中午太陽好大。點農夫的鋤頭，幫他鋤三下。',
+  '看！農夫臉上都是汗。點一點汗珠。',
+  '米粒寶寶唸一個字。翹舌音放藍碗，平舌音放棕碗。',
+  '桌上還有米粒，把它們一粒一粒放回碗裏。'
+];
+const WAYS = ['也可以按「鋤一鋤」。', '也可以把汗珠往下拖。', '可以拖過去，也可以先點米粒，再點碗。', '可以拖到碗裏，也可以先點米粒，再點碗。'];
+
+export function mountRiceSweat(holder, {initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false, onProgress} = {}) {
+  const doc = holder.ownerDocument, view = doc.defaultView;
+  const abort = new view.AbortController(), opt = {signal: abort.signal}, timers = new Set();
+  const loadImages = createGameImageLoader({signal: abort.signal});
+
+  // 1. 狀態
+  let step = 0, hoe = 0;
+  const drops = new Set(), sorted = new Set(), picked = new Set();
+  const init = initialState && typeof initialState === 'object' ? initialState : {};
+  const fillAll = () => { step = STEPS; hoe = HOES; C.drops.forEach(d => drops.add(d.id)); C.grains.forEach(g => sorted.add(g.id)); C.spilled.forEach(p => picked.add(p.id)); };
+  if (readOnly || init.gameCompleted === true) fillAll();
+  else if (init.version === 1 && Number.isInteger(init.step) && init.step >= 0 && init.step < STEPS) {
+    step = init.step;
+    if (step >= 1) hoe = HOES; else if (Number.isInteger(init.hoe)) hoe = Math.max(0, Math.min(HOES - 1, init.hoe));
+    const take = (list, set, src, max) => { if (Array.isArray(src)) src.slice(0, list.length).forEach(id => { if (list.some(x => x.id === id) && set.size < max) set.add(id); }); };
+    if (step >= 2) C.drops.forEach(d => drops.add(d.id)); else if (step === 1) take(C.drops, drops, init.drops, C.drops.length - 1);
+    if (step >= 3) C.grains.forEach(g => sorted.add(g.id)); else if (step === 2) take(C.grains, sorted, init.sorted, C.grains.length - 1);
+    if (step === 3) take(C.spilled, picked, init.picked, C.spilled.length - 1);
+  }
+  let done = step === STEPS, reported = done, dead = false, ready = false, solved = false, busy = false;
+  let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speakGen = 0, audioContext = null, idleId = 0, scene = done ? 3 : step;
+  const research = createProcessResearch(onResearch, {prefix: 'game.ricesweat', alive: () => !dead});
+
+  // 2. DOM
+  const ruby = i => [...C.lines[i]].map((ch, k) => k < 5 ? `<ruby data-rs-ch="${k}">${ch}<rt>${C.pinyin[i][k]}</rt></ruby>` : `<span class="rs-punct">${ch}</span>`).join('');
+  const root = doc.createElement('section');
+  root.className = 'poem-rice-sweat';
+  root.setAttribute('aria-label', '一滴汗，一粒米');
+  root.innerHTML = `<div class="rs-layout">
+   <header class="rs-head"><p class="rs-instruction"></p><span class="rs-progress"></span></header>
+   <div class="rs-stage" aria-busy="true">
+    <div class="rs-cam">
+     ${C.art.scenes.map((s, i) => `<img class="rs-scene" data-rs-scene="${i}" src="${file(s)}" width="1600" height="900" alt="${['中午的田裏，農夫彎着腰鋤地', '農夫的臉，額頭和臉上都是汗珠', '小女孩坐在桌前，桌上有一碗熱飯', '爺爺指着碗裏的飯，跟小女孩說話'][i]}" draggable="false">`).join('')}
+    </div>
+    <div class="rs-layer" data-rs-layer="0">
+     <span class="rs-sun" aria-hidden="true"></span>
+     <button type="button" class="rs-hoe" data-rs-hoe style="--x:${HOE.x}%;--y:${HOE.y}%;--w:${HOE.w}cqi" aria-label="農夫的鋤頭，點一下鋤地"></button>
+     <span class="rs-dust" aria-hidden="true"></span>
+    </div>
+    <div class="rs-layer" data-rs-layer="1">
+     ${C.drops.map(d => `<button type="button" class="rs-drop" data-rs-drop="${d.id}" style="--x:${d.x}%;--y:${d.y}%" aria-label="汗珠"><img src="${file(C.art.drop)}" width="137" height="220" alt="" draggable="false"></button>`).join('')}
+     <span class="rs-wet" aria-hidden="true"></span><span class="rs-splash" aria-hidden="true"></span>
+    </div>
+    <div class="rs-layer" data-rs-layer="2">
+     ${C.bowls.map(b => `<button type="button" class="rs-bowl" data-rs-bowl="${b.id}" data-mg-target style="--x:${b.x}%;--y:${b.y}%" aria-label="${b.aria}"><img src="${file(b.id === 'qiao' ? C.art.bowlQiao : C.art.bowlPing)}" width="420" height="294" alt="" draggable="false"><span class="rs-nest"></span><b class="rs-chip">${b.label}</b></button>`).join('')}
+     <button type="button" class="rs-grain" data-rs-grain style="--x:${STAND.x}%;--y:${STAND.y}%" aria-pressed="false"><img src="${file(C.art.grain)}" width="95" height="240" alt="" draggable="false"><b class="rs-tag"></b></button>
+     <span class="rs-demo" aria-hidden="true"><img src="${file(C.art.grain)}" width="95" height="240" alt="" draggable="false"></span>
+    </div>
+    <div class="rs-layer" data-rs-layer="3">
+     <button type="button" class="rs-bowl4" data-rs-bowl4 style="--x:${BOWL4.x}%;--y:${BOWL4.y}%;--w:${BOWL4.w}cqi" aria-label="爺爺面前的飯碗"></button>
+     ${C.spilled.map(p => `<button type="button" class="rs-spill" data-rs-spill="${p.id}" style="--x:${p.x}%;--y:${p.y}%;--r:${p.r}deg" aria-label="桌上的一粒米" aria-pressed="false"><img src="${file(C.art.grain)}" width="95" height="240" alt="" draggable="false"></button>`).join('')}
+    </div>
+    <div class="rs-loading" role="status"><span>田邊的小路正在打開…</span><button type="button" data-rs-retry hidden>再試一次</button></div>
+   </div>
+   <div class="rs-side">
+    <p class="rs-verse" lang="zh-Hant"></p>
+    <div class="rs-actions">
+     <button type="button" class="rs-act" data-rs-act>鋤一鋤</button>
+     <button type="button" class="rs-listen" data-rs-listen>聽這句詩</button>
+    </div>
+    <div class="rs-legend">
+     ${C.bowls.map(b => `<button type="button" class="rs-ex" data-rs-ex="${b.id}"><span><i class="rs-dot-${b.id}"></i> 聽${b.label}音</span><span>${b.example.char} ${b.example.pinyin}</span><small>${b.sub}</small></button>`).join('')}
+    </div>
+    <p class="rs-way"></p>
+    <div class="rs-summary" hidden><b>粒粒皆辛苦</b><p>${KNOWLEDGE}</p><ol>${C.lines.map(l => `<li>${l}</li>`).join('')}</ol></div>
+    <p class="rs-feedback" role="status" aria-live="polite"></p>
+   </div></div>`;
+  holder.append(root);
+  const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], stage = q('.rs-stage');
+  const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
+  const tell = text => { if (!dead) q('.rs-feedback').textContent = text; };
+  const state = () => ({version: 1, step, hoe, drops: [...drops], sorted: [...sorted], picked: [...picked]});
+  const save = () => { if (!readOnly && !solved && !dead) onState?.(state()); };
+  const finished = () => done || solved || readOnly;
+  const live = () => !dead && ready && !busy && !finished();
+  const progress = () => onProgress?.({completed: finished() ? STEPS : step, total: STEPS});
+  const current = () => C.grains.find(g => !sorted.has(g.id)) || null;
+  const motion = ms => (reducedMotion ? Math.min(ms, 120) : ms);
+  if (reducedMotion) root.classList.add('is-reduced');
+
+  // 3. render
+  let verseShown = -1;
+  function render() {
+    const had = root.contains(doc.activeElement) ? doc.activeElement : null, fin = finished(), s = fin ? STEPS : step, ok = live();
+    root.classList.toggle('is-done', fin);
+    root.dataset.step = String(s);
+    all('[data-rs-scene]').forEach(img => img.classList.toggle('is-on', Number(img.dataset.rsScene) === scene));
+    all('[data-rs-layer]').forEach(el => { el.hidden = Number(el.dataset.rsLayer) !== (fin ? 3 : scene); });
+    q('.rs-instruction').textContent = fin ? '一粒米也不浪費，做得好！' : TASKS[Math.min(scene, 3)];
+    q('.rs-way').textContent = fin ? '' : WAYS[Math.min(scene, 3)];
+    const chip = q('.rs-progress');
+    const n = fin ? STEPS : Math.min(scene + 1, STEPS);
+    chip.textContent = `${n} / ${STEPS}`;
+    chip.setAttribute('aria-label', `第 ${n} 步，共 ${STEPS} 步`);
+    const vi = fin ? 3 : Math.min(scene, 3);
+    if (vi !== verseShown) { verseShown = vi; q('.rs-verse').innerHTML = ruby(vi); }
+    // 第一步
+    q('[data-rs-hoe]').disabled = !(ok && step === 0);
+    const act = q('[data-rs-act]');
+    act.hidden = fin || step !== 0; act.disabled = !(ok && step === 0);
+    root.style.setProperty('--hoe', String(hoe));
+    // 第二步
+    all('[data-rs-drop]').forEach(el => { const on = drops.has(el.dataset.rsDrop) || fin; el.classList.toggle('is-gone', on && !el.classList.contains('is-falling')); el.disabled = !(ok && step === 1) || on; });
+    q('.rs-wet').style.setProperty('--n', String(drops.size));
+    // 第三步
+    const g = fin || step > 2 ? null : current(), grain = q('[data-rs-grain]');
+    grain.hidden = !g || step !== 2;
+    if (g) { grain.querySelector('.rs-tag').textContent = g.char; grain.setAttribute('aria-label', `米粒寶寶：${g.char}，${g.pinyin}`); grain.dataset.id = g.id; }
+    grain.disabled = !(ok && step === 2 && g);
+    grain.setAttribute('aria-pressed', String(!!g && selected === g.id));
+    all('[data-rs-bowl]').forEach(el => {
+      el.disabled = !(ok && step === 2 && g);
+      el.classList.toggle('is-cue', ok && step === 2 && selected === g?.id);
+      const nest = el.querySelector('.rs-nest'), ids = C.grains.filter(x => x.target === el.dataset.rsBowl && (sorted.has(x.id) || fin || step > 2)).map(x => x.id);
+      if (nest.childElementCount !== ids.length) nest.innerHTML = ids.map((id, i) => `<img src="${file(C.art.happy)}" width="136" height="240" alt="" draggable="false" style="--i:${i}">`).join('');
+    });
+    q('.rs-legend').hidden = fin || step !== 2;
+    all('[data-rs-ex]').forEach(el => { el.disabled = !(ok && step === 2); });
+    // 第四步
+    all('[data-rs-spill]').forEach(el => { const on = picked.has(el.dataset.rsSpill) || fin; el.classList.toggle('is-in', on); el.disabled = !(ok && step === 3) || on; el.setAttribute('aria-pressed', String(selected === el.dataset.rsSpill)); });
+    q('[data-rs-bowl4]').disabled = !(ok && step === 3);
+    q('[data-rs-bowl4]').classList.toggle('is-cue', ok && step === 3 && !!selected);
+    q('.rs-summary').hidden = !fin;
+    if (had && (had.disabled || had.closest('[hidden]'))) all('button').find(el => !el.disabled && !el.closest('[hidden]'))?.focus({preventScroll: true});
+  }
+  const lightChar = (k, on = true) => { all('.rs-verse [data-rs-ch]').forEach(el => { if (Number(el.dataset.rsCh) === k) el.classList.toggle('is-lit', on); }); };
+  const lightLine = () => all('.rs-verse [data-rs-ch]').forEach(el => el.classList.add('is-lit'));
+
+  // 4. 聲音：新的一條打斷舊的；被打斷回 null（安靜）；false 才提示。
+  async function speak(audio, auto = false) {
+    if (dead) return null;
+    const token = ++speakGen;
+    let ok = false, timer;
+    try { ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
+    view.clearTimeout(timer); timers.delete(timer);
+    if (dead) return null;
+    if (ok === false && token === speakGen) { research.error('audio', 'audio_unavailable'); if (!auto) tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }
+    return ok;
+  }
+  function tone(freq, delay = 0, dur = .35, vol = .1, type = 'sine') {
+    try {
+      audioContext ??= new (view.AudioContext || view.webkitAudioContext)();
+      if (audioContext.state === 'suspended') void audioContext.resume().catch(() => {});
+      const c = audioContext, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + delay;
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+    } catch {}
+  }
+  const plink = () => { tone(1320, 0, .22, .08); tone(990, .1, .3, .06); };
+  const thud = () => tone(150, 0, .18, .14, 'triangle');
+  const happy = () => { tone(784, 0, .3); tone(1175, .1, .35); };
+  const soft = () => tone(330, 0, .25, .07, 'triangle');
+
+  // 閒置示範：7 秒沒動作就提示一下。
+  function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } root.classList.remove('is-hint'); }
+  function armIdle() {
+    stopIdle();
+    if (!live()) return;
+    const at = step;
+    idleId = later(() => { idleId = 0; if (!live() || step !== at) return; root.classList.add('is-hint'); research.hint(`step.${at + 1}`, 'demo');
+      if (at === 2) { const g = current(), b = C.bowls.find(x => x.id === g?.target); if (b) { const d = q('.rs-demo'); d.style.setProperty('--tx', `${b.x}%`); d.style.setProperty('--ty', `${b.y - 6}%`); } }
+      idleId = later(() => { idleId = 0; if (live() && step === at) root.classList.remove('is-hint'); armIdle(); }, 4200);
+    }, 7000);
+  }
+
+  // 5. 玩法
+  async function finishLine(i, next) {
+    busy = true; stopIdle(); render(); lightLine();
+    const ok = await speak({text: C.lines[i]}, true);
+    if (dead) return;
+    if (ok === null) { /* 被打斷，照樣往下走 */ }
+    later(next, motion(600));
+  }
+  function goScene(n, zoom) {
+    busy = true; selected = null; stopIdle();
+    if (zoom && !reducedMotion) {
+      const s1 = q('[data-rs-scene="0"]'); s1.style.setProperty('--ox', `${FACE.x}%`); s1.style.setProperty('--oy', `${FACE.y}%`); s1.classList.add('is-zoom');
+      root.classList.add('is-moving');
+      later(() => { scene = n; render(); }, 1150);
+      later(() => { s1.classList.remove('is-zoom'); root.classList.remove('is-moving'); arrive(); }, 2000);
+      return;
+    }
+    root.classList.add('is-moving');
+    scene = n; render();
+    later(() => { root.classList.remove('is-moving'); arrive(); }, motion(800));
+  }
+  function arrive() {
+    busy = false; render();
+    research.present(`step.${step + 1}`, {position: step + 1, total: STEPS});
+    if (step === 2) presentGrain();
+    armIdle();
+  }
+  function doHoe(src) {
+    if (!live() || step !== 0 || hoe >= HOES) return;
+    hoe++; research.action('hoe', `hit.${hoe}`); thud();
+    const dust = q('.rs-dust'); dust.classList.remove('is-on'); void dust.offsetWidth; dust.classList.add('is-on');
+    root.classList.remove('is-swing'); void root.offsetWidth; root.classList.add('is-swing');
+    if (hoe < HOES) {
+      const s = C.hoeSounds[hoe - 1]; lightChar(s.index);
+      if (hoe === 2) root.classList.add('is-noon');
+      tell(hoe === 1 ? '鋤一下，雜草不見了！「鋤」chú。' : '太陽正在頭頂，就是「日當午」。「當」讀 dāng 喔。');
+      render(); save(); armIdle();
+      void speak({char: s.char, pinyin: s.pinyin});
+      return;
+    }
+    step = 1; render(); save(); progress();
+    tell('鋤好了！農夫熱得滿頭大汗……');
+    void finishLine(0, () => goScene(1, true));
+  }
+  function dropSweat(id) {
+    if (!live() || step !== 1 || drops.has(id)) return;
+    const d = C.drops.find(x => x.id === id); if (!d) return;
+    drops.add(id); research.action('sweat', `drop.${id}`); stopIdle();
+    const el = q(`[data-rs-drop="${id}"]`);
+    el.disabled = true; el.classList.add('is-falling');
+    el.style.setProperty('--cx', `${CHIN.x}%`); el.style.setProperty('--cy', `${CHIN.y}%`); el.style.setProperty('--sx', `${SOIL.x}%`); el.style.setProperty('--sy', `${SOIL.y}%`);
+    lightChar(d.index);
+    const last = drops.size === C.drops.length;
+    if (last) { step = 2; busy = true; }
+    save(); if (last) progress();
+    tell(last ? '汗珠一滴一滴，都滴進了禾苗下的泥土。' : `汗珠滑下臉，滴進泥土裏。「${d.char}」${d.pinyin}。`);
+    void speak({char: d.char, pinyin: d.pinyin});
+    later(() => {
+      const sp = q('.rs-splash'); sp.classList.remove('is-on'); void sp.offsetWidth; sp.classList.add('is-on'); plink();
+      el.classList.remove('is-falling'); render();
+      if (last) void finishLine(1, () => goScene(2));
+      else armIdle();
+    }, motion(1500));
+    render();
+  }
+  function presentGrain() {
+    const g = current(); if (!g || dead) return;
+    const el = q('[data-rs-grain]'); el.classList.remove('is-hop', 'is-no'); void el.offsetWidth; el.classList.add('is-hop');
+    research.present(`grain.${g.id}`, {position: sorted.size + 1, total: C.grains.length});
+    tell(`米粒寶寶跳出來說：「${g.char}」${g.pinyin}。`);
+    void speak({char: g.char, pinyin: g.pinyin});
+  }
+  function sendGrain(bowlId) {
+    const g = current();
+    if (!live() || step !== 2 || !g) return;
+    const b = C.bowls.find(x => x.id === bowlId); if (!b) return;
+    selected = null;
+    const right = g.target === bowlId;
+    research.answer(`grain.${g.id}`, `bowl.${bowlId}`, right);
+    const el = q('[data-rs-grain]');
+    if (!right) {
+      soft(); el.classList.remove('is-no', 'is-hop'); void el.offsetWidth; el.classList.add('is-no');
+      tell(`米粒寶寶搖搖頭：「我不住這個碗喔。」再聽聽：「${g.char}」${g.pinyin}。`);
+      render(); armIdle();
+      void speak({char: g.char, pinyin: g.pinyin});
+      return;
+    }
+    sorted.add(g.id); happy();
+    tell(`「${g.char}」${g.pinyin}，${g.target === 'qiao' ? '舌尖翹起來，是翹舌音' : '舌頭平平的，是平舌音'}！（${g.word}的「${g.char}」）`);
+    if (sorted.size === C.grains.length) {
+      step = 3; render(); save(); progress();
+      tell('米粒寶寶都回家了！藍碗、棕碗都有米了。');
+      void finishLine(2, () => goScene(3));
+      return;
+    }
+    busy = true; render(); save();
+    later(() => { busy = false; render(); presentGrain(); armIdle(); }, motion(900));
+  }
+  function pickGrain(id) {
+    if (!live() || step !== 3 || picked.has(id)) return;
+    const p = C.spilled.find(x => x.id === id); if (!p) return;
+    picked.add(id); selected = null; research.answer(`spill.${id}`, 'bowl', true); happy(); lightChar(p.index);
+    const last = picked.size === C.spilled.length;
+    if (!last) { render(); save(); armIdle(); tell(`撿起一粒米，放回碗裏。「${p.char}」${p.pinyin}。`); void speak({char: p.char, pinyin: p.pinyin}); return; }
+    busy = true; render(); save();
+    tell(`一粒米也沒有浪費！「${p.char}」${p.pinyin}。`);
+    void speak({char: p.char, pinyin: p.pinyin}).then(r => { if (!dead) later(() => void finishLine(3, complete), motion(500)); });
+  }
+  function complete() {
+    busy = false; step = STEPS; done = true; scene = 3; stopIdle();
+    render(); save(); progress(); tell('');
+    if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
+  }
+  function choose(kind, id) {
+    if (!live()) return;
+    selected = selected === id ? null : id;
+    research.action(`${kind}.${id}`, selected ? 'select' : 'deselect', 'option_selected');
+    render(); armIdle();
+    if (kind === 'grain') { const g = current(); if (g) { research.hint('grain', 'audio'); void speak({char: g.char, pinyin: g.pinyin}); } tell(selected ? '再點藍碗或棕碗，送它回家。' : ''); }
+    else tell(selected ? '再點爺爺面前的飯碗。' : '');
+  }
+
+  // 6. 拖放：米粒（第三、四步）和汗珠（第二步，往下拖）
+  const box = el => el.getBoundingClientRect();
+  const inside = (el, x, y, pad = 14) => { const r = box(el); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
+  const targetsFor = d => (d.kind === 'grain' ? all('[data-rs-bowl]') : d.kind === 'spill' ? [q('[data-rs-bowl4]')] : []);
+  function endDrag() {
+    const d = drag; drag = null; if (!d) return null;
+    d.ghost?.remove(); d.el.classList.remove('is-source'); all('.is-over').forEach(el => el.classList.remove('is-over'));
+    try { d.el.releasePointerCapture(d.id); } catch {}
+    return d;
+  }
+  function down(e) {
+    stopIdle();
+    const el = e.target.closest?.('[data-rs-grain],[data-rs-spill],[data-rs-drop]');
+    if (!el || drag || el.disabled || e.button > 0 || e.isPrimary === false || !live()) return;
+    const kind = el.matches('[data-rs-grain]') ? 'grain' : el.matches('[data-rs-spill]') ? 'spill' : 'drop';
+    drag = {id: e.pointerId, el, kind, key: kind === 'grain' ? current()?.id : el.dataset.rsSpill || el.dataset.rsDrop, x: e.clientX, y: e.clientY, moved: false, ghost: null};
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  }
+  function move(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    if (e.cancelable) e.preventDefault();
+    if (drag.kind === 'drop') { drag.moved = true; return; }
+    if (!drag.moved) {
+      drag.moved = true; drag.el.classList.add('is-source');
+      const ghost = doc.createElement('div'); ghost.className = 'rs-ghost'; ghost.setAttribute('aria-hidden', 'true');
+      const r = box(drag.el.querySelector('img')); ghost.style.width = `${r.width}px`; ghost.style.height = `${r.height}px`;
+      ghost.innerHTML = `<img src="${file(C.art.grain)}" alt="" draggable="false">${drag.kind === 'grain' ? `<b>${current()?.char || ''}</b>` : ''}`;
+      root.append(ghost); drag.ghost = ghost;
+    }
+    drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
+    targetsFor(drag).forEach(t => t.classList.toggle('is-over', inside(t, e.clientX, e.clientY)));
+  }
+  function up(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = endDrag(); if (!d.moved) return;
+    suppressUntil = Date.now() + 600;
+    if (e.type !== 'pointerup') return;
+    if (d.kind === 'drop') { if (e.clientY - d.y > 10) dropSweat(d.key); else tell('把汗珠往下拖，或者點一下。'); return; }
+    const hit = targetsFor(d).find(t => inside(t, e.clientX, e.clientY));
+    if (!hit) { research.action('drop', 'miss'); tell(d.kind === 'grain' ? '放進藍碗或棕碗裏就可以了。' : '放進爺爺面前的飯碗就可以了。'); armIdle(); return; }
+    if (d.kind === 'grain') sendGrain(hit.dataset.rsBowl); else pickGrain(d.key);
+  }
+
+  // 7. 圖片
+  async function load(retry = false) {
+    const images = all('img'), ok = img => img.complete && img.naturalWidth > 0, wait = q('.rs-loading'), token = ++loadGen;
+    const show = () => { ready = true; wait.hidden = true; stage.setAttribute('aria-busy', 'false'); render(); if (!finished()) arrive(); };
+    if (!retry && images.every(ok)) { show(); return; }
+    if (retry) research.retry('assets');
+    ready = false; wait.hidden = false; wait.querySelector('span').textContent = '田邊的小路正在打開…'; q('[data-rs-retry]').hidden = true; stage.setAttribute('aria-busy', 'true'); render();
+    const unavailable = () => {
+      if (dead || token !== loadGen) return;
+      research.error('assets');
+      wait.querySelector('span').textContent = '圖片還在載入，可以再試一次。'; q('[data-rs-retry]').hidden = false; stage.setAttribute('aria-busy', 'false');
+    };
+    try {
+      if (retry) images.filter(img => !ok(img)).forEach(img => { const u = new URL(img.src); u.searchParams.set('retry', String(token)); img.src = u.href; });
+      await loadImages(images, {onTimeout: unavailable});
+      if (!dead && token === loadGen) show();
+    } catch { unavailable(); }
+  }
+
+  // 8. 事件
+  root.addEventListener('pointerdown', down, opt);
+  root.addEventListener('pointermove', move, {...opt, passive: false});
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, up, opt);
+  for (const type of ['contextmenu', 'selectstart', 'dragstart']) root.addEventListener(type, e => { if (e.target.closest?.('.rs-stage') && e.cancelable) e.preventDefault(); }, opt);
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden) endDrag(); }, opt);
+  view.addEventListener('blur', () => endDrag(), opt);
+  root.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('[data-rs-retry]')) { void load(true); return; }
+    if (t.closest('[data-rs-listen]')) { research.hint('verse', 'audio'); void speak({text: C.lines[finished() ? 3 : Math.min(scene, 3)]}); return; }
+    const ex = t.closest('[data-rs-ex]');
+    if (ex) { if (!live()) return; const b = C.bowls.find(x => x.id === ex.dataset.rsEx); research.hint(`bowl.${b.id}`, 'audio'); void speak(b.example); tell(`${b.label}音 ${b.sub}：${b.example.char} ${b.example.pinyin}，${b.id === 'qiao' ? '舌尖翹起來' : '舌頭平平的'}。`); armIdle(); return; }
+    if (e.detail !== 0 && Date.now() < suppressUntil) return;
+    if (t.closest('[data-rs-hoe],[data-rs-act]')) { doHoe(); return; }
+    const drop = t.closest('[data-rs-drop]');
+    if (drop) { dropSweat(drop.dataset.rsDrop); return; }
+    if (t.closest('[data-rs-grain]')) { const g = current(); if (g) choose('grain', g.id); return; }
+    const bowl = t.closest('[data-rs-bowl]');
+    if (bowl) { sendGrain(bowl.dataset.rsBowl); return; }
+    const sp = t.closest('[data-rs-spill]');
+    if (sp) { if (selected === sp.dataset.rsSpill) pickGrain(sp.dataset.rsSpill); else choose('spill', sp.dataset.rsSpill); return; }
+    if (t.closest('[data-rs-bowl4]')) {
+      if (!live() || step !== 3) return;
+      const id = selected || C.spilled.find(p => !picked.has(p.id))?.id;
+      if (selected) pickGrain(id); else { research.hint('bowl4', 'explanation'); tell('先點桌上的一粒米，再點飯碗。'); }
+    }
+  }, opt);
+  root.addEventListener('keydown', e => { if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell('放下了。'); } }, opt);
+
+  render();
+  if (finished()) lightLine();
+  else if (step === 0) for (let i = 0; i < hoe; i++) lightChar(C.hoeSounds[i].index);
+  if (!finished() && hoe >= 2 && step === 0) root.classList.add('is-noon');
+  void load();
+  progress();
+
+  // 9. 返回
+  return {
+    showSolution() {
+      if (dead || solved) return;
+      endDrag(); research.hint('game', 'reveal'); solved = true; selected = null; stopIdle();
+      timers.forEach(id => view.clearTimeout(id)); timers.clear(); busy = false; scene = 3;
+      fillAll(); render(); lightLine(); tell('看看答案：米粒都回到碗裏了。');
+    },
+    reset() {
+      if (dead || readOnly) return;
+      endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0;
+      step = 0; hoe = 0; drops.clear(); sorted.clear(); picked.clear(); scene = 0; verseShown = -1;
+      done = false; reported = false; solved = false; busy = false; selected = null; speakGen++;
+      root.classList.remove('is-noon', 'is-hint', 'is-moving', 'is-swing');
+      render(); tell(''); onState?.(state()); progress(); void load();
+    },
+    destroy() {
+      if (dead) return;
+      endDrag(); dead = true; loadGen++; speakGen++; abort.abort();
+      timers.forEach(id => view.clearTimeout(id)); timers.clear();
+      try { void audioContext?.close().catch(() => {}); } catch {}
+      root.remove();
+    }
+  };
+}

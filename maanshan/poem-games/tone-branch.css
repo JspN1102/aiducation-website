@@ -1,0 +1,162 @@
+/* 《春曉》「小鳥回枝頭」 (tone-branch.mjs): four tone branches, the bird in the open sky between them; then 夜來風雨聲 and 花落知多少. Built from ear-core.css + spring-birds.css. */
+.poem-tone-branch{--tb-ink:#2d4a43;--tb-soft:#5f746d;--tb-paper:#fffdf7;--tb-line:#d9d6c6;--tb-accent:#d98a3a;--tb-accent-soft:#fbeedc;--tb-good:#3f8a5a;display:block;width:100%;max-width:880px;margin-inline:auto;min-width:0;color:var(--tb-ink);font-family:var(--sans)}
+.poem-tone-branch *{box-sizing:border-box}
+.poem-tone-branch [hidden]{display:none!important}
+.poem-tone-branch button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poem-tone-branch button:disabled{opacity:1}
+.poem-tone-branch img{max-width:none;-webkit-user-drag:none}
+.poem-tone-branch button:focus-visible{outline:3px solid var(--tb-accent);outline-offset:3px}
+.poem-tone-branch svg{flex:none}
+.poem-tone-branch .tb-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:10px;height:100%;align-content:center}
+.poem-tone-branch .tb-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-tone-branch .tb-task{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.4;text-wrap:balance}
+.poem-tone-branch .tb-chip{flex:none;min-width:66px;padding:4px 12px;border-radius:999px;background:#edf2ea;color:var(--tb-soft);font-size:18px;font-weight:700;line-height:1.4;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.poem-tone-branch[data-phase="done"] .tb-chip{background:var(--tb-accent-soft);color:#8a4f24}
+
+/* Stage: one 16:9 painting; targets, carrier and cards sit in % of it. */
+/* overflow:clip (hidden for old Safari) keeps a focused button from scrolling the painting inside its frame. */
+.poem-tone-branch .tb-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e6da;border:1px solid var(--tb-line);box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-tone-branch .tb-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.poem-tone-branch .tb-loading{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;background:#f4f1e8e6;font-size:20px;font-weight:700;color:var(--tb-soft)}
+.poem-tone-branch .tb-loading button{min-height:48px;padding:8px 22px;border:2px solid var(--tb-line);border-radius:16px;background:var(--tb-paper);font-size:19px;font-weight:700;cursor:pointer}
+
+/* Targets: big picture buttons (tone branches, bowls, lotus leaves). */
+.poem-tone-branch .tb-targets{position:absolute;inset:0;z-index:3}
+.poem-tone-branch .tb-target{position:absolute;left:var(--x);top:var(--y);width:var(--w);min-width:96px;min-height:72px;transform:translate(-50%,-50%);display:grid;grid-template-areas:"tag" "art";justify-items:center;align-content:center;gap:.3em;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;transition:transform .18s ease,filter .2s ease}
+.poem-tone-branch .tb-target-art{grid-area:art;display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #2a3a3033)}
+.poem-tone-branch .tb-tag{grid-area:tag;z-index:1;display:inline-flex;align-items:center;gap:.35em;padding:.18em .7em;border-radius:999px;background:#fffdf6f0;color:var(--tb-ink);font-size:clamp(14px,2.7cqw,24px);line-height:1.3;white-space:nowrap;box-shadow:0 2px 6px #2a1d1033;border:2px solid transparent;transition:border-color .2s,background-color .2s;pointer-events:none}
+.poem-tone-branch .tb-tag b{font-weight:800;letter-spacing:.04em}
+.poem-tone-branch .tb-tag small{font-size:.78em;font-weight:700;color:var(--tb-soft);letter-spacing:.02em}
+.poem-tone-branch .tb-tone{width:1.5em;height:1.4em;overflow:visible}
+.poem-tone-branch .tb-tone path{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.poem-tone-branch .tb-nest{grid-area:art;align-self:center;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.25em;min-height:0;font-size:clamp(14px,2.6cqw,24px);pointer-events:none}
+.poem-tone-branch .tb-nest i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#fffdf6f2;color:var(--tb-ink);font-family:var(--serif);font-style:normal;font-weight:700;line-height:1;box-shadow:0 2px 4px #2a1d1033;animation:tb-pop .45s ease-out}
+.poem-tone-branch .tb-target:not(:disabled):hover{transform:translate(-50%,-50%) scale(1.04)}
+.poem-tone-branch .tb-target:disabled{cursor:default}
+.poem-tone-branch[data-phase="warm"] .tb-target:not(.is-heard) .tb-tag{border-color:var(--tb-accent);animation:tb-call 1.8s ease-in-out infinite}
+.poem-tone-branch .tb-target.is-heard .tb-tag{border-color:#cfd8c9}
+.poem-tone-branch .tb-target.is-playing .tb-tag,.poem-tone-branch .tb-target.is-hint .tb-tag{border-color:var(--tb-accent);background:var(--tb-accent-soft)}
+.poem-tone-branch .tb-target.is-hint .tb-target-art{animation:tb-glow 1.2s ease-in-out 2}
+.poem-tone-branch .tb-target.is-bounce{animation:tb-bounce .7s ease}
+.poem-tone-branch .tb-target.is-shake{animation:tb-shake .6s ease}
+
+/* The carrier holds the sound being asked; it flies to the target that was tapped. */
+.poem-tone-branch .tb-carrier{position:absolute;left:var(--cx,50%);top:var(--cy,40%);width:var(--cw,13%);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
+.poem-tone-branch .tb-carrier-art{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #2a3a3033)}
+.poem-tone-branch .tb-carrier-char{position:absolute;left:var(--bx,88%);top:var(--by,-6%);display:grid;place-items:center;width:max(44px,6.6cqw);height:max(44px,6.6cqw);border-radius:50%;background:#fffdf6;color:var(--tb-ink);font-family:var(--serif);font-size:max(26px,4cqw);font-weight:800;line-height:1;box-shadow:0 3px 8px #2a1d1040;border:2.5px solid var(--tb-accent);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.poem-tone-branch .tb-carrier.is-asking .tb-carrier-char{transform:scale(1)}
+.poem-tone-branch .tb-carrier.is-asking .tb-carrier-art{animation:tb-hover 2.4s ease-in-out infinite}
+.poem-tone-branch .tb-ghost{z-index:6}
+.poem-tone-branch .tb-ghost .tb-carrier-char{transform:scale(1)}
+
+
+/* The end card. */
+.poem-tone-branch .tb-end{position:absolute;left:50%;top:var(--ey,22%);z-index:5;transform:translate(-50%,-50%);animation:tb-pop .6s ease-out}
+.poem-tone-branch .tb-end-card{display:grid;justify-items:center;gap:.25em;padding:.5em 1.2em;border-radius:20px;background:#fffdf6f0;box-shadow:0 6px 18px #2a1d1033;text-align:center}
+.poem-tone-branch .tb-end-card b{font-family:var(--serif);font-size:clamp(24px,4.4cqw,40px);letter-spacing:.12em;white-space:nowrap}
+.poem-tone-branch .tb-end-card span{font-size:clamp(15px,2.4cqw,21px);font-weight:700;color:var(--tb-soft);white-space:nowrap}
+
+/* Side panel: the character card, the buttons, the verse and the feedback. */
+.poem-tone-branch .tb-side{grid-area:side;display:grid;gap:10px;align-content:start;min-width:0}
+.poem-tone-branch .tb-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"char pinyin" "char note";align-items:center;column-gap:16px;min-height:96px;padding:10px 16px;border-radius:18px;background:var(--tb-paper);border:1.5px solid var(--tb-line)}
+.poem-tone-branch .tb-card.is-empty{display:none}
+.poem-tone-branch .tb-card-char{grid-area:char;font-family:var(--serif);font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1.1;letter-spacing:.06em;white-space:nowrap}
+.poem-tone-branch .tb-card-char:empty{display:none}
+.poem-tone-branch .tb-card-char mark,.poem-tone-branch .tb-verse mark{background:none;color:#b8562a;text-decoration:underline 3px #e7a25d;text-underline-offset:6px}
+.poem-tone-branch .tb-card-pinyin{grid-area:pinyin;align-self:end;font-size:24px;font-weight:700;color:#8a4f24;letter-spacing:.04em}
+.poem-tone-branch .tb-card-note{grid-area:note;align-self:start;font-size:18px;line-height:1.45;color:var(--tb-soft);text-wrap:pretty}
+.poem-tone-branch .tb-card-pinyin:empty{display:none}
+.poem-tone-branch .tb-card-pinyin:empty+.tb-card-note{align-self:center}
+.poem-tone-branch .tb-card[data-kind="warm"],.poem-tone-branch .tb-card[data-kind="done"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"char" "pinyin" "note";min-height:0}
+.poem-tone-branch .tb-card[data-kind="done"] .tb-card-char{font-size:clamp(28px,3.6vw,40px)}
+.poem-tone-branch .tb-actions{display:flex;flex-wrap:wrap;gap:10px}
+.poem-tone-branch .tb-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 22px;border-radius:18px;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.poem-tone-branch .tb-hear{border:2px solid #c9d5c3;background:var(--tb-paper);box-shadow:0 4px 0 #dfe6da}
+.poem-tone-branch .tb-hear svg{width:24px;height:24px}
+.poem-tone-branch .tb-hear.is-playing{border-color:var(--tb-accent);background:var(--tb-accent-soft)}
+.poem-tone-branch .tb-go,.poem-tone-branch .tb-again{flex:1 1 auto;border:0;background:var(--tb-accent);color:#fff!important;box-shadow:0 4px 0 #a9662a}
+.poem-tone-branch .tb-go.is-pulse{animation:tb-beat .7s ease-in-out 2}
+.poem-tone-branch .tb-actions button:disabled{opacity:.55;cursor:default}
+.poem-tone-branch .tb-verse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:8px 12px;border-radius:16px;background:#f5f2e8}
+.poem-tone-branch .tb-verse-text{font-family:var(--serif);font-size:clamp(22px,2.6vw,27px);font-weight:700;letter-spacing:.08em;line-height:1.35}
+.poem-tone-branch .tb-verse-play{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 14px;border:1.5px solid #cfd6c6;border-radius:999px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
+.poem-tone-branch .tb-verse-play svg{width:20px;height:20px}
+.poem-tone-branch .tb-verse-play.is-playing{border-color:var(--tb-accent);background:var(--tb-accent-soft)}
+.poem-tone-branch .tb-feedback{margin:0;min-height:2.9em;font-size:19px;font-weight:600;line-height:1.5;color:var(--tb-soft);text-wrap:pretty}
+.poem-tone-branch.is-cheer .tb-stage::after,.poem-tone-branch.is-celebrate .tb-stage::after{content:'';position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,#fff6d455,#fff6d400 70%);animation:tb-flash 1.2s ease-out}
+
+.poem-tone-branch .tb-card-note{white-space:pre-line}
+
+@keyframes tb-pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes tb-call{50%{box-shadow:0 0 0 4px #f4c27a66,0 2px 6px #2a1d1033}}
+@keyframes tb-glow{50%{filter:drop-shadow(0 0 10px #ffd27a) drop-shadow(0 0 4px #ffe8b0)}}
+@keyframes tb-bounce{30%{transform:translate(-50%,-56%)}60%{transform:translate(-50%,-48%)}}
+@keyframes tb-shake{20%{transform:translate(calc(-50% - 7px),-50%)}40%{transform:translate(calc(-50% + 6px),-50%)}60%{transform:translate(calc(-50% - 4px),-50%)}80%{transform:translate(calc(-50% + 2px),-50%)}}
+@keyframes tb-hover{50%{transform:translateY(-5%)}}
+@keyframes tb-beat{50%{transform:scale(1.08)}}
+@keyframes tb-flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.poem-tone-branch.is-reduced *,.poem-tone-branch.is-reduced *::before,.poem-tone-branch.is-reduced *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.poem-tone-branch *,.poem-tone-branch *::before,.poem-tone-branch *::after{animation:none!important;transition:none!important}}
+
+/* Landscape tablets: painting on the left, task, card and buttons on the right. */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-tone-branch{max-width:1280px}
+ .poem-tone-branch .tb-layout{grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";column-gap:20px;row-gap:10px;align-items:center}
+ .poem-tone-branch .tb-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+ .poem-tone-branch .tb-head{align-self:end;align-items:flex-start}
+ .poem-tone-branch .tb-side{align-self:start}
+ .poem-tone-branch .tb-actions button{flex:1 1 auto}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-tone-branch .tb-layout{grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);column-gap:14px;row-gap:6px}
+ .poem-tone-branch .tb-stage{border-radius:14px;width:min(100%,calc((100cqh - 8px) * 16 / 9))}
+ .poem-tone-branch .tb-task{font-size:17px;line-height:1.35}
+ .poem-tone-branch .tb-chip{min-width:52px;padding:3px 8px;font-size:15px}
+ .poem-tone-branch .tb-side{gap:6px}
+ .poem-tone-branch .tb-card{min-height:0;padding:6px 10px}
+ .poem-tone-branch .tb-card-char{font-size:40px}
+ .poem-tone-branch .tb-card-pinyin{font-size:19px}
+ .poem-tone-branch .tb-card-note{font-size:15px}
+ .poem-tone-branch .tb-actions button{min-height:44px;padding:5px 12px;font-size:17px}
+ .poem-tone-branch .tb-verse{padding:4px 8px}.poem-tone-branch .tb-verse-text{font-size:18px}.poem-tone-branch .tb-verse-play{min-height:40px;font-size:15px}
+ .poem-tone-branch .tb-feedback{font-size:15px;min-height:2.6em}
+}
+/* Portrait tablets: the card and the buttons share one row under the painting. */
+@media (orientation:portrait) and (min-width:701px){
+ .poem-tone-branch .tb-stage{width:min(100%,calc((100cqh - 250px) * 16 / 9))}
+ .poem-tone-branch .tb-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"card actions" "card verse" "feedback feedback";column-gap:14px;row-gap:8px}
+ .poem-tone-branch .tb-card{grid-area:card;align-self:stretch}
+ .poem-tone-branch .tb-actions{grid-area:actions}
+ .poem-tone-branch .tb-actions button{flex:1 1 auto}
+ .poem-tone-branch .tb-verse{grid-area:verse}
+ .poem-tone-branch .tb-feedback{grid-area:feedback;min-height:1.6em;text-align:center}
+ .poem-tone-branch .tb-side:has(.tb-card.is-empty){grid-template-areas:"actions actions" "verse verse" "feedback feedback"}
+}
+/* Spring theme (was spring-birds.css). */
+.poem-tone-branch{--tb-accent:#c96a7c;--tb-accent-soft:#fbe9ec;--cx:50%;--cy:50%;--cw:14%;--bx:78%;--by:-14%;--ey:50%}
+.poem-tone-branch .tb-go,.poem-tone-branch .tb-again{box-shadow:0 4px 0 #9a4a5a}
+.poem-tone-branch .tb-tag .tb-tone{color:#b0475e}
+.poem-tone-branch .tb-nest{align-self:start;margin-top:-.4em}
+.poem-tone-branch .tb-target:nth-child(2n) .tb-target-art{transform:scaleX(-1)}
+/* The bird can be dragged to a branch; its whole body is the handle (at least 48px). */
+.poem-tone-branch .tb-carrier.is-grab{pointer-events:auto;cursor:grab;touch-action:none;min-width:48px;min-height:48px}
+.poem-tone-branch .tb-carrier.is-drag{cursor:grabbing;z-index:8;transition:none}
+.poem-tone-branch .tb-carrier.is-drag .tb-carrier-art{animation:none;transform:scale(1.08)}
+.poem-tone-branch .tb-carrier.is-sing .tb-carrier-art{animation:tb-beat .4s ease-in-out 3}
+.poem-tone-branch .tb-carrier.is-hop{animation:tb-hop .6s ease}
+.poem-tone-branch .tb-target.is-over .tb-tag{border-color:var(--tb-accent);background:var(--tb-accent-soft)}
+.poem-tone-branch .tb-target.is-over .tb-target-art{filter:drop-shadow(0 0 8px #ffd27a) drop-shadow(0 3px 3px #2a3a3033)}
+/* Idle hint: a soft ring where to tap. */
+.poem-tone-branch .tb-ripple{position:absolute;z-index:6;width:max(56px,9cqw);aspect-ratio:1;border-radius:50%;border:3px solid #fffdf6;box-shadow:0 0 0 3px var(--tb-accent);transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none}
+.poem-tone-branch .tb-ripple.is-on{animation:tb-ring 1s ease-out 2}
+/* Night: the poem's own paintings for lines 3 and 4, cross-faded over the garden. */
+.poem-tone-branch .tb-night{position:absolute;inset:0;z-index:9;animation:tb-fade 1.2s ease-out}
+.poem-tone-branch .tb-night-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.poem-tone-branch .tb-night.is-now .tb-night-art{animation:tb-push 6s ease-out forwards}
+.poem-tone-branch .tb-caption{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);margin:0;padding:.25em .9em;border-radius:16px;background:#fffdf6eb;box-shadow:0 4px 14px #2a1d1038;font-family:var(--serif);font-size:clamp(22px,4.6cqw,44px);font-weight:800;letter-spacing:.14em;white-space:nowrap;animation:tb-pop .6s ease-out .5s both}
+.poem-tone-branch .tb-end{z-index:10}
+@keyframes tb-fade{from{opacity:0}to{opacity:1}}
+@keyframes tb-push{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes tb-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes tb-hop{30%{transform:translate(-50%,-62%)}60%{transform:translate(-50%,-46%)}}
+

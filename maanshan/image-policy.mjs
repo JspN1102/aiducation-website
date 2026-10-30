@@ -83,8 +83,13 @@ export function probePublicImages(url, {timeout = 3500} = {}) {
 // Ordered URLs for one image: the two WebP copies in the preferred order,
 // then the compatible JPEG/PNG copy when one exists. A browser that cannot
 // decode WebP goes straight to the compatible copy.
+// Poems 13-24 were repainted on 2026-10-30 under the same file names; a new query
+// skips the 30-day browser copy of the first paintings.
+const REPAINTED = /^\/maanshan\/media\/(chun-xiao|xiao-chi|jin-lv-yi|feng-qiao-ye-bo|shi-hui-yin|quan-xue|min-nong|you-zi-yin|zeng-liu-jing-wen|wang-mei-zhi-ke|chang-ge-xing|shu-du-jing-si)\/[^?]+\.webp$/;
+
 export function imageRoutes(path, remote, compat) {
   if (!webpSupported() && compat) return [compat];
+  if (!remote && REPAINTED.test(path)) path += '?v=20261030-r3b';
   const pair = !remote ? [path] : preferPublicImages() ? [remote, path] : [path, remote];
   return compat ? [...pair, compat] : pair;
 }

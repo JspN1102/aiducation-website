@@ -27,6 +27,7 @@ const GAMES=[
   ['seven-steps','mountSevenSteps','[data-ss-audio]','朗讀暫時未能播放，可以先看詩句，稍後再試。'],
   ['shoe-market','mountShoeMarket','[data-sm-listen]','聲音暫時未能播放，可以先看文字，稍後再試。'],
   ['zeng','mountFarewell','[data-fs-listen]','朗讀暫時未能播放，可以看詩句繼續，再按一次重聽。'],
+  ['plum-thirst','mountPlumThirst','[data-pt-listen]','朗讀暫時未能播放，可以先看詩句，稍後再試。'],
   ['views','mountMountain','[data-vg-listen]','聲音暫時未能播放，可以再聽，或先看畫面玩。',0]// this game has never sent audio events
 ];
 (async()=>{
