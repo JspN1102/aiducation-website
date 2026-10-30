@@ -8328,10 +8328,10 @@
     },
     {
       "source": "/maanshan/vendor/fonts/noto-sans-hk.woff2",
-      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f2366dbdad7c5b2499e6/maanshan/vendor/fonts/noto-sans-hk.woff2",
-      "bytes": 582712,
-      "sha256": "f2366dbdad7c5b2499e6b537c2884ced69aed9a814ebee32c161c7f072a2c274",
-      "md5": "23fb65ce12464cd46269f3b5cb8dad2e",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/239fe04035671c0d13d9/maanshan/vendor/fonts/noto-sans-hk.woff2",
+      "bytes": 609896,
+      "sha256": "239fe04035671c0d13d9b29bbce6c84c46ca5ef04e63b63d8c227d38c6d33598",
+      "md5": "7e2fa1e3ccfec19a907062644c29fe7e",
       "contentType": "font/woff2",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
@@ -8625,10 +8625,10 @@
     },
     {
       "source": "/maanshan/vendor/fonts/noto-serif-hk.woff2",
-      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/de18b8a1429154e5ea41/maanshan/vendor/fonts/noto-serif-hk.woff2",
-      "bytes": 796996,
-      "sha256": "de18b8a1429154e5ea4184f3dd0dbc583a445de17064f0802b3d7db4b3b2edcf",
-      "md5": "83cac5fa51e049c86875c4c6476177a3",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/670eb1031a7e67ac5c47/maanshan/vendor/fonts/noto-serif-hk.woff2",
+      "bytes": 834336,
+      "sha256": "670eb1031a7e67ac5c47e09d88bf18670d8b4c147be8119b44f2dc4cc3b303aa",
+      "md5": "009147ba4327bfe36283a381bb583382",
       "contentType": "font/woff2",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },

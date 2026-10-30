@@ -1,8 +1,8 @@
 {
  "schemaVersion": 1,
- "version": "7c9ec910ef5f072136ff",
+ "version": "0e87aabe0bea11de8f33",
  "cache": "maanshan-pack-v1",
- "totalBytes": 373094726,
+ "totalBytes": 373159250,
  "assets": [
   {
    "path": "media/bo-chuan-gua-zhou/animation-20260917.mp4",
@@ -10043,9 +10043,9 @@
   },
   {
    "path": "vendor/fonts/noto-sans-hk.woff2",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f2366dbdad7c5b2499e6/maanshan/vendor/fonts/noto-sans-hk.woff2",
-   "bytes": 582712,
-   "sha256": "f2366dbdad7c5b2499e6b537c2884ced69aed9a814ebee32c161c7f072a2c274",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/239fe04035671c0d13d9/maanshan/vendor/fonts/noto-sans-hk.woff2",
+   "bytes": 609896,
+   "sha256": "239fe04035671c0d13d9b29bbce6c84c46ca5ef04e63b63d8c227d38c6d33598",
    "type": "font/woff2"
   },
   {
@@ -10057,9 +10057,9 @@
   },
   {
    "path": "vendor/fonts/noto-serif-hk.woff2",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/de18b8a1429154e5ea41/maanshan/vendor/fonts/noto-serif-hk.woff2",
-   "bytes": 796996,
-   "sha256": "de18b8a1429154e5ea4184f3dd0dbc583a445de17064f0802b3d7db4b3b2edcf",
+   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/670eb1031a7e67ac5c47/maanshan/vendor/fonts/noto-serif-hk.woff2",
+   "bytes": 834336,
+   "sha256": "670eb1031a7e67ac5c47e09d88bf18670d8b4c147be8119b44f2dc4cc3b303aa",
    "type": "font/woff2"
   },
   {
