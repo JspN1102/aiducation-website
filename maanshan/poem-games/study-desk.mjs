@@ -1,6 +1,6 @@
 // poem-games/study-desk.mjs：熟讀精思「讀書三到」。六步，每步一句，在本詩自己的畫上做朱熹說的事：
-// 擦桌擺書（整頓几案）→ 跟着亮字點（眼到）→ 改正小青念錯的句子（口到：誤、少、多、倒）→
-// 多誦數遍、其義自見 → 趕走蝴蝶蟋蟀（心到）→ 點心口，眼和口一起亮（心到最急）。
+// 擦桌擺書（整頓几案）→ 跟着亮字點（眼到）→ 點小青念錯的四處，一點就改好（口到：誤、少、多、倒）→
+// 多誦數遍、其義自見 → 趕走畫裏的兩隻蝴蝶和一隻蟋蟀（心到）→ 點心口，眼和口一起亮（心到最急）。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -38,18 +38,23 @@ const EYE = [...'詳緩看字，仔細分明讀之。'], EYE_KEYS = EYE.map((c, 
 const EYE_ENDS = [4, 8, EYE_N], eyeEnd = e => EYE_ENDS.find(v => v > e) ?? EYE_N, eyeSnap = e => [0, ...EYE_ENDS].filter(v => v <= e).pop();
 const BOOK_TEXT = '不可牽強暗記，只是要多誦數遍';
 const FIXES = ['swap', 'gap', 'wrong', 'extra'];
-const CRITTERS = [{id: 'butterfly-a', art: 'butterfly', x: 62, y: 22, w: 9, r: -12}, {id: 'cricket', art: 'cricket', x: 56, y: 85, w: 9, r: 0},
-  {id: 'butterfly-b', art: 'butterfly', x: 31, y: 46, w: 7.5, r: 16, tint: true}];
+// 口到：四處念錯的地方事先就標亮，點一下就改好，並說出是哪一種錯（不用自己找、不用拿字來換）。
+const FIX = {swap: {bad: '強牽', good: '牽強', rule: '不可倒一字', say: '「強牽」倒過來了，改成「牽強」。「強」讀 qiǎng。'},
+  gap: {bad: '', good: '暗', rule: '不可少一字', say: '這裏少了「暗」字，補上了。'},
+  wrong: {bad: '重', good: '誦', rule: '不可誤一字', say: '「重」念錯了，是「誦」，讀 sòng。'},
+  extra: {bad: '十', good: '', rule: '不可多一字', say: '多了一個「十」，拿走了。'}};
+const STRIP = ['不', '可', 'swap', 'gap', '記', '，', '只', '是', '要', '多', 'wrong', '數', 'extra', '遍'];
+// 心到：畫（scene-7，1600×900）裏本來就有兩隻蝴蝶，點的就是這兩隻；另加一隻蟋蟀在桌上，一共三隻，看見幾隻就趕幾隻。
+// 蝴蝶：x/y=畫上中心（%），fw/fh=飛走的那一塊大小，pw/ph=蓋住原來蝴蝶的補丁大小，dx/dy=補丁從旁邊哪塊天空取（%）。
+const CRITTERS = [
+  {id: 'butterfly-a', painted: true, x: 36, y: 10.22, fw: 7.5, fh: 13.33, pw: 8, ph: 13.78, dx: 9.375, dy: -1.667},
+  {id: 'butterfly-b', painted: true, x: 43.25, y: 18.56, fw: 6.5, fh: 11.56, pw: 7, ph: 11.56, dx: 2.5, dy: -8.33},
+  {id: 'cricket', art: 'cricket', x: 60, y: 85, w: 9, r: 0}];
 const ZOOM = {1: {s: 1.3, cx: 50, cy: 60}, 5: {s: 1.45, cx: 52, cy: 48}};
 const FACE = {eye: [53, 44], mouth: [53.5, 49.5], heart: [51.5, 62]}, BADGE = {eye: [-14, -4], mouth: [13, 3], heart: [0, 0]};
-const HINT = {swap: '看「強」和「牽」：書上哪個字在前面？把兩個字調換過來。', gap: '看那個空位：書上這裏有一個字，從字盒裏拿來補上。',
-  wrong: '書上是「多誦數遍」，小青念成了甚麼？用字盒裏的字換掉它。', extra: '書上是「數遍」，小青多念了一個字，把它拖走。'};
-const HINT_TILES = {swap: ['qiang', 'qian'], gap: ['gap', 'tray-an'], wrong: ['zhong', 'tray-song'], extra: ['ten', 'bin']};
-// 錯兩次後的一句準確提示。
-const EXACT = {swap: '把「強」拖到「牽」上，調換位置。', gap: '把字盒裏的「暗」拖到空位上。', wrong: '把字盒裏的「誦」拖到「重」上。', extra: '把「十」拖到「拿走」上。'};
 const TAP_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="9" r="6" fill="none" stroke="#e3a548" stroke-width="2"/><path d="M11 22V9.5a2 2 0 0 1 4 0V17l1-.5a2 2 0 0 1 2.6 1l.4.5a2 2 0 0 1 2.6 1l.4.4a2 2 0 0 1 2.4 1.6V25c0 3.5-2.4 6-6 6h-1.6c-2.3 0-3.8-.8-5.2-2.6L8.4 24a2 2 0 0 1 2.6-2.8Z" fill="#fffaf0" stroke="#5a4632" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const DRAG_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h14m-4-4 4 4-4 4" fill="none" stroke="#e3a548" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 23V12.5a2 2 0 0 1 4 0V18l1-.5a2 2 0 0 1 2.6 1l.4.5a2 2 0 0 1 2.6 1l.4.4a2 2 0 0 1 2.4 1.6V26c0 3-2.4 5-6 5h-1.6c-2.3 0-3.8-.8-5.2-2.6L8.4 25a2 2 0 0 1 2.6-2.8Z" fill="#fffaf0" stroke="#5a4632" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const HOWTO = [[TAP_ICON, '點一點畫裏發亮的東西'], [DRAG_ICON, '把書、筆、字拖到對的地方'], [TAP_ICON, '做好了，按「下一步」']];
+const HOWTO = [[TAP_ICON, '點一點畫裏發亮的東西'], [DRAG_ICON, '把書、筆、硯拖到書桌上'], [TAP_ICON, '做好了，按「下一步」']];
 const voice = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 const HAND = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M17 30V9a4 4 0 0 1 8 0v15l2-1a4 4 0 0 1 5 2l1 1a4 4 0 0 1 5 2l1 1a4 4 0 0 1 5 3v8c0 8-5 14-13 14h-3c-5 0-8-2-11-6l-8-11a4 4 0 0 1 6-5Z" fill="#fffaf0" stroke="#5a4632" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 function dustSvg(i) {
@@ -66,7 +71,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   const S = STUDY_DESK, art = id => file(S.art[id]), sceneSrc = n => file(S.scenes[n]);
 
   // 1. 狀態
-  const wiped = new Set(), placed = new Set(), fixed = new Set(), shooed = new Set(), hinted = new Set();
+  const wiped = new Set(), placed = new Set(), fixed = new Set(), shooed = new Set();
   let at = 0, eye = 0, chosen = false, reads = 0, meaning = false, lit = false;
   const fill = i => {
     if (i === 0) { DUST.forEach((_, k) => wiped.add(k)); PROPS.forEach(p => placed.add(p.id)); }
@@ -89,7 +94,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (at === 4) ints(init.shooed, id => CRITTERS.some(c => c.id === id)).forEach(id => shooed.add(id));
   }
   let done = lit, reported = done, dead = false, ready = false, solved = false, busy = false;
-  let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null, eyeWait = false, heartTry = '';
+  let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null, eyeWait = false, heartTry = '', fresh = '';
   // 怎麼玩卡：全新開始時先看玩法，按「開始」才可以玩。misses：這一步錯了幾次，錯兩次就亮出答案位置。
   let howto = !readOnly && !done && at === 0 && !wiped.size && !placed.size, howFrom = null, shownStep = -1, misses = 0;
   const research = createProcessResearch(onResearch, {prefix: 'game.study-desk', alive: () => !dead});
@@ -110,7 +115,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     ${sceneImg('3', '2', sceneSrc(3), '小青捧着書大聲朗讀，朱熹在門邊聽。')}
     ${sceneImg('4', '3', sceneSrc(4), '小青捧着書一遍又一遍地讀。')}
     ${sceneImg('5', '3', sceneSrc(5), '書頁亮起來，書裏的意思像山水一樣浮現出來。')}
-    ${sceneImg('7', '4', sceneSrc(7), '窗外蝴蝶飛舞，小青托着腮看出窗外，心不在書上。')}
+    ${sceneImg('7', '4', sceneSrc(7), '窗外兩隻蝴蝶飛舞，小青托着腮看出窗外，心不在書上。')}
     ${sceneImg('8', '5', sceneSrc(8), '朱熹把手放在小青肩上，小青專心讀書。')}
     <div class="sd-layer" data-sd-layer="0" hidden>
      <button type="button" class="sd-desk" data-sd-desk data-mg-target data-sd-drop="desk" aria-label="書桌：把東西放到這裏"></button>
@@ -124,7 +129,10 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
      <div class="sd-float" aria-hidden="true"></div>
     </div>
     <div class="sd-layer" data-sd-layer="4" hidden>
-     ${CRITTERS.map(c => `<button type="button" class="sd-critter${c.tint ? ' is-tint' : ''}" data-sd-critter="${c.id}" style="${pos(c.x, c.y, c.w)};--r:${c.r}deg" aria-label="${c.art === 'cricket' ? '跳上書桌的蟋蟀' : '飛進來的蝴蝶'}，點一下趕走"><img src="${art(c.art)}" data-sd-need="4" alt="" draggable="false"></button>`).join('')}
+     ${CRITTERS.filter(c => c.painted).map(c => `<span class="sd-patch" data-sd-patch="${c.id}" style="--cx:${c.x};--cy:${c.y};--pw:${c.pw};--ph:${c.ph};--dx:${c.dx};--dy:${c.dy};background-image:url('${sceneSrc(7)}')" aria-hidden="true"></span>`).join('')}
+     ${CRITTERS.map(c => c.painted
+    ? `<button type="button" class="sd-critter is-painted" data-sd-critter="${c.id}" style="${pos(c.x, c.y)};--cx:${c.x};--cy:${c.y};--fw:${c.fw};--fh:${c.fh}" aria-label="畫裏飛舞的蝴蝶，點一下趕走"><span class="sd-flyer" style="background-image:url('${sceneSrc(7)}')" aria-hidden="true"></span><i class="sd-mark" aria-hidden="true"></i></button>`
+    : `<button type="button" class="sd-critter" data-sd-critter="${c.id}" style="${pos(c.x, c.y, c.w)};--r:${c.r}deg" aria-label="跳上書桌的蟋蟀，點一下趕走"><img src="${art(c.art)}" data-sd-need="4" alt="" draggable="false"><i class="sd-mark" aria-hidden="true"></i></button>`).join('')}
     </div>
     <div class="sd-layer sd-glows" data-sd-layer="5" hidden>${Object.entries(FACE).map(([k, [x, y]]) => `<i class="sd-ring" data-sd-ring="${k}" style="${pos(x, y)}" aria-hidden="true"></i>`).join('')}</div>
    </div>
@@ -132,9 +140,6 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     <div class="sd-page" role="group" aria-label="書上的字">${EYE.map((c, i) => /[，。]/.test(c) ? `<span class="sd-punct" aria-hidden="true">${c}</span>${c === '，' ? '<br>' : ''}` : `<button type="button" class="sd-char" data-sd-char="${EYE_KEYS.indexOf(i)}">${c}</button>`).join('')}</div>
    </div>
    <div class="sd-layer sd-ui" data-sd-ui="2" hidden>
-    <p class="sd-ref"><small>書上：</small>${BOOK_TEXT.replace('，', '，<wbr>')}</p>
-    <div class="sd-tray" aria-label="字盒"><small>字盒</small><span class="sd-traybox"></span></div>
-    <span class="sd-bin" role="button" tabindex="0" data-sd-drop="bin" data-sd-key="bin" aria-label="拿走多出來的字">拿走</span>
     <div class="sd-bubble"><button type="button" class="sd-misread" data-sd-misread aria-label="聽小青念">${voice}<span>聽小青念</span></button><div class="sd-strip" role="group" aria-label="小青念的句子"></div></div>
    </div>
    <div class="sd-layer sd-ui" data-sd-ui="3" hidden>
@@ -145,6 +150,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     <p class="sd-count" aria-hidden="true"></p>
     <p class="sd-caption" aria-hidden="true">讀書千遍，其義自見</p>
    </div>
+   <div class="sd-layer sd-ui" data-sd-ui="4" hidden><p class="sd-tally">趕走 <b>0</b> / ${CRITTERS.length}</p></div>
    <div class="sd-layer sd-ui" data-sd-ui="5" hidden>${Object.keys(FACE).map(k => `<button type="button" class="sd-badge" data-sd-badge="${k}" aria-label="小青的${k === 'eye' ? '眼' : k === 'mouth' ? '口' : '心'}">${k === 'eye' ? '眼' : k === 'mouth' ? '口' : '心'}</button>`).join('')}</div>
    <span class="sd-hand" aria-hidden="true">${HAND}</span>
    <div class="sd-end" aria-hidden="true"><b>讀書三到</b><small>心到了，眼和口自然也到了。</small></div>
@@ -212,6 +218,10 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     q('.sd-caption').classList.toggle('is-on', at === 3 && meaning);
     // 第 5 步：蝴蝶、蟋蟀
     all('[data-sd-critter]').forEach(el => { const id = el.dataset.sdCritter; el.classList.toggle('is-gone', shooed.has(id)); el.disabled = !live() || at !== 4 || shooed.has(id); });
+    all('[data-sd-patch]').forEach(el => el.classList.toggle('is-on', shooed.has(el.dataset.sdPatch)));
+    q('.sd-tally b').textContent = String(shooed.size);
+    // 第 3 步：念錯的地方
+    all('[data-sd-fix]').forEach(el => { el.disabled = !live() || at !== 2; });
     // 第 6 步：眼、口、心
     all('[data-sd-badge]').forEach(el => {
       const k = el.dataset.sdBadge, [fx, fy] = FACE[k], [ox, oy] = BADGE[k];
@@ -236,13 +246,12 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (stepDone(at) && at < 5) return '做好了！按「下一步」';
     if (at === 0) return selected ? '再點書桌，把它放好' : wiped.size < DUST.length ? '點一點，擦掉桌上的灰塵' : '把書、筆、硯拖到書桌上';
     if (at === 1) return '點亮起來的字，慢慢看';
-    if (at === 2) return `對照書上，改好念錯的 ${FIXES.length - fixed.size} 處`;
+    if (at === 2) return `點發亮的地方，改好念錯的 ${FIXES.length - fixed.size} 處`;
     if (at === 3) return !chosen ? '點一個：小青該怎樣記？' : reads < 3 ? '點發亮的書，讓小青再讀' : '點亮起來的書頁看看';
-    if (at === 4) return '點蝴蝶和蟋蟀，趕走牠們';
+    if (at === 4) return '點發亮的蝴蝶和蟋蟀，趕走牠們';
     return '點眼、口、心：哪個最要緊？';
   }
   function primaryLabel() {
-    if (at === 2) { const f = FIXES.find(x => !fixed.has(x)); return f && hinted.has(f) ? '幫我改這一處' : '提示'; }
     if (at === 3 && chosen && reads < 3) return '再讀一遍';
     return '';
   }
@@ -314,77 +323,38 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     later(() => { eyeWait = false; render(); armIdle(); }, reducedMotion ? 120 : 420);
   }
 
-  // 口到：文字編輯
-  function editTokens() {
-    const t = [['bu', '不'], ['ke', '可'], ...(fixed.has('swap') ? [['qian', '牽'], ['qiang', '強']] : [['qiang', '強'], ['qian', '牽']]), fixed.has('gap') ? ['an', '暗'] : ['gap', ''], ['ji', '記'], [',', '，'],
-      ['zhi', '只'], ['shi', '是'], ['yao', '要'], ['duo', '多'], fixed.has('wrong') ? ['song', '誦'] : ['zhong', '重'], ['shu', '數'], ...(fixed.has('extra') ? [] : [['ten', '十']]), ['bian', '遍']];
-    return t;
-  }
-  const lockedTile = id => (fixed.has('swap') && (id === 'qian' || id === 'qiang')) || id === 'an' || id === 'song';
+  // 口到：念錯的地方先標亮，點一下就改好，畫面上跳出是哪一種錯。
   function renderEdit() {
-    const focusKey = root.contains(doc.activeElement) ? doc.activeElement.dataset?.sdKey : null, hint = at === 2 ? FIXES.find(f => hinted.has(f) && !fixed.has(f)) : null, glowKeys = hint ? HINT_TILES[hint] : [];
-    const tile = (id, ch) => {
-      if (id === ',') return '<span class="sd-punct">，</span><br>';
-      const lock = lockedTile(id), cls = ['sd-tile', id === 'gap' ? 'is-gap' : '', lock ? 'is-fixed' : '', selected === `tile:${id}` ? 'is-selected' : '', glowKeys.includes(id) ? 'is-hint' : ''].join(' ');
-      return `<span class="${cls}" ${lock ? 'aria-disabled="true"' : 'role="button" tabindex="0"'} data-sd-key="${id}" data-sd-tile="${id}" data-sd-drop="${id === 'gap' ? 'gap' : `tile:${id}`}" aria-label="${id === 'gap' ? '空位' : `字：${ch}`}">${ch}</span>`;
-    };
-    q('.sd-strip').innerHTML = editTokens().map(([id, ch]) => tile(id, ch)).join('');
-    q('.sd-traybox').innerHTML = [['an', '暗', 'gap'], ['song', '誦', 'wrong']].filter(([, , f]) => !fixed.has(f)).map(([id, ch]) => `<span class="sd-tile is-tray${selected === `tray:${id}` ? ' is-selected' : ''}${glowKeys.includes(`tray-${id}`) ? ' is-hint' : ''}" role="button" tabindex="0" data-sd-key="tray-${id}" data-sd-tray="${id}" aria-label="字盒裏的字：${ch}">${ch}</span>`).join('') || '<em>空了</em>';
-    q('.sd-bin').classList.toggle('is-hint', glowKeys.includes('bin'));
-    q('.sd-bin').classList.toggle('is-cue', !!selected && selected.startsWith('tile:'));
-    if (focusKey) (q(`[data-sd-key="${focusKey}"]`) || q('.sd-strip [role="button"]'))?.focus({preventScroll: true});
+    const hint = at === 2 && misses >= 2 ? FIXES.find(f => !fixed.has(f)) : null, tiles = t => [...t].map(c => `<span class="sd-tile">${c}</span>`).join('');
+    q('.sd-strip').innerHTML = STRIP.map(t => {
+      if (t === '，') return '<span class="sd-punct">，</span><br>';
+      const F = FIX[t]; if (!F) return `<span class="sd-tile">${t}</span>`;
+      if (fixed.has(t)) return F.good ? `<span class="sd-fix is-fixed${fresh === t ? ' is-new' : ''}">${tiles(F.good)}</span>` : fresh === t ? `<span class="sd-fix is-out" aria-hidden="true">${tiles(F.bad)}</span>` : '';
+      return `<button type="button" class="sd-fix${hint === t ? ' is-hint' : ''}" data-sd-fix="${t}" aria-label="${F.bad ? `念錯的「${F.bad}」` : '漏了字的空位'}，點一下改好">${F.bad ? tiles(F.bad) : '<span class="sd-tile is-gap"></span>'}</button>`;
+    }).join('');
+    fresh = '';
   }
-  function fix(f, how) {
-    fixed.add(f); selected = null; misses = 0; research.answer(`edit.${f}`, how, true); ding();
-    renderEdit();
-    if (stepDone(2)) { research.answer('edit', 'all', true); stepWon('四處都改好了：不誤、不少、不多、不倒，字字響亮！'); return; }
-    changed({swap: '對了！書上是「牽強」，「強」讀 qiǎng。不可倒一字！', gap: '補上「暗」了，不可少一字！', wrong: '換成「誦」了！「誦」讀 sòng，不可誤一字。', extra: '拿走了多出來的「十」，不可多一字！'}[f]);
+  const clearStamp = () => all('.sd-stamp').forEach(el => el.remove());
+  function stamp(text, x, y) {
+    clearStamp();
+    const el = doc.createElement('span'), w = stage.clientWidth; el.className = 'sd-stamp'; el.textContent = text; el.setAttribute('aria-hidden', 'true');
+    el.style.left = `${Math.max(w * .2, Math.min(w * .8, x)).toFixed(1)}px`; el.style.top = `${y.toFixed(1)}px`;
+    stage.append(el); later(() => el.remove(), reducedMotion ? 1800 : 2300);
   }
-  function editMiss(from, to, text) {
-    research.answer('edit', `${from}-${to}`.replace(/[^a-zA-Z0-9._:/-]/g, '').slice(0, 60) || 'miss', false); soft(); selected = null;
-    const f = FIXES.find(x => !fixed.has(x)); if (++misses >= 2 && f) { hinted.add(f); text = EXACT[f]; }
-    renderEdit(); render(); tell(text); armIdle();
+  function fixSpot(f, el) {
+    if (!live() || at !== 2 || !FIX[f] || fixed.has(f)) return;
+    const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), br = q('.sd-bubble').getBoundingClientRect(), focused = el === doc.activeElement;
+    fixed.add(f); fresh = f; misses = 0; research.answer(`edit.${f}`, 'tap', true); ding();
+    renderEdit(); stamp(FIX[f].rule, r.left + r.width / 2 - sr.left, br.top - sr.top - 6);
+    if (stepDone(2)) { research.answer('edit', 'all', true); stepWon('四處都改好了：不誤、不少、不多、不倒，字字響亮！'); if (focused) q('[data-sd-primary]').focus({preventScroll: true}); return; }
+    changed(FIX[f].say);
+    if (focused) q('[data-sd-fix]')?.focus({preventScroll: true});
   }
-  function resolveEdit(from, drop) { // from: 'tray:an' | 'tile:qiang'；drop: 'tile:x' | 'gap' | 'bin' | 'out'
-    if (!live() || at !== 2 || !drop || from === drop) return;
-    const [kind, id] = from.split(':'), [dk, did] = drop.split(':');
-    if (kind === 'tray') {
-      if (id === 'an' && drop === 'gap') return fix('gap', 'an-gap');
-      if (id === 'song' && did === 'zhong') return fix('wrong', 'song-zhong');
-      if (dk === 'bin' || dk === 'out') return editMiss(id, dk, '字盒裏的字是要補進句子的喔。');
-      if (id === 'an') return editMiss(id, did || dk, '「暗」要補在空位上喔。對照書上，看看哪裏少了字。');
-      return editMiss(id, did || dk, '這個字和書上一樣，沒念錯喔。再對照看看，哪個字不一樣？');
-    }
-    if (dk === 'bin' || dk === 'out') {
-      if (id === 'ten') return fix('extra', 'ten-out');
-      if (id === 'zhong') return editMiss(id, dk, '「重」不是多出來的，是念錯了：用字盒裏的字換掉它。');
-      return editMiss(id, dk, '書上有這個字，不可少一字喔！');
-    }
-    if (drop === 'gap') return editMiss(id, 'gap', '空位要用字盒裏的字來補喔。');
-    if ((id === 'qiang' && did === 'qian') || (id === 'qian' && did === 'qiang')) return fix('swap', 'qiang-qian');
-    if (id === 'ten') return editMiss(id, did, '這個「十」是多出來的，把它拖走就好。');
-    return editMiss(id, did, '這兩個字換了，和書上還是不一樣喔。');
-  }
-  function editTap(el) {
-    if (!live() || at !== 2 || el.getAttribute('aria-disabled') === 'true') return;
-    const tray = el.dataset.sdTray, tile = el.dataset.sdTile, isBin = el.dataset.sdDrop === 'bin';
-    const key = tray ? `tray:${tray}` : tile && tile !== 'gap' ? `tile:${tile}` : null;
-    if (selected && key === selected) { selected = null; research.action('edit.pick', 'deselect', 'option_selected'); renderEdit(); tell(''); return; }
-    if (selected && (isBin || tile)) { if (!(tray && selected.startsWith('tile:'))) { resolveEdit(selected, isBin ? 'bin' : el.dataset.sdDrop); return; } }
-    if (key) {
-      selected = key; research.action('edit.pick', key.replace(':', '.'), 'option_selected'); tick(2); renderEdit(); render();
-      tell(tray ? `拿起「${el.textContent}」，再點句子裏要放的地方。` : `選了「${el.textContent}」：點另一個字調換，或點「拿走」刪掉。`);
-      return;
-    }
-    research.hint('edit', 'explanation');
-    tell(isBin ? '先點多出來的字，再點「拿走」。' : '空位要補一個字：先點字盒裏的字，再點空位。');
-  }
-  function helpEdit() {
+  function stripMiss() {
     if (!live() || at !== 2) return;
-    const f = FIXES.find(x => !fixed.has(x)); if (!f) return;
-    if (!hinted.has(f)) { hinted.add(f); research.hint('edit', 'explanation'); renderEdit(); render(); tell(HINT[f]); armIdle(); return; }
-    research.hint('edit', 'reveal');
-    fix(f, 'helped');
+    misses++; research.action('edit.tap', 'plain'); soft(); renderEdit(); render();
+    const f = FIXES.find(x => !fixed.has(x));
+    tell(misses >= 2 && f ? `點跳動的${FIX[f].bad ? `「${FIX[f].bad}」` : '空位'}，一下就改好。` : '這個字沒念錯喔。點發亮的地方，一下就改好。'); armIdle();
   }
   // 多誦數遍、其義自見
   function choose(id) {
@@ -438,7 +408,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   }
   function next() {
     if (!live() || at >= 5 || !stepDone(at)) return;
-    at++; selected = null; hinted.clear(); misses = 0; tell(''); speakGen++; speaking = false;
+    at++; selected = null; misses = 0; tell(''); clearStamp(); speakGen++; speaking = false;
     if (at === 2) renderEdit();
     render(); save(); void load();
     q('[data-sd-primary]').blur();
@@ -446,7 +416,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   function primary() {
     if (!live()) return;
     if (at < 5 && stepDone(at)) { next(); return; }
-    if (at === 2) helpEdit(); else if (at === 3) readOnce();
+    if (at === 3) readOnce();
   }
   // 每步開始（怎麼玩卡關上以後）：提示句最多念一次，手指馬上示範一次。
   function presentStep() {
@@ -455,7 +425,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
       shownStep = at;
       research.present(STEPS[at], {position: at, total: TOTAL, lineIndex: STEP_LINE[at], ...(at === 3 ? {optionOrder: ['cram', 'read']} : {})});
       if (stepDone(at)) return;
-      if (at === 2) { void speak({text: S.misread.say}, true); tell('聽聽小青怎樣念，和書上一樣嗎？'); }
+      if (at === 2) { void speak({text: S.misread.say}, true); tell('聽聽小青念的：發亮的地方都念錯了。'); }
       if (at === 5) void speak({text: LINES[5]}, true);
     }
     if (stepDone(at)) return;
@@ -482,7 +452,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   function demo() {
     if (at === 0) { const d = all('[data-sd-dust]').find(el => !el.disabled); if (d) return [d, d, true]; const p = all('[data-sd-prop]').find(el => !el.disabled); return p && [p, q(`[data-sd-spot="${p.dataset.sdProp}"]`)]; }
     if (at === 1) { const c = all('[data-sd-char]').find(el => !el.disabled); return c && [c, c]; }
-    if (at === 2) { const f = FIXES.find(x => !fixed.has(x)); const [a, b] = {swap: ['qiang', 'qian'], gap: ['tray-an', 'gap'], wrong: ['tray-song', 'zhong'], extra: ['ten', 'bin']}[f] || []; const ea = q(`[data-sd-key="${a}"]`), eb = q(`[data-sd-key="${b}"]`); return ea && eb && [ea, eb]; }
+    if (at === 2) { const el = all('[data-sd-fix]').find(e => !e.disabled); return el && [el, el]; }
     if (at === 3) { const el = !chosen ? q('[data-sd-choice="read"]') : reads < 3 ? q('[data-sd-book]') : q('[data-sd-glow]'); return el && [el, el]; }
     if (at === 4) { const c = all('[data-sd-critter]').find(el => !el.disabled); return c && [c, c]; }
     if (at === 5) { const h = q('[data-sd-badge="heart"]'); return [h, h]; }
@@ -513,23 +483,6 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     for (const el of stack) { const t = el?.closest?.('[data-sd-drop]'); if (t) return t; }
     return null;
   };
-  // 放手的位置沒正好在目標上：找 28px 內最近的目標（手指粗，放偏一點也算）。
-  function nearDrop(x, y, skip) {
-    let best = null, bd = 28;
-    for (const el of all('.sd-ui [data-sd-drop]')) {
-      if (el === skip || el.closest('[hidden]')) continue;
-      const r = el.getBoundingClientRect(); if (!r.width) continue;
-      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
-      if (d < bd) { bd = d; best = el; }
-    }
-    return best;
-  }
-  function editDrop(d, x, y) {
-    const t = dropAt(x, y); if (t && t.dataset.sdDrop !== 'desk') return t.dataset.sdDrop;
-    const r = q('.sd-bubble').getBoundingClientRect(), outside = x < r.left - 10 || x > r.right + 10 || y < r.top - 10 || y > r.bottom + 10;
-    if (d.key.startsWith('tile:') && outside) return nearDrop(x, y, d.el)?.dataset.sdDrop === 'bin' ? 'bin' : 'out';
-    return nearDrop(x, y, d.el)?.dataset.sdDrop || null;
-  }
   function deskDrop(x, y) {
     if (dropAt(x, y)?.dataset.sdDrop === 'desk') return true;
     const r = stage.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top + r.height * .5 && y <= r.bottom + 20;
@@ -537,10 +490,9 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   function down(e) {
     if (drag || e.button > 0 || e.isPrimary === false || !live()) return;
     q('.sd-hand').classList.remove('is-on');
-    const dust = e.target.closest?.('[data-sd-dust]'), prop = e.target.closest?.('[data-sd-prop]'), tile = e.target.closest?.('.sd-tile[role="button"]:not(.is-gap)');
+    const dust = e.target.closest?.('[data-sd-dust]'), prop = e.target.closest?.('[data-sd-prop]');
     if (dust && !dust.disabled) drag = {mode: 'rub', id: e.pointerId, el: dust, x: e.clientX, y: e.clientY, moved: false};
     else if (prop && !prop.disabled) drag = {mode: 'move', kind: 'prop', key: prop.dataset.sdProp, id: e.pointerId, el: prop, x: e.clientX, y: e.clientY, moved: false};
-    else if (tile && at === 2) drag = {mode: 'move', kind: 'edit', key: tile.dataset.sdTray ? `tray:${tile.dataset.sdTray}` : `tile:${tile.dataset.sdTile}`, id: e.pointerId, el: tile, x: e.clientX, y: e.clientY, moved: false};
     else return;
     try { drag.el.setPointerCapture(e.pointerId); } catch {}
   }
@@ -556,14 +508,13 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (!drag.moved) {
       drag.moved = true; drag.el.classList.add('is-source');
       const ghost = doc.createElement('div'); ghost.className = `sd-ghost is-${drag.kind}`; ghost.setAttribute('aria-hidden', 'true');
-      if (drag.kind === 'prop') { const r = drag.el.getBoundingClientRect(); ghost.style.width = `${r.width}px`; ghost.innerHTML = drag.el.innerHTML; } else ghost.textContent = drag.el.textContent;
+      const r = drag.el.getBoundingClientRect(); ghost.style.width = `${r.width}px`; ghost.innerHTML = drag.el.innerHTML;
       root.append(ghost); drag.ghost = ghost;
-      if (drag.kind === 'prop') { selected = null; render(); q(`[data-sd-spot="${drag.key}"]`)?.classList.add('is-cue'); }
+      selected = null; render(); q(`[data-sd-spot="${drag.key}"]`)?.classList.add('is-cue');
     }
     drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
     all('.is-over').forEach(el => el.classList.remove('is-over'));
-    if (drag.kind === 'prop') { if (deskDrop(e.clientX, e.clientY)) q('[data-sd-desk]').classList.add('is-over'); }
-    else { const k = editDrop(drag, e.clientX, e.clientY); if (k && k !== 'out') q(`.sd-ui [data-sd-drop="${k}"]`)?.classList.add('is-over'); }
+    if (deskDrop(e.clientX, e.clientY)) q('[data-sd-desk]').classList.add('is-over');
   }
   function up(e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -571,9 +522,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     suppressUntil = Date.now() + 600;
     if (d.mode === 'rub') { armIdle(); return; }
     if (e.type !== 'pointerup') { render(); return; }
-    if (d.kind === 'prop') { if (deskDrop(e.clientX, e.clientY)) place(d.key); else propMiss(); return; }
-    const drop = editDrop(d, e.clientX, e.clientY);
-    if (drop) resolveEdit(d.key, drop); else { research.action('drop', 'miss'); renderEdit(); }
+    if (deskDrop(e.clientX, e.clientY)) place(d.key); else propMiss();
   }
 
   // 8. 圖片
@@ -607,13 +556,14 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (t.closest('[data-sd-misread]')) { if (live()) { research.hint('edit', 'audio'); void speak({text: S.misread.say}); } return; }
     if (t.closest('[data-sd-primary]')) { primary(); return; }
     if (!keyboard && Date.now() < suppressUntil) return;
-    const el = t.closest('[data-sd-dust],[data-sd-prop],[data-sd-desk],[data-sd-char],.sd-tile,.sd-bin,[data-sd-choice],[data-sd-book],[data-sd-glow],[data-sd-critter],[data-sd-badge]');
+    const fx = t.closest('[data-sd-fix]'); if (fx) { fixSpot(fx.dataset.sdFix, fx); return; }
+    const el = t.closest('[data-sd-dust],[data-sd-prop],[data-sd-desk],[data-sd-char],.sd-strip,[data-sd-choice],[data-sd-book],[data-sd-glow],[data-sd-critter],[data-sd-badge]');
     if (!el) return;
     if (el.dataset.sdDust) wipe(+el.dataset.sdDust);
     else if (el.dataset.sdProp) pickProp(el.dataset.sdProp);
     else if (el.hasAttribute('data-sd-desk')) { if (selected && live()) place(selected); else if (live()) { research.hint('desk', 'explanation'); if (wiped.size < DUST.length) tell('先點一點灰塵，把它擦掉。'); else { misses++; render(); const p = PROPS.find(x => !placed.has(x.id)); tell(misses >= 2 && p ? `把發亮的${p.label}拖到書桌上。` : '先點書、筆或硯，再點書桌。'); } } }
     else if (el.dataset.sdChar) tapEye(+el.dataset.sdChar);
-    else if (el.matches('.sd-tile,.sd-bin')) editTap(el);
+    else if (el.matches('.sd-strip')) stripMiss();
     else if (el.dataset.sdChoice) choose(el.dataset.sdChoice);
     else if (el.hasAttribute('data-sd-book')) readOnce();
     else if (el.hasAttribute('data-sd-glow')) revealMeaning();
@@ -623,8 +573,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   root.addEventListener('click', e => { armIdle(); activate(e.target, e.detail === 0); }, opt);
   root.addEventListener('keydown', e => {
     if (e.key === 'Escape' && howto) { e.preventDefault(); closeHowto(); return; }
-    if (e.key === 'Escape' && selected && live()) { selected = null; if (at === 2) renderEdit(); render(); tell('放下了。'); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.sd-tile[role="button"],.sd-bin')) { e.preventDefault(); armIdle(); activate(e.target, true); }
+    if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell('放下了。'); return; }
   }, opt);
 
   if (at === 2) renderEdit();
@@ -638,12 +587,12 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
       if (dead || solved) return;
       endDrag(); research.hint('game', 'reveal');
       for (let i = 0; i < TOTAL; i++) fill(i);
-      solved = true; selected = null; heartTry = ''; busy = false; howto = false; render(); void load(); tell(`看看答案：${KNOWLEDGE}`);
+      solved = true; selected = null; heartTry = ''; busy = false; howto = false; clearStamp(); render(); void load(); tell(`看看答案：${KNOWLEDGE}`);
     },
     reset() {
       if (dead || readOnly) return;
       endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; hideId = 0;
-      wiped.clear(); placed.clear(); fixed.clear(); shooed.clear(); hinted.clear();
+      wiped.clear(); placed.clear(); fixed.clear(); shooed.clear(); clearStamp(); fresh = '';
       at = 0; eye = 0; chosen = false; reads = 0; meaning = false; lit = false; done = false; reported = false; solved = false; busy = false; eyeWait = false; heartTry = '';
       howto = true; howFrom = null; shownStep = -1; misses = 0; q('.sd-hand').classList.remove('is-on');
       selected = null; speaking = false; speakGen++;

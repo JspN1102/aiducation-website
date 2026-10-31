@@ -1,6 +1,6 @@
 // poem-games/season-dial.mjs：《贈劉景文》練習小遊戲「季節盤」。
-// 四步，每步做一句詩的動作：① 轉季節盤到「秋」，荷葉收起，雨點直接落進水裏；② 把霜拖到菊枝上，枝被壓彎又彈回挺立（三次）；
-// ③ 蘇軾對朋友說「君須記」，把季節盤轉到「冬」，畫面換成初冬的橙橘園；④ 點樹上的橙和橘，霜霧散開，亮起金黃和青綠。
+// 四步，每步做一句詩的動作：① 自由轉季節盤看四季的畫，找到荷葉沒了的「秋」，按「確認」；② 把霜拖到菊枝上，枝被壓彎又彈回挺立（三次）；
+// ③ 蘇軾對朋友說「君須記」，再轉季節盤找到橙黃橘綠的「冬」，按「確認」；④ 點樹上的橙和橘，霜霧散開，亮起金黃和青綠。
 // 所有疊加物都用 16:9 畫面的 % 座標（scene-N.webp 都是 1600×900）。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
@@ -33,23 +33,25 @@ export const SEASON_DIAL = Object.freeze({
 const C = SEASON_DIAL.chars, LINES = SEASON_DIAL.lines, TOTAL = 4;
 const art = key => file(SEASON_DIAL.art[key]);
 
-// 季節盤：轉盤順時針轉 90° 換下一季。index 0 夏 → 1 秋 → 2 冬 → 3 春；盤上第 k 季畫在 -90k 度，轉到最上面（指針）就是現在的季節。
+// 季節盤像時鐘：春夏秋冬順時針排在盤邊（春在上、夏在右、秋在下、冬在左），字不動；中間的紅指針跟着手指轉，
+// 順時針轉一格就到下一季（春→夏→秋→冬）。rot 是指針角度（順時針，0° 指着上面的春），第 k 季在 90k 度。
 const SEASONS = [
-  {id: 'summer', name: '夏', cap: '夏：荷葉擎雨'},
-  {id: 'autumn', name: '秋', cap: '秋：荷盡菊殘'},
-  {id: 'winter', name: '冬', cap: '冬：初冬好景'},
-  {id: 'spring', name: '春', cap: '春：百花開'}
+  {id: 'spring', name: '春', cap: '春：桃花開'},
+  {id: 'summer', name: '夏', cap: '夏：荷葉像傘'},
+  {id: 'autumn', name: '秋', cap: '秋：荷葉枯了'},
+  {id: 'winter', name: '冬', cap: '冬：橙橘滿樹'}
 ];
+const GOAL = {0: 2, 2: 3};   // 第一步要找「秋」，第三步要找「冬」
 // 每步：指示（動詞開頭、說出畫面上的東西）、做法、兩次不對後的提示、詩句裏會亮起的字（孩子自己點才念）。
 const STEPS = [
-  {id: 's1', task: '把季節盤轉到「秋」', method: '夏天荷葉像雨傘。按住季節盤轉一轉，也可以點盤上的「秋」。', help: '點季節盤上發亮的「秋」字。', keys: {1: 'jin', 4: 'qing'}},
+  {id: 's1', task: '轉季節盤，找到荷葉沒了的季節', method: '夏天荷葉像雨傘。轉一轉季節盤，看看四季的畫，找到了就按「確認」。', help: '點盤上發亮的「秋」，再按「確認」。', keys: {1: 'jin', 4: 'qing'}},
   {id: 's2', task: '把霜拖到菊枝上，壓三次', method: '寒霜落下來了。可以把霜拖過去，也可以先點霜，再點菊枝。', help: '先點發亮的霜，再點發亮的菊枝。', keys: {1: 'can', 4: 'ao', 5: 'shuang'}},
-  {id: 's3', task: '把季節盤轉到「冬」', method: '蘇軾對朋友說：一年裏的好景，你要記住喔。按住季節盤轉一轉，也可以點盤上的「冬」。', help: '點季節盤上發亮的「冬」字。', keys: {0: 'yi'}},
+  {id: 's3', task: '轉季節盤，找到橙黃橘綠的季節', method: '蘇軾對朋友說：一年裏的好景，你要記住喔。轉一轉季節盤，找到了就按「確認」。', help: '點盤上發亮的「冬」，再按「確認」。', keys: {0: 'yi'}},
   {id: 's4', task: '點樹上的橙和橘，共四個', method: '初冬清早，果子還藏在霜霧裏。點黃色的橙和綠色的橘。', help: '點樹上有虛線圈的果子。', keys: {2: 'cheng', 3: 'huang', 4: 'ju', 5: 'lv'}}
 ];
 // 「怎麼玩」卡：三步，每步配一個手勢小圖。
 const HOW = [
-  ['turn', '轉季節盤，讓字對準紅箭頭'],
+  ['turn', '轉季節盤看四季，再按「確認」'],
   ['drag', '把霜拖到菊枝上'],
   ['tap', '點樹上的橙和橘']
 ];
@@ -58,10 +60,11 @@ const GESTURE = {
   drag: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h12m-3.5-3.5L15 7l-3.5 3.5" class="sd-g-ring"/><path d="M15 12v9.5l-2.6-2.4a2 2 0 0 0-2.8 2.8l5.4 6.1h9.2l1.8-7.4a2.4 2.4 0 0 0-1.9-2.9L19 15.6V12a2 2 0 0 0-4 0Z"/></svg>',
   turn: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16A11 11 0 0 1 24.5 9m0-5v5h-5" class="sd-g-ring"/><path d="M14 14v8.5l-2.6-2.4a2 2 0 0 0-2.8 2.8l5 5.6h9.2l1.8-7.4a2.4 2.4 0 0 0-1.9-2.9L18 17.6V14a2 2 0 0 0-4 0Z"/></svg>'
 };
+// 按「確認」選錯了：一句溫和的提示，說這句詩寫的是哪一季。
 const WRONG = [
-  {0: '荷葉還撐着雨傘呢。轉到「秋」看看。', 2: '冬天荷葉也沒了。不過詩人說的是荷剛謝、菊還開的時候，往回轉一格，轉到「秋」。', 3: '春天荷葉才剛長出來。往另一邊轉，轉到「秋」。'},
+  {0: '春天桃花開。荷花謝了、菊花還開着，是秋天喔。', 1: '夏天荷葉還撐着雨傘呢。荷葉沒了，是秋天喔。', 3: '冬天的果園很美。荷花剛謝、菊花還開，是秋天喔。'},
   {},
-  {0: '夏天荷葉滿塘，很好看。不過蘇軾要朋友記住的好景，在荷盡菊殘以後。轉到「冬」。', 1: '荷盡菊殘，還不是最好的時候。再往下轉一格。', 3: '春天還沒到呢。轉到「冬」，看看初冬。'}
+  {0: '春天花開很美。不過蘇軾說最好的是橙黃橘綠，在初冬喔。', 1: '夏天荷葉滿塘。不過橙黃橘綠的好景，在初冬喔。', 2: '這是荷盡菊殘的秋天。橙黃橘綠，還要再過一季，在初冬喔。'}
 ];
 // 畫面座標（% of 16:9）。
 const LEAF = {l: 33, t: 40, w: 19};
@@ -75,8 +78,11 @@ const FRUITS = [
 ];
 const PRESSES = 3;
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
-const turnL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 1 0-3 5.6M4 7v5h5" transform="matrix(-1 0 0 1 24 0)"/></svg>';
-const turnR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 1 0-3 5.6M4 7v5h5" transform="matrix(-1 0 0 1 24 0) scale(-1 1) translate(-24 0)"/></svg>';
+// 紅指針：從盤心指向上方，跟着 .sd-wheel 一起轉。
+const HAND = '<svg class="sd-hand" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 13 60 30H54.2V58H45.8V30H40Z"/><circle cx="50" cy="50" r="8"/><circle cx="50" cy="50" r="3" class="sd-hand-pin"/></svg>';
+// 春天：沒有現成的春景圖，用夏荷塘調淡、加一枝桃花和飄落的花瓣。
+const BLOSSOMS = [[22, 30, 1], [40, 22, .85], [58, 36, 1.1], [74, 20, .8], [33, 48, .75], [86, 34, .95]];
+const PEACH = `<svg class="sd-peach" viewBox="0 0 100 60" aria-hidden="true"><path class="sd-peach-twig" d="M-4 6C14 14 28 30 46 30S74 22 96 30M28 24c4-8 8-12 14-16M60 28c2 6 8 10 16 10"/>${BLOSSOMS.map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})">${[0, 72, 144, 216, 288].map(r => `<ellipse rx="3.2" ry="4.6" cy="-4.2" transform="rotate(${r})"/>`).join('')}<circle r="1.8" class="sd-peach-heart"/></g>`).join('')}</svg>`;
 
 const mod = (n, m) => ((n % m) + m) % m;
 const near = (f, k) => { const d = Math.abs(mod(f, 4) - k); return Math.max(0, 1 - Math.min(d, 4 - d)); };
@@ -98,8 +104,9 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   }
   let reported = step === TOTAL, dead = false, ready = false, solved = false, busy = false, selected = false, drag = null;
   let suppressUntil = 0, lockUntil = 0, loadGen = 0, speakGen = 0, audioContext = null, idleId = 0, keyboard = false;
-  let rot = step === 2 ? 90 : step >= 3 ? 180 : 0;
-  let howOpen = !readOnly && step === 0, misses = 0;   // 新開的遊戲先看「怎麼玩」；misses：這一步做錯幾次
+  const startRot = n => n === 0 ? 90 : n >= 3 ? 270 : 180;   // 第一步從「夏」開始，第三步從「秋」開始，做完停在「冬」
+  let rot = startRot(step);
+  let howOpen = !readOnly && step === 0, misses = 0, turned = false;   // 新開的遊戲先看「怎麼玩」；misses：這一步按錯幾次；turned：這一步轉過盤沒有
   const heard = new Set();
   const research = createProcessResearch(onResearch, {prefix: 'game.seasondial', alive: () => !dead});
 
@@ -108,7 +115,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   root.className = `poem-season-dial${reducedMotion ? ' is-reduced' : ''}`;
   root.setAttribute('aria-label', '季節盤：贈劉景文');
   const pct = (x, y) => `--x:${x}%;--y:${y}%`;
-  const sectorPos = k => { const a = -90 * k * Math.PI / 180, r = 30; return `--sx:${(50 + Math.sin(a) * r).toFixed(2)}%;--sy:${(50 - Math.cos(a) * r).toFixed(2)}%`; };
+  const sectorPos = k => { const a = 90 * k * Math.PI / 180, r = 38; return `--sx:${(50 + Math.sin(a) * r).toFixed(2)}%;--sy:${(50 - Math.cos(a) * r).toFixed(2)}%`; };
   root.innerHTML = `<div class="sd-layout">
    <header class="sd-head"><p class="sd-instruction"></p><button type="button" class="sd-howbtn" data-sd-how aria-label="怎麼玩？看玩法">怎麼玩？</button><span class="sd-progress"></span></header>
    <div class="sd-stage" aria-busy="true">
@@ -117,6 +124,8 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
      <img class="sd-scene sd-scene-2" src="${file(SEASON_DIAL.art.scenes[1])}" width="1600" height="900" alt="" draggable="false">
      <img class="sd-scene sd-scene-3" src="${file(SEASON_DIAL.art.scenes[2])}" width="1600" height="900" alt="" draggable="false">
      <img class="sd-summer" src="${art('summer')}" width="1080" height="600" alt="" draggable="false">
+     <div class="sd-spring" aria-hidden="true"><img src="${art('summer')}" width="1080" height="600" alt="" draggable="false">${PEACH}
+      ${Array.from({length: 9}, (_, i) => `<i style="--px:${(8 + i * 9.5).toFixed(1)}%;--pd:${(i * 0.53 % 3).toFixed(2)}s;--pr:${i % 2 ? 1 : -1}"></i>`).join('')}</div>
      <img class="sd-scene sd-scene-4" src="${file(SEASON_DIAL.art.scenes[3])}" width="1600" height="900" alt="" draggable="false">
      <div class="sd-rain" aria-hidden="true">${Array.from({length: 16}, (_, i) => `<i style="--rx:${(i * 4.4 + (i % 3) * 1.3).toFixed(1)}%;--rd:${((i * 0.37) % 1.1).toFixed(2)}s"></i>`).join('')}</div>
      ${RIPPLES.map(([x, y], i) => `<i class="sd-ripple" style="${pct(x, y)};--d:${(i * 0.29).toFixed(2)}s" aria-hidden="true"></i>`).join('')}
@@ -146,15 +155,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     <div class="sd-verserow"><p class="sd-verse"></p><button type="button" class="sd-listen" data-sd-listen aria-label="聽這句詩" title="聽這句詩">${ear}</button></div>
     <div class="sd-card">
      <div class="sd-dialbox" hidden>
-      <button type="button" class="sd-turn" data-sd-turn="-1" aria-label="往回轉一季">${turnL}</button>
       <div class="sd-dial" role="slider" tabindex="0" aria-label="季節盤" aria-valuemin="0" aria-valuemax="3">
-       <i class="sd-pointer" aria-hidden="true"></i>
-       <div class="sd-nudge"><div class="sd-wheel"><i class="sd-face" aria-hidden="true"></i><img class="sd-rim" src="${art('rim')}" width="440" height="440" alt="" draggable="false">
-        ${SEASONS.map((s, k) => `<button type="button" class="sd-sector is-${s.id}" data-sd-season="${k}" style="${sectorPos(k)}" aria-label="轉到${s.name}天">${s.name}</button>`).join('')}</div></div>
+       <i class="sd-face" aria-hidden="true"></i>
+       <div class="sd-nudge"><div class="sd-wheel"><img class="sd-rim" src="${art('rim')}" width="440" height="440" alt="" draggable="false">${HAND}</div></div>
+       ${SEASONS.map((s, k) => `<button type="button" class="sd-sector is-${s.id}" data-sd-season="${k}" style="${sectorPos(k)}" aria-label="轉到${s.name}天">${s.name}</button>`).join('')}
        <i class="sd-orbit" aria-hidden="true"><b></b></i>
       </div>
-      <button type="button" class="sd-turn" data-sd-turn="1" aria-label="往下轉一季">${turnR}</button>
       <p class="sd-cap" aria-live="polite"></p>
+      <button type="button" class="sd-confirm" data-sd-confirm>確認</button>
      </div>
      <div class="sd-presses" hidden><span class="sd-press-icons">${Array.from({length: PRESSES}, () => `<img src="${art('frost')}" alt="" draggable="false">`).join('')}</span><span class="sd-press-text"></span></div>
      <div class="sd-fruits" hidden><span class="sd-fruit-icons">${FRUITS.map(f => `<img class="is-${f.kind}" src="${art(f.kind)}" alt="" draggable="false">`).join('')}</span><span class="sd-fruit-text"></span></div>
@@ -184,10 +192,9 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   function applyDial() {
     const f = rot / 90;
     wheel.style.setProperty('--rot', `${rot}deg`);
-    stage.style.setProperty('--sum', near(f, 0).toFixed(3));
-    stage.style.setProperty('--win', near(f, 2).toFixed(3));
+    ['spr', 'sum', 'aut', 'win'].forEach((v, k) => stage.style.setProperty(`--${v}`, near(f, k).toFixed(3)));
     const s = season();
-    const goal = step === 0 ? 1 : step === 2 ? 2 : -1;
+    const goal = GOAL[step] ?? -1;
     qa('[data-sd-season]').forEach(el => { const k = Number(el.dataset.sdSeason); el.classList.toggle('is-current', k === s); el.classList.toggle('is-goal', k === goal && k !== s); });
     dial.setAttribute('aria-valuenow', String(s));
     dial.setAttribute('aria-valuetext', SEASONS[s].cap);
@@ -219,7 +226,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     q('.sd-dialbox').hidden = !dialStep;
     dial.setAttribute('aria-disabled', String(!on || !dialStep));
     dial.tabIndex = on && dialStep ? 0 : -1;
-    qa('[data-sd-season],[data-sd-turn]').forEach(el => { el.disabled = !on || !dialStep; });
+    qa('[data-sd-season],[data-sd-confirm]').forEach(el => { el.disabled = !on || !dialStep; });
     applyDial();
     // step 2: frost & branch
     q('[data-sd-frost]').hidden = n !== 1 || fin;
@@ -287,7 +294,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   const lineOf = i => ({text: LINES[i]});
 
   // 5. 玩法
-  function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } root.classList.remove('is-demo'); }
+  function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } root.classList.remove('is-demo', 'is-demo-ok'); }
   // 示範手指：每步一開始示範一次，之後 5 秒沒動作再示範。起點、終點用和元素一樣的 % 座標（霜、菊枝、果子都在 .sd-cam 裏，一起縮放）。
   const IDLE = 5000;
   function waitIdle(ms = IDLE) {
@@ -300,12 +307,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
       const touch = q('.sd-touch');
       if (step === 1) touch.setAttribute('style', `--x1:${FROST.x}%;--y1:${FROST.y}%;--x2:${BRANCH.l + BRANCH.w / 2}%;--y2:${BRANCH.t + BRANCH.h * 0.31}%`);
       if (step === 3) { const f = FRUITS.find(x => !lit.includes(x.id)); if (f) touch.setAttribute('style', `--x1:${f.x}%;--y1:${f.y}%;--x2:${f.x}%;--y2:${f.y}%`); }
-      if (step === 0 || step === 2) {   // 從目標季節字現在的位置，沿着盤上的字轉到紅箭頭
-        const goal = step === 0 ? 1 : 2, a = mod(rot - 90 * goal + 180, 360) - 180;
-        q('.sd-orbit').setAttribute('style', `--o1:${a === -180 ? 180 : a}deg`);
+      // 季節盤：手指從紅指針順時針轉一格；按錯兩次後直接轉到發亮的答案；轉過盤以後改成提示「確認」鍵。
+      root.classList.toggle('is-demo-ok', (step === 0 || step === 2) && turned && misses < 2);
+      if (step === 0 || step === 2) {
+        const o1 = mod(rot, 360), to = misses >= 2 ? mod(90 * GOAL[step] - o1, 360) : 90;
+        q('.sd-orbit').setAttribute('style', `--o1:${o1}deg;--o2:${o1 + (to || 360)}deg`);
       }
       root.classList.add('is-demo');
-      later(() => { root.classList.remove('is-demo'); waitIdle(); }, 2600);
+      later(() => { root.classList.remove('is-demo', 'is-demo-ok'); waitIdle(); }, 2600);
     }, ms);
   }
   function present() {
@@ -347,19 +356,18 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
       if (dead) return;
       later(() => {
         if (dead || solved) return;
-        step++; presses = 0; lit.length = 0; misses = 0; busy = false; lockUntil = Date.now() + (reducedMotion ? 150 : 400);
-        if (step === 2) rot = 90;
+        step++; presses = 0; lit.length = 0; misses = 0; turned = false; busy = false; lockUntil = Date.now() + (reducedMotion ? 150 : 400);
+        rot = startRot(step);
         save(); render(); present();
       }, Math.max(0, (reducedMotion ? 500 : 2200) - (Date.now() - t0)));
     });
   }
 
-  // 季節盤
-  function landed(from) {
-    const s = season();
-    if (!live() || (step !== 0 && step !== 2)) return;
-    if (s === from) { miss(step === 0 ? '再轉多一點，轉到「秋」。' : '再轉多一點，轉到「冬」。'); return; }
-    const target = step === 0 ? 1 : 2, ok = s === target;
+  // 季節盤：轉盤只換畫面，孩子可以隨意看四季；按「確認」才檢查。
+  const dialLive = () => live() && (step === 0 || step === 2) && Date.now() >= lockUntil;
+  function confirm() {
+    if (!dialLive()) return;
+    const s = season(), ok = s === GOAL[step];
     research.answer(STEPS[step].id, SEASONS[s].id, ok, {position: step, total: TOTAL});
     tone(ok ? 'chime' : 'click');
     if (!ok) { miss(WRONG[step][s] || ''); return; }
@@ -372,17 +380,16 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     }
   }
   function turnTo(next, how) {
-    if (!live() || Date.now() < lockUntil) return;
+    if (!dialLive()) return;
     const from = season();
-    rot = next; lockUntil = Date.now() + (reducedMotion ? 120 : 650);
-    research.action(STEPS[step].id, `turn.${how}`);
-    applyDial(); stopIdle();
-    later(() => landed(from), reducedMotion ? 60 : 620);
+    rot = next; applyDial();
+    if (season() === from) return;
+    turned = true; research.action(STEPS[step].id, `turn.${how}`); tone('click');
+    waitIdle();
   }
   const turnBy = d => turnTo(Math.round(rot / 90) * 90 + 90 * d, d > 0 ? 'next' : 'back');
   function turnToSeason(k) {
-    let d = mod(k - season(), 4); if (d === 3) d = -1;
-    if (d === 0) { if (live()) tell(`現在就是${SEASONS[k].name}天。`); return; }
+    let d = mod(k - season(), 4); if (d === 3) d = -1;   // 走近的那邊；對面兩格就順時針
     turnTo(Math.round(rot / 90) * 90 + 90 * d, 'pick');
   }
 
@@ -496,12 +503,9 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     const d = endDrag();
     if (!d.moved) return;
     suppressUntil = Date.now() + 600;
-    if (d.kind === 'dial') {
+    if (d.kind === 'dial') {   // 放手就停在最近的季節
       rot = Math.round(rot / 90) * 90; applyDial();
-      if (e.type !== 'pointerup') return;
-      research.action(STEPS[step].id, 'turn.drag');
-      lockUntil = Date.now() + (reducedMotion ? 100 : 450);
-      later(() => landed(d.from), reducedMotion ? 60 : 420);
+      if (season() !== d.from && live()) { turned = true; research.action(STEPS[step].id, 'turn.drag'); tone('click'); waitIdle(); }
       return;
     }
     if (e.type !== 'pointerup') { selected = false; render(); return; }
@@ -553,9 +557,12 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     if (e.detail !== 0 && Date.now() < suppressUntil) return;   // 拖完瀏覽器補發的 click；e.detail===0 是鍵盤
     const sector = t.closest('[data-sd-season]');
     if (sector) { turnToSeason(Number(sector.dataset.sdSeason)); return; }
-    const turn = t.closest('[data-sd-turn]');
-    if (turn) { turnBy(Number(turn.dataset.sdTurn)); return; }
-    if (t.closest('.sd-dial')) { turnBy(1); return; }
+    if (t.closest('[data-sd-confirm]')) { confirm(); return; }
+    if (t.closest('.sd-dial')) {   // 點盤面：指針轉到點的那一季；點盤心就順時針走一格
+      const r = dial.getBoundingClientRect(), far = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width * 0.16;
+      if (e.detail !== 0 && far) turnToSeason(mod(Math.round(angleAt(e.clientX, e.clientY) / 90), 4)); else turnBy(1);
+      return;
+    }
     if (t.closest('[data-sd-frost]')) { pickFrost(); return; }
     if (t.closest('[data-sd-target]')) {
       if (!live() || step !== 1) return;
@@ -572,7 +579,8 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     if (e.target === dial && live()) {
       const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
       if (d) { e.preventDefault(); turnBy(d); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnBy(1); }
+      else if (e.key === 'Enter') { e.preventDefault(); confirm(); }
+      else if (e.key === ' ') { e.preventDefault(); turnBy(1); }
     }
   }, opt);
 
@@ -590,14 +598,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); stopIdle(); research.hint('game', 'reveal'); solved = true; selected = false; busy = false; howOpen = false; rot = 180;
+      endDrag(); stopIdle(); research.hint('game', 'reveal'); solved = true; selected = false; busy = false; howOpen = false; rot = 270;
       render(); tell(`看看答案：${KNOWLEDGE}`);
     },
     reset() {
       if (dead || readOnly) return;
       endDrag(); stopIdle(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; speakGen++;
       q('.sd-fx').replaceChildren(); q('.sd-branch').classList.remove('is-press', 'is-spring');
-      step = 0; presses = 0; lit.length = 0; litChars.clear(); rot = 0; reported = false; solved = false; busy = false; selected = false; lockUntil = 0; misses = 0; howOpen = true;
+      step = 0; presses = 0; lit.length = 0; litChars.clear(); rot = startRot(0); reported = false; solved = false; busy = false; selected = false; lockUntil = 0; misses = 0; turned = false; howOpen = true;
       render(); onState?.(state()); progress();
       if (ready) present(); else void load();
     },

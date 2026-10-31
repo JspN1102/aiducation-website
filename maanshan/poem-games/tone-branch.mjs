@@ -43,10 +43,11 @@ export const TONE_BRANCH = Object.freeze({
   ],
   // The verses exactly as in poems-round3.json, so the official recitation plays.
   lines: ['春眠不覺曉', '處處聞啼鳥', '夜來風雨聲', '花落知多少'],
-  // After the eighth bird: the poem's own paintings for lines 3 and 4.
+  // After the eighth bird: the poem's own paintings for lines 3 and 4. Each verse is written in ONE place only:
+  // the verse strip in the side panel (with 聽這句詩), never again on the painting, the card or the feedback.
   night: [
-    {line: 2, art: 'chun-xiao/scene-3.webp', alt: '夜裏颳風下雨', caption: '夜來風雨聲，'},
-    {line: 3, art: 'chun-xiao/scene-4.webp', alt: '早上，花瓣落了一地', caption: '花落知多少？'}
+    {line: 2, art: 'chun-xiao/scene-3.webp', alt: '夜裏颳風下雨'},
+    {line: 3, art: 'chun-xiao/scene-4.webp', alt: '早上，花瓣落了一地'}
   ],
   tasks: {warm: '點每根樹枝，聽四個聲調', ready: '按「開始」，送小鳥回家', sort: '點小鳥聽字，再拖到對的樹枝', night: '小鳥都回家了，聽聽詩人怎樣說。', done: '小鳥都回到枝頭了！'},
   // The 怎麼玩 card: what to do, in the words of what is on screen. Step 1 is only for the warm-up.
@@ -67,7 +68,9 @@ export const TONE_BRANCH = Object.freeze({
   },
   warmNote: '第一聲平平，第二聲往上，第三聲先降後升，第四聲往下。',
   rule: '第一聲平平，第二聲往上，第三聲先降後升，第四聲往下。',
-  endTitle: '處處聞啼鳥',
+  endTitle: '真棒！',
+  // The verse shown in the side strip when the game is done (處處聞啼鳥).
+  endVerse: 1,
   endLine: '小鳥的歌聲裏也有四個聲調喔！',
   knowledge: '處處聞啼鳥：小鳥的歌聲裏也有四個聲調喔。第一聲平（春 風）、第二聲揚（眠 啼）、第三聲先降後升（鳥 雨）、第四聲降（處 夜）。'
 });
@@ -117,7 +120,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
       <div class="tb-targets" role="group" aria-label="${esc(G.targetGroup)}">${targets.map(targetHTML).join('')}</div>
       <div class="tb-carrier" aria-hidden="true"><img class="tb-carrier-art" src="${file(G.carrier)}" alt="" draggable="false" decoding="async"><b class="tb-carrier-char"><span class="tb-carrier-glyph"></span><i class="tb-carrier-ear">${EAR}</i></b></div>
       <span class="tb-ripple" aria-hidden="true" hidden></span>
-      ${G.night.map((n, k) => `<div class="tb-night" data-tb-night="${k}" hidden><img class="tb-night-art" src="" alt="${esc(n.alt)}" width="1600" height="900" draggable="false" decoding="async"><p class="tb-caption">${esc(n.caption)}</p></div>`).join('')}
+      ${G.night.map((n, k) => `<div class="tb-night" data-tb-night="${k}" hidden><img class="tb-night-art" src="" alt="${esc(n.alt)}" width="1600" height="900" draggable="false" decoding="async"></div>`).join('')}
       <div class="tb-end" hidden></div>
       ${howHTML}
       <div class="tb-loading" role="status"><span>${esc(G.loading)}</span><button type="button" data-tb-retry hidden>再試一次</button></div>
@@ -190,15 +193,17 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     let ch = '', py = '', note = '';
     if (s === 'warm') note = G.warmNote;
     else if (s === 'sort' && current) {ch = current.char;py = noSound || revealed.has(order[at]) ? current.pinyin : '';}
-    else if (s === 'night' && night >= 0) note = G.night.slice(0, night + 1).map(n => n.caption).join('\n');
     else if (s === 'done') note = G.rule;
     card.dataset.kind = s;cc.textContent = ch;cp.textContent = py;cn.textContent = note;card.classList.toggle('is-empty', !ch && !note);
-    // The verse the character comes from, with the character marked; its button plays the official recitation.
-    const verse = q('.tb-verse'), v = current ? lineOf(current.char) : '';
-    verse.hidden = !v;
-    if (v && verse.dataset.v !== v + current.char) {
-      verse.dataset.v = v + current.char;const k = v.indexOf(current.char);
-      verse.innerHTML = `<span class="tb-verse-text">${esc(v.slice(0, k))}<mark>${esc(current.char)}</mark>${esc(v.slice(k + 1))}</span><button type="button" class="tb-verse-play" data-tb-verse data-text="${esc(v)}">${EAR}<span>聽這句詩</span></button>`;
+    // The one place a verse is written: in the sort, the line the character comes from (character marked); at night,
+    // the line of the painting on show; when done, 處處聞啼鳥. Its button plays the official recitation.
+    const verse = q('.tb-verse'), mark = current ? current.char : '';
+    const v = current ? lineOf(current.char) : s === 'night' && night >= 0 ? G.lines[G.night[night].line] : s === 'done' ? G.lines[G.endVerse] : '';
+    verse.hidden = !v;verse.dataset.kind = s;
+    if (v && verse.dataset.v !== `${v}|${mark}`) {
+      verse.dataset.v = `${v}|${mark}`;const k = mark ? v.indexOf(mark) : -1;
+      const text = k < 0 ? esc(v) : `${esc(v.slice(0, k))}<mark>${esc(mark)}</mark>${esc(v.slice(k + 1))}`;
+      verse.innerHTML = `<span class="tb-verse-text">${text}</span><button type="button" class="tb-verse-play" data-tb-verse data-text="${esc(v)}">${EAR}<span>聽這句詩</span></button>`;
     }
     all('[data-tb-verse]').forEach(b => {b.disabled = !ready || dead;b.classList.toggle('is-playing', speaking === 'verse');});
     const end = q('.tb-end');end.hidden = s !== 'done';
@@ -294,8 +299,9 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   // Each step starts here once the 怎麼玩 card is closed: its prompt (once), then the demo finger.
   function startStep() {
     if (!ready || dead || readOnly || howOpen || (phase !== 'warm' && phase !== 'sort')) return;
+    // The header already shows what to do; the prompt is only spoken, so the feedback line stays free.
     const intro = G.say[phase];
-    tell(phase === 'warm' && warmed.length === targets.length ? G.say.ready : intro);void sayOnce(phase, intro);
+    tell('');void sayOnce(phase, intro);
     const mine = epoch;later(() => {if (still(mine)) demo();}, reducedMotion ? 200 : 700);
     idle();
   }
@@ -318,12 +324,12 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     render();present();save();progress();idle();
     if (phase === 'done') return finish();
     if (phase === 'night') return void nightfall();
-    if (howOpen) tell(G.say[phase]);else startStep();
+    if (howOpen) tell('');else startStep();
   }
   // 夜來風雨聲 / 花落知多少: the poem's own paintings, each with its official recitation; nothing to tap.
   async function nightfall() {
     const mine = epoch;locked = true;
-    tell(G.say.night);
+    tell('');
     if (await say(G.say.night) === null && !still(mine)) return;
     for (const [k, n] of G.night.entries()) {
       if (!still(mine) || phase !== 'night') return;
@@ -331,7 +337,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
       if (!img.getAttribute('src')) img.src = file(n.art);
       try {await Promise.race([loadImages([img]), wait(6000)]);} catch {}
       if (!still(mine)) return;
-      night = k;research.action('night', `line.${n.line}`);render();tell(n.caption);
+      night = k;research.action('night', `line.${n.line}`);render();
       const started = Date.now(), r = await play({text: G.lines[n.line]}, 'verse', true);
       if (!still(mine)) return;
       if (r !== true) await wait(Math.max(0, 2600 - (Date.now() - started)));
@@ -341,7 +347,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     locked = false;night = -1;enter('done');
   }
   function finish() {
-    tell(G.say.done);root.classList.add('is-celebrate');
+    tell('');root.classList.add('is-celebrate');
     chime([1046.5, 1318.51, 1567.98, 2093], {gap: .13, peak: .07, len: 1.2});
     if (!reported) {reported = true;research.complete();onComplete?.({correct: true, response: state(), knowledge: G.knowledge});}
     void play({text: G.say.done}, 'voice', true);
@@ -355,7 +361,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     tell(t.hint);
     // The pupil tapped this branch to hear its tone: the warm-up's listen control.
     await play(word(t.example), `t.${id}`);
-    if (!dead && phase === 'warm' && warmed.length === targets.length) {tell(G.say.ready);pulse(q('[data-tb-go]'), 'is-pulse', 1400);const mine = epoch;later(() => {if (still(mine) && phase === 'warm') demo();}, 500);}
+    if (!dead && phase === 'warm' && warmed.length === targets.length) {pulse(q('[data-tb-go]'), 'is-pulse', 1400);const mine = epoch;later(() => {if (still(mine) && phase === 'warm') demo();}, 500);}
   }
   // Sort: the branch that matches the sound (tapped, or the bird dropped on it).
   function choose(id, dragged = false) {
@@ -366,7 +372,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
       misses++;oops();pulse(b, 'is-shake', 600);pulse(carrierEl, 'is-hop', 600);
       // After two misses the bird and the right branch stay lit, the pinyin shows, and the hint says exactly where.
       if (misses >= 2) {research.hint(`item.${k}`, 'pinyin');pulse(q(`[data-tb-target="${it.target}"]`), 'is-hint', 2400);revealed.add(k);}
-      tell(misses >= 2 ? `「${it.char}」${it.pinyin} 是${right.label}，拖到亮着的樹枝。` : '點小鳥再聽一次，再試試喔。');render();
+      tell(misses >= 2 ? `「${it.char}」是${right.label}，拖到亮着的樹枝。` : '點小鳥再聽一次，再試試喔。');render();
       void sayOnce(`try.${k}`, G.say.tryAgain);
       return;
     }
@@ -444,8 +450,8 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
       ready = true;box.hidden = true;stageEl.setAttribute('aria-busy', 'false');render();present();progress();
       // The night paintings come in quietly while the pupil plays.
       if (phase !== 'done') all('.tb-night-art').forEach((img, k) => {if (!img.getAttribute('src')) img.src = file(G.night[k].art);});
-      if (phase === 'warm') {if (howOpen) tell(G.say.warm);else startStep();}
-      else if (phase === 'done') tell(G.say.done);
+      if (phase === 'warm') {if (howOpen) tell('');else startStep();}
+      else if (phase === 'done') tell('');
       else enter(phase);
     } catch {unavailable();}
   }
@@ -472,7 +478,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     showSolution() {
       if (dead || readOnly) return;quiet();
       if (phase !== 'done') {research.hint('game', 'reveal');reported = true;}
-      howOpen = false;fill();render();tell(G.say.done);
+      howOpen = false;fill();render();tell('');
     },
     reset() {
       if (dead || readOnly) return;quiet();research.reset();

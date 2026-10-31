@@ -1,6 +1,6 @@
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
-import {clipAudio} from '../practice-games-data.mjs?v=20261030-r3b';
+import {clipAudio} from '../practice-games-data.mjs?v=20261031-r3c';
 
 // Shared frame of 小老師找錯 and 讀音小偵探: a panel beside a picture of 小墨,
 // whose pose follows the game. Audio is always a pre-recorded clip.

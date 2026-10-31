@@ -1,7 +1,7 @@
 // 遊子吟「穿針縫衣」（二年級）：一步一句詩的動作。
-// ① 慈母手中線：把線頭穿過針眼 ② 遊子身上衣：把衣服拿到遊子身上比一比
-// ③ 臨行密密縫：沿着衣襟一針一針縫，中途決定媽媽怎樣縫 ④ 意恐遲遲歸：把衣服放進包袱
-// ⑤ 誰言寸草心，報得三春暉：把小草往上拉，長高了也夠不着太陽，陽光灑下來。
+// ① 慈母手中線：把線頭穿過針眼 ② 遊子身上衣：把衣服拖到遊子身上，他就換上新衣（貼着他的身形畫上去）
+// ③ 臨行密密縫：媽媽在他身上那件新衣的衣襟上一針一針縫，中途決定怎樣縫 ④ 意恐遲遲歸：天亮了，把衣服放進包袱
+// ⑤ 誰言寸草心，報得三春暉：把小草往上拉，長高了也夠不着太陽；太陽還是把整片山坡慢慢照暖，小草挺直了。
 // 全部疊加物都用 16:9 畫面的 % 座標，放在會推近的鏡頭層裏。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
@@ -34,14 +34,14 @@ export const NEEDLE_THREAD = Object.freeze({
 const ART = NEEDLE_THREAD.art;
 
 const STEPS = ['thread', 'robe', 'sew', 'pack', 'grass'], TOTAL = STEPS.length;
-const LINE_OF = [0, 0, 1, 1, 2], SCENE_OF = [1, 1, 2, 2, 3];
+const LINE_OF = [0, 0, 1, 1, 2], SCENE_OF = [1, 1, 1, 2, 3];
 const KEY_CHARS = [[[0, 'ci'], [4, 'xian'], [6, 'you']], [[4, 'feng'], [7, 'kong'], [8, 'chi']], [[10, 'hui']]];
 // 每步頂上的一句：先說動作，再說畫面上的東西（16 字以內）。
-const TASKS = ['把線頭拖到針眼裏', '把衣服拖到遊子身上', '點發亮的圓點，縫一針', '把衣服拖到包袱布上', '按住箭頭，把小草往上拉'];
+const TASKS = ['把線頭拖到針眼裏', '把衣服拖給遊子穿上', '點發亮的圓點，縫一針', '把衣服拖到包袱布上', '按住箭頭，把小草往上拉'];
 const TASK_CHOOSE = '點一個答案：媽媽怎樣縫？', TASK_DENSE = '點發亮的圓點，密密縫';
 const TIPS = ['也可以先點線頭，再點針眼。', '也可以先點衣服，再點遊子。', '也可以沿着虛線拖過去。', '也可以先點衣服，再點包袱布。', '也可以一下一下點箭頭。'];
 // 同一步錯兩次：把要拿的東西和要放的地方亮起來，再說清楚一點。
-const HINTS = {thread: '把亮亮的線頭，拖進上面的針眼圓圈。', robe: '把衣服拖到右邊遊子的身上。', sew: '點一下發亮的黃圓點，就縫好了。',
+const HINTS = {thread: '把亮亮的線頭，拖進上面的針眼圓圈。', robe: '把衣服拖到右邊遊子的身上，給他穿。', sew: '點一下發亮的黃圓點，就縫好了。',
   choose: '點「縫得密密的」。', pack: '把衣服拖到右邊的包袱布上。'};
 // 「怎麼玩」卡：三步，圖示是手勢（拖、點、按住往上）。
 const ICON = {
@@ -49,13 +49,19 @@ const ICON = {
   tap: '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2.5 2.5"/>',
   up: '<circle cx="12" cy="18.5" r="3.2" fill="currentColor"/><path d="M12 13.5V3.5M8.5 7 12 3.5 15.5 7"/>'
 };
-const HOWTO = [['drag', '拖線頭、衣服到虛線框'], ['tap', '點發亮的圓點縫衣服'], ['up', '按住箭頭，拉高小草']];
+const HOWTO = [['drag', '拖線頭穿針，拖衣服給他穿'], ['tap', '點發亮的圓點縫衣服'], ['up', '按住箭頭，拉高小草']];
 // 畫面座標（% of 16:9）。
 const BALL = {x: 19, y: 84}, TIP0 = {x: 27, y: 75}, EYE = {x: 27, y: 44}, NEEDLE = {x: 27, y: 42.6, h: 22, r: -28};
-const ROBE0 = {x: 30, y: 75, w: 14}, SON = {x: 65, y: 47, w: 16, h: 74};
-const SEW = {x: 55, y: 40, w: 34}, SEW_H = SEW.w * (782 / 900) * (16 / 9);
-const COLLAR = [[54, 6], [50, 13], [46, 20], [43, 26], [40.5, 32], [39.5, 40], [40, 50], [41, 62], [42.5, 74], [44, 86], [45.3, 96]]
-  .map(([u, v]) => [SEW.x + SEW.w * u / 100, SEW.y + SEW_H * v / 100]);
+const ROBE0 = {x: 30, y: 75, w: 14}, SON = {x: 65, y: 47, w: 16, h: 74}, CHEST = {x: 64.5, y: 48};
+// 第一幕遊子的身形（頭、頸、臉不算；左下角被媽媽的布擋住的地方也不算），新衣只畫在這個形狀裏。
+const SON_SHAPE = [[58.3, 29], [59.8, 27.4], [61.1, 31.5], [62.3, 25], [62.7, 21.5], [63.8, 21.8], [65.5, 24.6], [69.25, 28.9], [71.6, 31.2], [72.9, 35.5],
+  [73.9, 40.5], [74.6, 46.5], [74.95, 53], [75, 59.4], [74.7, 65], [74.1, 68.3], [73.1, 70.5], [72.1, 72.8], [72.2, 81.7], [72.5, 100], [62, 100], [61.8, 88.3],
+  [60.9, 85], [58.4, 82], [56.3, 80.2], [56.4, 74.3], [56.8, 66.9], [57, 61.5], [56.3, 58.5], [55.6, 55], [55.1, 50], [55, 44.6], [54.9, 37.2], [55.2, 31.8], [56.6, 29.9]];
+// 衣服圖身上一塊沒有領子的素布（原圖 460–590 × 450–740 px）放大 2.46 倍，剛好蓋住整個身形。
+const WORN = {x: -15.7, y: -102, w: 138.4};
+// 他身上新衣的衣襟（從右肩頸邊斜下到腰帶），媽媽沿着它縫。
+const COLLAR = [[63.9, 23], [62.8, 27], [61.8, 31], [61, 35], [60.4, 39], [59.7, 43], [59.1, 47], [58.7, 51], [58.5, 54]];
+const SEW = {x: 55.5, y: 19, w: 11.5, h: 38}; // 縫的時候可以拖針的範圍
 const SPARSE = [.12, .25, .38], DENSE = [.47, .57, .66, .74, .81, .87, .92];
 const FOLD0 = {x: 68, y: 84, w: 13}, CLOTH = {x: 82, y: 70, w: 15}, BUNDLE = {x: 82, y: 65, w: 10};
 const GRASS = {x: 38, y: 97, w: 8}, GRASS_H = GRASS.w * (240 / 224) * (16 / 9), GROW = 2.3, SUN = {x: 92, y: 20};
@@ -95,7 +101,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   }
   let done = step === TOTAL, reported = done, dead = false, ready = false, solved = false, busy = false, moving = false;
   let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null;
-  let bagged = false, idleTimer = 0, shownScene = 0, misses = 0, saidLoose = false, handTimers = [];
+  let bagged = false, dressing = false, idleTimer = 0, shownScene = 0, misses = 0, saidLoose = false, handTimers = [];
   let helpOpen = !done && step === 0; // 一開始（甚麼都還沒做）先出「怎麼玩」卡
   const lit = new Set();
   const research = createProcessResearch(onResearch, {prefix: 'game.needle', alive: () => !dead});
@@ -107,21 +113,23 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   const pos = (p, extra = '') => `style="--x:${p.x}%;--y:${p.y}%;${p.w ? `--w:${p.w}%;` : ''}${extra}"`;
   const dots = POINTS.map((p, i) => `<path class="nt-dot${i >= NS ? ' is-dense' : ''}" data-nt-dot="${i}" d="M${r2(p[0])} ${r2(p[1])}h.001"/>`).join('');
   const seam = `M${COLLAR.map(p => `${r2(p[0])} ${r2(p[1])}`).join('L')}`;
+  const shape = `polygon(${SON_SHAPE.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
   root.innerHTML = `<div class="nt-layout">
    <header class="nt-head"><p class="nt-instruction"></p><div class="nt-head-tools"><button type="button" class="nt-help" data-nt-help aria-haspopup="dialog">怎麼玩？</button><span class="nt-progress"></span></div></header>
    <div class="nt-stage" aria-busy="true">
     <div class="nt-cam">
      ${ART.scenes.map((s, i) => `<img class="nt-scene" data-nt-scene="${i + 1}" src="${file(s)}" width="1600" height="900" alt="${['燈下，媽媽拿着針線，遊子站在旁邊。', '天快亮了，媽媽還在縫衣服，遊子在門口收拾行李。', '媽媽在門口送遊子出遠門，路邊有小草和春天的陽光。'][i]}" draggable="false">`).join('')}
      <div class="nt-sunglow" data-nt-s="3"></div>
-     <div class="nt-rays" data-nt-s="3" aria-hidden="true"></div>
+     <div class="nt-warmth" data-nt-s="3" aria-hidden="true"></div>
+     <div class="nt-worn" data-nt-s="1" aria-hidden="true" style="clip-path:${shape}"><img src="${file(ART.robe)}" width="900" height="782" alt="" draggable="false" style="left:${WORN.x}%;top:${WORN.y}%;width:${WORN.w}%"></div>
+     <div class="nt-shine" data-nt-s="1" aria-hidden="true" style="clip-path:${shape}"></div>
      <img class="nt-ball" data-nt-s="1" data-nt-need="1" src="${file(ART.ball)}" width="220" height="224" alt="" draggable="false" ${pos({...BALL, w: 6})}>
      <img class="nt-needle-big" data-nt-s="1" data-nt-need="1" src="${file(ART.needle)}" width="76" height="720" alt="一根針" draggable="false" style="--x:${NEEDLE.x}%;--y:${NEEDLE.y}%;--h:${NEEDLE.h}%;--r:${NEEDLE.r}deg">
-     <img class="nt-robe-big" data-nt-s="2" data-nt-need="2" src="${file(ART.robe)}" width="900" height="782" alt="攤開的衣服" draggable="false" style="--x:${SEW.x}%;--y:${SEW.y}%;--w:${SEW.w}%">
      <svg class="nt-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <path class="nt-thread" d=""/><path class="nt-thread-tail" d=""/>
       <g class="nt-sewing"><path class="nt-seam" d="${seam}"/>${dots}<g class="nt-stitches"></g><g class="nt-loose"></g></g>
      </svg>
-     <div class="nt-sew-layer" data-nt-sew style="--x:${SEW.x}%;--y:${SEW.y}%;--w:${SEW.w}%;--h:${r2(SEW_H)}%"></div>
+     <div class="nt-sew-layer" data-nt-sew style="--x:${SEW.x}%;--y:${SEW.y}%;--w:${SEW.w}%;--h:${SEW.h}%"></div>
      <img class="nt-needle-small" src="${file(ART.needle)}" width="76" height="720" alt="" draggable="false">
      <button type="button" class="nt-eye" data-nt-target="eye" data-mg-target ${pos({...EYE, w: 6})} aria-label="針眼"></button>
      <button type="button" class="nt-tip" data-nt-drag="tip" aria-label="線頭" aria-pressed="false"><span></span></button>
@@ -200,7 +208,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     all('[data-nt-scene]').forEach(img => img.classList.toggle('is-on', Number(img.dataset.ntScene) === sc));
     all('[data-nt-s]').forEach(el => { el.hidden = Number(el.dataset.ntS) !== (shownScene || sc); });
     const choosing = !fin && step === 2 && stitches >= NS && !choice;
-    q('.nt-instruction').textContent = fin ? '完成啦！小草長高了，陽光灑滿大地。' : choosing ? TASK_CHOOSE : step === 2 && choice ? TASK_DENSE : TASKS[step];
+    q('.nt-instruction').textContent = fin ? '完成啦！小草長高了，陽光照暖了大地。' : dressing ? '穿上試試，剛剛好！' : choosing ? TASK_CHOOSE : step === 2 && choice ? TASK_DENSE : TASKS[step];
     const glow = misses >= 2 && canAct;
     const chip = q('.nt-progress'), n = fin ? TOTAL : step;
     chip.textContent = `${n} / ${TOTAL}`;
@@ -213,10 +221,11 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     tip.setAttribute('aria-pressed', String(selected === 'tip'));
     eye.classList.toggle('is-cue', s0 && canAct && selected === 'tip');
     tip.classList.toggle('nt-glow', glow && s0); eye.classList.toggle('nt-glow', glow && s0);
-    const threaded = fin || step > 0;
-    q('.nt-thread').setAttribute('d', sc !== 1 ? '' : threaded
+    // 線只在穿針這一步畫；針和線團收起來以後（第一幕還會用到縫衣服）線也一起收起來
+    const threaded = s0 && busy && tipAt.x === EYE.x && tipAt.y === EYE.y;
+    q('.nt-thread').setAttribute('d', !s0 || sc !== 1 ? '' : threaded
       ? `M${BALL.x} ${BALL.y}Q${BALL.x + 10} ${BALL.y - 2} ${EYE.x} ${EYE.y}` : `M${BALL.x} ${BALL.y}Q${(BALL.x + tipAt.x) / 2 + 3} ${Math.max(BALL.y, tipAt.y) + 3} ${r2(tipAt.x)} ${r2(tipAt.y)}`);
-    q('.nt-thread-tail').setAttribute('d', sc === 1 && threaded ? `M${EYE.x} ${EYE.y}Q${EYE.x + 3} ${EYE.y + 3} ${EYE.x + 4} ${EYE.y + 9}` : '');
+    q('.nt-thread-tail').setAttribute('d', threaded ? `M${EYE.x} ${EYE.y}Q${EYE.x + 3} ${EYE.y + 3} ${EYE.x + 4} ${EYE.y + 9}` : '');
     q('.nt-needle-big').classList.toggle('is-away', step >= 1 || fin);
     q('.nt-ball').classList.toggle('is-away', step >= 1 || fin);
     // 第二步：比一比
@@ -227,9 +236,9 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     robePiece.setAttribute('aria-pressed', String(selected === 'robe'));
     son.classList.toggle('is-cue', s1 && canAct && (selected === 'robe' || drag?.kind === 'robe'));
     robePiece.classList.toggle('nt-glow', glow && s1); son.classList.toggle('nt-glow', glow && s1);
+    q('.nt-worn').classList.toggle('is-on', !fin && (dressing || step >= 2)); // 穿上以後一直穿着（第一幕裏）
     // 第三步：縫
     const s2 = !fin && step === 2;
-    q('.nt-robe-big').classList.toggle('is-folded', !s2);
     q('.nt-sewing').style.display = s2 ? '' : 'none';
     sewLayer.hidden = !s2;
     sewLayer.classList.toggle('is-live', s2 && canAct && !choosing);
@@ -364,13 +373,16 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     pop(EYE); render(); tell('穿過去了！媽媽手中有了線。');
     if (await sequence([{lit: '0.ci', wait: 350}, {lit: '0.xian', wait: 500}])) advance(1, 300);
   }
-  async function dress() {
+  async function dress() { // 衣服飛到他身上收起來，同時新衣從領口往下「穿」到他身上，再閃一下光
     if (!live() || step !== 1) return;
-    busy = true; selected = null; robeAt = {x: SON.x, y: SON.y + 2};
+    busy = true; selected = null; robeAt = {...CHEST}; dressing = true;
     research.answer('step.robe', 'son', true);
-    robePiece.classList.add('is-worn'); tone(587); tone(880, .1);
-    pop({x: SON.x, y: SON.y}); render(); tell('長短剛剛好！這是媽媽為遊子縫的衣服。');
-    if (await sequence([{lit: '0.you', wait: 400}, {audio: {text: LINES[0]}}])) { robePiece.classList.remove('is-worn'); advance(2, 400); }
+    robePiece.classList.add('is-worn'); root.classList.add('is-dressing'); tone(587); tone(880, .1);
+    later(() => { pop(CHEST, 'is-soft'); tone(1175, 0, .25, .06); }, reducedMotion ? 0 : 1100);
+    render(); tell('這是媽媽一針一線為遊子做的新衣。');
+    if (await sequence([{wait: reducedMotion ? 300 : 1300}, {lit: '0.you', wait: 400}, {audio: {text: LINES[0]}}])) {
+      robePiece.classList.remove('is-worn'); root.classList.remove('is-dressing'); dressing = false; advance(2, 400);
+    }
   }
   function stitch(how) {
     if (!live() || step !== 2 || stitches >= NP || (stitches >= NS && choice !== 'dense')) return;
@@ -385,7 +397,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       return;
     }
     if (stitches === NP) {
-      endDrag(); busy = true; pop({x: p[0], y: p[1]}); render(); save(); tell('縫好了！針腳密密的，衣服很結實。');
+      endDrag(); busy = true; pop({x: p[0], y: p[1]}); render(); save(); tell('縫好了！針腳密密的，新衣很結實。');
       research.answer('step.sew', 'dense', true);
       advance(3, 1400);
       return;
@@ -439,7 +451,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       root.classList.remove('is-reaching');
       lit.add('2.hui'); done = true; busy = false; render(); save(); progress();
       tone(659); tone(880, .15); tone(1175, .3);
-      tell('太陽不要小草報答，還是把暖暖的陽光灑下來。');
+      tell('太陽不要小草報答，還是把整片山坡慢慢照暖了。');
       if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
       void sequence([{audio: {text: LINES[2]}}]);
     }, reducedMotion ? 300 : 1500);
@@ -449,7 +461,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     selected = selected === kind ? null : kind;
     research.action(`step.${STEPS[step]}`, selected ? 'select' : 'deselect', 'option_selected');
     render();
-    tell(selected ? {tip: '再點針眼，把線穿過去。', robe: '再點遊子，比一比。', fold: '再點包袱布，放進去。'}[kind] : '');
+    tell(selected ? {tip: '再點針眼，把線穿過去。', robe: '再點遊子，給他穿上。', fold: '再點包袱布，放進去。'}[kind] : '');
   }
   function hitTarget(kind) {
     if (!live()) return;
@@ -462,7 +474,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   // 示範手指：每步開始時示範一次，之後 5 秒沒動再示範。從真正要拿的東西出發，停在真正要放的地方（同一套 % 座標）。
   function demoPath() {
     if (step === 0) return [tipAt, EYE];
-    if (step === 1) return [robeAt, {x: SON.x, y: SON.y}];
+    if (step === 1) return [robeAt, CHEST];
     if (step === 2 && stitches < NP && (stitches < NS || choice)) { const b = POINTS[stitches]; return [{x: b[0] + 3, y: b[1] + 7}, {x: b[0], y: b[1]}]; }
     if (step === 3) return [foldAt, CLOTH];
     if (step === 4) { const y = GRASS.y - GRASS_H * (1 + (GROW - 1) * grow) - 3; return [{x: GRASS.x + 1, y}, {x: GRASS.x + 1, y: Math.max(8, y - 22)}]; }
@@ -623,7 +635,8 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); stopHand(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; moving = false; helpOpen = false;
+      endDrag(); stopHand(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; moving = false; helpOpen = false; dressing = false;
+      root.classList.remove('is-dressing', 'is-reaching');
       lightLine(0); lightLine(1); lightLine(2); stitches = NP; choice = 'dense'; grow = 1;
       render(); tell(`看看答案：${KNOWLEDGE}`);
       if (!ready) void ensureScene();
@@ -633,8 +646,8 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       step = 0; stitches = 0; choice = ''; grow = 0; lit.clear(); bagged = false; tipAt = {...TIP0}; robeAt = {...ROBE0}; foldAt = {...FOLD0};
       done = false; reported = false; solved = false; busy = false; moving = false; selected = null; speaking = false; speakGen++; shownScene = 0;
-      misses = 0; saidLoose = false; helpOpen = true; handTimers = []; hand.classList.remove('is-on', 'is-still');
-      root.classList.remove('is-loose', 'is-reaching'); q('.nt-loose').innerHTML = ''; q('.nt-bundle').classList.remove('is-on');
+      misses = 0; saidLoose = false; dressing = false; helpOpen = true; handTimers = []; hand.classList.remove('is-on', 'is-still');
+      root.classList.remove('is-loose', 'is-reaching', 'is-dressing'); robePiece.classList.remove('is-worn'); fold.classList.remove('is-in'); q('.nt-loose').innerHTML = ''; q('.nt-bundle').classList.remove('is-on');
       render(); tell(TIPS[0]); onState?.(state()); progress(); void ensureScene();
     },
     destroy() {

@@ -42,14 +42,20 @@
 .poem-rice-sweat .rs-splash{position:absolute;left:43%;top:90%;width:12cqi;aspect-ratio:2;transform:translate(-50%,-50%) scale(.2);border:.5cqi solid #eaf6ffe6;border-radius:50%;opacity:0;pointer-events:none}
 .poem-rice-sweat .rs-splash.is-on{animation:rs-splash .7s ease-out}
 
-/* 第三步：米粒寶寶和兩個碗 */
-.poem-rice-sweat .rs-bowl{position:absolute;left:var(--x);top:var(--y);width:19cqi;min-width:56px;aspect-ratio:420/294;transform:translate(-50%,-50%);padding:0;border:0;border-radius:40% 40% 48% 48%;background:transparent;cursor:pointer;transition:transform .2s}
+/* 第三步：米粒寶寶和兩個碗（碗上寫清楚：翹舌 zh ch sh／平舌 z c s） */
+.poem-rice-sweat .rs-bowl{position:absolute;left:var(--x);top:var(--y);width:20cqi;min-width:76px;aspect-ratio:420/294;transform:translate(-50%,-50%);padding:0;border:0;border-radius:40% 40% 48% 48%;background:transparent;cursor:pointer;transition:transform .2s}
 .poem-rice-sweat .rs-bowl>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 .6cqi .6cqi #3a291633)}
 .poem-rice-sweat .rs-bowl.is-cue,.poem-rice-sweat .rs-bowl.is-over{transform:translate(-50%,-50%) scale(1.08)}
 .poem-rice-sweat .rs-bowl.is-cue>img,.poem-rice-sweat .rs-bowl.is-over>img{filter:drop-shadow(0 0 1.2cqi #ffe9a8) drop-shadow(0 .6cqi .6cqi #3a291633)}
-.poem-rice-sweat .rs-nest{position:absolute;left:50%;top:-14%;width:80%;height:46%;transform:translateX(-50%);pointer-events:none}
-.poem-rice-sweat .rs-nest img{position:absolute;bottom:0;left:calc(14% + var(--i) * 18%);height:100%;width:auto;transform:rotate(calc(-18deg + var(--i) * 12deg));transform-origin:50% 100%;animation:rs-in .45s ease-out both}
-.poem-rice-sweat .rs-chip{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);padding:.1em .55em;border-radius:1em;background:#fffaf0e8;font-size:max(19px,2.2cqi);font-weight:700;line-height:1.3;white-space:nowrap;pointer-events:none}
+/* 碗裏的米堆（SVG）：底部的碗口中線對準碗口（--k＝碗口中線在 SVG 高度的位置）；放對一粒就高一點。 */
+.poem-rice-sweat .rs-heap{position:absolute;left:1%;top:13%;width:98%;transform:translateY(calc(var(--k) * -100%));pointer-events:none;z-index:1}
+.poem-rice-sweat .rs-heap svg{display:block;width:100%;height:auto;transform-origin:50% 85%;filter:drop-shadow(0 .2cqi .2cqi #6b4a2233)}
+.poem-rice-sweat .rs-heap.is-settle svg{animation:rs-settle .55s .3s cubic-bezier(.3,1.5,.5,1) both}
+.poem-rice-sweat .rs-heap4{left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,calc(var(--k) * -100%));z-index:1}
+.poem-rice-sweat .rs-heap4.is-settle svg{animation-delay:.55s}
+.poem-rice-sweat .rs-fly{position:absolute;left:0;top:0;z-index:6;height:max(40px,8cqi);width:auto;pointer-events:none}
+.poem-rice-sweat .rs-chip{position:absolute;left:50%;bottom:4%;z-index:2;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:.05em .5em .1em;border-radius:.6em;background:#fffaf0eb;font-size:max(18px,2.2cqi);font-weight:700;line-height:1.15;white-space:nowrap;pointer-events:none}
+.poem-rice-sweat .rs-chip small{font-size:max(14px,.72em);font-weight:600;font-family:system-ui,sans-serif;letter-spacing:.02em}
 .poem-rice-sweat [data-rs-bowl="qiao"] .rs-chip{color:#28508a;border:2px solid #7d9ccb}
 .poem-rice-sweat [data-rs-bowl="ping"] .rs-chip{color:#7a4b1d;border:2px solid #c09a6b}
 .poem-rice-sweat .rs-grain{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(52px,8cqi);height:max(96px,17cqi);transform:translate(-50%,-50%);padding:0;border:0;border-radius:2cqi;background:transparent;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
@@ -77,7 +83,7 @@
 .poem-rice-sweat .rs-spill img{height:min(100%,7cqi);width:auto;transform:rotate(var(--r));pointer-events:none;filter:drop-shadow(0 .3cqi .3cqi #4a361e66)}
 .poem-rice-sweat .rs-spill[aria-pressed="true"]{background:radial-gradient(circle,#ffe19acc 0 45%,#ffe19a00 72%)}
 .poem-rice-sweat .rs-spill.is-source{opacity:.35}
-.poem-rice-sweat .rs-spill.is-in{left:58%!important;top:66%!important;opacity:0;visibility:hidden;transition:left .6s ease-in,top .6s cubic-bezier(.2,-.6,.6,1),opacity .3s .5s,visibility 0s .8s}
+.poem-rice-sweat .rs-spill.is-in{left:40.3%!important;top:69%!important;opacity:0;visibility:hidden;transition:left .6s ease-in,top .6s cubic-bezier(.2,-.6,.6,1),opacity .3s .5s,visibility 0s .8s}
 .poem-rice-sweat.is-hint[data-step="3"] .rs-spill:not(:disabled),.poem-rice-sweat.is-hint[data-step="1"] .rs-drop:not(:disabled){animation:rs-pulse 1s ease-in-out 3}
 .poem-rice-sweat.is-hint[data-step="0"] .rs-hoe::after{border-color:#fff;box-shadow:0 0 0 7px #e0a13f99}
 /* 錯兩次：亮出正確的東西和放的地方。 */
@@ -116,15 +122,9 @@
 .poem-rice-sweat .rs-verse rt{font-size:max(13px,.5em);color:#8b7a5c;letter-spacing:0;font-family:system-ui,sans-serif}
 .poem-rice-sweat .rs-verse ruby.is-lit{color:#b4561c}
 .poem-rice-sweat .rs-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.poem-rice-sweat .rs-act,.poem-rice-sweat .rs-listen,.poem-rice-sweat .rs-loading button,.poem-rice-sweat .rs-ex{min-height:48px;padding:8px 18px;border:1px solid #c7ad83;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
+.poem-rice-sweat .rs-act,.poem-rice-sweat .rs-listen,.poem-rice-sweat .rs-loading button{min-height:48px;padding:8px 18px;border:1px solid #c7ad83;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
 .poem-rice-sweat .rs-act{background:#7a5a2c;border-color:#7a5a2c;color:#fffaf0}
-.poem-rice-sweat .rs-act:disabled,.poem-rice-sweat .rs-ex:disabled{opacity:.5;cursor:default}
-.poem-rice-sweat .rs-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.poem-rice-sweat .rs-ex{display:flex;flex-direction:column;align-items:center;padding:6px 8px;line-height:1.25}
-.poem-rice-sweat .rs-ex i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-bottom:2px}
-.poem-rice-sweat .rs-ex small{font-size:16px;font-weight:500;color:#7c6a4c}
-.poem-rice-sweat .rs-dot-qiao{background:#4b72b0}
-.poem-rice-sweat .rs-dot-ping{background:#a87842}
+.poem-rice-sweat .rs-act:disabled{opacity:.5;cursor:default}
 .poem-rice-sweat .rs-way{margin:0;font-size:17px;line-height:1.4;color:#76674d;text-align:center}
 .poem-rice-sweat .rs-way:empty{display:none}
 .poem-rice-sweat .rs-summary{padding:10px 14px;border-radius:14px;background:#f8efdc;border:1px solid #e7d3ac}
@@ -151,7 +151,7 @@
 @keyframes rs-splash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
 @keyframes rs-hop{0%{transform:translate(-50%,20%) scale(.6);opacity:0}60%{transform:translate(-50%,-62%) scale(1.05);opacity:1}100%{transform:translate(-50%,-50%)}}
 @keyframes rs-no{20%{transform:translate(-62%,-50%) rotate(-8deg)}40%{transform:translate(-38%,-50%) rotate(8deg)}60%{transform:translate(-58%,-50%) rotate(-5deg)}80%{transform:translate(-44%,-50%) rotate(4deg)}}
-@keyframes rs-in{0%{transform:translateY(60%) scale(.4);opacity:0}100%{opacity:1}}
+@keyframes rs-settle{0%{transform:translateY(-6%) scaleY(.8)}60%{transform:scaleY(1.06)}100%{transform:none}}
 @keyframes rs-pulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
 
 .poem-rice-sweat.is-reduced *{transition:none!important;animation:none!important}

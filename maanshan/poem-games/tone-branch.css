@@ -85,6 +85,9 @@
 .poem-tone-branch .tb-feedback{margin:0;min-height:2.9em;font-size:19px;font-weight:600;line-height:1.5;color:var(--tb-soft);text-wrap:pretty}
 .poem-tone-branch.is-cheer .tb-stage::after,.poem-tone-branch.is-celebrate .tb-stage::after{content:'';position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,#fff6d455,#fff6d400 70%);animation:tb-flash 1.2s ease-out}
 
+/* Night and the end: no empty feedback row and no empty button row under the verse. */
+.poem-tone-branch .tb-actions:not(:has(button:not([hidden]))){display:none}
+.poem-tone-branch:is([data-phase="night"],[data-phase="done"]) .tb-feedback:empty{display:none}
 .poem-tone-branch .tb-card-note{white-space:pre-line}
 
 @keyframes tb-pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
@@ -153,8 +156,10 @@
 .poem-tone-branch .tb-night{position:absolute;inset:0;z-index:9;animation:tb-fade 1.2s ease-out}
 .poem-tone-branch .tb-night-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .poem-tone-branch .tb-night.is-now .tb-night-art{animation:tb-push 6s ease-out forwards}
-.poem-tone-branch .tb-caption{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);margin:0;padding:.25em .9em;border-radius:16px;background:#fffdf6eb;box-shadow:0 4px 14px #2a1d1038;font-family:var(--serif);font-size:clamp(22px,4.6cqw,44px);font-weight:800;letter-spacing:.14em;white-space:nowrap;animation:tb-pop .6s ease-out .5s both}
+/* No caption on the painting: the verse is written once, in the side strip (.tb-verse). */
 .poem-tone-branch .tb-end{z-index:10}
+/* A phone-sized painting has no room between the branch rows for the second line: just 真棒！ (the side card has the rule). */
+@container (max-width:520px){.poem-tone-branch .tb-end-card span{display:none}}
 @keyframes tb-fade{from{opacity:0}to{opacity:1}}
 @keyframes tb-push{from{transform:scale(1)}to{transform:scale(1.07)}}
 @keyframes tb-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}

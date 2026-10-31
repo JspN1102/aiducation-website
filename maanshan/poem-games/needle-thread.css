@@ -17,10 +17,10 @@
 .poem-needle-thread .nt-stage{grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e2d2;border:1px solid #d6d2c1;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .poem-needle-thread .nt-cam{--zs:1;--zl:0;--zt:0;position:absolute;inset:0;transform-origin:0 0;transform:translate(calc(var(--zl) * var(--zs) * -1%),calc(var(--zt) * var(--zs) * -1%)) scale(var(--zs));transition:transform 1.3s cubic-bezier(.45,.05,.25,1)}
 .poem-needle-thread[data-step="thread"] .nt-cam{--zs:1.6;--zl:12;--zt:30}
-.poem-needle-thread[data-step="sew"] .nt-cam{--zs:1.6;--zl:37.5;--zt:37.5}
+.poem-needle-thread[data-step="sew"] .nt-cam{--zs:2;--zl:36;--zt:15}
 @container (min-width:640px){
  .poem-needle-thread[data-step="thread"] .nt-cam{--zs:1.45;--zl:10;--zt:28}
- .poem-needle-thread[data-step="sew"] .nt-cam{--zs:1.45;--zl:31;--zt:31}
+ .poem-needle-thread[data-step="sew"] .nt-cam{--zs:1.75;--zl:32.5;--zt:11.5}
 }
 .poem-needle-thread .nt-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .8s ease}
 .poem-needle-thread .nt-scene.is-on{opacity:1}
@@ -51,12 +51,19 @@
 /* 衣服素材偏艷，調淡一點貼近工筆淡彩底圖 */
 .poem-needle-thread :is(.nt-robe-piece,.nt-fold) img{filter:saturate(.55) sepia(.12) drop-shadow(0 4px 6px #23314d66)}
 .poem-needle-thread :is(.nt-robe-piece,.nt-fold)[aria-pressed="true"] img{filter:saturate(.55) sepia(.12) drop-shadow(0 0 6px #f2b14a) drop-shadow(0 0 2px #f2b14a)}
-.poem-needle-thread .nt-robe-piece.is-worn{animation:nt-wear 2.4s ease forwards}
-@keyframes nt-wear{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.45);opacity:.92}75%{transform:translate(-50%,-50%) scale(1.45);opacity:.85}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+/* 穿上：衣服飛到他胸前散開；新衣從領口往下穿到他身上（衣服圖的素布用 multiply 疊在原畫上，原畫的衣紋、腰帶、領子都還看得見），再掃過一道柔光 */
+.poem-needle-thread .nt-robe-piece.is-worn{animation:nt-wear .9s ease forwards}
+@keyframes nt-wear{0%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.25);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
+.poem-needle-thread .nt-worn{inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;mix-blend-mode:multiply}
+.poem-needle-thread .nt-worn img{position:absolute;max-width:none;height:auto;filter:saturate(1.05) brightness(1.3)}
+.poem-needle-thread .nt-worn.is-on{opacity:1}
+.poem-needle-thread.is-dressing .nt-worn{-webkit-mask:linear-gradient(#000 0 40%,#0000 60%) 0 0/100% 250% no-repeat;mask:linear-gradient(#000 0 40%,#0000 60%) 0 0/100% 250% no-repeat;animation:nt-puton 1.1s ease-out .3s both}
+@keyframes nt-puton{from{-webkit-mask-position:0 100%;mask-position:0 100%}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.poem-needle-thread .nt-shine{inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;background:linear-gradient(100deg,#fff0 0 42%,#fff4d0aa 50%,#fff0 58% 100%) 100% 0/300% 100% no-repeat}
+.poem-needle-thread.is-dressing .nt-shine{animation:nt-shine 1s ease-in-out 1.3s both}
+@keyframes nt-shine{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
 
-/* 第三步：縫 */
-.poem-needle-thread .nt-robe-big{left:var(--x);top:var(--y);width:var(--w);height:auto;z-index:1;pointer-events:none;filter:saturate(.55) sepia(.12) drop-shadow(0 6px 10px #1f2b4466);transform-origin:60% 70%;transition:opacity .7s,transform .7s}
-.poem-needle-thread .nt-robe-big.is-folded{opacity:0;transform:scale(.4)}
+/* 第三步：縫（縫在他身上那件新衣的衣襟上） */
 .poem-needle-thread .nt-seam{stroke:#fff4d6;stroke-width:2px;stroke-dasharray:1.2 1.6;opacity:.75}
 .poem-needle-thread .nt-dot{stroke:#fff4d6;stroke-width:7px;opacity:0;transition:opacity .4s}
 .poem-needle-thread .nt-dot.is-show{opacity:.65}
@@ -82,24 +89,27 @@
 .poem-needle-thread .nt-bundle.is-on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 /* 第五步：小草和陽光 */
-.poem-needle-thread .nt-grass{left:var(--x);top:var(--y);width:var(--w);z-index:3;transform:translate(-50%,-100%) scale(var(--g,1));transform-origin:50% 100%;transition:transform .3s ease;pointer-events:none}
+/* 小草一開始有點垂着、顏色暗一點；太陽照暖以後慢慢挺直、變亮 */
+.poem-needle-thread .nt-grass{left:var(--x);top:var(--y);width:var(--w);z-index:3;transform:translate(-50%,-100%) scale(var(--g,1));transform-origin:50% 100%;rotate:-6deg;filter:saturate(.8) brightness(.93);transition:transform .3s ease,rotate 3s ease .6s,filter 3s ease .3s;pointer-events:none}
+.poem-needle-thread.is-sunlit .nt-grass{rotate:0deg;filter:saturate(1.15) brightness(1.08)}
 .poem-needle-thread .nt-grass img{display:block;height:auto;filter:drop-shadow(0 2px 2px #3d4a2266)}
 .poem-needle-thread .nt-grass-small{width:100%;opacity:calc(1 - var(--t,0))}
 .poem-needle-thread .nt-grass-tall{position:absolute;left:50%;bottom:0;width:78%;transform:translateX(-50%);opacity:var(--t,0)}
 .poem-needle-thread.is-reaching .nt-grass{animation:nt-reach 1.4s ease-in-out}
-@keyframes nt-reach{0%,100%{rotate:0deg}25%{rotate:4deg}50%{rotate:-2deg}75%{rotate:3deg}}
+@keyframes nt-reach{0%,100%{rotate:-6deg}25%{rotate:-1deg}50%{rotate:-7deg}75%{rotate:-2deg}}
 .poem-needle-thread .nt-pull{left:var(--x);top:var(--y);z-index:6;width:max(48px,5%);aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:2px solid #fffaf0;border-radius:50%;background:#7aa25fdd;box-shadow:0 3px 8px #2e3d1f55;touch-action:none;cursor:grab;transition:top .3s ease}
 .poem-needle-thread .nt-pull svg{width:58%;height:58%;fill:none;stroke:#fffdf3;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .poem-needle-thread .nt-sunglow{inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 92% 20%,#fff6c8aa 0,#ffe7a044 9%,#ffe7a000 24%)}
 .poem-needle-thread.is-reaching .nt-sunglow{animation:nt-glow 1.4s ease-in-out}
 @keyframes nt-glow{50%{opacity:.5}}
-.poem-needle-thread .nt-rays{inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;clip-path:polygon(90% 16%,95% 23%,48% 100%,26% 100%);background:linear-gradient(205deg,#fff3c0dd 0,#ffe39a88 45%,#ffe39a22 100%);transition:opacity 1.6s ease}
-.poem-needle-thread.is-sunlit .nt-rays{opacity:.85;animation:nt-shimmer 4s ease-in-out 1.6s infinite}
-@keyframes nt-shimmer{50%{opacity:.6}}
+/* 照暖：沒有光束。整幅畫慢慢染上暖色，太陽那邊的天空亮一點，越往左下越淡 */
+.poem-needle-thread .nt-warmth{inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:soft-light;background:radial-gradient(ellipse 75% 110% at 92% 18%,#fff2c8 0,#ffd88c 35%,#ffc77000 100%),#ffcc7a;transition:opacity 3.5s ease .2s}
+.poem-needle-thread.is-sunlit .nt-warmth{opacity:.75}
 
 /* 共用：亮圈、示範手指 */
 .poem-needle-thread .nt-burst{left:var(--x);top:var(--y);z-index:7;width:12%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border:3px solid #ffe08a;border-radius:50%;opacity:0;pointer-events:none}
 .poem-needle-thread .nt-burst.is-on{animation:nt-burst .9s ease-out forwards}
+.poem-needle-thread .nt-burst.is-soft{width:22%;border-width:2px;border-color:#fff3cf}
 @keyframes nt-burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
 /* 指尖在圖形 (17,4)/(40,48)：對準 --fx/--fy */
 .poem-needle-thread .nt-hand{left:var(--fx);top:var(--fy);z-index:8;width:max(30px,3.6%);opacity:0;pointer-events:none;transform:translate(-42.5%,-8%)}
