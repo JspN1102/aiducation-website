@@ -1,5 +1,6 @@
 /* poem-games/lime-kiln.css：石灰吟〈石灰的一生〉。所有選擇器都以 .poem-lime-kiln 開頭。 */
-.poem-lime-kiln{--lk-ink:#2f4a3c;--lk-soft:#5f7566;--lk-gold:#e3a548;display:block;width:100%;max-width:900px;margin-inline:auto;align-self:start;align-self:safe center;color:var(--lk-ink);font-family:var(--sans);min-width:0}
+/* 舞台上一律不捲頁、不下拉重新整理 */
+.poem-lime-kiln{overscroll-behavior:contain;--lk-ink:#2f4a3c;--lk-soft:#5f7566;--lk-gold:#e3a548;display:block;width:100%;max-width:900px;margin-inline:auto;align-self:start;align-self:safe center;color:var(--lk-ink);font-family:var(--sans);min-width:0}
 .poem-lime-kiln *{box-sizing:border-box}
 .poem-lime-kiln [hidden]{display:none!important}
 .poem-lime-kiln button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -13,7 +14,8 @@
 .poem-lime-kiln .lk-howbtn{flex:none;min-height:44px;padding:0 12px;border:1px solid #97ad9b;border-radius:22px;background:#fffefa;font-size:16px;font-weight:650;white-space:nowrap;cursor:pointer}
 
 /* 舞台 16:9；overflow:clip 防止聚焦熱點時畫面在框內被捲動。 */
-.poem-lime-kiln .lk-stage{--heat:0;--grind:0;--pull:0;grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e2d2;border:1px solid #d6d2c1;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.poem-lime-kiln .lk-stage{--heat:0;--grind:0;--pull:0;grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e2d2;border:1px solid #d6d2c1;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:contain}
+.poem-lime-kiln .lk-stage :is(button,canvas,img){touch-action:none}
 .poem-lime-kiln .lk-cam{position:absolute;inset:0;transform-origin:50% 50%;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
 .poem-lime-kiln[data-shown="0"] .lk-cam{transform-origin:36% 78%}
 .poem-lime-kiln[data-shown="1"] .lk-cam{transform-origin:34% 64%}
@@ -57,7 +59,7 @@
 /* ② 烈火焚燒：風箱一拉一推，窯火越來越旺；窯口的石頭一直很淡定。 */
 .poem-lime-kiln .lk-dim{position:absolute;left:27%;top:47%;width:15%;height:33%;border-radius:45% 45% 8% 8%;background:radial-gradient(closest-side,#2d211acc,#3a2b20b0 60%,#3a2b2000);opacity:calc((1 - var(--heat)) * .92);pointer-events:none;transition:opacity .5s}
 .poem-lime-kiln .lk-embers{opacity:calc(.55 + var(--heat) * .45)}
-.poem-lime-kiln .lk-flame{transform-origin:50% 100%;transform:scale(calc(.32 + var(--heat) * .72));opacity:calc(.25 + var(--heat) * .75);transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .4s;animation:lk-flicker 1.1s ease-in-out infinite alternate}
+.poem-lime-kiln .lk-flame{transform-origin:50% 100%;transform:scale(calc(.32 + var(--heat) * .72));opacity:calc(.25 + var(--heat) * .75);transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .4s,filter .3s;animation:lk-flicker 1.1s ease-in-out infinite alternate}
 .poem-lime-kiln .lk-flame-b{animation-delay:-.5s;animation-duration:.9s}
 @keyframes lk-flicker{0%{rotate:-2.5deg;translate:0 0}100%{rotate:2.5deg;translate:0 -.3cqi}}
 .poem-lime-kiln .lk-glow{position:absolute;left:34%;top:66%;width:30%;height:42%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#ffb35a80,#ff8a3a30 55%,transparent);mix-blend-mode:screen;opacity:var(--heat);pointer-events:none;transition:opacity .5s}
@@ -66,9 +68,14 @@
 .poem-lime-kiln .lk-stone svg{position:absolute;left:0;top:4%;width:100%;height:auto;fill:none;stroke:#4c4840;stroke-width:1.4;stroke-linecap:round}
 .poem-lime-kiln .lk-rod{z-index:1;translate:calc(var(--pull) * -4.9cqi) 0}
 .poem-lime-kiln .lk-bellows{z-index:2}
-.poem-lime-kiln .lk-handle{translate:calc(var(--pull) * -4.9cqi) 0}
 .poem-lime-kiln[data-shown="1"]:not(.is-step-done):not(.is-done) .lk-rod{animation:lk-glow 2s ease-in-out infinite}
-.poem-lime-kiln.is-pumping .lk-rod,.poem-lime-kiln.is-pumping .lk-handle{animation:lk-pump .54s ease-in-out}
+.poem-lime-kiln.is-pumping .lk-rod{animation:lk-pump .4s ease-in-out}
+.poem-lime-kiln.is-pumping .lk-bellows{animation:lk-squeeze .4s ease-in-out}
+@keyframes lk-squeeze{45%{scale:1 .9;translate:0 .4cqi}}
+/* 每鼓一下風，火苗和火光猛地一亮 */
+.poem-lime-kiln .lk-stage.is-flare .lk-flame{filter:brightness(1.35) drop-shadow(0 0 1.2cqi #ffb347)}
+.poem-lime-kiln .lk-stage.is-flare .lk-glow{animation:lk-flare .6s ease-out}
+@keyframes lk-flare{30%{opacity:calc(var(--heat) + .45);scale:1.15}}
 @keyframes lk-pump{0%,100%{translate:0 0}45%{translate:-4.9cqi 0}}
 
 /* ③ 粉骨碎身：木杵在石臼裏畫圈，石塊變小，白粉變多。 */
@@ -94,6 +101,16 @@
 .poem-lime-kiln .lk-end small{font-size:max(12px,1.6cqi);color:var(--lk-soft)}
 .poem-lime-kiln.is-done .lk-end{opacity:1;transform:none}
 
+/* 第 2、4 句舞台右下的大按鈕：鼓風／刷一下 */
+.poem-lime-kiln .lk-act{position:absolute;right:2.5%;bottom:4%;z-index:7;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-width:max(96px,15cqi);min-height:max(52px,8.5cqi);padding:0 max(14px,2cqi);border:0;border-radius:max(16px,2cqi);background:#c8692b;color:#fff!important;font-size:max(20px,2.8cqi);font-weight:750;letter-spacing:.08em;box-shadow:0 4px 0 #8f4517,0 6px 16px #2c443140;cursor:pointer}
+.poem-lime-kiln[data-shown="3"] .lk-act{background:#3f7a52;box-shadow:0 4px 0 #2c5a3b,0 6px 16px #2c443140}
+.poem-lime-kiln .lk-act svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.poem-lime-kiln .lk-act:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #8f4517}
+.poem-lime-kiln .lk-act:disabled{opacity:.6;cursor:default}
+.poem-lime-kiln.is-howto .lk-act{visibility:hidden}
+.poem-lime-kiln.is-help:not(.is-step-done) .lk-act:not(:disabled){animation:lk-act 1s ease-in-out infinite}
+@keyframes lk-act{50%{scale:1.08}}
+
 /* 劇情泡泡（在鏡頭裏，跟着推近） */
 .poem-lime-kiln .lk-bubble{position:absolute;left:var(--x);top:var(--y);z-index:7;padding:.5cqi 1.1cqi;border-radius:1.2cqi;background:#fffdf6f2;border:1px solid #d9cfb5;color:#6b3e1c;font-size:max(12px,1.5cqi);font-weight:700;white-space:nowrap;transform:translate(-50%,-100%) scale(.6);opacity:0;transition:opacity .4s ease,transform .4s ease;pointer-events:none}
 .poem-lime-kiln .lk-bubble::after{content:'';position:absolute;left:50%;bottom:-.6cqi;width:1.1cqi;height:1.1cqi;background:inherit;border-right:1px solid #d9cfb5;border-bottom:1px solid #d9cfb5;transform:translateX(-50%) rotate(45deg)}
@@ -114,14 +131,13 @@
 .poem-lime-kiln.is-demo .lk-demo{opacity:1}
 .poem-lime-kiln.is-demo[data-shown="0"] .lk-demo{left:37%;top:66%;animation:lk-d-tap .55s ease-in-out infinite}
 .poem-lime-kiln.is-demo[data-shown="0"] .lk-demo i{animation:lk-d-ring .55s ease-out infinite}
-.poem-lime-kiln.is-demo[data-shown="1"] .lk-demo{left:9%;top:82%;animation:lk-d-pull 1.4s ease-in-out infinite}
+.poem-lime-kiln.is-demo[data-shown="1"] .lk-demo{left:22%;top:84%;animation:lk-d-tap .55s ease-in-out infinite}
+.poem-lime-kiln.is-demo[data-shown="1"] .lk-demo i,.poem-lime-kiln.is-demo[data-shown="3"] .lk-demo i{animation:lk-d-ring .55s ease-out infinite}
 .poem-lime-kiln.is-demo[data-shown="2"] .lk-demo{left:47%;top:64%;animation:lk-d-circle 1.6s linear infinite}
-.poem-lime-kiln.is-demo[data-shown="3"] .lk-demo{left:57.5%;top:80%;animation:lk-d-brush 2.6s ease-in-out 1 forwards}
+.poem-lime-kiln.is-demo[data-shown="3"] .lk-demo{left:74%;top:50%;animation:lk-d-tap .55s ease-in-out infinite}
 @keyframes lk-d-tap{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-30%) scale(.82)}}
 @keyframes lk-d-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
-@keyframes lk-d-pull{0%,100%{left:9%}50%{left:3.5%}}
 @keyframes lk-d-circle{0%,100%{left:47%;top:64%}25%{left:50%;top:70%}50%{left:47%;top:76%}75%{left:44%;top:70%}}
-@keyframes lk-d-brush{0%,15%{left:57.5%;top:80%}40%{left:72%;top:40%}55%{left:74%;top:72%}75%{left:80%;top:35%}100%{left:84%;top:68%}}
 
 /* 「怎麼玩」卡：蓋在舞台上，按「開始」才開始玩 */
 .poem-lime-kiln .lk-howto{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:3%;background:#2f4a3c4d}
@@ -139,16 +155,11 @@
 .poem-lime-kiln .lk-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#f7f3e9e6;font-size:19px;text-align:center}
 .poem-lime-kiln .lk-loading button{min-height:48px;padding:8px 18px;border:1px solid #97ad9b;border-radius:14px;background:#fffefa;font-size:18px;font-weight:600;cursor:pointer}
 
-/* 側欄：詩句（重點字亮起並出拼音）、故事、進度、按鈕 */
+/* 側欄：詩句（照常顯示，不標字不加拼音）、故事、進度、按鈕 */
 .poem-lime-kiln .lk-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
 .poem-lime-kiln .lk-verse{display:grid;gap:4px;padding:10px 12px 8px;border-radius:14px;background:#f5f8ef;text-align:center}
 .poem-lime-kiln .lk-line{margin:0;font-size:clamp(22px,2.8vw,28px);line-height:1.25;letter-spacing:.06em;white-space:nowrap}
 .poem-lime-kiln.is-done .lk-line{font-size:clamp(19px,2.2vw,23px)}
-.poem-lime-kiln .lk-line ruby{ruby-position:over}
-.poem-lime-kiln .lk-line rt{min-height:1em;font-size:max(13px,.52em);letter-spacing:0;color:#9a5a20;font-weight:600}
-.poem-lime-kiln .lk-key{border-bottom:2px dotted #c9a46a;transition:color .3s,background .3s}
-.poem-lime-kiln .lk-key.is-lit{color:#a1501c;background:#ffe9b866;border-radius:6px;border-bottom-color:transparent;animation:lk-lit .5s ease}
-@keyframes lk-lit{40%{background:#ffd77acc}}
 .poem-lime-kiln .lk-story{margin:0;font-size:19px;line-height:1.5;color:var(--lk-soft)}
 .poem-lime-kiln .lk-meter{height:12px;border-radius:8px;background:#e7e2d3;overflow:hidden}
 .poem-lime-kiln .lk-meter i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#d9a24c,#f0c66e);transition:width .3s ease}
@@ -169,6 +180,6 @@
  .poem-lime-kiln .lk-layout{grid-template-columns:minmax(0,1.75fr) minmax(250px,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;align-items:center}
  .poem-lime-kiln .lk-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
 }
-@media (max-width:500px){.poem-lime-kiln.is-done .lk-story,.poem-lime-kiln.is-done .lk-feedback{display:none}.poem-lime-kiln.is-done .lk-line{font-size:19px}.poem-lime-kiln.is-done .lk-line rt{font-size:12px}.poem-lime-kiln .lk-layout{gap:8px}}
+@media (max-width:500px){.poem-lime-kiln.is-done .lk-story,.poem-lime-kiln.is-done .lk-feedback{display:none}.poem-lime-kiln.is-done .lk-line{font-size:19px}.poem-lime-kiln .lk-layout{gap:8px}}
 .poem-lime-kiln.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-lime-kiln *{transition:none!important;animation:none!important}}

@@ -184,20 +184,12 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   function lightLine(n) { KEY_CHARS[n].forEach(([, key]) => lit.add(`${n}.${key}`)); }
 
   // 3. render
-  function verse() {
+  function verse() { // 詩句照常顯示：不標紅、不換字體、字上不加拼音
     const n = lineNo(), box = q('.nt-verse');
-    if (box.dataset.line === String(n) && box.dataset.lit === [...lit].join()) return;
-    box.dataset.line = String(n); box.dataset.lit = [...lit].join();
-    const keys = new Map(KEY_CHARS[n]), text = LINES[n];
-    const halves = text.split('，');
-    let index = 0;
-    box.innerHTML = halves.map((half, h) => `<span class="nt-half">${[...(h ? half : `${half}，`)].map(ch => {
-      const i = index++, key = keys.get(i);
-      if (h === 0 && ch === '，') return `<span class="nt-punct">${ch}</span>`;
-      if (!key) return `<span class="nt-c">${ch}</span>`;
-      const on = lit.has(`${n}.${key}`);
-      return `<button type="button" class="nt-key${on ? ' is-lit' : ''}" data-nt-word="${key}" aria-label="聽「${ch}」的讀音"><ruby>${ch}<rt>${on ? WORDS[key].pinyin : ''}</rt></ruby></button>`;
-    }).join('')}${h ? '<span class="nt-punct">。</span>' : ''}</span>`).join('');
+    if (box.dataset.line === String(n)) return;
+    box.dataset.line = String(n);
+    const [a, b] = LINES[n].split('，');
+    box.innerHTML = `<span class="nt-half">${a}，</span><span class="nt-half">${b}。</span>`;
   }
   function render() {
     const had = root.contains(doc.activeElement) ? doc.activeElement : null, fin = finished(), sc = sceneNo();
@@ -215,7 +207,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     chip.setAttribute('aria-label', `完成 ${n} 步，共 ${TOTAL} 步`);
     // 第一步：穿針
     const s0 = !fin && step === 0;
-    tip.hidden = !s0; eye.hidden = !s0;
+    tip.hidden = !s0; eye.hidden = !s0 || busy; // 穿好以後針眼的虛線圈就收起來
     tip.disabled = !canAct || !s0; eye.disabled = !canAct || !s0;
     setPos(tip, tipAt);
     tip.setAttribute('aria-pressed', String(selected === 'tip'));
@@ -230,7 +222,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     q('.nt-ball').classList.toggle('is-away', step >= 1 || fin);
     // 第二步：比一比
     const s1 = !fin && step === 1;
-    robePiece.hidden = !s1; son.hidden = !s1;
+    robePiece.hidden = !s1; son.hidden = !s1 || dressing; // 衣服穿上以後，遊子身上的虛線圈就收起來
     robePiece.disabled = !canAct || !s1; son.disabled = !canAct || !s1;
     setPos(robePiece, robeAt);
     robePiece.setAttribute('aria-pressed', String(selected === 'robe'));
@@ -256,6 +248,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     // 第四步：包袱
     const s3 = !fin && step === 3, packed = fin || step > 3 || bagged;
     fold.hidden = !s3; cloth.hidden = !s3;
+    cloth.classList.toggle('is-packed', s3 && (busy || bagged)); // 放進去以後包袱布的虛線框收起來
     fold.disabled = !canAct || !s3; cloth.disabled = !canAct || !s3;
     setPos(fold, foldAt);
     fold.setAttribute('aria-pressed', String(selected === 'fold'));
@@ -278,7 +271,6 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     }
     // 側欄
     verse();
-    all('[data-nt-word]').forEach(b => { b.disabled = !b.classList.contains('is-lit'); });
     q('.nt-summary').hidden = !fin;
     const listen = q('[data-nt-listen]');
     listen.setAttribute('aria-disabled', String(speaking));
@@ -609,8 +601,6 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     if (t.closest('[data-nt-start]')) { closeHelp(); return; }
     if (t.closest('[data-nt-help]')) { openHelp(); return; }
     if (t.closest('[data-nt-listen]')) { if (!speaking) { research.hint('game', 'audio'); void speak({text: LINES[lineNo()]}); } return; }
-    const word = t.closest('[data-nt-word]');
-    if (word) { if (!word.disabled) { research.hint('word', 'audio'); void speak(WORDS[word.dataset.ntWord]); } return; }
     if (e.detail !== 0 && Date.now() < suppressUntil) return;
     idle();
     const c = t.closest('[data-nt-choice]');

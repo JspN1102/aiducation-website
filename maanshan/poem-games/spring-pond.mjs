@@ -128,7 +128,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     <div class="sp-loading" role="status"><span>小池塘正在打開…</span><button type="button" data-sp-retry hidden>再試一次</button></div>
    </div>
    <div class="sp-side">
-    <ol class="sp-poem" aria-label="小池">${LINES.map((t, i) => `<li data-sp-line="${i}">${[...t].map((ch, k) => { const f = focusKeys.find(x => x.line === i && x.at === k); return f ? `<button type="button" class="sp-ch sp-key" data-k="${k}" data-sp-word="${f.key}" aria-label="聽「${f.char}」${f.pinyin}"><span class="sp-py">${f.pinyin}</span><b>${ch}</b></button>` : `<span class="sp-ch${/[，。]/.test(ch) ? ' sp-punct' : ''}" data-k="${k}">${ch}</span>`; }).join('')}</li>`).join('')}</ol>
+    <ol class="sp-poem" aria-label="小池">${LINES.map((t, i) => `<li data-sp-line="${i}">${[...t].map((ch, k) => `<span class="sp-ch${/[，。]/.test(ch) ? ' sp-punct' : ''}" data-k="${k}">${ch}</span>`).join('')}</li>`).join('')}</ol>
     <div class="sp-summary" hidden><p><b>完成啦！</b>${KNOWLEDGE}</p></div>
     <div class="sp-actions"><button type="button" class="sp-listen" data-sp-listen>${ear}<span>聽這句詩</span></button></div>
     <p class="sp-feedback" role="status" aria-live="polite"></p>
@@ -194,8 +194,9 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     });
     all('[data-sp-word]').forEach(w => { const on = fin || revealed.has(w.dataset.spWord); w.disabled = !on || !ready; w.classList.toggle('is-said', on); });
     showFeedback();
-    root.style.setProperty('--f', String(step === 0 && !stepDone ? flow : 1));
-    root.style.setProperty('--rise', String(step === 2 ? (stepDone ? 1 : taps / 3) : 0));
+    // Set on the camera box (the only place they are used), so a pointermove does not restyle the side panel.
+    cam.style.setProperty('--f', String(step === 0 && !stepDone ? flow : 1));
+    cam.style.setProperty('--rise', String(step === 2 ? (stepDone ? 1 : taps / 3) : 0));
     const can = live();
     const show = (el, on) => { el.hidden = !on; el.disabled = !on || !can; };
     show(btn.drop, step === 0 && !fin);
@@ -294,7 +295,8 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
       if (drag) { poke(); return; }
       const p = flowPoint(flow), [x0, y0, x1, y1] = DEMO[step] || [p.x, p.y, STREAM.x1, STREAM.y1];
       const hand = q('.sp-hand');
-      ['--hx0', '--hy0', '--hx1', '--hy1'].forEach((k, i) => hand.style.setProperty(k, `${[x0, y0, x1, y1][i]}%`));
+      ['--hx0', '--hy0'].forEach((k, i) => hand.style.setProperty(k, `${[x0, y0][i]}%`));
+      hand.style.setProperty('--hdx', `${(x1 - x0) * cam.offsetWidth / 100}px`); hand.style.setProperty('--hdy', `${(y1 - y0) * cam.offsetHeight / 100}px`);   // moved with transform (px, so it runs on the GPU), not left/top
       root.classList.add('is-demo');
       demoId = later(() => poke(), 3400);
     }, now ? 450 : 5000);

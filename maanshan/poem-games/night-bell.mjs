@@ -79,7 +79,7 @@ const ICONS = {
   drag: icon('<circle cx="24" cy="9" r="5" stroke-dasharray="3 3"/><path d="M5 26 20 13m-6 0h6v6"/><circle cx="6" cy="25" r="3" fill="#f6e1ad"/>'),
   pull: icon('<path d="M27 16H7m5-5-5 5 5 5"/><rect x="21" y="9" width="7" height="14" rx="3" fill="#f6e1ad"/>')
 };
-const HOWTO = [['slide', '拖動月亮，讓天黑下來'], ['drag', '把漁火、燈籠拖到虛線圈'], ['pull', '往左拉木頭，撞響大鐘']];
+const HOWTO = [['slide', '拖動月亮，讓天黑下來'], ['drag', '把漁火、燈籠拖到發光的圈'], ['pull', '往左拉木頭，撞響大鐘']];
 const SCENE_ALT = ['黃昏的江邊：楓樹、小船、石橋，月亮貼着遠山。', '夜裏的江面：楓樹下停着客船，江上有幾艘漁船。', '夜色裏遠遠有一道城牆，城外山上有一座寺。', '寒山寺的鐘聲傳過江面，傳到客船上。'];
 
 let uid = 0;
@@ -128,7 +128,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       <svg class="nb-frost" viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><linearGradient id="${gid}-haze" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eef4ff" stop-opacity=".62"/><stop offset=".45" stop-color="#e6eefc" stop-opacity=".2"/><stop offset="1" stop-color="#dfe9fb" stop-opacity=".32"/></linearGradient></defs>
        <rect width="1600" height="900" fill="url(#${gid}-haze)"/>${frostDots.map(([x, y, k]) => `<path d="M${x * 16} ${y * 9 - 7 * k}v${14 * k}M${x * 16 - 7 * k} ${y * 9}h${14 * k}M${x * 16 - 4 * k} ${y * 9 - 4 * k}l${8 * k} ${8 * k}M${x * 16 + 4 * k} ${y * 9 - 4 * k}l${-8 * k} ${8 * k}"/>`).join('')}</svg>
       <img class="nb-crow-glide" src="${art('crow-glide')}" alt="" draggable="false" style="--y:${CROW.glideY}%">
-      <span class="nb-crow" style="${pos(CROW.caw)}"><img src="${art('crow-caw')}" alt="" draggable="false"><i></i><i></i><i></i></span>
+      <span class="nb-crow" style="${pos(CROW.caw)}"><img class="nb-crow-perch" src="${art('crow-caw')}" alt="" draggable="false"><img class="nb-crow-fly" src="${art('crow-glide')}" alt="" draggable="false"><i></i><i></i><i></i></span>
      </div>
      <div class="nb-s2" aria-hidden="true">
       ${Object.entries(GLOWS).map(([k, g]) => `<i class="nb-glow" data-nb-glow="${k}" style="${pos(g)};--w:${g.w}%"></i>`).join('')}
@@ -137,6 +137,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
      <div class="nb-s3" aria-hidden="true">
       <i class="nb-dark" style="--lx:${lantern.x}%;--ly:${lantern.y}%"></i>
       <svg class="nb-outside" viewBox="0 0 1600 900" preserveAspectRatio="none"><path d="M${PLACES[0].x * 16 + 90} ${PLACES[0].y * 9 - 10}Q${(PLACES[0].x + PLACES[1].x) * 8} ${Math.min(PLACES[0].y, PLACES[1].y) * 9 - 120} ${PLACES[1].x * 16 - 80} ${PLACES[1].y * 9}"/></svg>
+      ${PLACES.map(p => `<i class="nb-shine" data-nb-shine="${p.id}" style="${pos(p)}"></i>`).join('')}
       ${PLACES.map(p => `<b class="nb-chip" data-nb-chip="${p.id}" style="--x:${p.x}%;--y:${p.chipY}%">${p.name}</b>`).join('')}
       <b class="nb-chip nb-chip-out" data-nb-chip="out" style="--x:${OUT_CHIP.x}%;--y:${OUT_CHIP.y}%">城外</b>
      </div>
@@ -168,7 +169,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     <div class="nb-loading" role="status"><span>夜色正在展開…</span><button type="button" data-nb-retry hidden>再試一次</button></div>
    </div>
    <div class="nb-side">
-    <div class="nb-poem">${LINES.map((t, i) => `<p class="nb-line" data-nb-line="${i}">${[...t.slice(0, 7)].map((c, k) => `<span data-nb-char="${k}"><b>${c}</b><small>${READ[i].find(r => r.at === k)?.pinyin || ''}</small></span>`).join('')}</p>`).join('')}</div>
+    <div class="nb-poem">${LINES.map((t, i) => `<p class="nb-line" data-nb-line="${i}">${[...t.slice(0, 7)].map((c, k) => `<span data-nb-char="${k}"><b>${c}</b></span>`).join('')}</p>`).join('')}</div>
     <div class="nb-tools">
      <button type="button" class="nb-later" data-nb-later>夜深一點</button>
      <button type="button" class="nb-item" data-nb-item aria-label="漁火，可以拖到小船上，也可以點一下再點小船"><img src="${art('fire')}" alt="" draggable="false"><span>漁火</span></button>
@@ -238,10 +239,11 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     q('.nb-dark').style.setProperty('--lx', `${lantern.x}%`); q('.nb-dark').style.setProperty('--ly', `${lantern.y}%`);
     root.classList.toggle('is-revealed', n > 2 || seen.includes('temple'));
     PLACES.forEach(p => { const got = n > 2 || seen.includes(p.id), b = q(`[data-nb-place="${p.id}"]`); b.hidden = n !== 2 || got; b.disabled = !on || got; b.classList.toggle('is-help', help && n === 2 && p.id === nextPlace);
-      q(`[data-nb-chip="${p.id}"]`).classList.toggle('is-on', got && n === 2); });
+      q(`[data-nb-chip="${p.id}"]`).classList.toggle('is-on', got && n === 2); q(`[data-nb-shine="${p.id}"]`).classList.toggle('is-on', got && n === 2); });
     q('[data-nb-chip="out"]').classList.toggle('is-on', n === 2 && seen.includes('city'));
     root.classList.toggle('is-outside', n === 2 && seen.includes('city'));
-    const lan = q('[data-nb-lantern]'); lan.hidden = n !== 2; lan.disabled = !on || n !== 2; lan.classList.toggle('is-help', help && n === 2);
+    const lan = q('[data-nb-lantern]'); lan.hidden = n !== 2 || seen.includes('temple');   // 找到寺就收起燈籠，不擋「寒山寺」
+    lan.disabled = !on || n !== 2; lan.classList.toggle('is-help', help && n === 2);
     lan.style.setProperty('--x', `${lantern.x}%`); lan.style.setProperty('--y', `${lantern.y}%`);
     // 第四步：鐘
     const striker = q('[data-nb-striker]'); striker.disabled = !on || n !== 3; striker.classList.toggle('is-help', help && n === 3);
@@ -280,8 +282,9 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
         o.connect(g); g.connect(c.destination); o.start(t0 + at); o.stop(t0 + at + dur + .03);
       };
       if (kind === 'bell') { [[110, 3.2, .16], [221, 2.6, .07], [297, 2.2, .05], [446, 1.6, .03], [612, 1.1, .02]].forEach(([f, d, v]) => note(f, 0, d, v)); }
-      else if (kind === 'caw') { note(520, 0, .22, .05, 'sawtooth', .62); note(480, .3, .26, .05, 'sawtooth', .58); }
+      else if (kind === 'caw') { [0, .5, 1].forEach((at, i) => note(540 - i * 30, at + .2, .24, .05, 'sawtooth', .6)); }
       else if (kind === 'fire') { note(330, 0, .4, .06, 'triangle', 1.6); note(660, .08, .35, .04); }
+      else if (kind === 'temple') { note(196, 0, 1.8, .07); note(392, .02, 1.2, .025); note(587, .3, .5, .04); }
       else if (kind === 'find') { note(587, 0, .3, .07); note(880, .12, .45, .06); }
       else note(392, 0, .25, .05);
     } catch {}
@@ -422,7 +425,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       research.answer('place.temple', how, false);
       render(); miss('那邊太遠了，先找到姑蘇城的城牆吧，寺在城外喔。'); return;
     }
-    seen.push(id); sound('find');
+    seen.push(id); sound(id === 'temple' ? 'temple' : 'find');
     research.answer(`place.${id}`, how, true);
     tell(id === 'city' ? '這是姑蘇城的城牆。寒山寺在城外，提着燈籠再往外走。' : '看見了！城外山上的寒山寺。');
     render(); save(); progress();

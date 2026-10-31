@@ -30,7 +30,7 @@
 .poem-tone-branch .tb-tone{width:1.5em;height:1.4em;overflow:visible}
 .poem-tone-branch .tb-tone path{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .poem-tone-branch .tb-nest{grid-area:art;align-self:center;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.25em;min-height:0;font-size:clamp(14px,2.6cqw,24px);pointer-events:none}
-.poem-tone-branch .tb-nest i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#fffdf6f2;color:var(--tb-ink);font-family:var(--serif);font-style:normal;font-weight:700;line-height:1;box-shadow:0 2px 4px #2a1d1033;animation:tb-pop .45s ease-out}
+.poem-tone-branch .tb-nest i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#fffdf6f2;color:var(--tb-ink);font-style:normal;font-weight:700;line-height:1;box-shadow:0 2px 4px #2a1d1033}
 .poem-tone-branch .tb-target:not(:disabled):hover{transform:translate(-50%,-50%) scale(1.04)}
 .poem-tone-branch .tb-target:disabled{cursor:default}
 .poem-tone-branch[data-phase="warm"] .tb-target:not(.is-heard) .tb-tag{border-color:var(--tb-accent);animation:tb-call 1.8s ease-in-out infinite}
@@ -43,7 +43,7 @@
 /* The carrier holds the sound being asked; it flies to the target that was tapped. */
 .poem-tone-branch .tb-carrier{position:absolute;left:var(--cx,50%);top:var(--cy,40%);width:var(--cw,13%);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
 .poem-tone-branch .tb-carrier-art{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #2a3a3033)}
-.poem-tone-branch .tb-carrier-char{position:absolute;left:var(--bx,88%);top:var(--by,-6%);display:grid;place-items:center;width:max(44px,6.6cqw);height:max(44px,6.6cqw);border-radius:50%;background:#fffdf6;color:var(--tb-ink);font-family:var(--serif);font-size:max(26px,4cqw);font-weight:800;line-height:1;box-shadow:0 3px 8px #2a1d1040;border:2.5px solid var(--tb-accent);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.poem-tone-branch .tb-carrier-char{position:absolute;left:var(--bx,88%);top:var(--by,-6%);display:grid;place-items:center;width:max(44px,6.6cqw);height:max(44px,6.6cqw);border-radius:50%;background:#fffdf6;color:var(--tb-ink);font-size:max(26px,4cqw);font-weight:800;line-height:1;box-shadow:0 3px 8px #2a1d1040;border:2.5px solid var(--tb-accent);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .poem-tone-branch .tb-carrier.is-asking .tb-carrier-char{transform:scale(1)}
 .poem-tone-branch .tb-carrier.is-asking .tb-carrier-art{animation:tb-hover 2.4s ease-in-out infinite}
 .poem-tone-branch .tb-ghost{z-index:6}
@@ -60,10 +60,9 @@
 .poem-tone-branch .tb-side{grid-area:side;display:grid;gap:10px;align-content:start;min-width:0}
 .poem-tone-branch .tb-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"char pinyin" "char note";align-items:center;column-gap:16px;min-height:96px;padding:10px 16px;border-radius:18px;background:var(--tb-paper);border:1.5px solid var(--tb-line)}
 .poem-tone-branch .tb-card.is-empty{display:none}
-.poem-tone-branch .tb-card-char{grid-area:char;font-family:var(--serif);font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1.1;letter-spacing:.06em;white-space:nowrap}
+.poem-tone-branch .tb-card-char{grid-area:char;font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1.1;letter-spacing:.06em;white-space:nowrap}
 .poem-tone-branch .tb-card-char:empty{display:none}
-.poem-tone-branch .tb-card-char mark,.poem-tone-branch .tb-verse mark{background:none;color:#b8562a;text-decoration:underline 3px #e7a25d;text-underline-offset:6px}
-.poem-tone-branch .tb-card-pinyin{grid-area:pinyin;align-self:end;font-size:24px;font-weight:700;color:#8a4f24;letter-spacing:.04em}
+.poem-tone-branch .tb-card-pinyin{grid-area:pinyin;align-self:end;font-size:24px;font-weight:700;color:var(--tb-ink);letter-spacing:.04em}
 .poem-tone-branch .tb-card-note{grid-area:note;align-self:start;font-size:18px;line-height:1.45;color:var(--tb-soft);text-wrap:pretty}
 .poem-tone-branch .tb-card-pinyin:empty{display:none}
 .poem-tone-branch .tb-card-pinyin:empty+.tb-card-note{align-self:center}
@@ -78,7 +77,7 @@
 .poem-tone-branch .tb-go.is-pulse{animation:tb-beat .7s ease-in-out 2}
 .poem-tone-branch .tb-actions button:disabled{opacity:.55;cursor:default}
 .poem-tone-branch .tb-verse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:8px 12px;border-radius:16px;background:#f5f2e8}
-.poem-tone-branch .tb-verse-text{font-family:var(--serif);font-size:clamp(22px,2.6vw,27px);font-weight:700;letter-spacing:.08em;line-height:1.35}
+.poem-tone-branch .tb-verse-text{font-size:clamp(22px,2.6vw,27px);font-weight:700;letter-spacing:.08em;line-height:1.35}
 .poem-tone-branch .tb-verse-play{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 14px;border:1.5px solid #cfd6c6;border-radius:999px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
 .poem-tone-branch .tb-verse-play svg{width:20px;height:20px}
 .poem-tone-branch .tb-verse-play.is-playing{border-color:var(--tb-accent);background:var(--tb-accent-soft)}

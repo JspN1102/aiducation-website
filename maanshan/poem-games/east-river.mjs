@@ -1,7 +1,7 @@
 // poem-games/east-river.mjs：《長歌行》練習小遊戲「百川東到海」。
 // 五句詩五張畫，每一步做一句詩的動作：點露珠讓太陽曬乾、把春光往外拖、搖樹讓葉子變黃、
 // 把河上的葉子往西拖（一放手就流回東邊）、最後替小女孩做一個決定。每做完一步，念這一句詩，換下一張畫。
-// 只在一句做完時念整句詩；重點字只在畫面上顯示字和拼音，不自動念單字。一開始先出「怎麼玩」卡。
+// 只在一句做完時念整句詩；不念單字，也不跳出字和拼音（做完動作只有小閃光）。一開始先出「怎麼玩」卡。
 // 所有疊加物都用 1600×900 畫面的 % 座標；鏡頭推近只用 CSS transform。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
@@ -32,23 +32,15 @@ export const EAST_RIVER = Object.freeze({
     Object.freeze({text: '百川東到海，何時復西歸', punctuation: '。'}),
     Object.freeze({text: '少壯不努力，老大徒傷悲', punctuation: '！'})
   ]),
-  // 每一步動作時亮起的重點字（按詩意的讀音，只顯示不念）。
-  words: Object.freeze([
-    Object.freeze([Object.freeze({char: '葵', pinyin: 'kuí'}), Object.freeze({char: '朝', pinyin: 'zhāo'}), Object.freeze({char: '晞', pinyin: 'xī'})]),
-    Object.freeze([Object.freeze({char: '澤', pinyin: 'zé'}), Object.freeze({char: '輝', pinyin: 'huī'})]),
-    Object.freeze([Object.freeze({char: '焜', pinyin: 'kūn'}), Object.freeze({char: '華', pinyin: 'huā'}), Object.freeze({char: '衰', pinyin: 'shuāi'})]),
-    Object.freeze([Object.freeze({char: '復', pinyin: 'fù'})]),
-    Object.freeze([Object.freeze({char: '壯', pinyin: 'zhuàng'}), Object.freeze({char: '徒', pinyin: 'tú'})])
-  ]),
   knowledge: KNOWLEDGE
 });
 
-const ART = EAST_RIVER.art, LINES = EAST_RIVER.lines, WORDS = EAST_RIVER.words, TOTAL = 5;
+const ART = EAST_RIVER.art, LINES = EAST_RIVER.lines, TOTAL = 5;
 const STEPS = [
   {id: 's1', task: '點一點葉子上的露珠', method: '點一下露珠，太陽就把它曬乾。', hint: '點一下發亮的露珠就可以。'},
   {id: 's2', task: '把太陽拖到發光圓圈', method: '可以拖，也可以點兩下太陽。', hint: '按住太陽，拖到圓圈；或點兩下太陽。'},
   {id: 's3', task: '點三下大樹，搖落葉子', method: '點一下大樹，或在樹上左右拖。', hint: '點一下發亮的大樹，點三下就好。'},
-  {id: 's4', task: '把葉子往左拖到圓圈', method: '拖着葉子往左走，也可以點一下葉子。', hint: '點一下發亮的葉子也可以。'},
+  {id: 's4', task: '把葉子拖到左邊「西」的圓圈', method: '跟着金色箭頭拖；也可以點葉子，再點圓圈。', hint: '點一下發亮的葉子，再點左邊的圓圈也可以。'},
   {id: 's5', task: '幫小女孩選一個決定', method: '點下面一個決定。', hint: '想一想：少年時應該做甚麼？點發亮的那個。'}
 ];
 // 「怎麼玩」卡：三步，每步一個手勢小圖。
@@ -59,34 +51,34 @@ const GUIDE = [
 ];
 const DROPS = [{img: 'dewRound', x: 46, y: 75, w: 4.4}, {img: 'dewDrop', x: 61.5, y: 69, w: 3.3}, {img: 'dewCluster', x: 77, y: 78, w: 5}];
 const DROP_SAY = [
-  '露珠掛在葵葉上。「葵」讀 kuí，就是冬葵，一種菜。',
-  '「朝露」是早上的露水，「朝」在這裏讀 zhāo，就是早上。',
-  '太陽一照，露水就曬乾了。「晞」讀 xī，就是曬乾。'
+  '露珠掛在葵葉上。葵就是冬葵，一種菜。',
+  '「朝露」是早上的露水。',
+  '太陽一照，露水就曬乾了。「晞」就是曬乾。'
 ];
 const SUN = {x: 47, y: 60};
 const LEVEL_R = [18, 32], FULL_R = 78;
 const SUN_GOAL = {x: 13, y: 76};   // 春光要拖到的圓圈（距離太陽中心大於 LEVEL_R[1]）
 const SHINES = [[63.5, 72.5], [45, 77], [45, 92], [63.8, 80], [57.5, 46], [13, 58], [6.9, 65.5], [6.9, 77.8], [13, 87], [83.8, 86], [95.6, 73], [71.5, 6], [78, 11.5]];
-const LIGHT_SAY = ['陽光把溫暖散佈到每一處，這就是「布德澤」。「澤」讀 zé。', '花草都亮起來了！「萬物生光輝」，「輝」讀 huī。'];
+const LIGHT_SAY = ['陽光把溫暖散佈到每一處，這就是「布德澤」。', '花草都亮起來了！這就是「萬物生光輝」。'];
 const SHAKE_SAY = [
-  '起風了，樹葉開始枯黃。「焜黃」的「焜」讀 kūn。',
-  '花也謝了。「華」在這裏同「花」，讀 huā。',
-  '葉子和花都衰落了，「衰」讀 shuāi。這就是「焜黃華葉衰」。'
+  '起風了，樹葉開始枯黃。',
+  '花也謝了。「華」在這裏就是「花」。',
+  '葉子和花都衰落了。這就是「焜黃華葉衰」。'
 ];
 const GREEN = [1, .6, .28, 0];
 const RIVER = [[55, 62], [63, 63], [71, 64], [79, 63.5], [87, 61], [94, 58]];
-const REST = .55, WEST_OK = .4;
+const REST = .55, WEST_OK = .45, WEST_NEAR = 10;   // 葉子到 t≤.45，或手指放在圓圈附近，都算拖到
 const TRY_SAY = [
   '一放手，河水又把葉子帶回東邊了。再試一次？',
   '河水只往東流……再拖一次看看。',
-  '「何時復西歸」：河水流進大海，再也不會流回西邊。「復」讀 fù，就是再。'
+  '「何時復西歸」：河水流進大海，再也不會流回西邊。'
 ];
 const CHOICES = [
   {id: 'study', text: '趁着年少，好好學習'},
   {id: 'later', text: '先玩吧，等長大再說'}
 ];
-const SAY_STUDY = '對！少年時身體強壯，正是努力的好時候。「壯」讀 zhuàng。';
-const SAY_LATER = '一轉眼她就老了，才後悔沒有好好讀書，只能白白傷心。「徒」讀 tú，就是白白地。再想一想？';
+const SAY_STUDY = '對！少年時身體強壯，正是努力的好時候。';
+const SAY_LATER = '一轉眼她就老了，才後悔沒有好好讀書，只能白白傷心。再想一想？';
 const SAY_START = '跟着《長歌行》走過四季：每做好一件事，就念一句詩。';
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 const handPath = 'M18 31V9a4 4 0 0 1 8 0v15l11.6 2.1c3.6.7 5.9 3.9 5.3 7.4L41 46.2c-.8 4.2-4.6 6.8-8.9 6.8H24c-3 0-5.7-1.4-7.4-3.9L8.3 37.5a3.7 3.7 0 0 1 5.4-5Z';
@@ -109,12 +101,8 @@ function riverNear(x, y) {
   }
   return best.t;
 }
-const verseHTML = n => {
-  const marks = new Map(WORDS[n].map(w => [w.char, w.pinyin]));
-  const cell = ch => marks.has(ch) ? `<span class="er-ch" data-er-ch="${ch}">${ch}<i>${marks.get(ch)}</i></span>` : `<span>${ch}</span>`;
-  const [a, b] = LINES[n].text.split('，');
-  return `<span class="er-clause">${[...a + '，'].map(cell).join('')}</span><span class="er-clause">${[...b + LINES[n].punctuation].map(cell).join('')}</span>`;
-};
+// 側欄詩句：平常字體，不標紅、不加拼音。
+const verseHTML = n => { const [a, b] = LINES[n].text.split('，'); return `<span class="er-clause">${a}，</span><span class="er-clause">${b}${LINES[n].punctuation}</span>`; };
 
 let uid = 0;
 /** 《長歌行》：露珠曬乾、春光遍照、秋葉枯黃、河水東流不回、少年要努力。 */
@@ -170,8 +158,10 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
         <div class="er-river" data-er-part="3">
           <svg class="er-flow" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="${uidv}-tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 8 5 0 9" fill="none" stroke="#fffaf0" stroke-width="2"/></marker></defs>
             <path d="${RIVER.map(([x, y], i) => `${i ? 'L' : 'M'}${x * 16} ${y * 9}`).join('')}" marker-end="url(#${uidv}-tip)"/></svg>
-          <span class="er-tag er-tag-west" style="${pct(57, 70)}" aria-hidden="true">西</span>
+          <span class="er-tag er-tag-west" style="${pct(55, 74.5)}" aria-hidden="true">西</span>
           <span class="er-tag er-tag-east" style="${pct(93, 51)}" aria-hidden="true">東・海</span>
+          <svg class="er-pull" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="${uidv}-pull" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffd96a"/></marker></defs>
+            <path d="M${71 * 16} ${56 * 9}Q${65 * 16} ${53 * 9} ${60.5 * 16} ${55.5 * 9}" marker-end="url(#${uidv}-pull)"/></svg>
           <i class="er-goal er-goal-west" style="${pct(RIVER[0][0], RIVER[0][1])}" aria-hidden="true"></i>
           <button type="button" class="er-leaf" data-er-drag="leaf" aria-label="河上的葉子，往左拖回西邊，或點一下"><img src="${file(ART.leafElm)}" alt="" draggable="false"></button>
         </div>
@@ -212,9 +202,6 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
   };
   const save = () => { if (!dead && !readOnly && !solved) onState?.(state()); };
   const progress = () => onProgress?.({completed: Math.min(TOTAL, shown() + (busy ? 1 : 0)), total: TOTAL});
-  const litCount = n => n < step || shown() === TOTAL || (busy && n === step) ? WORDS[n].length
-    : n !== step ? 0 : [dried.length, level, shakes, tries >= 3 ? 1 : 0, wrong ? 1 : 0][n];
-  const litChars = n => n === 4 && step === 4 && !busy && wrong ? ['徒'] : WORDS[n].slice(0, litCount(n)).map(w => w.char);
 
   // 3. render：所有可見、可按都由狀態推出。
   function render() {
@@ -256,11 +243,9 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     qa('[data-er-choice]').forEach(el => { el.disabled = !on || n !== 4; });
     q('.er-glow-book').classList.toggle('is-on', fin);
     q('.er-summary').hidden = !fin;
-    // 側欄詩句：重點字隨動作亮起，顯示拼音。
+    // 側欄詩句：只顯示整句，不標重點字。
     const v = q('.er-verse'), vn = fin ? 4 : n;
     if (v.dataset.n !== String(vn)) { v.dataset.n = String(vn); v.innerHTML = verseHTML(vn); }
-    const lit = litChars(vn);
-    qa('[data-er-ch]').forEach(el => el.classList.toggle('is-lit', lit.includes(el.dataset.erCh)));
     v.hidden = fin;
     q('.er-method').textContent = fin ? '再聽一次最後一句。' : busy ? '' : STEPS[n].method;
     const audio = q('[data-er-audio]');
@@ -297,11 +282,12 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
 
   // 小特效（只在畫面上，不存狀態）
   function spawn(cls, style, html = '', ms = 1800) {
-    if (reducedMotion && !/er-pop/.test(cls)) return;
+    if (reducedMotion) return;
     const el = doc.createElement('span'); el.className = cls; el.setAttribute('style', style); el.innerHTML = html;
     q('.er-fx').append(el); later(() => el.remove(), ms);
   }
-  const pop = (word, x, y) => spawn('er-pop', pct(x, y), `<b>${word.char}</b><small>${word.pinyin}</small>`, reducedMotion ? 1600 : 2400);
+  // 做完一個動作：只閃一下小星光，不跳字、不出拼音。
+  const sparkle = (x, y) => spawn('er-spark', pct(x, y), '<svg viewBox="0 0 20 20"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z"/></svg>', 1200);
 
   // 閒置示範：幾秒沒動作就出現手勢
   function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } q('.er-hand').className = 'er-hand'; }
@@ -365,7 +351,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     })();
   }
   function advance() {
-    busy = false; zoom = ''; step++; dried = []; level = 0; radius = 0; shakes = 0; tries = 0; leafT = REST; leafMode = 'rest'; wrong = false; misses = 0;
+    busy = false; zoom = ''; step++; root.classList.remove('is-picked'); dried = []; level = 0; radius = 0; shakes = 0; tries = 0; leafT = REST; leafMode = 'rest'; wrong = false; misses = 0;
     q('.er-caption').hidden = true;
     lockUntil = Date.now() + (reducedMotion ? 200 : 1000);
     render(); save(); progress();
@@ -377,11 +363,11 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
   function dry(i) {
     if (!live() || step !== 0 || dried.includes(i) || Date.now() < lockUntil) return;
     stopIdle(); dried.push(i); lockUntil = Date.now() + 450;
-    const d = DROPS[i], word = WORDS[0][dried.length - 1];
+    const d = DROPS[i];
     research.action('s1', `drop.${i}`);
     spawn('er-ray', pct(d.x, d.y), '', 1600);
     for (let k = 0; k < 3; k++) spawn('er-mist', `${pct(d.x + (k - 1) * 1.2, d.y - 2)};--d:${.25 + k * .15}s`, '', 2200);
-    pop(word, d.x, d.y - 6); tone('drip');
+    sparkle(d.x, d.y - 6); tone('drip');
     if (dried.length < DROPS.length) { render(); save(); tell(DROP_SAY[dried.length - 1]); waitIdle(); return; }
     finishStep(DROP_SAY[2]);
   }
@@ -391,9 +377,8 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     let up = 0;
     while (level < LEVEL_R.length && radius >= LEVEL_R[level]) { level++; up = level; }
     if (!up) { render(); return; }
-    const word = WORDS[1][up - 1];
     research.action('s2', `light.${up}`, 'game_action');
-    pop(word, SUN.x + (up === 1 ? -12 : 14), SUN.y - 22); tone('ok');
+    sparkle(SUN.x + (up === 1 ? -12 : 14), SUN.y - 22); tone('ok');
     if (level < LEVEL_R.length) { render(); save(); tell(LIGHT_SAY[0] + (fromTap ? '再點一下太陽。' : '再拖遠一點！')); return; }
     radius = FULL_R; finishStep(LIGHT_SAY[1]);
   }
@@ -408,8 +393,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
       const x = 38 + ((k * 37 + shakes * 11) % 22), y = 12 + ((k * 23 + shakes * 7) % 24);
       spawn('er-fall', `${pct(x, y)};--fx:${(k % 2 ? 1 : -1) * (3 + k)}vw;--fy:${88 - y - (k % 3) * 3}%;--fr:${(k % 2 ? 1 : -1) * (200 + k * 60)}deg;--d:${k * .12}s`, `<img src="${file(imgs[k % 3])}" alt="">`, 3200);
     }
-    const word = WORDS[2][shakes - 1];
-    pop(word, 50 + (shakes - 2) * 9, 21); tone('rustle');
+    tone('rustle');
     if (shakes < 3) { render(); save(); tell(SHAKE_SAY[shakes - 1]); waitIdle(); return; }
     finishStep(SHAKE_SAY[2]);
   }
@@ -428,13 +412,18 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     later(() => {
       if (step !== 3) return;
       leafMode = 'gone'; zoom = 'sea'; leaf.classList.remove('is-flowing');
-      const word = WORDS[3][0]; pop(word, 86, 40);
       finishStep(TRY_SAY[2]);
     }, reducedMotion ? 200 : 1300);
   }
+  // 點葉子：葉子被選中（發亮），再點左邊圓圈（或再點葉子）就送去西邊。
+  function pickLeaf() {
+    if (!live() || step !== 3 || leafMode !== 'rest' || Date.now() < lockUntil) return;
+    if (root.classList.contains('is-picked')) { tapLeaf(); return; }
+    stopIdle(); root.classList.add('is-picked'); tell('好，現在點左邊「西」的圓圈。'); waitIdle();
+  }
   function tapLeaf() {
     if (!live() || step !== 3 || leafMode !== 'rest' || Date.now() < lockUntil) return;
-    stopIdle(); leafMode = 'pull';
+    stopIdle(); leafMode = 'pull'; root.classList.remove('is-picked');
     const leaf = q('.er-leaf'); leaf.classList.add('is-pulled');
     leafT = .04; render(); tell('葉子往西邊去了……');
     later(() => { if (step !== 3) return; leaf.classList.remove('is-pulled'); flowBack('tap'); }, reducedMotion ? 150 : 900);
@@ -447,10 +436,10 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
       lockUntil = Date.now() + 600; wrong = true; tone('soft');
       const g = q('.er-glow-old'); g.classList.remove('is-on'); void g.offsetWidth; g.classList.add('is-on');
       later(() => g.classList.remove('is-on'), 2600);
-      pop(WORDS[4][1], 78, 30); render(); if (!miss()) tell(SAY_LATER);
+      render(); if (!miss()) tell(SAY_LATER);
       return;
     }
-    step = TOTAL; stopIdle(); showCaption(4); pop(WORDS[4][0], 38, 50);
+    step = TOTAL; stopIdle(); showCaption(4); sparkle(38, 50);
     render(); save(); progress(); tell(SAY_STUDY); tone('ok');
     if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
     const gen = ++flowGen;
@@ -458,6 +447,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
   }
 
   // 6. 指標拖動：陽光往外拖、大樹左右拖、葉子往西拖；移動 8px 以內當作點擊。
+  const nearWest = (x, y) => Number.isFinite(x) && Math.hypot(x - RIVER[0][0], (y - RIVER[0][1]) * .5625) <= WEST_NEAR;
   const scenePoint = e => { const r = cam.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; };
   function endDrag(cancel = true) {
     const d = drag; drag = null; if (!d) return null;
@@ -481,7 +471,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     if (e.cancelable) e.preventDefault();
     if (!live()) return;
     const d = drag;
-    if (!d.moved) { d.moved = true; d.el.classList.add('is-held'); if (d.kind === 'leaf') leafMode = 'held'; }
+    if (!d.moved) { d.moved = true; d.el.classList.add('is-held'); root.classList.remove('is-picked'); if (d.kind === 'leaf') leafMode = 'held'; }
     if (d.kind === 'sun') {
       const [x, y] = scenePoint(e), cx = Math.max(2, Math.min(98, x)), cy = Math.max(4, Math.min(96, y));
       d.el.style.setProperty('--x', `${cx}%`); d.el.style.setProperty('--y', `${cy}%`);
@@ -493,7 +483,8 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
       else if (Math.abs(e.clientX - d.turnX) > 40 && !d.swung) { d.swung = true; shake(dir); }
     } else if (d.kind === 'leaf') {
       const [x, y] = scenePoint(e), t = riverNear(x, y);
-      leafT = Math.max(.02, Math.min(REST + .2, d.t0 + (t - d.t0) * .8));   // 水流有阻力：葉子只跟上手指的八成
+      d.px = x; d.py = y;
+      leafT = Math.max(.02, Math.min(REST + .2, d.t0 + (t - d.t0) * .9));   // 水流有一點阻力：葉子跟上手指的九成
       const at = riverAt(leafT); d.el.style.setProperty('--x', `${at[0]}%`); d.el.style.setProperty('--y', `${at[1]}%`);
     }
   }
@@ -512,8 +503,8 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
       if (live()) waitIdle();
     } else if (d.kind === 'leaf' && step === 3) {
       if (cancel || !live()) { leafMode = 'rest'; leafT = REST; render(); return; }
-      if (leafT <= WEST_OK) flowBack('drag');
-      else { research.action('s4', 'short'); leafMode = 'rest'; leafT = REST; d.el.classList.add('is-flowing'); render(); later(() => d.el.classList.remove('is-flowing'), 1200); if (!miss()) tell('要往左邊（西邊）拖到圓圈喔。'); waitIdle(); }
+      if (leafT <= WEST_OK || nearWest(d.px, d.py)) flowBack('drag');
+      else { research.action('s4', 'short'); leafMode = 'rest'; leafT = REST; d.el.classList.add('is-flowing'); render(); later(() => d.el.classList.remove('is-flowing'), 1200); if (!miss()) tell('跟着金色箭頭，把葉子拖到左邊「西」的圓圈喔。'); waitIdle(); }
     }
   }
 
@@ -552,8 +543,9 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     if (e.detail !== 0 && Date.now() < suppressUntil) return;
     const drop = t.closest('[data-er-drop]'); if (drop) { dry(Number(drop.dataset.erDrop)); return; }
     const dr = t.closest('[data-er-drag]');
-    if (dr) { const k = dr.dataset.erDrag; if (k === 'sun') tapSun(); else if (k === 'tree') shake(1); else if (k === 'leaf') tapLeaf(); return; }
+    if (dr) { const k = dr.dataset.erDrag; if (k === 'sun') tapSun(); else if (k === 'tree') shake(1); else if (k === 'leaf') pickLeaf(); return; }
     const c = t.closest('[data-er-choice]'); if (c) { choose(c.dataset.erChoice); return; }
+    if (live() && step === 3 && root.classList.contains('is-picked') && t.closest('.er-stage')) { const [x, y] = scenePoint(e); if (nearWest(x, y)) { tapLeaf(); return; } }
     if (live() && t.closest('.er-stage')) { research.action(STEPS[step].id, 'miss'); if (!miss()) tell(STEPS[step].method); waitIdle(3000); }
   }, opt);
   root.addEventListener('keydown', e => { keyboard = true; if (e.key === 'Escape') { endDrag(); if (guide && ready) { e.preventDefault(); closeGuide(); } } }, opt);
@@ -570,7 +562,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
       endDrag(); stopIdle(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; flowGen++; speakGen++;
       q('.er-fx').replaceChildren(); q('.er-caption').hidden = true;
       step = 0; dried = []; level = 0; radius = 0; shakes = 0; tries = 0; leafT = REST; leafMode = 'rest'; wrong = false; busy = false; solved = false; reported = false; zoom = ''; lockUntil = 0;
-      guide = true; presented = -1; misses = 0;
+      guide = true; presented = -1; misses = 0; root.classList.remove('is-picked');
       render(); tell(SAY_START); onState?.(state()); progress(); void load();
     },
     destroy() {

@@ -31,7 +31,7 @@
 
 /* 水壺與士兵的嘴 */
 .poem-plum-thirst .pt-gourd{position:absolute;left:var(--x);top:var(--y);z-index:5;width:max(48px,6.5%);aspect-ratio:.55;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:0;border-radius:40%;background:transparent;touch-action:none;cursor:grab;transition:left .8s ease,top .8s ease}
-.poem-plum-thirst .pt-gourd img{width:84%;height:auto;pointer-events:none;-webkit-user-drag:none;transition:transform .8s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 3px 4px #3b2f2255)}
+.poem-plum-thirst .pt-gourd img{width:84%;height:auto;aspect-ratio:148/300;object-fit:contain;pointer-events:none;-webkit-user-drag:none;transition:transform .8s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 3px 4px #3b2f2255)}
 .poem-plum-thirst .pt-gourd.is-cue{animation:pt-bob 1.6s ease-in-out infinite}
 .poem-plum-thirst .pt-gourd.is-cue::before{content:"";position:absolute;inset:-6%;border-radius:50%;box-shadow:0 0 0 3px #fff6d8cc,0 0 20px 6px #ffd76a88}
 .poem-plum-thirst .pt-gourd[aria-pressed="true"]::before{box-shadow:0 0 0 4px #e3a548,0 0 22px 8px #ffcf5a}
@@ -82,14 +82,19 @@
 .poem-plum-thirst .pt-spit .pt-shine{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
 .poem-plum-thirst .pt-spit.is-on{opacity:1;animation:pt-drip 1.8s ease-in infinite}
 .poem-plum-thirst .pt-plum{position:absolute;left:var(--x);top:var(--y);z-index:5;width:max(52px,8%);aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#fff8d8e6 40%,#fff8d800 70%);touch-action:none;cursor:grab;animation:pt-bob 1.8s ease-in-out infinite}
-.poem-plum-thirst .pt-plum img{width:80%;height:auto;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 4px #3b2f2255)}
+.poem-plum-thirst .pt-plum img{width:80%;height:auto;aspect-ratio:220/182;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 4px #3b2f2255)}
 .poem-plum-thirst .pt-plum[aria-pressed="true"]{box-shadow:0 0 0 4px #e3a548,0 0 22px 8px #ffcf5a}
 .poem-plum-thirst .pt-plum.is-source{opacity:.35}
 .poem-plum-thirst .pt-plum:disabled{animation:none}
 .poem-plum-thirst .pt-spark{position:absolute;left:var(--x);top:var(--y);z-index:3;width:3%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0 12%,#bfeaff 22%,#bfeaff00 60%);border-radius:50%}
 .poem-plum-thirst.is-water .pt-spark{animation:pt-twinkle 1.6s ease-in-out infinite;animation-delay:var(--d)}
-.poem-plum-thirst .pt-ghost{position:fixed;z-index:50;width:76px;height:76px;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none}
-.poem-plum-thirst .pt-ghost img{max-width:100%;max-height:100%;filter:drop-shadow(0 4px 8px #3b2f2266)}
+/* 拖動中的影子：寬高照原圖比例，不拉長。 */
+.poem-plum-thirst .pt-ghost{position:fixed;z-index:50;display:block;transform:translate(-50%,-50%);pointer-events:none}
+.poem-plum-thirst .pt-ghost.is-gourd{width:auto;height:var(--gh,96px)}
+.poem-plum-thirst .pt-ghost.is-plum{width:var(--gw,72px);height:auto}
+.poem-plum-thirst .pt-ghost img{display:block;max-width:none;max-height:none;object-fit:contain;filter:drop-shadow(0 4px 8px #3b2f2266)}
+.poem-plum-thirst .pt-ghost.is-gourd img{width:auto;height:var(--gh,96px);aspect-ratio:148/300}
+.poem-plum-thirst .pt-ghost.is-plum img{width:var(--gw,72px);height:auto;aspect-ratio:220/182}
 
 /* 閒置示範的手 */
 .poem-plum-thirst .pt-hand{position:absolute;left:var(--x1,0);top:var(--y1,0);z-index:20;width:48px;pointer-events:none;opacity:0;transform:translate(-45%,-11%)}
@@ -147,14 +152,10 @@
 /* 側欄 */
 .poem-plum-thirst .pt-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
 .poem-plum-thirst .pt-verse{padding:8px 12px;border-radius:14px;background:#faf3e3}
-.poem-plum-thirst .pt-line{margin:0;font-size:clamp(21px,2.4vw,26px);line-height:1.9;text-align:center;letter-spacing:1px}
+.poem-plum-thirst .pt-line{margin:0;font-size:clamp(21px,2.4vw,26px);line-height:1.7;text-align:center;letter-spacing:1px}
 .poem-plum-thirst .pt-done .pt-line,.poem-plum-thirst.is-done .pt-line{font-size:clamp(19px,2vw,22px);line-height:2}
 .poem-plum-thirst .pt-line>*{color:#b7a98f;transition:color .4s}
 .poem-plum-thirst .pt-line>.is-on{color:var(--pt-ink)}
-.poem-plum-thirst .pt-line>.is-key.is-on{color:#a2412b}
-.poem-plum-thirst .pt-line ruby{ruby-position:over}
-.poem-plum-thirst .pt-line rt{font-size:.55em;line-height:1;color:#8a6e44;opacity:0;transition:opacity .4s}
-.poem-plum-thirst .pt-line .is-on rt{opacity:1}
 .poem-plum-thirst .pt-choices{display:flex;flex-direction:column;gap:8px}
 .poem-plum-thirst .pt-choice{min-height:52px;padding:8px 14px;border:2px solid #c9b48c;border-radius:14px;background:#fffdf7;font-size:19px;font-weight:600;line-height:1.4;text-align:left;cursor:pointer}
 .poem-plum-thirst .pt-choice.is-wrong{border-color:#d4492f;background:#fbece6}

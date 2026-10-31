@@ -17,16 +17,9 @@ export const STEADY_STEPS = Object.freeze({
   // Exactly poems-round3.json line.text, so playAudio({text}) plays the official recitation.
   lines: Object.freeze(['積土成山，風雨興焉；積水成淵，蛟龍生焉', '積善成德，而神明自得，聖心備焉', '故不積蹞步，無以至千里',
     '不積小流，無以成江海', '騏驥一躍，不能十步；駑馬十駕，功在不舍', '鍥而舍之，朽木不折；鍥而不舍，金石可鏤']),
-  words: Object.freeze({
-    xing: Object.freeze({char: '興', pinyin: 'xīng'}), yuan: Object.freeze({char: '淵', pinyin: 'yuān'}), jiao: Object.freeze({char: '蛟', pinyin: 'jiāo'}),
-    de: Object.freeze({char: '得', pinyin: 'dé'}), kui: Object.freeze({char: '蹞', pinyin: 'kuǐ'}), jiang: Object.freeze({char: '江', pinyin: 'jiāng'}),
-    qi: Object.freeze({char: '騏', pinyin: 'qí'}), ji: Object.freeze({char: '驥', pinyin: 'jì'}), nu: Object.freeze({char: '駑', pinyin: 'nú'}),
-    jia: Object.freeze({char: '駕', pinyin: 'jià'}), qie: Object.freeze({char: '鍥', pinyin: 'qiè'}), she: Object.freeze({char: '舍', pinyin: 'shě'}),
-    xiu: Object.freeze({char: '朽', pinyin: 'xiǔ'}), lou: Object.freeze({char: '鏤', pinyin: 'lòu'})
-  }),
   knowledge: '功在不舍：一直不停下來，比天生跑得快更重要。'
 });
-const C = STEADY_STEPS, W = C.words, TOTAL = 6, KNOWLEDGE = C.knowledge;
+const C = STEADY_STEPS, TOTAL = 6, KNOWLEDGE = C.knowledge;
 const HOLD_MS = 3200;           // a full carve with the finger held down the whole time
 const TAP_CUT = .34;            // a quick tap still cuts a good bite, so three taps (or keyboard presses) also finish
 const DRIVE_BATCH = 4;          // one tap on the cart walks up to four 駕, so 十駕 takes three taps
@@ -44,8 +37,11 @@ const springs = {
   b: {x: 32.5, y: 25, d: 'M520 250C524 300 526 330 538 352S640 420 700 482 820 620 930 650'},
   c: {x: 66, y: 27, d: 'M1056 252C1040 310 1020 360 1012 420S1010 540 1060 590'}
 };
-const RIVER = 'M930 650C990 640 1030 610 1060 590S1140 530 1200 470 1300 410 1360 395 1480 375 1540 368';
+// 江海: rows of soft wave crests (filled, not lines) drifting on the painted sea
+const waveRow = (y, amp, len) => { let d = `M760 ${y + amp * 2}L760 ${y}`; for (let x = 760; x < 1720; x += len) d += `q${len / 4} ${-amp} ${len / 2} ${-amp * .2}q${len / 4} ${amp * .55} ${len / 2} ${amp * .2}`; return `${d}L1720 ${y + amp * 2}Z`; };
+const RIVER = 'M930 650C990 640 1030 610 1060 590S1140 530 1200 470 1300 410 1360 395 1480 375 1540 368 1640 352';
 const NUMS = '一二三四五六七八九十';
+const CUT_TOP = 584, CUT_H = 198; // 不舍 sit centred in the sunk panel on the stone face (x 1018–1132, y 568–796)
 const cartX = k => 2 + k * 7.6, STEED_LAND = 30;
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 const footSvg = '<svg viewBox="0 0 24 36" aria-hidden="true"><path d="M12.4 11.6c4.5.2 6.7 4.5 6.2 10.4-.5 6.4-3.1 11.6-7.4 11.3-4.1-.3-6.2-5.3-5.7-11.2.5-6.3 2.6-10.7 6.9-10.5Z"/><circle cx="6.3" cy="10" r="2"/><circle cx="9.3" cy="6.6" r="2.2"/><circle cx="13.2" cy="5.1" r="2.5"/><circle cx="17.1" cy="6.3" r="2.1"/><circle cx="19.6" cy="9.6" r="1.8"/></svg>';
@@ -88,7 +84,6 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   const root = doc.createElement('section');
   root.className = `poem-steady-steps${reducedMotion ? ' is-reduced' : ''}`;
   root.setAttribute('aria-label', '功在不舍');
-  const tag = (k, x, y, extra = '') => `<button type="button" class="qx-tag ${extra}" data-qx-word="${k}" style="--x:${x}%;--y:${y}%" aria-label="聽「${W[k].char}」的讀音 ${W[k].pinyin}"><b>${W[k].char}</b><span>${W[k].pinyin}</span></button>`;
   root.innerHTML = `<div class="qx-layout">
     <div class="qx-head"><p class="qx-instruction"></p><div class="qx-head-r"><button type="button" class="qx-howbtn" data-qx-howto aria-haspopup="dialog">怎麼玩？</button><span class="qx-progress"></span></div></div>
     <div class="qx-stage" aria-busy="true">
@@ -97,15 +92,23 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
         <div class="qx-layer" data-qx-layer="0">
           <i class="qx-fog qx-fog-m"></i>
           <i class="qx-rain"></i>
+          <svg class="qx-wash" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="${uidv}-cl"><stop offset="0" stop-color="#5e6f73" stop-opacity=".5"/><stop offset=".6" stop-color="#7d8d90" stop-opacity=".22"/><stop offset="1" stop-color="#9aa8aa" stop-opacity="0"/></radialGradient>
+              <radialGradient id="${uidv}-pl"><stop offset="0" stop-color="#2f6f78" stop-opacity=".42"/><stop offset=".35" stop-color="#5aa3ad" stop-opacity=".3"/><stop offset=".5" stop-color="#d9f3f5" stop-opacity=".34"/><stop offset=".62" stop-color="#6cb2bb" stop-opacity=".18"/><stop offset=".78" stop-color="#e6f7f8" stop-opacity=".22"/><stop offset="1" stop-color="#9fd3da" stop-opacity="0"/></radialGradient>
+              <linearGradient id="${uidv}-sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#dfe6e2"/></linearGradient>
+              <filter id="${uidv}-s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+            </defs>
+            <g class="qx-cloud" filter="url(#${uidv}-s)"><ellipse cx="330" cy="70" rx="300" ry="78" fill="url(#${uidv}-cl)"/><ellipse cx="170" cy="120" rx="190" ry="62" fill="url(#${uidv}-cl)"/><ellipse cx="560" cy="110" rx="210" ry="58" fill="url(#${uidv}-cl)"/></g>
+            <g class="qx-deep"><ellipse cx="1120" cy="800" rx="380" ry="74" fill="url(#${uidv}-pl)"/></g>
+          </svg>
           <i class="qx-fog qx-fog-d"></i><i class="qx-pool"></i><i class="qx-glow qx-glow-dragon"></i>
-          ${tag('xing', 22, 18)}${tag('yuan', 50, 72)}${tag('jiao', 86, 40)}
           <button type="button" class="qx-target" data-qx-target="mount" data-mg-target style="--x:27%;--y:41%;--w:21%;--h:22%"><span>山腳</span></button>
           <button type="button" class="qx-target" data-qx-target="pool" style="--x:64%;--y:89%;--w:22%;--h:16%"><span>水潭</span></button>
         </div>
         <div class="qx-layer" data-qx-layer="1">
           <i class="qx-glow qx-glow-heart"></i>
           ${Object.entries(gifts).map(([k, g]) => `<img class="qx-gift" data-qx-gift="${k}" src="${art(g.img)}" alt="" style="--x:${g.at[0]}%;--y:${g.at[1]}%;--w:${g.at[2]}%" draggable="false">`).join('')}
-          ${tag('de', 58, 52)}
           <button type="button" class="qx-target" data-qx-target="elder" style="--x:20%;--y:61%;--w:15%;--h:46%;--ly:-2%"><span>老人家</span></button>
           <button type="button" class="qx-target" data-qx-target="book" style="--x:52%;--y:62%;--w:9%;--h:15%"><span>書</span></button>
         </div>
@@ -113,17 +116,28 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
           ${feet.map(([x, y, w], i) => `<i class="qx-foot${i % 2 ? ' is-right' : ''}" data-qx-foot="${i}" style="--x:${x}%;--y:${y}%;--w:${w}%">${footSvg}</i>`).join('')}
           ${trail.map(([x, y], i) => `<i class="qx-foot is-trail${i % 2 ? ' is-right' : ''}" style="--x:${x}%;--y:${y}%;--w:${2.2 - i * .2}%;--d:${i * 140}ms">${footSvg}</i>`).join('')}
           <span class="qx-flag" style="--x:78%;--y:28%">千里</span>
-          ${tag('kui', 66, 70)}
           <button type="button" class="qx-target qx-target-foot" data-qx-target="foot" style="--x:${feet[0][0]}%;--y:${feet[0][1]}%;--w:8%;--h:11%"><span>半步</span></button>
         </div>
         <div class="qx-layer" data-qx-layer="3">
           <svg class="qx-water" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-            <defs><filter id="${uidv}-b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+            <defs><filter id="${uidv}-b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+              <filter id="${uidv}-r" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+              <linearGradient id="${uidv}-rv" gradientUnits="userSpaceOnUse" x1="930" y1="650" x2="1640" y2="352"><stop offset="0" stop-color="#6aa6b3" stop-opacity=".85"/><stop offset=".5" stop-color="#94cbd5" stop-opacity=".9"/><stop offset=".8" stop-color="#c4e6ea" stop-opacity=".75"/><stop offset="1" stop-color="#d6f1f3" stop-opacity="0"/></linearGradient>
+              <linearGradient id="${uidv}-wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#e6f6f7" stop-opacity=".95"/><stop offset=".45" stop-color="#7fb7c1" stop-opacity=".7"/><stop offset="1" stop-color="#5f9ea9" stop-opacity="0"/></linearGradient>
+              <radialGradient id="${uidv}-sm" cx=".62" cy=".45" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+              <mask id="${uidv}-mk" maskUnits="userSpaceOnUse" x="760" y="100" width="960" height="420"><rect x="760" y="100" width="960" height="420" fill="url(#${uidv}-sm)"/></mask></defs>
+            <g class="qx-seawash" mask="url(#${uidv}-mk)">
+              <path class="qx-sea-tint" d="M800 150C1000 140 1300 132 1600 140V430C1420 410 1240 380 1080 350 960 320 860 250 800 150Z" style="fill:#c4e6ea" filter="url(#${uidv}-r)"/>
+              ${[[196, 8, 76], [238, 10, 96], [286, 13, 120], [340, 16, 148]].map(([y, a, l], i) => `<path class="qx-wave" style="--i:${i};fill:url(#${uidv}-wv)" d="${waveRow(y, a, l)}"/>`).join('')}
+              ${[[1230, 168, 30], [1262, 190, 22], [1214, 214, 26], [1290, 232, 16], [1246, 252, 20]].map(([x, y, r], i) => `<ellipse class="qx-glint" style="--i:${i}" cx="${x}" cy="${y}" rx="${r}" ry="3" fill="#fffef4"/>`).join('')}
+            
+              
+            </g>
+            <g class="qx-sails">${[[1130, 236, 1.9], [1400, 196, 1.3]].map(([x, y, k], i) => `<g class="qx-sail" style="--i:${i}" transform="translate(${x} ${y}) scale(${k})"><path d="M-26 0h52l-8 9h-36Z" style="fill:#5d6f6c" opacity=".8"/><path d="M0 -2V-44L22 -6Z" style="fill:#f6efe0"/><path d="M-3 -4V-34L-20 -6Z" style="fill:#e8dfcc"/></g>`).join('')}</g>
+            <path class="qx-river-body" d="${RIVER}" style="fill:url(#${uidv}-rv)" filter="url(#${uidv}-r)"/>
             <path class="qx-river-glow" d="${RIVER}" filter="url(#${uidv}-b)"/><path class="qx-river" d="${RIVER}" pathLength="1"/><path class="qx-flow qx-flow-river" d="${RIVER}" pathLength="1"/>
             ${Object.entries(springs).map(([k, s]) => `<path class="qx-stream-glow" data-qx-stream="${k}" d="${s.d}" pathLength="1" filter="url(#${uidv}-b)"/><path class="qx-stream" data-qx-stream="${k}" d="${s.d}" pathLength="1"/><path class="qx-flow" data-qx-stream="${k}" d="${s.d}" pathLength="1"/>`).join('')}
           </svg>
-          <i class="qx-sea"></i>
-          ${tag('jiang', 88, 29)}
           ${Object.entries(springs).map(([k, s]) => `<button type="button" class="qx-target qx-spring" data-qx-target="spring" data-qx-spring="${k}" style="--x:${s.x}%;--y:${s.y}%;--w:7.5%;--h:12%" aria-label="讓這條小溪流下去">${dropSvg}</button>`).join('')}
         </div>
         <div class="qx-layer" data-qx-layer="4">
@@ -134,21 +148,20 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
           <button type="button" class="qx-runner qx-steed" data-qx-target="steed" style="--x:2%" aria-label="騏驥，點一下讓牠跳">
             <img class="qx-steed-rest" src="${art('steedRest')}" alt="" draggable="false"><img class="qx-steed-leap" src="${art('steedLeap')}" alt="" draggable="false"></button>
           <button type="button" class="qx-runner qx-cart" data-qx-target="cart" style="--x:2%" aria-label="駑馬拉車，點一下走一駕"><img src="${art('cart')}" alt="" draggable="false"></button>
-          ${tag('qi', 33.5, 44, 'is-pair')}${tag('ji', 41.5, 44, 'is-pair')}${tag('nu', 8, 64)}
         </div>
         <div class="qx-layer" data-qx-layer="5">
           <i class="qx-glow qx-glow-gold"></i>
           <svg class="qx-carve" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
             <defs>
-              <clipPath id="${uidv}-cut"><rect class="qx-cut-rect" x="1010" y="508" width="180" height="0"/></clipPath>
+              <clipPath id="${uidv}-cut"><rect class="qx-cut-rect" x="1012" y="${CUT_TOP}" width="126" height="0"/></clipPath>
               <filter id="${uidv}-in" x="-20%" y="-20%" width="140%" height="140%"><feOffset dx="2.5" dy="3"/><feGaussianBlur stdDeviation="1.6" result="o"/><feComposite in="SourceGraphic" in2="o" operator="out" result="edge"/><feFlood flood-color="#f4efe2" flood-opacity=".75"/><feComposite in2="edge" operator="in" result="hl"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hl"/></feMerge></filter>
             </defs>
-            <g class="qx-guide"><text x="1100" y="622">不</text><text x="1100" y="744">舍</text></g>
-            <g clip-path="url(#${uidv}-cut)" filter="url(#${uidv}-in)" class="qx-cutg"><text x="1100" y="622">不</text><text x="1100" y="744">舍</text></g>
+            <g class="qx-plaque"><rect class="qx-plaque-hl" x="1020.5" y="570.5" width="114" height="228" rx="7"/><rect x="1018" y="568" width="114" height="228" rx="7"/></g>
+            <g class="qx-guide"><text x="1075" y="630">不</text><text x="1075" y="734">舍</text></g>
+            <g clip-path="url(#${uidv}-cut)" filter="url(#${uidv}-in)" class="qx-cutg"><text x="1075" y="630">不</text><text x="1075" y="734">舍</text></g>
           </svg>
           <i class="qx-tip" aria-hidden="true">${chiselSvg}</i>
-          ${tag('qie', 58, 46)}${tag('she', 78, 46)}${tag('xiu', 42, 84)}${tag('lou', 86, 52)}
-          <button type="button" class="qx-target qx-stone" data-qx-target="stone" style="--x:68.5%;--y:66%;--w:11%;--h:30%" aria-label="石頭，按住刻刀"><span>按住</span></button>
+          <button type="button" class="qx-target qx-stone" data-qx-target="stone" style="--x:67.2%;--y:75.8%;--w:7.1%;--h:25.3%" aria-label="石頭，按住刻刀"><span>按住</span></button>
         </div>
       </div>
       <div class="qx-fx" aria-hidden="true"></div>
@@ -177,6 +190,16 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
       <p class="qx-feedback" role="status" aria-live="polite"></p>
     </div><i class="qx-hand" aria-hidden="true">${handSvg}</i></div>`;
   holder.append(root);
+  // the river grows from a stream into a wide water body as it reaches the sea
+  try {
+    const rp = root.querySelector('.qx-river-body'), len = rp.getTotalLength(), N = 40, L = [], R = [];
+    for (let i = 0; i <= N; i++) {
+      const at = len * i / N, a = rp.getPointAtLength(at), b = rp.getPointAtLength(Math.min(len, at + 2)), c = rp.getPointAtLength(Math.max(0, at - 2));
+      const dx = b.x - c.x, dy = b.y - c.y, m = Math.hypot(dx, dy) || 1, w = 7 + (i / N) ** 1.6 * 46;
+      L.push(`${(a.x - dy / m * w).toFixed(1)} ${(a.y + dx / m * w).toFixed(1)}`); R.unshift(`${(a.x + dy / m * w).toFixed(1)} ${(a.y - dx / m * w).toFixed(1)}`);
+    }
+    root.querySelector('.qx-river-body').setAttribute('d', `M${L.join('L')}L${R.join('L')}Z`);
+  } catch {}
   const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)], stage = q('.qx-stage'), cam = q('.qx-cam');
   const tell = t => { if (!dead) q('.qx-feedback').textContent = t; };
   const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
@@ -233,14 +256,9 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     qa('[data-qx-tick]').forEach((el, i) => el.classList.toggle('is-on', i < drives));
     // step 6
     const cut = scene === 5 ? (done ? 1 : carve) : 0;
-    q('.qx-cut-rect').setAttribute('height', String(Math.round(cut * 260)));
+    q('.qx-cut-rect').setAttribute('height', String(Math.round(cut * CUT_H)));
     root.style.setProperty('--carve', String(cut)); root.classList.toggle('is-carved', scene === 5 && cut >= 1);
     root.classList.toggle('is-holding', !!hold);
-    // words light up as the action reaches them
-    const words = {xing: soil === 3 && scene === 0, yuan: water >= 2 && scene === 0, jiao: water === 3 && scene === 0, de: scene === 1 && count >= 1,
-      kui: scene === 2 && walked >= 1, jiang: scene === 3 && picks.size === 3, qi: scene === 4 && leapt, ji: scene === 4 && leapt, nu: scene === 4 && drives >= 1,
-      qie: scene === 5 && !done && (cut > 0 || releases > 0), she: scene === 5 && !done && releases > 0, xiu: scene === 5 && !done && releases > 0, lou: scene === 5 && cut >= 1};
-    qa('[data-qx-word]').forEach(el => { const show = !!words[el.dataset.qxWord]; el.hidden = !show; el.disabled = !show || dead; });
     // targets
     const targetsOn = {mount: scene === 0 && soil < 3, pool: scene === 0 && soil === 3 && water < 3, elder: scene === 1 && picks.size < 2, book: scene === 1 && picks.size === 2 && count < 1,
       foot: scene === 2 && walked < 6, spring: scene === 3, steed: scene === 4, cart: scene === 4, stone: scene === 5};
@@ -482,7 +500,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     const one = () => {
       if (dead || !driving || step !== 4 || solved) { driving = false; return; }
       count++; const k = count - 1; research.action('s5', `drive.${k}`); tone('hoof');
-      fxAt('qx-pop', cartX(k) + 17, 76, '駕！', 900);
+      fxAt('qx-dust', cartX(k) + 3, 92, '<i></i><i></i><i></i>', 900);
       if (k >= DRIVES) { driving = false; finishStep('駑馬走了十駕，比只跳一下的騏驥遠得多。功在不舍！'); return; }
       if (count < goal) { render(); save(); later(one, reducedMotion ? 120 : 420); return; }
       driving = false;
@@ -506,9 +524,9 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     };
     raf = view.requestAnimationFrame(tick);
   }
-  function chip() { const y = 508 + carve * 260; fxAt('qx-chip', 68.4 + (Math.random() - .5) * 3, y / 9, '', 700, `--dx:${(Math.random() * 2 - 1) * 3}cqw`); }
+  function chip() { const y = CUT_TOP + carve * CUT_H; fxAt('qx-chip', 66.9 + (Math.random() - .5) * 3, y / 9, '', 700, `--dx:${(Math.random() * 2 - 1) * 3}cqw`); }
   function paintCarve() {
-    q('.qx-cut-rect').setAttribute('height', String(Math.round(carve * 260))); root.style.setProperty('--carve', String(carve));
+    q('.qx-cut-rect').setAttribute('height', String(Math.round(carve * CUT_H))); root.style.setProperty('--carve', String(carve));
     const bar = q('.qx-bar>i'); if (bar) bar.style.width = `${Math.round(carve * 100)}%`;
   }
   function holdEnd(full = false) {
@@ -631,7 +649,6 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     if (t.closest('[data-qx-start]')) { closeHowto(); return; }
     if (t.closest('[data-qx-howto]')) { openHowto(); return; }
     if (t.closest('[data-qx-listen]')) { if (!dead) { research.hint(shown() === TOTAL ? 'game' : steps[shown()].id, 'audio'); play([line(verseIndex())]); } return; }
-    const word = t.closest('[data-qx-word]'); if (word) { if (!dead) { research.hint(shown() === TOTAL ? 'game' : steps[shown()].id, 'audio'); play([W[word.dataset.qxWord]]); } return; }
     if (t.closest('[data-qx-act="hold"],[data-qx-target="stone"]')) return; // handled by pointer / key hold
     if (e.detail !== 0 && Date.now() < suppressUntil) return;
     const a = t.closest('[data-qx-act]'); if (a) { act(a.dataset.qxAct); return; }

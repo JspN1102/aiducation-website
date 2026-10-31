@@ -1,6 +1,6 @@
 // poem-games/lime-kiln.mjs：石灰吟〈石灰的一生〉。一句詩一種工具手勢，都在本詩自己的 scene-1..4 上做：
-// ① 連點錘子鑿石（千錘萬擊出深山）② 一拉一推風箱燒旺窯火（烈火焚燒若等閑）③ 按住木杵在石臼裏畫圈磨粉（粉骨碎身全不怕）
-// ④ 拿刷子把灰牆刷白（要留清白在人間）。每錘、每拉、每圈、每刷亮起一個重點字（不念單字）；做完一句念這一句。
+// ① 連點錘子鑿石（千錘萬擊出深山）② 點風箱或按「鼓風」燒旺窯火，也可拉木柄（烈火焚燒若等閑）③ 按住木杵在石臼裏畫圈磨粉（粉骨碎身全不怕）
+// ④ 點灰牆或按「刷一下」把牆刷白（要留清白在人間）。詩句照常顯示，不標重點字、不出拼音、不念單字；做完一句念這一句。
 // 開局先看「怎麼玩」卡；每句開始和閒置 5 秒各示範一次手指；錯兩次就高亮工具和目標並給一句提示。
 // 每個手勢都有「點一下」和鍵盤替代，沒有選擇題，也沒有對錯，只有劇情回應。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
@@ -25,17 +25,13 @@ export const LIME_KILN = Object.freeze({
   lines: Object.freeze(['千錘萬擊出深山，', '烈火焚燒若等閑。', '粉骨碎身全不怕，', '要留清白在人間。']),
   steps: Object.freeze([
     Object.freeze({tool: 'hammer', need: 3, task: '點錘子三下，把石頭鑿出來', alt: '點一下敲一錘，裂紋會越來越多。',
-      story: '石灰石藏在深山裏，要千錘萬擊才出得來。', bubble: '出來了！', done: '石頭鑿出來了，離開深山了！',
-      keys: Object.freeze([{char: '錘', pinyin: 'chuí', at: 1}, {char: '擊', pinyin: 'jī', at: 3}, {char: '深', pinyin: 'shēn', at: 5}])}),
-    Object.freeze({tool: 'bellows', need: 3, task: '拉風箱木柄三次，讓火燒旺', alt: '也可以點一下木柄。',
-      story: '「等閑」就是平常。火再大，石頭也當作平常事。', bubble: '這點火，平常事。', done: '火燒得這麼旺，石頭還是很淡定：烈火焚燒，只當作平常事。',
-      keys: Object.freeze([{char: '焚', pinyin: 'fén', at: 2}, {char: '燒', pinyin: 'shāo', at: 3}, {char: '閑', pinyin: 'xián', at: 6}])}),
+      story: '石灰石藏在深山裏，要千錘萬擊才出得來。', bubble: '出來了！', done: '石頭鑿出來了，離開深山了！'}),
+    Object.freeze({tool: 'bellows', need: 3, task: '點風箱三下，讓火燒旺', alt: '也可以按「鼓風」，或拉木柄。',
+      story: '「等閑」就是平常。火再大，石頭也當作平常事。', bubble: '這點火，平常事。', done: '火燒得這麼旺，石頭還是很淡定：烈火焚燒，只當作平常事。'}),
     Object.freeze({tool: 'pestle', need: 3, task: '按住木杵在石臼裏畫三圈', alt: '也可以點一下木杵。',
-      story: '石頭被磨成了粉，好像粉骨碎身。', bubble: '碎成粉，也不怕！', done: '粉骨碎身，石灰一點也不怕。',
-      keys: Object.freeze([{char: '粉', pinyin: 'fěn', at: 0}, {char: '碎', pinyin: 'suì', at: 2}, {char: '不', pinyin: 'bú', at: 5}])}),
-    Object.freeze({tool: 'brush', need: 3, task: '拖刷子到灰牆上，把牆刷白', alt: '也可以點一下刷子或灰牆。',
-      story: '「清白」就是純潔，沒有污點。', bubble: '', done: '牆白了！石灰把清白留在人間。',
-      keys: Object.freeze([{char: '清', pinyin: 'qīng', at: 2}, {char: '白', pinyin: 'bái', at: 3}, {char: '間', pinyin: 'jiān', at: 6}])})
+      story: '石頭被磨成了粉，好像粉骨碎身。', bubble: '碎成粉，也不怕！', done: '粉骨碎身，石灰一點也不怕。'}),
+    Object.freeze({tool: 'brush', need: 3, task: '點灰牆，把牆一條條刷白', alt: '也可以按「刷一下」。',
+      story: '「清白」就是純潔，沒有污點。', bubble: '', done: '牆白了！石灰把清白留在人間。'})
   ])
 });
 
@@ -55,9 +51,10 @@ const ICON = {
   drag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10m0 0-3-3m3 3-3 3" class="lk-ic-ring"/><path d="M10 9.5v6.2l-1.6-1.5a1.4 1.4 0 0 0-2 2l3.6 4.3h7.2l1.2-6.2a1.5 1.5 0 0 0-1.2-1.7l-4.2-.7V9.5a1.5 1.5 0 0 0-3 0Z"/></svg>',
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="4" class="lk-ic-ring"/><path d="M8 12h8m0 0-3-3m3 3-3 3"/></svg>'
 };
-const HOWTO = [['tap', '點一下發光的工具'], ['drag', '拖着工具拉、磨、刷'], ['next', '做完按「下一句」']];
-const HELP = ['點一下發光的錘子', '點木柄，或把木柄往左拉再推回', '點木杵，或按住木杵畫圈', '點一下灰牆，或把刷子拖到牆上'];
-const DEMO_MS = [1700, 2900, 3300, 2700];              // 每句示範手指演示多久（約兩遍動作）
+const HOWTO = [['tap', '點一下發光的工具'], ['drag', '也可以拖着工具拉、磨、刷'], ['next', '做完按「下一句」']];
+const HELP = ['點一下發光的錘子', '點一下風箱，或按「鼓風」', '點木杵，或按住木杵畫圈', '點一下灰牆，或按「刷一下」'];
+const ACT = ['', '鼓風', '', '刷一下'];                // 舞台右下的大按鈕（第 2、4 句）
+const DEMO_MS = [1700, 1700, 3300, 1700];              // 每句示範手指演示多久（約兩遍動作）
 
 function inPoly(x, y, poly) {
   let inside = false;
@@ -95,7 +92,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
   let drag = null, suppressUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null, noiseBuf = null;
   let lastHit = 0, busy = false, zoom = -1, idleTimer = 0, audioErr = false, grindAcc = 0, orbit = -Math.PI / 2, raf = 0, misses = 0;
   let howto = !readOnly && step === 0 && part === 0;   // 全新開局先看「怎麼玩」
-  const keyTurn = [0, 0, 0, 0], lit = new Set(), painted = new Set(), strokes = [];
+  const painted = new Set(), strokes = [];
   const research = createProcessResearch(onResearch, {prefix: 'game.limekiln', alive: () => !dead});
   if (shown === 2) grindAcc = part * REV;
 
@@ -128,7 +125,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
       <span class="lk-abs lk-stone" ${pos(31.4, 66, 5.4)} aria-hidden="true"><img data-lk-need="1" src="${art('block')}" alt="" draggable="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M12 12q3 2 6 0M23 12q3 2 6 0M16 19q4 2.5 8 0"/></svg></span>
       ${img('rod', 'lk-rod', 7, 78.8, 14, 1)}
       ${img('bellows', 'lk-bellows', 14, 78, 18, 1)}
-      <button type="button" class="lk-tool lk-handle" data-lk-tool="1" style="--x:8.6%;--y:81.85%;--bw:9%;--bh:20%" aria-label="拉一下風箱"></button>
+      <button type="button" class="lk-tool lk-handle" data-lk-tool="1" style="--x:19%;--y:84%;--bw:27%;--bh:24%" aria-label="鼓一下風"></button>
      </div>
      <div class="lk-layer" data-lk-layer="2">
       ${img('mortar', 'lk-mortar', 39.5, 71.5, 15, 2)}
@@ -146,6 +143,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
      </div>
      ${[[40, 60], [36.5, 52], [50, 63]].map(([x, y], i) => `<span class="lk-bubble" data-lk-bubble="${i}" style="--x:${x}%;--y:${y}%" aria-hidden="true">${STEPS[i].bubble}</span>`).join('')}
     </div>
+    <button type="button" class="lk-act" data-lk-act hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/></svg><span></span></button>
     <span class="lk-demo" aria-hidden="true"><i></i></span>
     <div class="lk-howto" data-lk-howto role="dialog" aria-label="怎麼玩" hidden><div class="lk-howto-card">
      <b class="lk-howto-title">怎麼玩</b>
@@ -177,13 +175,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
   if (reducedMotion) root.classList.add('is-reduced');
 
   // 3. render
-  function verseHtml(i, allLit) {
-    const keys = new Map(STEPS[i].keys.map(k => [k.at, k]));
-    return `<p class="lk-line${allLit ? ' is-done' : ''}">${[...LINES[i]].map((ch, at) => {
-      const k = keys.get(at), on = k && (allLit || lit.has(`${i}:${at}`));
-      return k ? `<ruby class="lk-key${on ? ' is-lit' : ''}">${ch}<rt>${on ? k.pinyin : ''}</rt></ruby>` : `<span>${ch}</span>`;
-    }).join('')}</p>`;
-  }
+  const verseHtml = i => `<p class="lk-line">${LINES[i]}</p>`;   // 詩句照常顯示：不標紅、不換字體、不加拼音
   function meterValue() {
     if (finished() || step > shown) return 1;
     if (shown === 3) return Math.min(1, painted.size / Math.max(1, CELLS.length * WHITE));
@@ -206,6 +198,9 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     all('[data-lk-layer]').forEach(el => el.classList.toggle('is-on', +el.dataset.lkLayer === (fin ? 3 : shown)));
     tools.forEach(el => { el.disabled = !active(+el.dataset.lkTool); });
     q('[data-lk-wall]').disabled = !active(3);
+    const act = q('[data-lk-act]'), actOn = !readOnly && !fin && !stepDone && !!ACT[shown];
+    act.hidden = !actOn; act.disabled = !actOn || !active(shown);
+    if (actOn) act.querySelector('span').textContent = ACT[shown];
     // 第 1 句：裂紋、石頭
     const hits = shown > 0 || stepDone || fin ? STEPS[0].need : part;
     all('[data-lk-crack]').forEach((el, i) => el.classList.toggle('is-on', i < hits * CRACKS.length / STEPS[0].need));
@@ -221,7 +216,8 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     root.classList.toggle('is-white', fin || (shown === 3 && stepDone));
     if (!busy && !drag) placeBrush(BRUSH_REST.x, BRUSH_REST.y, true);
     all('[data-lk-bubble]').forEach(el => el.classList.toggle('is-on', !fin && stepDone && +el.dataset.lkBubble === shown));
-    q('.lk-verse').innerHTML = fin ? LINES.map((_, i) => verseHtml(i, true)).join('') : verseHtml(shown, stepDone);
+    const verse = fin ? LINES.map((_, i) => verseHtml(i)).join('') : verseHtml(shown), vbox = q('.lk-verse');
+    if (vbox.innerHTML !== verse) vbox.innerHTML = verse;
     q('.lk-story').textContent = fin ? '' : cur.story;
     q('.lk-story').hidden = fin;
     q('.lk-meter').hidden = fin;
@@ -262,10 +258,6 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
       if (!auto) tell(SAY_FAIL);
     }
     render();
-  }
-  function lightKey(i) {                                  // 重點字只在詩句上亮起，不出聲
-    const k = STEPS[i].keys[keyTurn[i] % 3];
-    keyTurn[i]++; lit.add(`${i}:${k.at}`);
   }
   function ctx() {
     try { audioContext ??= new (view.AudioContext || view.webkitAudioContext)(); if (audioContext.state === 'suspended') void audioContext.resume().catch(() => {}); return audioContext; } catch { return null; }
@@ -308,7 +300,6 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     noise(.16, 2600, .22, 2); tone(1320 + part * 30, 0, .12, 'triangle', .08);
     chips('.lk-chips', 37.4, 74, 5, '#dcd8cc');
     research.action('line.0', `hit.${how}`);
-    lightKey(0);
     if (part >= STEPS[0].need) { finishStep(0); return; }
     render(); save();
     tell(part === 1 ? '石頭裂開了，再敲！' : '快出來了，再敲一下！');
@@ -318,16 +309,16 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     part++; poke();
     noise(.5, 420, .2, .7); tone(150 + part * 18, .05, .4, 'sine', .05);
     research.action('line.1', `pump.${how}`);
-    lightKey(1);
+    swing(stage, 'is-flare', 600);
     if (part >= STEPS[1].need) { finishStep(1); return; }
     render(); save();
-    tell(part < 2 ? '呼——火旺一點了！' : '火越燒越旺，石頭一點也不慌。');
+    tell(part < 2 ? '呼——火旺一點了！再點！' : '火越燒越旺，石頭一點也不慌。');
   }
   function grindTo(acc, how) {
     if (!active(2)) return;
     grindAcc = Math.min(acc, REV * STEPS[2].need);
     let unit = false;
-    while (part < Math.floor(grindAcc / REV + 1e-6) && part < STEPS[2].need) { part++; unit = true; research.action('line.2', `grind.${how}`); lightKey(2); tone(330 + part * 40, 0, .25, 'triangle', .06); }
+    while (part < Math.floor(grindAcc / REV + 1e-6) && part < STEPS[2].need) { part++; unit = true; research.action('line.2', `grind.${how}`); tone(330 + part * 40, 0, .25, 'triangle', .06); }
     if (part >= STEPS[2].need) { finishStep(2); return; }
     render();
     if (unit) { save(); tell(part === 1 ? '石頭變細了，再畫圈！' : '快變成白粉了！'); }
@@ -347,7 +338,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
   }
   function afterPaint() {
     const ratio = painted.size / CELLS.length, mark = Math.floor(ratio / .2);
-    if (mark > part) { part = mark; lightKey(3); noise(.3, 1800, .1, .8); research.action('line.3', `brush.${drag ? 'drag' : 'tap'}`); }
+    if (mark > part) { part = mark; noise(.3, 1800, .1, .8); research.action('line.3', `brush.${drag ? 'drag' : 'tap'}`); }
     render();
     if (ratio >= WHITE) finishStep(3);
   }
@@ -370,7 +361,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
   function band(bx) {                                     // 點選路徑：自動刷一條
     if (!active(3)) return;
     busy = true; poke(); render();
-    const x = Math.max(WALL.l + 3, Math.min(WALL.l + WALL.w - 3, bx)), y0 = WALL.t + 14, y1 = WALL.t + WALL.h - 4, t0 = view.performance.now(), dur = reducedMotion ? 120 : 760;
+    const x = Math.max(WALL.l + 3, Math.min(WALL.l + WALL.w - 3, bx)), y0 = WALL.t + 14, y1 = WALL.t + WALL.h - 4, t0 = view.performance.now(), dur = reducedMotion ? 120 : 600;
     let px = x, py = y0;
     noise(.7, 1500, .12, .6);
     const tick = now => {
@@ -397,7 +388,6 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     if (drag) { endDrag(); suppressUntil = Date.now() + 600; }
     step = i + 1; part = 0; busy = false; misses = 0; root.classList.remove('is-help');
     research.answer(`line.${i}`, 'done', true);
-    STEPS[i].keys.forEach(k => lit.add(`${i}:${k.at}`));
     tone(784, 0, .3); tone(1175, .1, .4);
     if (i === 0) { chips('.lk-chips', 36, 82, 12, '#e8e4d8'); noise(.5, 700, .25, .6); }
     if (i === 3) {
@@ -512,12 +502,12 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     render();
     if (e.type !== 'pointerup' || finished() || d.did) return;
     research.action('drop', 'miss'); miss();
-    tell(d.kind === 'pump' ? '拉出來，再推回去，才算一下喔。' : d.kind === 'grind' ? '繞着石臼畫一個大圈喔。' : '把刷子拖到灰牆上，來回刷喔。');
+    tell(d.kind === 'pump' ? '點一下風箱就能鼓風喔。' : d.kind === 'grind' ? '繞着石臼畫一個大圈喔。' : '點一下灰牆就能刷喔。');
   }
   function tapTool(i) {
     if (!active(i)) return;
     if (i === 0) { hit('tap'); return; }
-    if (i === 1) { busy = true; render(); swing(root, 'is-pumping', 560); noise(.35, 300, .1, .7); later(() => { busy = false; pump('tap'); render(); }, reducedMotion ? 60 : 540); return; }
+    if (i === 1) { busy = true; render(); swing(root, 'is-pumping', 420); noise(.35, 300, .1, .7); later(() => { busy = false; pump('tap'); render(); }, reducedMotion ? 60 : 380); return; }
     if (i === 2) {
       busy = true; render(); const from = orbit, t0 = view.performance.now(), dur = reducedMotion ? 80 : 700, base = grindAcc;
       const tick = now => {
@@ -557,6 +547,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
   stage.addEventListener('pointerdown', e => { if (!e.target.closest?.('button,[data-lk-howto]') && e.isPrimary !== false) miss(); }, opt);   // 點到空白處
   root.addEventListener('keydown', e => { if (e.key === 'Escape' && howto) { e.preventDefault(); closeHowto(); } }, opt);
   root.addEventListener('pointermove', move, {...opt, passive: false});
+  stage.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, {...opt, passive: false});   // 舞台上滑動不捲頁、不觸發下拉重新整理
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, up, opt);
   for (const type of ['contextmenu', 'selectstart', 'dragstart']) root.addEventListener(type, e => { if (e.target.closest?.('.lk-stage') && e.cancelable) e.preventDefault(); }, opt);
   doc.addEventListener('visibilitychange', () => { if (doc.hidden) { endDrag(); render(); } }, opt);
@@ -570,6 +561,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     if (t.closest('[data-lk-how]')) { openHowto(true); return; }
     if (t.closest('[data-lk-listen]')) { if (!speaking) { research.hint(finished() ? 'game' : `line.${shown}`, 'audio'); void speak({text: LINES[finished() ? 3 : shown]}); } return; }
     if (t.closest('[data-lk-next]')) { goNext(); return; }
+    if (t.closest('[data-lk-act]')) { if (ACT[shown]) tapTool(shown); return; }
     const tool = t.closest('[data-lk-tool]');
     if (tool) {
       const i = +tool.dataset.lkTool;
@@ -601,7 +593,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
       if (raf) { view.cancelAnimationFrame(raf); raf = 0; }
       step = 0; part = 0; shown = 0; zoom = -1; grindAcc = 0; orbit = -Math.PI / 2; busy = false;
       done = false; reported = false; solved = false; speaking = false; speakGen++; misses = 0; howto = true; root.classList.remove('is-help', 'is-demo');
-      lit.clear(); painted.clear(); strokes.length = 0; keyTurn.fill(0);
+      painted.clear(); strokes.length = 0;
       render(); tell(''); onState?.(state()); progress(); void load(); drawGrime();
     },
     destroy() {

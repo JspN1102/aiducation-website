@@ -1,6 +1,6 @@
 // poem-games/study-desk.mjs：熟讀精思「讀書三到」。六步，每步一句，在本詩自己的畫上做朱熹說的事：
 // 擦桌擺書（整頓几案）→ 跟着亮字點（眼到）→ 點小青念錯的四處，一點就改好（口到：誤、少、多、倒）→
-// 多誦數遍、其義自見 → 趕走畫裏的兩隻蝴蝶和一隻蟋蟀（心到）→ 點心口，眼和口一起亮（心到最急）。
+// 多誦數遍、其義自見 → 趕走畫裏的兩隻蝴蝶和一隻蟋蟀（心到）→ 先點心，再點眼和口，三到都亮（心到最急）。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -39,9 +39,9 @@ const EYE_ENDS = [4, 8, EYE_N], eyeEnd = e => EYE_ENDS.find(v => v > e) ?? EYE_N
 const BOOK_TEXT = '不可牽強暗記，只是要多誦數遍';
 const FIXES = ['swap', 'gap', 'wrong', 'extra'];
 // 口到：四處念錯的地方事先就標亮，點一下就改好，並說出是哪一種錯（不用自己找、不用拿字來換）。
-const FIX = {swap: {bad: '強牽', good: '牽強', rule: '不可倒一字', say: '「強牽」倒過來了，改成「牽強」。「強」讀 qiǎng。'},
+const FIX = {swap: {bad: '強牽', good: '牽強', rule: '不可倒一字', say: '「強牽」倒過來了，改成「牽強」。'},
   gap: {bad: '', good: '暗', rule: '不可少一字', say: '這裏少了「暗」字，補上了。'},
-  wrong: {bad: '重', good: '誦', rule: '不可誤一字', say: '「重」念錯了，是「誦」，讀 sòng。'},
+  wrong: {bad: '重', good: '誦', rule: '不可誤一字', say: '「重」念錯了，是「誦」。'},
   extra: {bad: '十', good: '', rule: '不可多一字', say: '多了一個「十」，拿走了。'}};
 const STRIP = ['不', '可', 'swap', 'gap', '記', '，', '只', '是', '要', '多', 'wrong', '數', 'extra', '遍'];
 // 心到：畫（scene-7，1600×900）裏本來就有兩隻蝴蝶，點的就是這兩隻；另加一隻蟋蟀在桌上，一共三隻，看見幾隻就趕幾隻。
@@ -57,10 +57,13 @@ const DRAG_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h14m
 const HOWTO = [[TAP_ICON, '點一點畫裏發亮的東西'], [DRAG_ICON, '把書、筆、硯拖到書桌上'], [TAP_ICON, '做好了，按「下一步」']];
 const voice = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 const HAND = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M17 30V9a4 4 0 0 1 8 0v15l2-1a4 4 0 0 1 5 2l1 1a4 4 0 0 1 5 2l1 1a4 4 0 0 1 5 3v8c0 8-5 14-13 14h-3c-5 0-8-2-11-6l-8-11a4 4 0 0 1 6-5Z" fill="#fffaf0" stroke="#5a4632" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+// 灰塵：幾塊不規則、邊緣漸淡的灰影疊在一起，加細碎的小點和一兩根纖毛；不用濾鏡模糊，只用漸層。
 function dustSvg(i) {
-  let seed = i * 733 + 17; const r = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646, dots = [];
-  for (let k = 0; k < 22; k++) { const a = r() * Math.PI * 2, d = Math.pow(r(), .7); dots.push(`<circle cx="${(Math.cos(a) * d * 30).toFixed(1)}" cy="${(Math.sin(a) * d * 11).toFixed(1)}" r="${(1 + r() * 3.2).toFixed(1)}" opacity="${(.25 + r() * .45).toFixed(2)}"/>`); }
-  return `<svg viewBox="-40 -18 80 36" aria-hidden="true"><ellipse cx="0" cy="0" rx="34" ry="13" fill="#d9d2c2" opacity=".55"/><ellipse cx="-4" cy="1" rx="22" ry="8" fill="#c9c0ac" opacity=".5"/><g fill="#a89f8c">${dots.join('')}</g></svg>`;
+  let seed = i * 733 + 17; const r = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646, g = `sdd${i}`, blobs = [], specks = [], hairs = [];
+  for (let k = 0; k < 7; k++) { const x = (r() - .5) * 46, y = (r() - .5) * 12, rx = 7 + r() * 13, ry = 3 + r() * 5; blobs.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${((r() - .5) * 40).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${g}${k % 2 ? 'b' : 'a'})" opacity="${(.5 + r() * .4).toFixed(2)}"/>`); }
+  for (let k = 0; k < 30; k++) { const a = r() * Math.PI * 2, d = Math.pow(r(), .6); specks.push(`<ellipse cx="${(Math.cos(a) * d * 32).toFixed(1)}" cy="${(Math.sin(a) * d * 12).toFixed(1)}" rx="${(.35 + r() * .9).toFixed(2)}" ry="${(.3 + r() * .6).toFixed(2)}" opacity="${(.2 + r() * .4).toFixed(2)}"/>`); }
+  for (let k = 0; k < 2; k++) { const x = (r() - .5) * 36, y = (r() - .5) * 10; hairs.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(3 + r() * 4).toFixed(1)} ${(-2 - r() * 2).toFixed(1)} ${(7 + r() * 5).toFixed(1)} ${(r() * 2 - 1).toFixed(1)}"/>`); }
+  return `<svg viewBox="-40 -18 80 36" aria-hidden="true"><defs><radialGradient id="${g}a"><stop offset="0" stop-color="#ddd6c6" stop-opacity=".8"/><stop offset=".55" stop-color="#d2cbbb" stop-opacity=".42"/><stop offset="1" stop-color="#cdc6b6" stop-opacity="0"/></radialGradient><radialGradient id="${g}b"><stop offset="0" stop-color="#c4bcaa" stop-opacity=".65"/><stop offset=".6" stop-color="#bdb5a3" stop-opacity=".3"/><stop offset="1" stop-color="#bdb5a3" stop-opacity="0"/></radialGradient><linearGradient id="${g}s" x1="0" x2="1"><stop offset=".3" stop-color="#fffdf4" stop-opacity="0"/><stop offset=".5" stop-color="#fffdf4" stop-opacity=".55"/><stop offset=".7" stop-color="#fffdf4" stop-opacity="0"/></linearGradient></defs><g class="sd-dirt">${blobs.join('')}<g fill="#ebe5d6">${specks.join('')}</g><g fill="none" stroke="#e2dccd" stroke-width=".5" stroke-linecap="round" opacity=".6">${hairs.join('')}</g></g><rect class="sd-sheen" x="-40" y="-18" width="80" height="36" fill="url(#${g}s)"/></svg><i class="sd-cloth" aria-hidden="true"></i><i class="sd-puff" aria-hidden="true"></i>`;
 }
 
 /** 讀書三到：整頓几案、眼到、口到、多誦數遍、心到，最後發現心到最急。 */
@@ -71,7 +74,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   const S = STUDY_DESK, art = id => file(S.art[id]), sceneSrc = n => file(S.scenes[n]);
 
   // 1. 狀態
-  const wiped = new Set(), placed = new Set(), fixed = new Set(), shooed = new Set();
+  const wiped = new Set(), placed = new Set(), fixed = new Set(), shooed = new Set(), three = new Set();
   let at = 0, eye = 0, chosen = false, reads = 0, meaning = false, lit = false;
   const fill = i => {
     if (i === 0) { DUST.forEach((_, k) => wiped.add(k)); PROPS.forEach(p => placed.add(p.id)); }
@@ -79,7 +82,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (i === 2) FIXES.forEach(f => fixed.add(f));
     if (i === 3) { chosen = true; reads = 3; meaning = true; }
     if (i === 4) CRITTERS.forEach(c => shooed.add(c.id));
-    if (i === 5) lit = true;
+    if (i === 5) { Object.keys(FACE).forEach(k => three.add(k)); lit = true; }
   };
   const init = initialState && typeof initialState === 'object' ? initialState : {};
   const ints = (v, ok) => Array.isArray(v) ? v.slice(0, 20).filter(ok) : [];
@@ -92,6 +95,8 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (at === 2) ints(init.fixed, f => FIXES.includes(f)).forEach(f => fixed.add(f));
     if (at === 3) { chosen = init.choice === true; reads = chosen && Number.isInteger(init.reads) ? Math.max(0, Math.min(3, init.reads)) : 0; meaning = reads === 3 && init.meaning === true; }
     if (at === 4) ints(init.shooed, id => CRITTERS.some(c => c.id === id)).forEach(id => shooed.add(id));
+    // 三到：心先到，眼和口才亮得住；舊存檔沒有 three 也沒關係。
+    if (at === 5 && Array.isArray(init.three) && init.three.includes('heart')) { ints(init.three, k => k in FACE).forEach(k => three.add(k)); if (three.size === 3) three.delete('mouth'); }
   }
   let done = lit, reported = done, dead = false, ready = false, solved = false, busy = false;
   let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null, eyeWait = false, heartTry = '', fresh = '';
@@ -151,7 +156,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     <p class="sd-caption" aria-hidden="true">讀書千遍，其義自見</p>
    </div>
    <div class="sd-layer sd-ui" data-sd-ui="4" hidden><p class="sd-tally">趕走 <b>0</b> / ${CRITTERS.length}</p></div>
-   <div class="sd-layer sd-ui" data-sd-ui="5" hidden>${Object.keys(FACE).map(k => `<button type="button" class="sd-badge" data-sd-badge="${k}" aria-label="小青的${k === 'eye' ? '眼' : k === 'mouth' ? '口' : '心'}">${k === 'eye' ? '眼' : k === 'mouth' ? '口' : '心'}</button>`).join('')}</div>
+   <div class="sd-layer sd-ui" data-sd-ui="5" hidden><p class="sd-tally sd-three">三到 <b>0</b> / 3</p>${Object.keys(FACE).map(k => `<button type="button" class="sd-badge" data-sd-badge="${k}" aria-label="小青的${k === 'eye' ? '眼' : k === 'mouth' ? '口' : '心'}">${k === 'eye' ? '眼' : k === 'mouth' ? '口' : '心'}</button>`).join('')}</div>
    <span class="sd-hand" aria-hidden="true">${HAND}</span>
    <div class="sd-end" aria-hidden="true"><b>讀書三到</b><small>心到了，眼和口自然也到了。</small></div>
    <div class="sd-loading" role="status"><span>書房正在佈置…</span><button type="button" data-sd-retry hidden>再試一次</button></div>
@@ -170,7 +175,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], stage = q('.sd-stage'), cam = q('.sd-cam');
   const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
   const tell = text => { if (!dead) q('.sd-feedback').textContent = text; };
-  const state = () => ({version: 1, step: at, wiped: [...wiped], placed: [...placed], eye, fixed: [...fixed], choice: chosen, reads, meaning, shooed: [...shooed]});
+  const state = () => ({version: 1, step: at, wiped: [...wiped], placed: [...placed], eye, fixed: [...fixed], choice: chosen, reads, meaning, shooed: [...shooed], three: [...three]});
   const save = () => { if (!readOnly && !solved && !dead) onState?.(state()); };
   const finished = () => done || solved || readOnly;
   const live = () => !dead && ready && !finished() && !busy && !howto;
@@ -226,10 +231,11 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     all('[data-sd-badge]').forEach(el => {
       const k = el.dataset.sdBadge, [fx, fy] = FACE[k], [ox, oy] = BADGE[k];
       el.style.left = `${((fx - box.l) * box.s + ox).toFixed(2)}%`; el.style.top = `${((fy - box.t) * box.s + oy).toFixed(2)}%`;
-      el.classList.toggle('is-lit', lit || fin); el.classList.toggle('is-flicker', heartTry === k); el.classList.toggle('is-hint', at === 5 && !lit && !fin && misses >= 2 && k === 'heart');
-      el.disabled = !live() || at !== 5 || lit;
+      el.classList.toggle('is-lit', three.has(k) || lit || fin); el.classList.toggle('is-flicker', heartTry === k); el.classList.toggle('is-hint', at === 5 && !lit && !fin && misses >= 2 && k === 'heart' && !three.has('heart'));
+      el.disabled = !live() || at !== 5 || lit || three.has(k);
     });
-    all('[data-sd-ring]').forEach(el => { const k = el.dataset.sdRing; el.classList.toggle('is-lit', lit || fin); el.classList.toggle('is-flicker', heartTry === k); });
+    all('[data-sd-ring]').forEach(el => { const k = el.dataset.sdRing; el.classList.toggle('is-lit', three.has(k) || lit || fin); el.classList.toggle('is-flicker', heartTry === k); });
+    q('.sd-three b').textContent = String(fin ? 3 : three.size);
     q('.sd-end').classList.toggle('is-on', fin);
     // 側欄
     q('.sd-verse').textContent = LINES[lineNo()];
@@ -249,7 +255,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (at === 2) return `點發亮的地方，改好念錯的 ${FIXES.length - fixed.size} 處`;
     if (at === 3) return !chosen ? '點一個：小青該怎樣記？' : reads < 3 ? '點發亮的書，讓小青再讀' : '點亮起來的書頁看看';
     if (at === 4) return '點發亮的蝴蝶和蟋蟀，趕走牠們';
-    return '點眼、口、心：哪個最要緊？';
+    return three.has('heart') ? '再點眼和口，三到都要亮' : '點眼、口、心：先點最要緊的';
   }
   function primaryLabel() {
     if (at === 3 && chosen && reads < 3) return '再讀一遍';
@@ -295,15 +301,16 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   function wipe(k) {
     if (!live() || at !== 0 || wiped.has(k)) return;
     wiped.add(k); research.action('desk.wipe', `dust.${k}`); tone(1800, 0, .2, 'triangle', .04, 900);
+    const dEl = q(`[data-sd-dust="${k}"]`); if (dEl && !reducedMotion) { dEl.classList.add('is-wiping'); later(() => dEl.classList.remove('is-wiping'), 950); }
     if (stepDone(0)) { research.answer('desk', 'tidy', true); stepWon('書桌潔淨端正，書、筆、硯也擺得整整齊齊！'); return; }
-    changed(wiped.size === DUST.length ? '「令潔淨」：令是讓，讓書桌乾乾淨淨。' : wiped.size === 1 ? '擦掉了！「令」讀 lìng，是「讓」的意思。' : '還有一團灰塵。');
+    changed(wiped.size === DUST.length ? '灰塵擦乾淨了！「令潔淨」就是讓書桌乾乾淨淨。' : `擦掉了！還有 ${DUST.length - wiped.size} 團灰塵。`);
   }
   function place(id) {
     if (!live() || at !== 0 || placed.has(id)) return;
     placed.add(id); selected = null; misses = 0; research.answer('desk.place', `prop.${id}`, true); ding();
     if (stepDone(0)) { research.answer('desk', 'tidy', true); stepWon('書桌潔淨端正，書、筆、硯也擺得整整齊齊！'); return; }
     const left = PROPS.length - placed.size;
-    changed(placed.size === 1 ? '擺好了！「几案」就是書桌，「几」讀 jī。' : left ? `還有 ${left} 件。` : wiped.size < DUST.length ? '東西都擺好了，再把灰塵擦掉。' : '');
+    changed(placed.size === 1 ? '擺好了！「几案」就是書桌。' : left ? `還有 ${left} 件。` : wiped.size < DUST.length ? '東西都擺好了，再把灰塵擦掉。' : '');
   }
   function propMiss() {
     research.action('drop', 'miss'); misses++;
@@ -319,7 +326,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (!live() || at !== 1 || k < eye || k >= eyeEnd(eye) || eyeWait) return;
     eye = eyeEnd(eye); research.action('eye.char', `char.${k}`); tick(eye / 2);
     if (eye === EYE_N) { research.answer('eye', 'read', true); stepWon('一個字一個字看清楚了，這就是「詳緩看字」。'); return; }
-    eyeWait = true; changed(eye === 4 ? '「詳緩看字」：慢慢看，「看」讀 kàn。' : '「仔細分明」：看清楚，「仔」讀 zǐ。');
+    eyeWait = true; changed(eye === 4 ? '「詳緩看字」：慢慢地看字。' : '「仔細分明」：每個字都看清楚。');
     later(() => { eyeWait = false; render(); armIdle(); }, reducedMotion ? 120 : 420);
   }
 
@@ -362,7 +369,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     research.answer('recite.choice', id, id === 'read');
     if (id === 'cram') {
       soft(); const b = q('[data-sd-choice="cram"]'); b.classList.remove('is-shake'); void b.offsetWidth; if (!reducedMotion) { b.classList.add('is-shake'); later(() => b.classList.remove('is-shake'), 500); }
-      misses++; render(); tell(misses >= 2 ? '點發亮的「打開書本，多讀幾遍」。' : '硬背很辛苦，背了也容易忘。這就是「牽強暗記」，「強」讀 qiǎng，朱熹說不可以喔。'); armIdle(); return;
+      misses++; render(); tell(misses >= 2 ? '點發亮的「打開書本，多讀幾遍」。' : '硬背很辛苦，背了也容易忘。這就是「牽強暗記」，朱熹說不可以喔。'); armIdle(); return;
     }
     chosen = true; ding(); changed('對！只是要多誦數遍。點小青的書，讓她讀一遍。');
   }
@@ -375,15 +382,15 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   function readOnce() {
     if (!live() || at !== 3 || !chosen || reads >= 3) return;
     reads++; research.action('recite', `read.${reads}`); floatWords(); tone(587 + reads * 80, 0, .4, 'sine', .08);
-    if (reads === 1) { changed('讀了一遍！「誦」讀 sòng，就是讀出聲音來。'); return; }
-    if (reads === 2) { changed('再讀一遍！「數遍」的「數」讀 shù，是好幾遍。'); return; }
+    if (reads === 1) { changed('讀了一遍！「誦」就是讀出聲音來。'); return; }
+    if (reads === 2) { changed('再讀一遍！「數遍」就是好幾遍。'); return; }
     busy = true; render(); save(); progress(); tell('讀熟了！自然上口，久遠不忘。');
     void speak({text: LINES[3]}, true);
     later(() => { busy = false; render(); research.present('recite.meaning', {position: 3, total: TOTAL, lineIndex: 4}); armIdle(); }, reducedMotion ? 200 : 1500);
   }
   function revealMeaning() {
     if (!live() || at !== 3 || reads < 3 || meaning) return;
-    meaning = true; research.answer('recite.meaning', 'glow', true); chime(); changed('書讀熟了，意思自己就出來了！「其義自見」的「見」讀 xiàn，是出現。');
+    meaning = true; research.answer('recite.meaning', 'glow', true); chime(); changed('書讀熟了，意思自己就出來了！這就是「其義自見」。');
     void speak({text: LINES[4]}, true);
   }
   // 心到
@@ -393,16 +400,24 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (stepDone(4)) { research.answer('focus', 'all', true); stepWon('都趕走了！心回到書上，眼和口才跟得上。'); return; }
     changed(`${id === 'cricket' ? '蟋蟀跳走了' : '蝴蝶飛走了'}！還有 ${CRITTERS.length - shooed.size} 隻。`);
   }
+  // 三到：先點心（最要緊），再點眼和口；三個都亮了才完成，點一下不會過關。
   function heart(k) {
-    if (!live() || at !== 5 || lit) return;
-    research.answer('heart', k, k === 'heart');
-    if (k !== 'heart') {
-      heartTry = k; misses++; render(); soft(); tell(misses >= 2 ? '點小青胸口上發亮的「心」。' : '亮了一下又暗了：心不在這裏，眼和口也留不住喔。'); armIdle();
+    if (!live() || at !== 5 || lit || three.has(k)) return;
+    const ok = k === 'heart' || three.has('heart');
+    research.answer('heart', k, ok);
+    if (!ok) {
+      heartTry = k; misses++; render(); soft(); tell(misses >= 2 ? '先點小青胸口上發亮的「心」。' : '亮了一下又暗了：心不在這裏，眼和口也留不住喔。'); armIdle();
       later(() => { if (heartTry === k) { heartTry = ''; render(); } }, 1300); return;
     }
-    heartTry = ''; lit = true; done = true; selected = null;
+    heartTry = ''; three.add(k); misses = 0;
+    if (three.size < 3) {
+      tone(1047, 0, .45, 'sine', .08); if (three.size === 2) tone(1319, .18, .5, 'sine', .06);
+      const left = Object.keys(FACE).filter(x => !three.has(x)).map(x => x === 'eye' ? '眼' : '口').join('和');
+      changed(k === 'heart' ? `心到了！心一到，眼和口就跟得上。再點${left}。` : `${k === 'eye' ? '眼' : '口'}到了！還有${left}。`); return;
+    }
+    lit = true; done = true; selected = null;
     [0, .25, .5].forEach(t => tone(1047, t, .5, 'sine', .09)); tone(1568, .75, .9, 'sine', .07);
-    render(); save(); progress(); tell('心到了，眼和口一下子都亮了！心到最急，「急」讀 jí，是最要緊。');
+    render(); save(); progress(); tell('心到、眼到、口到，三到都到了！心到最急，心到了，眼和口自然也到了。');
     void speak({text: LINES[7]}, true);
     if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
   }
@@ -455,7 +470,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (at === 2) { const el = all('[data-sd-fix]').find(e => !e.disabled); return el && [el, el]; }
     if (at === 3) { const el = !chosen ? q('[data-sd-choice="read"]') : reads < 3 ? q('[data-sd-book]') : q('[data-sd-glow]'); return el && [el, el]; }
     if (at === 4) { const c = all('[data-sd-critter]').find(el => !el.disabled); return c && [c, c]; }
-    if (at === 5) { const h = q('[data-sd-badge="heart"]'); return [h, h]; }
+    if (at === 5) { const h = q(`[data-sd-badge="${three.has('heart') ? (three.has('eye') ? 'mouth' : 'eye') : 'heart'}"]`); return [h, h]; }
     return null;
   }
   function showHand() {
@@ -592,7 +607,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     reset() {
       if (dead || readOnly) return;
       endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; hideId = 0;
-      wiped.clear(); placed.clear(); fixed.clear(); shooed.clear(); clearStamp(); fresh = '';
+      wiped.clear(); placed.clear(); fixed.clear(); shooed.clear(); three.clear(); clearStamp(); fresh = '';
       at = 0; eye = 0; chosen = false; reads = 0; meaning = false; lit = false; done = false; reported = false; solved = false; busy = false; eyeWait = false; heartTry = '';
       howto = true; howFrom = null; shownStep = -1; misses = 0; q('.sd-hand').classList.remove('is-on');
       selected = null; speaking = false; speakGen++;

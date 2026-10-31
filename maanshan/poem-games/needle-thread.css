@@ -43,7 +43,7 @@
 /* 第二步：比一比 */
 .poem-needle-thread .nt-son{left:var(--x);top:var(--y);z-index:2;width:var(--w);height:var(--h);transform:translate(-50%,-50%);border:3px dashed #0000;border-radius:44% 44% 30% 30%;background:none;cursor:pointer}
 .poem-needle-thread[data-step="robe"] .nt-son{border-color:#fff3cfaa}
-.poem-needle-thread[data-step="pack"] .nt-cloth{outline:3px dashed #fff3cfcc;outline-offset:4px;border-radius:12px}
+.poem-needle-thread[data-step="pack"] .nt-cloth:not(.is-packed){outline:3px dashed #fff3cfcc;outline-offset:4px;border-radius:12px}
 .poem-needle-thread .nt-son.is-cue{border-color:#fff3cf;background:#fff6d822;box-shadow:0 0 24px #ffe7a088}
 .poem-needle-thread .nt-piece{left:var(--x);top:var(--y);z-index:5;width:var(--w);min-width:48px;min-height:48px;padding:0;transform:translate(-50%,-50%);border:0;border-radius:14px;background:none;touch-action:none;cursor:grab;transition:left .35s,top .35s}
 .poem-needle-thread .nt-piece img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px #23314d66);pointer-events:none}
@@ -146,14 +146,7 @@
 /* 側欄 */
 .poem-needle-thread .nt-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
 .poem-needle-thread .nt-verse{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:14px;background:#f3f5f9;border:1px solid #dfe4ec}
-.poem-needle-thread .nt-half{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap}
-.poem-needle-thread .nt-c,.poem-needle-thread .nt-punct{display:inline-grid;place-items:end center;min-width:1.2em;min-height:48px;font-size:clamp(22px,2.6vw,27px);line-height:1.2;padding-bottom:4px}
-.poem-needle-thread .nt-key{display:inline-grid;place-items:end center;min-width:44px;min-height:48px;margin:0 1px;padding:0 2px 3px;border:1px dashed #b9c3d3;border-radius:10px;background:#fffefa;font-size:clamp(22px,2.6vw,27px);line-height:1.2;cursor:default}
-.poem-needle-thread .nt-key ruby{ruby-position:over}
-.poem-needle-thread .nt-key rt{font-size:16px;font-weight:600;color:var(--nt-warm);letter-spacing:0}
-.poem-needle-thread .nt-key.is-lit{border:1px solid #e3b062;background:#fdecc4;color:#6b3a14;cursor:pointer;animation:nt-lit .6s ease}
-.poem-needle-thread .nt-key:disabled{opacity:1;color:inherit}
-@keyframes nt-lit{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.poem-needle-thread .nt-half{display:block;text-align:center;font-size:clamp(22px,2.6vw,27px);line-height:1.6;letter-spacing:.06em}
 .poem-needle-thread .nt-choice{padding:10px 12px;border-radius:14px;background:#fff8e8;border:1px solid #edd6aa}
 .poem-needle-thread .nt-ask{margin:0 0 8px;font-size:19px;font-weight:650;line-height:1.4}
 .poem-needle-thread .nt-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}

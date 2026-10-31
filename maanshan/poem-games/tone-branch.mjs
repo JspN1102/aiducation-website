@@ -26,10 +26,10 @@ export const TONE_BRANCH = Object.freeze({
   targetGroup: '四根樹枝，四個聲調',
   loading: '春天的院子正在打開…',
   targets: [
-    {id: 't1', tone: 1, label: '第一聲', aria: '第一聲的樹枝', x: 27, y: 29, w: 31, art: 'chun-xiao/game/branch-a.webp', example: {char: '花', pinyin: 'huā'}, hint: '第一聲：花 huā，平平的。'},
-    {id: 't2', tone: 2, label: '第二聲', aria: '第二聲的樹枝', x: 73, y: 29, w: 31, art: 'chun-xiao/game/branch-b.webp', example: {char: '來', pinyin: 'lái'}, hint: '第二聲：來 lái，往上揚。'},
-    {id: 't3', tone: 3, label: '第三聲', aria: '第三聲的樹枝', x: 27, y: 72, w: 31, art: 'chun-xiao/game/branch-b.webp', example: {char: '曉', pinyin: 'xiǎo'}, hint: '第三聲：曉 xiǎo，先降後升。'},
-    {id: 't4', tone: 4, label: '第四聲', aria: '第四聲的樹枝', x: 73, y: 72, w: 31, art: 'chun-xiao/game/branch-a.webp', example: {char: '落', pinyin: 'luò'}, hint: '第四聲：落 luò，往下降。'}
+    {id: 't1', tone: 1, label: '第一聲', aria: '第一聲的樹枝', x: 27, y: 29, w: 31, art: 'chun-xiao/game/branch-a.webp', example: {char: '花', pinyin: 'huā'}, hint: '第一聲：花，平平的。'},
+    {id: 't2', tone: 2, label: '第二聲', aria: '第二聲的樹枝', x: 73, y: 29, w: 31, art: 'chun-xiao/game/branch-b.webp', example: {char: '來', pinyin: 'lái'}, hint: '第二聲：來，往上揚。'},
+    {id: 't3', tone: 3, label: '第三聲', aria: '第三聲的樹枝', x: 27, y: 72, w: 31, art: 'chun-xiao/game/branch-b.webp', example: {char: '曉', pinyin: 'xiǎo'}, hint: '第三聲：曉，先降後升。'},
+    {id: 't4', tone: 4, label: '第四聲', aria: '第四聲的樹枝', x: 73, y: 72, w: 31, art: 'chun-xiao/game/branch-a.webp', example: {char: '落', pinyin: 'luò'}, hint: '第四聲：落，往下降。'}
   ],
   items: [
     {char: '春', pinyin: 'chūn', target: 't1'},
@@ -192,18 +192,17 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     const card = q('.tb-card'), cc = q('.tb-card-char'), cp = q('.tb-card-pinyin'), cn = q('.tb-card-note');
     let ch = '', py = '', note = '';
     if (s === 'warm') note = G.warmNote;
-    else if (s === 'sort' && current) {ch = current.char;py = noSound || revealed.has(order[at]) ? current.pinyin : '';}
+    else if (s === 'sort' && current) {ch = current.char;py = noSound ? current.pinyin : '';}
     else if (s === 'done') note = G.rule;
     card.dataset.kind = s;cc.textContent = ch;cp.textContent = py;cn.textContent = note;card.classList.toggle('is-empty', !ch && !note);
-    // The one place a verse is written: in the sort, the line the character comes from (character marked); at night,
-    // the line of the painting on show; when done, 處處聞啼鳥. Its button plays the official recitation.
-    const verse = q('.tb-verse'), mark = current ? current.char : '';
+    // The one place a verse is written, plainly (no character marked): in the sort, the line the character comes from;
+    // at night, the line of the painting on show; when done, 處處聞啼鳥. Its button plays the official recitation.
+    const verse = q('.tb-verse');
     const v = current ? lineOf(current.char) : s === 'night' && night >= 0 ? G.lines[G.night[night].line] : s === 'done' ? G.lines[G.endVerse] : '';
     verse.hidden = !v;verse.dataset.kind = s;
-    if (v && verse.dataset.v !== `${v}|${mark}`) {
-      verse.dataset.v = `${v}|${mark}`;const k = mark ? v.indexOf(mark) : -1;
-      const text = k < 0 ? esc(v) : `${esc(v.slice(0, k))}<mark>${esc(mark)}</mark>${esc(v.slice(k + 1))}`;
-      verse.innerHTML = `<span class="tb-verse-text">${text}</span><button type="button" class="tb-verse-play" data-tb-verse data-text="${esc(v)}">${EAR}<span>聽這句詩</span></button>`;
+    if (v && verse.dataset.v !== v) {
+      verse.dataset.v = v;
+      verse.innerHTML = `<span class="tb-verse-text">${esc(v)}</span><button type="button" class="tb-verse-play" data-tb-verse data-text="${esc(v)}">${EAR}<span>聽這句詩</span></button>`;
     }
     all('[data-tb-verse]').forEach(b => {b.disabled = !ready || dead;b.classList.toggle('is-playing', speaking === 'verse');});
     const end = q('.tb-end');end.hidden = s !== 'done';
@@ -370,8 +369,8 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     research.answer(`item.${k}`, id, ok);stopDemo();idle();
     if (!ok) {
       misses++;oops();pulse(b, 'is-shake', 600);pulse(carrierEl, 'is-hop', 600);
-      // After two misses the bird and the right branch stay lit, the pinyin shows, and the hint says exactly where.
-      if (misses >= 2) {research.hint(`item.${k}`, 'pinyin');pulse(q(`[data-tb-target="${it.target}"]`), 'is-hint', 2400);revealed.add(k);}
+      // After two misses the bird and the right branch stay lit and the hint says exactly where (no pinyin).
+      if (misses >= 2) {research.hint(`item.${k}`, 'pinyin');pulse(q(`[data-tb-target="${it.target}"]`), 'is-hint', 2400);}
       tell(misses >= 2 ? `「${it.char}」是${right.label}，拖到亮着的樹枝。` : '點小鳥再聽一次，再試試喔。');render();
       void sayOnce(`try.${k}`, G.say.tryAgain);
       return;

@@ -28,9 +28,29 @@
 .poem-rice-sweat .rs-hoe{position:absolute;left:var(--x);top:var(--y);width:max(56px,var(--w));aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;cursor:pointer}
 .poem-rice-sweat .rs-hoe::after{content:"";position:absolute;left:62%;top:58%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff6dcd9;border-radius:50%;box-shadow:0 0 0 4px #c2873a55;animation:rs-ring 1.8s ease-out infinite}
 .poem-rice-sweat .rs-hoe:disabled::after{animation:none;opacity:0}
-.poem-rice-sweat .rs-dust{position:absolute;left:63%;top:88%;width:12cqi;aspect-ratio:2;transform:translate(-50%,-50%) scale(.3);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 30% 60%,#a98656cc 0 18%,#a9865600 40%),radial-gradient(ellipse at 70% 50%,#8f6d41b3 0 16%,#8f6d4100 38%),radial-gradient(ellipse at 50% 40%,#c7aa7ca6 0 22%,#c7aa7c00 50%)}
+.poem-rice-sweat .rs-dust{position:absolute;left:var(--fx,63%);top:calc(var(--fy,90%) - 2%);width:12cqi;aspect-ratio:2;transform:translate(-50%,-50%) scale(.3);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 30% 60%,#a98656cc 0 18%,#a9865600 40%),radial-gradient(ellipse at 70% 50%,#8f6d41b3 0 16%,#8f6d4100 38%),radial-gradient(ellipse at 50% 40%,#c7aa7ca6 0 22%,#c7aa7c00 50%)}
 .poem-rice-sweat .rs-dust.is-on{animation:rs-dust .8s ease-out}
 .poem-rice-sweat.is-swing [data-rs-scene="0"].is-on{animation:rs-nudge .35s ease-out}
+/* 每鋤一下：白色揮動線劈下去、土塊飛起來；翻開的土一直留在地上；右邊小牌子數 1/3 2/3 3/3。 */
+.poem-rice-sweat .rs-furrow{position:absolute;left:var(--x);top:var(--y);width:12cqi;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;opacity:0}
+.poem-rice-sweat .rs-furrow svg{display:block;width:100%;height:auto;filter:drop-shadow(0 .15cqi .2cqi #2b1d0c66)}
+.poem-rice-sweat .rs-furrow.is-on{opacity:1;animation:rs-furrow .45s .12s cubic-bezier(.3,1.4,.5,1) both}
+.poem-rice-sweat .rs-swish{position:absolute;left:var(--fx,62%);top:var(--fy,90%);width:10cqi;aspect-ratio:1;transform:translate(-40%,-92%);pointer-events:none;opacity:0}
+.poem-rice-sweat .rs-swish svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 .3cqi #6b4a2299)}
+.poem-rice-sweat .rs-swish path{stroke-dasharray:100;stroke-dashoffset:100}
+.poem-rice-sweat .rs-swish.is-on{animation:rs-swish-o .5s ease-out}
+.poem-rice-sweat .rs-swish.is-on path{animation:rs-swish .22s ease-in forwards}
+.poem-rice-sweat .rs-clods{position:absolute;left:var(--fx,62%);top:var(--fy,90%);width:0;height:0;pointer-events:none}
+.poem-rice-sweat .rs-clods i{position:absolute;left:0;top:0;width:max(7px,1.1cqi);aspect-ratio:1.3;border-radius:45% 55% 40% 60%;background:#6e4c2a;box-shadow:inset -.2cqi -.2cqi 0 #4a3118;opacity:0}
+.poem-rice-sweat .rs-clods i:nth-child(odd){background:#8a6640;width:max(5px,.8cqi)}
+.poem-rice-sweat .rs-clods.is-on i{animation:rs-clod .7s var(--d) cubic-bezier(.2,.6,.4,1) both}
+.poem-rice-sweat .rs-sweat{position:absolute;left:52%;top:24%;width:max(12px,1.6cqi);pointer-events:none;opacity:0;transition:opacity .4s}
+.poem-rice-sweat .rs-sweat img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 .3cqi #fffef5)}
+.poem-rice-sweat.is-sweaty .rs-sweat{opacity:1;animation:rs-sweat 1.6s ease-in infinite}
+.poem-rice-sweat .rs-meter{position:absolute;left:80%;top:72%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:max(4px,.6cqi);padding:max(4px,.5cqi) max(8px,1cqi);border-radius:999px;background:#fffaf0e6;border:2px solid #c7ad83;box-shadow:0 2px 6px #3a29163d;pointer-events:none}
+.poem-rice-sweat .rs-meter i{width:max(12px,1.6cqi);aspect-ratio:1;border-radius:50%;border:2px solid #a9865a;background:#fffaf0;transition:background .2s,transform .2s}
+.poem-rice-sweat .rs-meter i.is-on{background:#6e4c2a;border-color:#6e4c2a;animation:rs-pop .35s cubic-bezier(.3,1.6,.5,1)}
+.poem-rice-sweat .rs-meter b{min-width:2.2em;font-size:max(16px,1.9cqi);line-height:1.1;color:#6b4a22;text-align:center;font-variant-numeric:tabular-nums}
 
 /* 第二步：汗珠（可點、可往下拖）→ 沿臉頰滑到下巴 → 滴進泥土濺起 */
 .poem-rice-sweat .rs-drop{position:absolute;left:var(--x);top:var(--y);z-index:3;width:max(48px,6cqi);min-height:48px;aspect-ratio:137/220;transform:translate(-50%,-50%);padding:0;border:0;background:transparent;touch-action:none;cursor:pointer}
@@ -60,8 +80,7 @@
 .poem-rice-sweat [data-rs-bowl="ping"] .rs-chip{color:#7a4b1d;border:2px solid #c09a6b}
 .poem-rice-sweat .rs-grain{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(52px,8cqi);height:max(96px,17cqi);transform:translate(-50%,-50%);padding:0;border:0;border-radius:2cqi;background:transparent;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .poem-rice-sweat .rs-grain img{height:58%;width:auto;pointer-events:none;filter:drop-shadow(0 .4cqi .5cqi #4a361e55)}
-.poem-rice-sweat .rs-grain .rs-tag{display:flex;flex-direction:column;align-items:center;margin-top:-1%;min-width:1.6em;padding:0 .25em .1em;border-radius:.5em;background:#fffdf5;border:2px solid #d4b07a;font-size:max(19px,2.6cqi);line-height:1.15;font-weight:700;pointer-events:none}
-.poem-rice-sweat .rs-grain .rs-tag small{font-size:max(14px,.66em);font-weight:600;color:#6b5332;font-family:system-ui,sans-serif;line-height:1.15}
+.poem-rice-sweat .rs-grain .rs-tag{margin-top:-1%;padding:.05em .35em .1em;border-radius:.5em;background:#fffdf5;border:2px solid #d4b07a;font-size:max(18px,2.3cqi);line-height:1.2;font-weight:600;white-space:nowrap;pointer-events:none}
 .poem-rice-sweat .rs-grain.is-glow img{filter:drop-shadow(0 0 1cqi #ffd36b) drop-shadow(0 0 .5cqi #ffb52e)}
 .poem-rice-sweat .rs-grain.is-glow .rs-tag{border-color:#e39a1d;box-shadow:0 0 0 3px #ffd36b99}
 /* 小喇叭：只有點它才唸米粒上的字。 */
@@ -118,9 +137,6 @@
 /* 側欄 */
 .poem-rice-sweat .rs-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
 .poem-rice-sweat .rs-verse{margin:0;padding:6px 10px 8px;border-radius:14px;background:#fbf5e8;border:1px solid #ecdcbc;font-size:clamp(24px,3vw,30px);text-align:center;letter-spacing:.06em;line-height:1.2}
-.poem-rice-sweat .rs-verse ruby{ruby-position:over;transition:color .3s}
-.poem-rice-sweat .rs-verse rt{font-size:max(13px,.5em);color:#8b7a5c;letter-spacing:0;font-family:system-ui,sans-serif}
-.poem-rice-sweat .rs-verse ruby.is-lit{color:#b4561c}
 .poem-rice-sweat .rs-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .poem-rice-sweat .rs-act,.poem-rice-sweat .rs-listen,.poem-rice-sweat .rs-loading button{min-height:48px;padding:8px 18px;border:1px solid #c7ad83;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
 .poem-rice-sweat .rs-act{background:#7a5a2c;border-color:#7a5a2c;color:#fffaf0}
@@ -145,7 +161,13 @@
 @keyframes rs-glow{50%{transform:translate(-50%,-50%) scale(1.62)}}
 @keyframes rs-ring{0%{transform:translate(-50%,-50%) scale(.7);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
 @keyframes rs-dust{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1.3)}}
-@keyframes rs-nudge{30%{transform:translateY(.4%)}}
+@keyframes rs-nudge{30%{transform:translateY(.9%)}60%{transform:translateY(-.2%)}}
+@keyframes rs-furrow{0%{transform:translate(-50%,-50%) rotate(var(--r)) scale(.2,.4)}100%{transform:translate(-50%,-50%) rotate(var(--r))}}
+@keyframes rs-swish-o{0%,60%{opacity:1}100%{opacity:0}}
+@keyframes rs-swish{to{stroke-dashoffset:0}}
+@keyframes rs-clod{0%{opacity:1;transform:translate(-50%,-50%)}55%{opacity:1;transform:translate(calc(-50% + var(--dx) * .7),calc(-50% + var(--dy)))}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) * .3)) rotate(90deg)}}
+@keyframes rs-sweat{0%{transform:translateY(0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(160%);opacity:0}}
+@keyframes rs-pop{50%{transform:scale(1.35)}}
 @keyframes rs-shine{50%{filter:drop-shadow(0 0 1.2cqi #fffef5) drop-shadow(0 0 .5cqi #fff) drop-shadow(0 .3cqi .4cqi #3d2a1555);transform:scale(1.08)}}
 @keyframes rs-fall{0%{left:var(--x);top:var(--y)}55%{left:var(--cx);top:var(--cy)}68%{left:var(--cx);top:var(--cy)}100%{left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) scale(.6)}}
 @keyframes rs-splash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}

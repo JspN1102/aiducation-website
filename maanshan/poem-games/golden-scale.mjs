@@ -1,6 +1,7 @@
 // poem-games/golden-scale.mjs：金縷衣「天平和花枝」。
 // 一、金縷衣放上天平左盤，天平左沉；二、「少年時」沙漏放上右盤，天平倒向沙漏；
-// 三、花慢慢開，開到最美（發光）時點下去折；四、翻沙漏讓日子過去，花謝了，只能折一根空枝，和折到的花枝對比。
+// 三、花慢慢開，開到最美（發光）時點下去折；四、翻一次沙漏讓日子過去，花謝了，只能折一根空枝，和折到的花枝對比。
+// 詩句照平常字體顯示，不標紅、不加拼音。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -17,10 +18,10 @@ export const GOLDEN_SCALE = Object.freeze({
     twigFlowers: 'jin-lv-yi/game/twig-flowers.webp', twigBare: 'jin-lv-yi/game/twig-bare.webp'
   }),
   lines: Object.freeze([
-    Object.freeze({text: '勸君莫惜金縷衣，', keys: Object.freeze([Object.freeze({char: '惜', pinyin: 'xī'}), Object.freeze({char: '縷', pinyin: 'lǚ'})])}),
-    Object.freeze({text: '勸君惜取少年時！', keys: Object.freeze([Object.freeze({char: '惜', pinyin: 'xī'}), Object.freeze({char: '少', pinyin: 'shào'})])}),
-    Object.freeze({text: '花開堪折直須折，', keys: Object.freeze([Object.freeze({char: '堪', pinyin: 'kān'}), Object.freeze({char: '須', pinyin: 'xū'}), Object.freeze({char: '折', pinyin: 'zhé'})])}),
-    Object.freeze({text: '莫待無花空折枝。', keys: Object.freeze([Object.freeze({char: '空', pinyin: 'kōng'}), Object.freeze({char: '折', pinyin: 'zhé'})])})
+    Object.freeze({text: '勸君莫惜金縷衣，'}),
+    Object.freeze({text: '勸君惜取少年時！'}),
+    Object.freeze({text: '花開堪折直須折，'}),
+    Object.freeze({text: '莫待無花空折枝。'})
   ]),
   say: Object.freeze({early: '再等一下，花還沒開好。', late: '花謝了，只剩空枝。', day: '過了一天。'}),
   knowledge: '時間比金子做的衣服更值得珍惜，好時光要把握喔。'
@@ -28,13 +29,10 @@ export const GOLDEN_SCALE = Object.freeze({
 
 const G = GOLDEN_SCALE, KNOWLEDGE = G.knowledge, TOTAL = 5;
 const LINE_OF = [0, 1, 2, 3, 3], SCENE_OF = [1, 2, 3, 4, 4], STEP_ID = ['robe', 'glass', 'flower', 'wait', 'twig'];
-// 每句詩裏要亮起的字：[第幾個字(含重複的「折」)]
-const KEY_AT = [[3, 5], [2, 4], [2, 3, 5, 6], [4, 5]];
-const KEY_PY = [{3: 'xī', 5: 'lǚ'}, {2: 'xī', 4: 'shào'}, {2: 'kān', 3: 'zhé', 5: 'xū', 6: 'zhé'}, {4: 'kōng', 5: 'zhé'}];
 // 每一步頂上的一句：動詞開頭、說出畫面上的東西，不超過 16 字。
-const TASKS = ['把金縷衣拖到左邊秤盤', '把沙漏拖到右邊秤盤', '等花發光，就點它折下來', '點沙漏翻一翻', '點空樹枝，折下來'];
+const TASKS = ['拖金縷衣，放上左邊秤盤', '拖沙漏，放上右邊秤盤', '等花發光，點它折下來', '點沙漏，讓日子過去', '點空樹枝，折下來'];
 const TASK_START = ['', '少年時比金子更貴重嗎？', '花慢慢開了，開到最美會發光。', '如果一直等下去呢？', '花都謝了，枝頭空空的。'];
-const HELP = ['把金縷衣拖到發亮的左邊秤盤上。', '把沙漏拖到發亮的右邊秤盤上。'];
+const HELP = ['按住金縷衣，拖到發亮的左邊秤盤上。', '按住沙漏，拖到發亮的右邊秤盤上。'];
 const CLEARED = ['金縷衣好重！天平向它那邊沉下去了。', '天平倒向了沙漏！少年時光比金縷衣更貴重。', '折到了！花開得正好，就要快點折。', '', ''];
 const PHASE_MS = {bud: 1500, half: 1300, bloom: 3400, wilt: 1200, bare: 1000};
 const NEXT_PHASE = {bud: 'half', half: 'bloom', bloom: 'wilt', wilt: 'bare', bare: 'bud'};
@@ -58,12 +56,12 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
   if (readOnly || init.gameCompleted === true) { at = 4; cleared = true; flips = 2; }
   else if (init.version === 1 && Number.isInteger(init.at) && init.at >= 0 && init.at <= 4) {
     at = init.at; cleared = init.cleared === true && at < 4;
-    flips = at >= 4 ? 2 : at === 3 && Number.isInteger(init.flips) ? Math.max(0, Math.min(1, init.flips)) : 0;
+    flips = at >= 4 ? 2 : 0; // 現在翻一次就過完；舊存檔停在翻過一次的，也從頭翻。
     if (at === 3) cleared = false;
   }
   let done = at === 4 && cleared, reported = done, dead = false, ready = false, solved = false, moving = false, busy = false;
   let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speakGen = 0, speaking = false, audioContext = null;
-  let phase = 'bud', loopGen = 0, misses = 0, help = false, idleTimer = 0, demoTimer = 0, lit = new Set(), said = new Set();
+  let phase = 'bud', loopGen = 0, misses = 0, help = false, idleTimer = 0, demoTimer = 0, said = new Set();
   // 新開始（未做任何一步）時先出「怎麼玩」卡，按「開始」才玩。
   let howOpen = !readOnly && !done && at === 0 && !cleared;
   const research = createProcessResearch(onResearch, {prefix: 'game.goldscale', alive: () => !dead});
@@ -82,8 +80,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     <div class="gs-bal" aria-hidden="false">
      ${img('stand', 'gs-stand')}
      <div class="gs-arm">${img('beam', 'gs-beam')}
-      <div class="gs-hang gs-hang-l"><div class="gs-pan">${img('robe', 'gs-load gs-load-robe')}${img('pan', 'gs-pan-img')}<button type="button" class="gs-target" data-gs-target="left" data-mg-target aria-label="天平左邊的秤盤"></button></div></div>
-      <div class="gs-hang gs-hang-r"><div class="gs-pan">${img('glass', 'gs-load gs-load-glass')}${img('pan', 'gs-pan-img')}<button type="button" class="gs-target" data-gs-target="right" aria-label="天平右邊的秤盤"></button></div></div>
+      <div class="gs-hang gs-hang-l"><div class="gs-pan">${img('pan', 'gs-pan-img')}${img('robe', 'gs-load gs-load-robe')}<button type="button" class="gs-target" data-gs-target="left" data-mg-target aria-label="天平左邊的秤盤"></button><span class="gs-heavy" data-gs-heavy="left">金縷衣重</span></div></div>
+      <div class="gs-hang gs-hang-r"><div class="gs-pan">${img('pan', 'gs-pan-img')}${img('glass', 'gs-load gs-load-glass')}<button type="button" class="gs-target" data-gs-target="right" aria-label="天平右邊的秤盤"></button><span class="gs-heavy" data-gs-heavy="right">時光更重</span></div></div>
      </div>
     </div>
     <button type="button" class="gs-item gs-item-robe" data-gs-item="robe" aria-pressed="false" aria-label="金縷衣，拖到天平左邊的秤盤">${img('robe', 'gs-item-img')}<span class="gs-tag">金縷衣</span></button>
@@ -94,6 +92,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
      <button type="button" class="gs-flower" data-gs-flower data-phase="bud" aria-label="樹枝上的桃花，開到最美的時候點一下折下來">
       ${img('bud', 'gs-f gs-f-bud')}${img('half', 'gs-f gs-f-half')}${img('bloom', 'gs-f gs-f-bloom')}${img('wilt', 'gs-f gs-f-wilt')}<i class="gs-shine" aria-hidden="true"></i>${petals(5)}
      </button>
+     <span class="gs-fall gs-fall-flower" aria-hidden="true">${petals(6)}</span>
+     <span class="gs-fall gs-fall-twig" aria-hidden="true">${petals(4)}</span>
      <button type="button" class="gs-snap" data-gs-snap aria-label="空空的樹枝，點一下折下來"><span>折</span></button>
     </div>
     <button type="button" class="gs-sand" data-gs-sand aria-label="沙漏，點一下翻過來，讓日子過去">${img('glass', 'gs-sand-img')}<span class="gs-tag">翻一翻</span></button>
@@ -136,20 +136,13 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
   const slow = reducedMotion ? 1.4 : 1;
 
   // 3. render
-  function verseHtml() {
-    const li = lineNo(), text = G.lines[li].text, keys = KEY_AT[li], allLit = finished() || cleared;
-    return [...text].map((ch, i) => {
-      if (!keys.includes(i)) return `<span class="gs-ch${/[，。！]/.test(ch) ? ' gs-punct' : ''}">${ch}</span>`;
-      const on = allLit || lit.has(i);
-      return `<button type="button" class="gs-key${on ? ' is-lit' : ''}" data-gs-key="${li}:${i}" aria-label="聽「${ch}」的讀音 ${KEY_PY[li][i]}"><small>${KEY_PY[li][i]}</small><b>${ch}</b></button>`;
-    }).join('');
-  }
+  const verseText = () => G.lines[lineNo()].text;
   function render() {
     const had = root.contains(doc.activeElement) ? doc.activeElement : null, fin = finished(), sc = scene();
     root.dataset.step = fin ? 'done' : String(at);
     root.classList.toggle('is-done', fin);
     root.classList.toggle('is-cleared', cleared && !fin);
-    q('.gs-instruction').textContent = fin ? '金縷衣，完成啦！' : cleared ? '點「下一句」繼續' : at === 3 && flips === 1 ? '再點沙漏翻一次' : TASKS[at];
+    q('.gs-instruction').textContent = fin ? '金縷衣，完成啦！' : cleared ? '點「下一句」繼續' : TASKS[at];
     const howOn = howOpen && ready && !dead;
     q('.gs-how').hidden = !howOn; root.classList.toggle('is-how', howOn);
     const chip = q('.gs-progress'), n = fin ? TOTAL : Math.min(TOTAL, at + 1);
@@ -161,6 +154,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     q('.gs-bal').classList.toggle('is-on', !fin && at <= 1);
     q('.gs-load-robe').classList.toggle('is-on', robeOn);
     q('.gs-load-glass').classList.toggle('is-on', glassOn);
+    q('[data-gs-heavy="left"]').classList.toggle('is-on', robeOn && !glassOn);
+    q('[data-gs-heavy="right"]').classList.toggle('is-on', glassOn);
     all('[data-gs-item]').forEach(el => {
       const id = el.dataset.gsItem, mine = id === 'robe' ? 0 : 1, show = !fin && at === mine && !cleared;
       el.hidden = !show; el.disabled = !show || !live();
@@ -175,7 +170,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     });
     q('.gs-branch').classList.toggle('is-on', fin || at >= 2);
     all('[data-gs-deco]').forEach(el => {
-      const k = +el.dataset.gsDeco, gone = fin || at === 4 || (at === 3 && flips > k);
+      const gone = fin || at === 4 || (at === 3 && flips > 0);
       el.classList.toggle('is-gone', gone);
     });
     const fOn = !fin && at === 2 && !cleared;
@@ -193,12 +188,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     q('[data-gs-card="1"]').classList.toggle('is-on', fin);
     q('.gs-keep').classList.toggle('is-compare', fin);
     q('.gs-end').classList.toggle('is-on', fin);
-    const vh = verseHtml(), verse = q('[data-gs-verse]');
-    if (verse.dataset.html !== vh) {
-      const key = had?.dataset?.gsKey;
-      verse.innerHTML = vh; verse.dataset.html = vh;
-      if (key) verse.querySelector(`[data-gs-key="${key}"]`)?.focus({preventScroll: true});
-    }
+    const verse = q('[data-gs-verse]');
+    if (verse.textContent !== verseText()) verse.textContent = verseText();
     q('.gs-summary').hidden = !fin;
     const next = q('[data-gs-next]');
     next.hidden = fin || !cleared || at > 2;
@@ -284,7 +275,6 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     if (!live() || cleared || id !== want || at > 1) return;
     selected = null; cleared = true; hideHand();
     research.answer(`step.${STEP_ID[at]}`, at === 0 ? 'pan.left' : 'pan.right', true);
-    lit = new Set(KEY_AT[at]);
     clunk(); later(chime, 650);
     moving = true; render(); save(); progress(); tell(CLEARED[at]);
     later(() => { moving = false; render(); }, 1500 * slow);
@@ -294,7 +284,6 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     if (!live() || cleared) return;
     selected = selected === id ? null : id;
     research.action(`item.${id}`, selected ? 'select' : 'deselect', 'option_selected');
-    if (selected) lit.add(at === 0 ? 5 : 4);
     render(); tell(selected ? `再點${at === 0 ? '左' : '右'}邊發亮的秤盤，放上去。` : '');
   }
   function hitTarget(side) {
@@ -311,7 +300,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
   function next() {
     if (!ready || moving || finished() || !cleared || at > 2) return;
     research.action(`step.${STEP_ID[at]}`, 'next');
-    at += 1; cleared = false; lit = new Set(); selected = null; misses = 0; help = false; hideHand();
+    at += 1; cleared = false; selected = null; misses = 0; help = false; hideHand();
     moving = true; render(); save(); progress(); tell('');
     later(() => { moving = false; ensureScene(); }, 1300 * slow);
   }
@@ -322,7 +311,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     const step = p => {
       if (dead || gen !== loopGen || at !== 2 || cleared || finished()) return;
       phase = p;
-      if (p === 'bloom') { lit.add(2); lit.add(5); soft(); }
+      if (p === 'bloom') soft();
       if (p === 'wilt') { misses += 1; research.action('step.flower', 'missed'); if (misses >= 2) help = true; tell('哎呀，花謝了……下一朵快開了，看準時機喔。'); }
       if (p === 'bud' && help) tell('下一朵花快開了，等它發光就點下去。');
       render();
@@ -335,9 +324,9 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     if (!live() || at !== 2 || cleared) return;
     hideHand(); armIdle();
     if (phase === 'bloom') {
-      loopGen++; cleared = true; lit = new Set(KEY_AT[2]);
+      loopGen++; cleared = true;
       research.answer('step.flower', 'bloom', true);
-      snip(); later(chime, 300);
+      fx('is-pickfx'); later(snip, reducedMotion ? 0 : 280); later(chime, 700);
       moving = true; render(); save(); progress(); tell(CLEARED[2]);
       later(() => { moving = false; render(); }, 1300 * slow);
       recite(2);
@@ -357,27 +346,32 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     research.action('step.wait', `flip.${flips}`);
     const sand = q('[data-gs-sand]');
     sand.classList.add('is-flip'); soft(); later(() => tone(440, 0, .5, 'sine', .05, 300), 400);
-    render(); save(); tell(flips === 1 ? '過了一天……樹上的花謝了一朵。' : '又過了一天……花都謝了。');
+    render(); save(); tell('過了一天又一天……樹上的花都謝了。');
     sayOnce(G.say.day);
     later(() => {
       sand.classList.add('is-noanim'); sand.classList.remove('is-flip'); void sand.offsetWidth; sand.classList.remove('is-noanim');
       busy = false;
-      if (flips < 2) { render(); armIdle(); return; }
-      at = 4; cleared = false; lit = new Set([4]); misses = 0; help = false;
+      at = 4; flips = 2; cleared = false; misses = 0; help = false;
       render(); save(); progress();
       presentStep();
     }, 1700 * slow);
   }
   function snap() {
     if (!live() || at !== 4 || cleared) return;
-    hideHand(); cleared = true; done = true; lit = new Set(KEY_AT[3]);
+    hideHand(); cleared = true; done = true;
     research.answer('step.twig', 'branch', true);
-    snip();
+    fx('is-snapfx'); snip();
     render(); save(); progress(); tell('只折到一根空枝……花開的時候不折，就太遲了。');
     recite(3);
     if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
   }
 
+  // 折枝的短動畫：只在當下播一次，重新載入不會重播。
+  function fx(cls) {
+    if (reducedMotion) return;
+    root.classList.remove(cls); void root.offsetWidth; root.classList.add(cls);
+    later(() => root.classList.remove(cls), 1600);
+  }
   // 閒置示範手勢
   function hideHand() { hand.classList.remove('is-on'); view.clearTimeout(idleTimer); timers.delete(idleTimer); }
   function armIdle() {
@@ -403,7 +397,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
 
   // 6. 拖放（金縷衣、沙漏）
   const activeTarget = () => q(`[data-gs-target="${at === 0 ? 'left' : 'right'}"]`);
-  const over = (x, y) => { const r = activeTarget().getBoundingClientRect(), pad = 64; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
+  // 放得寬鬆：整個秤盤（連吊繩）四周再多一圈都算放上了。
+  const over = (x, y) => { const r = activeTarget().closest('.gs-pan').getBoundingClientRect(), pad = Math.max(56, r.width * .35); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
   function endDrag() {
     const d = drag; drag = null; if (!d) return null;
     d.ghost?.remove(); d.el.classList.remove('is-source'); activeTarget()?.classList.remove('is-over');
@@ -428,7 +423,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
       ghost.style.width = `${r.width}px`; ghost.style.height = `${r.height}px`;
       ghost.innerHTML = `<img src="${file(G.art[drag.key])}" alt="" draggable="false">`;
       root.append(ghost); drag.ghost = ghost;
-      lit.add(at === 0 ? 5 : 4); render();
+      render();
     }
     drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
     activeTarget().classList.toggle('is-over', over(e.clientX, e.clientY));
@@ -480,13 +475,6 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     if (t.closest('[data-gs-go]')) { closeHow(); return; }
     if (t.closest('[data-gs-how]')) { openHow(true); return; }
     if (t.closest('[data-gs-listen]')) { if (!speaking) { research.hint(`line.${lineNo()}`, 'audio'); void speak({text: G.lines[lineNo()].text}); } return; }
-    const key = t.closest('[data-gs-key]');
-    if (key) {
-      const [li, i] = key.dataset.gsKey.split(':').map(Number), ch = [...G.lines[li].text][i];
-      research.hint(`key.${li}.${i}`, 'audio');
-      void speak({char: ch, pinyin: KEY_PY[li][i]});
-      return;
-    }
     if (e.detail !== 0 && Date.now() < suppressUntil) return;
     if (t.closest('[data-gs-next]')) { next(); return; }
     const item = t.closest('[data-gs-item]');
@@ -517,7 +505,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
       if (dead || readOnly) return;
       endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       at = 0; cleared = false; flips = 0; done = false; reported = false; solved = false; selected = null; moving = false; busy = false;
-      speaking = false; speakGen++; loopGen++; phase = 'bud'; misses = 0; help = false; lit = new Set(); said = new Set(); howOpen = true;
+      speaking = false; speakGen++; loopGen++; phase = 'bud'; misses = 0; help = false; said = new Set(); howOpen = true;
+      root.classList.remove('is-pickfx', 'is-snapfx');
       render(); tell(''); onState?.(state()); progress(); void load();
     },
     destroy() {

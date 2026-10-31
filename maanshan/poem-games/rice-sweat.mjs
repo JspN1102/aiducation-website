@@ -1,6 +1,6 @@
 // poem-games/rice-sweat.mjs：《憫農（其二）》「一滴汗，一粒米」。
 // 一步一句詩：① 中午幫農夫鋤三下（鋤禾日當午）② 鏡頭推到農夫臉上，點汗珠，汗珠滴進泥土（汗滴禾下土）
-// ③ 米粒寶寶一粒一粒跳出飯碗，看拼音（想聽就點小喇叭）直接分進「翹舌碗」或「平舌碗」（誰知盤中飧）④ 把桌上掉下的米粒放回小女孩的飯碗（粒粒皆辛苦）。
+// ③ 米粒寶寶一粒一粒跳出飯碗，身上只寫拼音，看拼音（想聽就點小喇叭）直接分進「翹舌碗」或「平舌碗」（誰知盤中飧）④ 把桌上掉下的米粒放回小女孩的飯碗（粒粒皆辛苦）。
 // 每放對一粒，那個碗裏的米堆就高一點（SVG 畫的米堆）；全部放好，碗裏堆得滿滿的。
 // 拖動和「先點米粒、再點碗」都可以；汗珠可以點，也可以拖。
 // 不會自動唸單字：只有做完一句時唸整句，或小朋友自己點「聽」的按鈕才出聲。開頭有「怎麼玩」卡片，每步開始和停下 5 秒有手指示範。
@@ -23,14 +23,13 @@ export const RICE_SWEAT = Object.freeze({
   }),
   // 與 poems-round3.json 的 text+punctuation 逐字一致 → 播教育局真人朗讀
   lines: Object.freeze(['鋤禾日當午，', '汗滴禾下土。', '誰知盤中飧，', '粒粒皆辛苦？']),
-  pinyin: Object.freeze([['chú', 'hé', 'rì', 'dāng', 'wǔ'], ['hàn', 'dī', 'hé', 'xià', 'tǔ'], ['shuí', 'zhī', 'pán', 'zhōng', 'sūn'], ['lì', 'lì', 'jiē', 'xīn', 'kǔ']]),
-  // 第一步：每鋤一下亮一個重點字（第三下念整句）
-  hoeSounds: Object.freeze([{char: '鋤', pinyin: 'chú', index: 0}, {char: '當', pinyin: 'dāng', index: 3}]),
+  // 第一步：鋤三下，每一下在泥土上留下一道翻開的土（x,y 是舞台 %；第三下念整句）
+  furrows: Object.freeze([{x: 61.5, y: 93, r: -4}, {x: 70.5, y: 88.5, r: 3}, {x: 54, y: 94, r: -7}]),
   // 第二步：三顆汗珠
   drops: Object.freeze([
-    {id: 'a', x: 43, y: 11, char: '汗', pinyin: 'hàn', index: 0},
-    {id: 'b', x: 33, y: 31, char: '滴', pinyin: 'dī', index: 1},
-    {id: 'c', x: 59, y: 29, char: '土', pinyin: 'tǔ', index: 4}
+    {id: 'a', x: 43, y: 11},
+    {id: 'b', x: 33, y: 31},
+    {id: 'c', x: 59, y: 29}
   ]),
   // 第三步：米粒寶寶（照原來「米粒回碗」的字；只留三粒，少重複）
   bowls: Object.freeze([
@@ -44,9 +43,9 @@ export const RICE_SWEAT = Object.freeze({
   ]),
   // 第四步：桌上掉下的三粒米（都在飯碗下面的桌上，不碰碗）
   spilled: Object.freeze([
-    {id: 'p1', x: 36, y: 92, r: -64, char: '粒', pinyin: 'lì', index: 0},
-    {id: 'p2', x: 53, y: 92, r: 58, char: '辛', pinyin: 'xīn', index: 3},
-    {id: 'p3', x: 75, y: 89, r: -40, char: '苦', pinyin: 'kǔ', index: 4}
+    {id: 'p1', x: 36, y: 92, r: -64},
+    {id: 'p2', x: 53, y: 92, r: 58},
+    {id: 'p3', x: 75, y: 89, r: -40}
   ]),
   knowledge: '碗裏的每一粒米，都是農夫的一滴汗喔。'
 });
@@ -82,6 +81,11 @@ const ICON = {
 const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3f6aa8"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#3f6aa8" stroke-width="2" stroke-linecap="round"/></svg>';
 const FINGER = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M15 6v21l-5-4.5c-2-1.7-4.8.6-3.3 2.9L16 44h18l4-14c.7-2.3-.7-4.2-3-4.2H22V6a3.5 3.5 0 0 0-7 0z" fill="#fffaf0" stroke="#5a3c18" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 
+// 鋤過的地：一道翻開的深色泥土，上面堆着幾塊土塊。
+const FURROW = '<svg viewBox="0 0 100 40" aria-hidden="true" focusable="false"><path d="M4 25C18 13 40 11 52 14s36 1 44 11c-12 10-40 13-56 11S12 33 4 25z" fill="#5a3d22" opacity=".88"/><path d="M12 24c20-6 56-6 76 0" fill="none" stroke="#3b2713" stroke-width="3" stroke-linecap="round"/><g fill="#8a6640" stroke="#5a3d22" stroke-width=".8"><ellipse cx="18" cy="15" rx="6" ry="4"/><ellipse cx="35" cy="10" rx="5" ry="3.5"/><ellipse cx="61" cy="11" rx="6.5" ry="4"/><ellipse cx="81" cy="15" rx="5" ry="3.5"/></g><g fill="#b08a5e"><ellipse cx="47" cy="9" rx="3.5" ry="2.5"/><ellipse cx="72" cy="9" rx="3" ry="2.2"/></g></svg>';
+const SWISH = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M92 6C80 30 66 60 46 92" pathLength="100" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/><path d="M80 4C70 26 58 52 40 82" pathLength="100" fill="none" stroke="#fffaf0" stroke-width="3.5" stroke-linecap="round" opacity=".7"/></svg>';
+const CLODS = [[-5.5, -6], [-3, -9], [0, -10.5], [3.2, -8.5], [5.8, -5.5], [-1.5, -7]];
+
 export function mountRiceSweat(holder, {initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false, onProgress} = {}) {
   const doc = holder.ownerDocument, view = doc.defaultView;
   const abort = new view.AbortController(), opt = {signal: abort.signal}, timers = new Set();
@@ -109,7 +113,6 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
   const research = createProcessResearch(onResearch, {prefix: 'game.ricesweat', alive: () => !dead});
 
   // 2. DOM
-  const ruby = i => [...C.lines[i]].map((ch, k) => k < 5 ? `<ruby data-rs-ch="${k}">${ch}<rt>${C.pinyin[i][k]}</rt></ruby>` : `<span class="rs-punct">${ch}</span>`).join('');
   const root = doc.createElement('section');
   root.className = 'poem-rice-sweat';
   root.setAttribute('aria-label', '一滴汗，一粒米');
@@ -121,8 +124,13 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     </div>
     <div class="rs-layer" data-rs-layer="0">
      <span class="rs-sun" aria-hidden="true"></span>
+     ${C.furrows.map((f, i) => `<span class="rs-furrow" data-rs-furrow="${i}" style="--x:${f.x}%;--y:${f.y}%;--r:${f.r}deg" aria-hidden="true">${FURROW}</span>`).join('')}
+     <span class="rs-sweat" aria-hidden="true"><img src="${file(C.art.drop)}" width="137" height="220" alt="" draggable="false"></span>
      <button type="button" class="rs-hoe" data-rs-hoe style="--x:${HOE.x}%;--y:${HOE.y}%;--w:${HOE.w}cqi" aria-label="農夫的鋤頭，點一下鋤地"></button>
      <span class="rs-dust" aria-hidden="true"></span>
+     <span class="rs-swish" aria-hidden="true">${SWISH}</span>
+     <span class="rs-clods" aria-hidden="true">${CLODS.map(([dx, dy], i) => `<i style="--dx:${dx}cqi;--dy:${dy}cqi;--d:${i * 20}ms"></i>`).join('')}</span>
+     <span class="rs-meter" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
     </div>
     <div class="rs-layer" data-rs-layer="1">
      ${C.drops.map(d => `<button type="button" class="rs-drop" data-rs-drop="${d.id}" style="--x:${d.x}%;--y:${d.y}%" aria-label="汗珠"><img src="${file(C.art.drop)}" width="137" height="220" alt="" draggable="false"></button>`).join('')}
@@ -188,19 +196,23 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     chip.textContent = `${n} / ${STEPS}`;
     chip.setAttribute('aria-label', `第 ${n} 步，共 ${STEPS} 步`);
     const vi = fin ? 3 : Math.min(scene, 3);
-    if (vi !== verseShown) { verseShown = vi; q('.rs-verse').innerHTML = ruby(vi); }
+    if (vi !== verseShown) { verseShown = vi; q('.rs-verse').textContent = C.lines[vi]; }
     // 第一步
     q('[data-rs-hoe]').disabled = !(ok && step === 0);
     const act = q('[data-rs-act]');
     act.hidden = fin || step !== 0; act.disabled = !(ok && step === 0);
     root.style.setProperty('--hoe', String(hoe));
+    all('[data-rs-furrow]').forEach(el => el.classList.toggle('is-on', Number(el.dataset.rsFurrow) < hoe));
+    all('.rs-meter i').forEach((el, i) => el.classList.toggle('is-on', i < hoe));
+    q('.rs-meter b').textContent = `${hoe}/${HOES}`;
+    root.classList.toggle('is-sweaty', hoe >= 2);
     // 第二步
     all('[data-rs-drop]').forEach(el => { const on = drops.has(el.dataset.rsDrop) || fin; el.classList.toggle('is-gone', on && !el.classList.contains('is-falling')); el.disabled = !(ok && step === 1) || on; });
     q('.rs-wet').style.setProperty('--n', String(drops.size));
     // 第三步
     const g = fin || step > 2 ? null : current(), grain = q('[data-rs-grain]');
     grain.hidden = !g || step !== 2 || busy;
-    if (g && grain.dataset.id !== g.id) { grain.querySelector('.rs-tag').innerHTML = `${g.char}<small>${g.pinyin}</small>`; grain.setAttribute('aria-label', `米粒寶寶：${g.char}，${g.pinyin}`); grain.dataset.id = g.id; }
+    if (g && grain.dataset.id !== g.id) { grain.querySelector('.rs-tag').textContent = g.pinyin; grain.setAttribute('aria-label', `米粒寶寶：${g.pinyin}`); grain.dataset.id = g.id; }
     grain.disabled = !(ok && step === 2 && g);
     grain.setAttribute('aria-pressed', String(!!g && selected === g.id));
     const help = helpOn && ok;
@@ -246,8 +258,6 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     } catch {}
     later(() => img.remove(), 520);
   }
-  const lightChar = (k, on = true) => { all('.rs-verse [data-rs-ch]').forEach(el => { if (Number(el.dataset.rsCh) === k) el.classList.toggle('is-lit', on); }); };
-  const lightLine = () => all('.rs-verse [data-rs-ch]').forEach(el => el.classList.add('is-lit'));
 
   // 4. 聲音：新的一條打斷舊的；被打斷回 null（安靜）；false 才提示。
   async function speak(audio, auto = false) {
@@ -330,7 +340,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     wrongs++;
     if (wrongs < 2 || !live()) return;
     helpOn = true; render();
-    if (step === 2) { const g = current(); if (g) tell(`「${g.char}」${g.pinyin} 是${g.target === 'qiao' ? '翹舌音，放進翹舌碗' : '平舌音，放進平舌碗'}。`); }
+    if (step === 2) { const g = current(); if (g) tell(`${g.pinyin} 是${g.target === 'qiao' ? '翹舌音，放進翹舌碗' : '平舌音，放進平舌碗'}。`); }
     else if (step === 3) tell('把發亮的米粒拖進桌上的飯碗。');
   }
   const clearHelp = () => { wrongs = 0; helpOn = false; };
@@ -347,7 +357,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
 
   // 5. 玩法
   async function finishLine(i, next) {
-    busy = true; stopIdle(); render(); lightLine();
+    busy = true; stopIdle(); render();
     const ok = await speak({text: C.lines[i]}, true);
     if (dead) return;
     if (ok === null) { /* 被打斷，照樣往下走 */ }
@@ -375,12 +385,13 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
   function doHoe(src) {
     if (!live() || step !== 0 || hoe >= HOES) return;
     hoe++; research.action('hoe', `hit.${hoe}`); thud();
-    const dust = q('.rs-dust'); dust.classList.remove('is-on'); void dust.offsetWidth; dust.classList.add('is-on');
+    // 鋤下去：白色揮動線、土塊飛起、塵土；翻開的土留在地上（render 按 hoe 畫）。
+    const f = C.furrows[hoe - 1]; root.style.setProperty('--fx', `${f.x}%`); root.style.setProperty('--fy', `${f.y}%`);
+    for (const el of [q('.rs-dust'), q('.rs-swish'), q('.rs-clods')]) { el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on'); }
     root.classList.remove('is-swing'); void root.offsetWidth; root.classList.add('is-swing');
     if (hoe < HOES) {
-      const s = C.hoeSounds[hoe - 1]; lightChar(s.index);
       if (hoe === 2) root.classList.add('is-noon');
-      tell(hoe === 1 ? '鋤一下，雜草不見了！「鋤」chú。' : '太陽正在頭頂，就是「日當午」。「當」讀 dāng 喔。');
+      tell(hoe === 1 ? '鋤了一下，泥土翻開了！再鋤兩下。' : '太陽在頭頂，好熱！再鋤一下。');
       render(); save(); armIdle();
       return;
     }
@@ -395,11 +406,10 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     const el = q(`[data-rs-drop="${id}"]`);
     el.disabled = true; el.classList.add('is-falling');
     el.style.setProperty('--cx', `${CHIN.x}%`); el.style.setProperty('--cy', `${CHIN.y}%`); el.style.setProperty('--sx', `${SOIL.x}%`); el.style.setProperty('--sy', `${SOIL.y}%`);
-    lightChar(d.index);
     const last = drops.size === C.drops.length;
     if (last) { step = 2; busy = true; }
     save(); if (last) progress();
-    tell(last ? '汗珠一滴一滴，都滴進了禾苗下的泥土。' : `汗珠滑下臉，滴進泥土裏。「${d.char}」${d.pinyin}。`);
+    tell(last ? '汗珠一滴一滴，都滴進了禾苗下的泥土。' : '汗珠滑下臉，滴進泥土裏。');
     later(() => {
       const sp = q('.rs-splash'); sp.classList.remove('is-on'); void sp.offsetWidth; sp.classList.add('is-on'); plink();
       el.classList.remove('is-falling'); render();
@@ -412,7 +422,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     const g = current(); if (!g || dead) return;
     const el = q('[data-rs-grain]'); el.classList.remove('is-hop', 'is-no'); void el.offsetWidth; el.classList.add('is-hop');
     research.present(`grain.${g.id}`, {position: sorted.size + 1, total: C.grains.length});
-    tell(`米粒寶寶跳出來了：「${g.char}」${g.pinyin}。`);
+    tell(`米粒寶寶跳出來了：${g.pinyin}。`);
   }
   function sendGrain(bowlId, from) {
     const g = current();
@@ -424,14 +434,14 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
     const el = q('[data-rs-grain]');
     if (!right) {
       soft(); el.classList.remove('is-no', 'is-hop'); void el.offsetWidth; el.classList.add('is-no');
-      tell(`米粒寶寶搖搖頭：「我不住這個碗喔。」看看拼音：「${g.char}」${g.pinyin}。`);
+      tell(`米粒寶寶搖搖頭：「我不住這個碗喔。」再看看拼音 ${g.pinyin}。`);
       render(); armIdle(); miss();
       return;
     }
     if (!from) { const r = el.getBoundingClientRect(); from = {x: r.left + r.width / 2, y: r.top + r.height * .3}; }
     fly(from, q(`[data-rs-bowl="${bowlId}"]`));
     sorted.add(g.id); happy(); clearHelp();
-    tell(`「${g.char}」${g.pinyin}，${g.target === 'qiao' ? '舌尖翹起來，是翹舌音' : '舌頭平平的，是平舌音'}！（${g.word}的「${g.char}」）`);
+    tell(`${g.pinyin}，${g.target === 'qiao' ? '舌尖翹起來，是翹舌音' : '舌頭平平的，是平舌音'}！`);
     if (sorted.size === C.grains.length) {
       step = 3; render(); save(); progress();
       tell('米粒都分好了！兩個碗都裝得滿滿的。');
@@ -444,12 +454,12 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
   function pickGrain(id) {
     if (!live() || step !== 3 || picked.has(id)) return;
     const p = C.spilled.find(x => x.id === id); if (!p) return;
-    picked.add(id); selected = null; research.answer(`spill.${id}`, 'bowl', true); happy(); lightChar(p.index);
+    picked.add(id); selected = null; research.answer(`spill.${id}`, 'bowl', true); happy();
     const last = picked.size === C.spilled.length;
     clearHelp();
-    if (!last) { render(); save(); armIdle(); tell(`撿起一粒米，放回碗裏，碗裏的飯多了一點。「${p.char}」${p.pinyin}。`); return; }
+    if (!last) { render(); save(); armIdle(); tell('撿起一粒米，放回碗裏，碗裏的飯多了一點。'); return; }
     busy = true; render(); save();
-    tell(`一粒米也沒有浪費，飯碗滿滿的！「${p.char}」${p.pinyin}。`);
+    tell('一粒米也沒有浪費，飯碗滿滿的！');
     later(() => void finishLine(3, complete), motion(900));
   }
   function complete() {
@@ -495,7 +505,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
       drag.moved = true; drag.el.classList.add('is-source');
       const ghost = doc.createElement('div'); ghost.className = 'rs-ghost'; ghost.setAttribute('aria-hidden', 'true');
       const r = box(drag.el.querySelector('img')); ghost.style.width = `${r.width}px`; ghost.style.height = `${r.height}px`;
-      ghost.innerHTML = `<img src="${file(C.art.grain)}" alt="" draggable="false">${drag.kind === 'grain' ? `<b>${current()?.char || ''}</b>` : ''}`;
+      ghost.innerHTML = `<img src="${file(C.art.grain)}" alt="" draggable="false">${drag.kind === 'grain' ? `<b>${current()?.pinyin || ''}</b>` : ''}`;
       root.append(ghost); drag.ghost = ghost;
     }
     drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
@@ -569,8 +579,6 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
   root.addEventListener('pointerup', () => { later(() => { if (!idleId && !finger.classList.contains('is-on') && !drag && live()) armIdle(); }, 0); }, opt);
 
   render();
-  if (finished()) lightLine();
-  else if (step === 0) for (let i = 0; i < hoe; i++) lightChar(C.hoeSounds[i].index);
   if (!finished() && hoe >= 2 && step === 0) root.classList.add('is-noon');
   void load();
   progress();
@@ -581,7 +589,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
       if (dead || solved) return;
       endDrag(); research.hint('game', 'reveal'); solved = true; selected = null; stopIdle(); howOpen = false; clearHelp();
       timers.forEach(id => view.clearTimeout(id)); timers.clear(); busy = false; scene = 3;
-      fillAll(); render(); lightLine(); tell('看看答案：米粒都回到碗裏，飯碗滿滿的。');
+      fillAll(); render(); tell('看看答案：米粒都回到碗裏，飯碗滿滿的。');
     },
     reset() {
       if (dead || readOnly) return;
@@ -589,6 +597,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
       step = 0; hoe = 0; drops.clear(); sorted.clear(); picked.clear(); scene = 0; verseShown = -1;
       done = false; reported = false; solved = false; busy = false; selected = null; speakGen++; stopDemo(); clearHelp(); howOpen = true;
       root.classList.remove('is-noon', 'is-hint', 'is-moving', 'is-swing');
+      for (const el of all('.rs-dust,.rs-swish,.rs-clods')) el.classList.remove('is-on');
       render(); tell(''); onState?.(state()); progress(); void load();
     },
     destroy() {

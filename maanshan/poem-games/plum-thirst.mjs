@@ -37,8 +37,7 @@ export const PLUM_THIRST = Object.freeze({
   knowledge: KNOWLEDGE
 });
 
-// 每句的重點字（在 line.text 裏的位置，顯示拼音）和逐段點亮的範圍。
-const KEYS = [[0, 3, 5, 10], [8, 11, 15], [1, 2, 5], [0, 2, 5]];
+// 每句逐段點亮的範圍（不標重點字、不顯示拼音）。
 const LIGHT = [[[0, 1], [2, 3], [4, 6], [8, 10]], [[0, 4], [5, 10], [11, 13], [14, 21]], [[0, 1], [2, 4], [5, 8]], [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]];
 // 畫面座標（% of 1600×900）。
 const S1 = {cao: {x: 27, y: 33, w: 16, h: 46}, troop: {x: 60, y: 41, w: 15, h: 15}, gourd: {x: 66.6, y: 68}, mouth: {x: 71, y: 56.5, w: 6, h: 9}, zoom: {zs: 2, cx: 69, cy: 61}};
@@ -199,11 +198,9 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     const line = LINES[n], chars = [...line.text + line.end];
     const on = new Set();
     LIGHT[n].slice(0, upto).forEach(([a, b]) => { for (let i = a; i <= b; i++) on.add(i); });
-    let k = 0;
     return `<p class="pt-line">${chars.map((ch, i) => {
-      const han = /\p{Script=Han}/u.test(ch), py = han ? line.pinyin[k++] : '', key = KEYS[n].includes(i);
-      const cls = `${on.has(i) || i >= line.text.length && upto >= LIGHT[n].length ? 'is-on' : ''}${key ? ' is-key' : ''}`;
-      return han ? `<ruby class="${cls}">${ch}<rt>${key ? py : ''}</rt></ruby>` : `<span class="${cls}">${ch}</span>`;
+      const cls = on.has(i) || i >= line.text.length && upto >= LIGHT[n].length ? 'is-on' : '';
+      return `<span class="${cls}">${ch}</span>`;
     }).join('')}</p>`;
   }
   let verseKey = '';
@@ -548,7 +545,11 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     if (!drag.moved) {
       drag.moved = true; drag.el.classList.add('is-source'); view.clearTimeout(idleId); q('.pt-hand').className = 'pt-hand';
       const ghost = doc.createElement('div'); ghost.className = `pt-ghost is-${drag.key}`; ghost.setAttribute('aria-hidden', 'true');
-      ghost.append(drag.el.querySelector('img').cloneNode());
+      const img = drag.el.querySelector('img'), r = img.getBoundingClientRect(), clamp = (v, a, b) => Math.round(Math.min(b, Math.max(a, v || a)));
+      // 影子跟畫面上的大小差不多，只定一邊，另一邊照原圖比例。
+      if (drag.key === 'gourd') ghost.style.setProperty('--gh', `${clamp(r.height * 1.1, 90, 150)}px`);
+      else ghost.style.setProperty('--gw', `${clamp(r.width * 1.1, 64, 110)}px`);
+      const copy = img.cloneNode(); copy.removeAttribute('width'); copy.removeAttribute('height'); ghost.append(copy);
       root.append(ghost); drag.ghost = ghost;
     }
     drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;

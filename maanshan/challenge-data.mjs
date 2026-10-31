@@ -3,8 +3,8 @@
 // explanations and curriculum metadata must never become pre-answer captions or aria labels.
 import {DICTATION_BANK} from './challenge-dictation-bank.mjs?v=20260918c';
 import {PREVIEW_SETS} from './challenge-preview-sets.mjs?v=20261005-school40';
-import {ROUND3_SETS} from './challenge-round3-sets.mjs?v=20261031-r3c';
-import {PRACTICE_GAMES} from './practice-games-data.mjs?v=20261031-r3c';
+import {ROUND3_SETS} from './challenge-round3-sets.mjs?v=20261031-r3d';
+import {PRACTICE_GAMES} from './practice-games-data.mjs?v=20261031-r3d';
 export const CHALLENGE_VERSION = 2;
 
 const toneOptions = () => [
