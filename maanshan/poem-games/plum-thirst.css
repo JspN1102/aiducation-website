@@ -1,5 +1,5 @@
 /* poem-games/plum-thirst.css：望梅止渴「口渴量表＋想像泡泡」。所有選擇器都以 .poem-plum-thirst 開頭。 */
-.poem-plum-thirst{--pt-ink:#3b2f22;--pt-plum:#7a9a3a;--thirst:.5;--dust:0;--zs:1;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--pt-ink);font-family:var(--sans);min-width:0}
+.poem-plum-thirst{--pt-ink:#3b2f22;--pt-plum:#7a9a3a;--thirst:.5;--dust:0;--zs:1;position:relative;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--pt-ink);font-family:var(--sans);min-width:0}
 .poem-plum-thirst *{box-sizing:border-box}
 .poem-plum-thirst [hidden]{display:none!important}
 .poem-plum-thirst button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -8,6 +8,7 @@
 .poem-plum-thirst .pt-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;align-content:center}
 .poem-plum-thirst .pt-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .poem-plum-thirst .pt-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-plum-thirst .pt-howto-open{flex:none;min-height:44px;padding:6px 12px;border:2px solid #c9b48c;border-radius:14px;background:#fffdf7;font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
 .poem-plum-thirst .pt-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#f3ead6;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 
 /* 畫面與鏡頭 */
@@ -91,10 +92,46 @@
 .poem-plum-thirst .pt-ghost img{max-width:100%;max-height:100%;filter:drop-shadow(0 4px 8px #3b2f2266)}
 
 /* 閒置示範的手 */
-.poem-plum-thirst .pt-hand{position:absolute;left:var(--x1);top:var(--y1);z-index:8;width:max(40px,5.5%);pointer-events:none;opacity:0;transform:translate(-20%,-10%)}
-.poem-plum-thirst .pt-hand svg{display:block;width:100%;height:auto;fill:#fffdf6;stroke:#3b2f22;stroke-width:2.4;stroke-linejoin:round}
+.poem-plum-thirst .pt-hand{position:absolute;left:var(--x1,0);top:var(--y1,0);z-index:20;width:48px;pointer-events:none;opacity:0;transform:translate(-45%,-11%)}
+.poem-plum-thirst .pt-hand svg{display:block;width:100%;height:auto;fill:#fffdf6;stroke:#3b2f22;stroke-width:2.4;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #3b2f2266)}
 .poem-plum-thirst .pt-hand.is-tap{animation:pt-tap 1.4s ease-in-out 3}
-.poem-plum-thirst .pt-hand.is-drag{animation:pt-drag 2s ease-in-out 3}
+.poem-plum-thirst .pt-hand.is-drag{animation:pt-drag 2.1s ease-in-out 2}
+
+/* 怎麼玩卡：蓋在畫面上，按「開始」才玩。窄畫面左文右鈕，寬畫面上下排。 */
+.poem-plum-thirst.is-howto :is(.pt-cam button,.pt-tag,.pt-meter,.pt-loading){visibility:hidden}
+.poem-plum-thirst .pt-howto{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:6px;background:#3b2f2247}
+.poem-plum-thirst .pt-howto-card{display:grid;grid-template-columns:auto auto;grid-template-areas:"t t" "s go";align-items:center;column-gap:10px;row-gap:6px;max-width:100%;max-height:100%;padding:8px;border-radius:16px;background:#fffaf0;box-shadow:0 6px 24px #3b2f2255}
+.poem-plum-thirst .pt-howto-title{grid-area:t;margin:0;font-size:18px;line-height:1.2;font-weight:800;text-align:center}
+.poem-plum-thirst .pt-howto-steps{grid-area:s;display:grid;gap:3px;margin:0;padding:0;list-style:none}
+.poem-plum-thirst .pt-howto-steps li{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.3;font-weight:650;white-space:nowrap}
+.poem-plum-thirst .pt-howto-n{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#7a9a3a;color:#fff;font-size:12px;font-weight:800;line-height:1}
+.poem-plum-thirst .pt-howto-icon{flex:none;display:grid}
+.poem-plum-thirst .pt-howto-icon svg{width:18px;height:18px;fill:none;stroke:#3b2f22;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.poem-plum-thirst .pt-howto-icon svg path:first-child{fill:#fff3d6}
+.poem-plum-thirst .pt-howto-go{grid-area:go;min-width:64px;min-height:52px;padding:6px 10px;border:0;border-radius:16px;background:#c4572c;color:#fff;font-size:21px;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:0 3px 0 #8e3b1c}
+@container (min-width:340px) and (max-width:519.98px){
+ .poem-plum-thirst .pt-howto-steps li{font-size:16px}
+ .poem-plum-thirst .pt-howto-n{width:20px;height:20px;font-size:13px}
+ .poem-plum-thirst .pt-howto-icon svg{width:22px;height:22px}
+}
+@container (min-width:520px){
+ .poem-plum-thirst .pt-howto{padding:12px}
+ .poem-plum-thirst .pt-howto-card{grid-template-columns:auto;grid-template-areas:"t" "s" "go";justify-items:center;row-gap:10px;padding:14px 26px 16px}
+ .poem-plum-thirst .pt-howto-title{font-size:24px}
+ .poem-plum-thirst .pt-howto-steps{gap:8px;justify-self:stretch}
+ .poem-plum-thirst .pt-howto-steps li{gap:8px;font-size:20px}
+ .poem-plum-thirst .pt-howto-icon svg{width:30px;height:30px}
+ .poem-plum-thirst .pt-howto-n{width:26px;height:26px;font-size:16px}
+ .poem-plum-thirst .pt-howto-go{min-width:160px;min-height:56px;font-size:24px}
+}
+
+/* 錯兩次：正確的東西一直發亮。 */
+.poem-plum-thirst.is-help :is(.pt-hot,.pt-soldier):not(:disabled)::after{opacity:1;animation:none;box-shadow:0 0 0 4px #ffd24a,0 0 26px 10px #ffc83a}
+.poem-plum-thirst.is-help .pt-gourd:not(:disabled)::before{content:"";position:absolute;inset:-6%;border-radius:50%;box-shadow:0 0 0 4px #ffd24a,0 0 26px 10px #ffc83a}
+.poem-plum-thirst.is-help :is(.pt-mouth,.pt-plum):not(:disabled){box-shadow:0 0 0 4px #ffd24a,0 0 26px 10px #ffc83a}
+.poem-plum-thirst.is-help .pt-mouth{background:#fff3c170;border-style:solid}
+.poem-plum-thirst.is-help .pt-dream::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 4px #ffd24a,0 0 30px 10px #ffc83a}
+.poem-plum-thirst.is-help :is(.pt-choice[data-pt-choice="plum"],.pt-march){border-color:#e3a548;box-shadow:0 0 0 4px #ffd24a,0 0 18px 6px #ffc83a}
 
 /* 口渴量表 */
 .poem-plum-thirst .pt-meter{position:absolute;left:1.6%;top:8%;z-index:6;width:max(44px,5%);height:80%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:16px;background:#fffaf0d9;box-shadow:0 2px 10px #3b2f2233;pointer-events:none}
@@ -111,7 +148,7 @@
 .poem-plum-thirst .pt-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
 .poem-plum-thirst .pt-verse{padding:8px 12px;border-radius:14px;background:#faf3e3}
 .poem-plum-thirst .pt-line{margin:0;font-size:clamp(21px,2.4vw,26px);line-height:1.9;text-align:center;letter-spacing:1px}
-.poem-plum-thirst .pt-done .pt-line,.poem-plum-thirst.is-done .pt-line{font-size:clamp(19px,2vw,22px);line-height:1.75}
+.poem-plum-thirst .pt-done .pt-line,.poem-plum-thirst.is-done .pt-line{font-size:clamp(19px,2vw,22px);line-height:2}
 .poem-plum-thirst .pt-line>*{color:#b7a98f;transition:color .4s}
 .poem-plum-thirst .pt-line>.is-on{color:var(--pt-ink)}
 .poem-plum-thirst .pt-line>.is-key.is-on{color:#a2412b}
@@ -147,7 +184,7 @@
 @keyframes pt-twinkle{0%,100%{opacity:0;scale:.6}50%{opacity:1;scale:1.2}}
 @keyframes pt-shimmer{0%,100%{opacity:.85}50%{opacity:1}}
 @keyframes pt-throb{0%,100%{box-shadow:0 2px 10px #3b2f2233}50%{box-shadow:0 0 0 3px #d4492f88,0 2px 14px #d4492f66}}
-@keyframes pt-tap{0%,100%{opacity:0;transform:translate(-20%,-10%) scale(1)}20%,80%{opacity:1}45%{transform:translate(-20%,-10%) scale(.85)}}
+@keyframes pt-tap{0%,100%{opacity:0;transform:translate(-45%,-11%) scale(1)}20%,80%{opacity:1}45%{transform:translate(-45%,-11%) scale(.85)}}
 @keyframes pt-drag{0%{opacity:0;left:var(--x1);top:var(--y1)}15%{opacity:1;left:var(--x1);top:var(--y1)}75%{opacity:1;left:var(--x2);top:var(--y2)}100%{opacity:0;left:var(--x2);top:var(--y2)}}
 @keyframes pt-nudge{0%,100%{transform:none}50%{transform:scale(1.04);box-shadow:0 0 0 4px #ffd76a}}
 
@@ -156,6 +193,11 @@
  .poem-plum-thirst{max-width:1280px}
  .poem-plum-thirst .pt-layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;align-items:center}
  .poem-plum-thirst .pt-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+ .poem-plum-thirst .pt-head{flex-wrap:wrap;row-gap:6px}
+ .poem-plum-thirst .pt-instruction{flex:1 1 100%}
 }
 .poem-plum-thirst.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-plum-thirst *{transition:none!important;animation:none!important}}
+/* 減少動畫：示範手不動，直接停在要點的東西上。 */
+.poem-plum-thirst.is-reduced .pt-hand:is(.is-tap,.is-drag){opacity:1}
+@media (prefers-reduced-motion:reduce){.poem-plum-thirst .pt-hand:is(.is-tap,.is-drag){opacity:1}}

@@ -27,16 +27,13 @@ export const STEADY_STEPS = Object.freeze({
   knowledge: '功在不舍：一直不停下來，比天生跑得快更重要。'
 });
 const C = STEADY_STEPS, W = C.words, TOTAL = 6, KNOWLEDGE = C.knowledge;
-const HOLD_MS = 5200;           // a full carve with the finger held down the whole time
-const TAP_CUT = .17;            // a quick tap still cuts a little, so small hands (and keyboards) can finish
+const HOLD_MS = 3200;           // a full carve with the finger held down the whole time
+const TAP_CUT = .34;            // a quick tap still cuts a good bite, so three taps (or keyboard presses) also finish
+const DRIVE_BATCH = 4;          // one tap on the cart walks up to four 駕, so 十駕 takes three taps
 const DRIVES = 10;              // 駑馬十駕
 const steps = [
-  {id: 's1', task: '堆土成山，積水成淵。', short: '堆土、積水'},
-  {id: 's2', task: '做兩件好事，積善成德。', short: '積善'},
-  {id: 's3', task: '一個半步，一個半步，走向千里。', short: '蹞步'},
-  {id: 's4', task: '讓三條小溪流下山，匯成江海。', short: '小流'},
-  {id: 's5', task: '騏驥一躍，駑馬十駕：誰走得遠？', short: '十駕'},
-  {id: 's6', task: '按住刻刀不放手，在石上刻字。', short: '鍥而不舍'}
+  {id: 's1', short: '堆土、積水'}, {id: 's2', short: '積善'}, {id: 's3', short: '蹞步'},
+  {id: 's4', short: '小流'}, {id: 's5', short: '十駕'}, {id: 's6', short: '鍥而不舍'}
 ];
 const gifts = {water: {name: '一碗水', img: 'bowl', at: [29.5, 85, 6.5]}, peaches: {name: '兩個桃子', img: 'peaches', at: [10.5, 85, 5.6]}};
 const feet = [[49.2, 80, 4.3], [52.6, 72.5, 3.9], [55.2, 65, 3.5], [57.8, 58.5, 3.1], [61, 52.5, 2.8], [64.4, 47.5, 2.5]];
@@ -54,6 +51,12 @@ const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h
 const footSvg = '<svg viewBox="0 0 24 36" aria-hidden="true"><path d="M12.4 11.6c4.5.2 6.7 4.5 6.2 10.4-.5 6.4-3.1 11.6-7.4 11.3-4.1-.3-6.2-5.3-5.7-11.2.5-6.3 2.6-10.7 6.9-10.5Z"/><circle cx="6.3" cy="10" r="2"/><circle cx="9.3" cy="6.6" r="2.2"/><circle cx="13.2" cy="5.1" r="2.5"/><circle cx="17.1" cy="6.3" r="2.1"/><circle cx="19.6" cy="9.6" r="1.8"/></svg>';
 const dropSvg = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1.5C7 7 2.5 12.4 2.5 18.2a7.5 7.5 0 0 0 15 0C17.5 12.4 13 7 10 1.5Z"/><path class="qx-shine" d="M6.6 17.5c0-2 .9-3.8 2-5.2"/></svg>';
 const chiselSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="qx-ch-handle" d="M40 6l10 10-14 14-10-10Z"/><path class="qx-ch-band" d="M27 19l10 10-3 3-10-10Z"/><path class="qx-ch-blade" d="M24 22l10 10L12 54c-2 2-5 2-6 0s-2-4 0-6Z"/></svg>';
+const icon = body => `<svg class="qx-how-icon" viewBox="0 0 40 40" aria-hidden="true">${body}<path class="qx-how-hand" d="M17 36V20a2.6 2.6 0 0 1 5.2 0v8l1.4-.4v-2.2a2.6 2.6 0 0 1 5.2 0v2.6l1-.1a2.5 2.5 0 0 1 4.2 1.8V36"/></svg>`;
+const howIcons = {
+  drag: icon('<path class="qx-how-mark" d="M4 8h14m-4-4 4 4-4 4"/><rect class="qx-how-mark" x="3" y="14" width="9" height="7" rx="2"/>'),
+  tap: icon('<path class="qx-how-mark" d="M13 12a7 7 0 0 1 13 0M9 10a11 11 0 0 1 21 0"/>'),
+  hold: icon('<circle class="qx-how-mark" cx="19.6" cy="12" r="8" stroke-dasharray="38 50"/><path class="qx-how-mark" d="M19.6 7v5l3 2"/>')
+};
 const handSvg = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M17 30V9a4 4 0 0 1 8 0v15l2-.6V20a4 4 0 0 1 8 0v4.4l1.6-.2a3.8 3.8 0 0 1 6.4 2.8v8.5c0 9-5 17-14 17h-3c-5 0-8.6-2.6-11.4-6.6L7.8 37a3.9 3.9 0 0 1 6-5Z"/></svg>';
 
 let uid = 0;
@@ -76,7 +79,9 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     waiting = init.waiting === true && stepComplete();
   }
   let reported = step === TOTAL, dead = false, ready = false, solved = false, selected = null, drag = null, hold = null;
-  let loadId = 0, suppressUntil = 0, lockUntil = 0, speakGen = 0, tapUntil = 0, ctx = null, idleId = 0, keyboard = false, raf = 0, leaping = false;
+  let loadId = 0, suppressUntil = 0, lockUntil = 0, speakGen = 0, tapUntil = 0, ctx = null, idleId = 0, keyboard = false, raf = 0, leaping = false, driving = false;
+  // 怎麼玩 card: shown on a fresh start; play (and the demo finger) waits until 開始.
+  let howto = !finishedBefore && step === 0 && count === 0 && picks.size === 0, handRaf = 0, demos = 0, misses = 0, help = false;
   const uidv = `qx${++uid}`;
   const research = createProcessResearch(onResearch, {prefix: 'game.steady', alive: () => !dead});
   const art = key => file(C.art[key]);
@@ -85,7 +90,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   root.setAttribute('aria-label', '功在不舍');
   const tag = (k, x, y, extra = '') => `<button type="button" class="qx-tag ${extra}" data-qx-word="${k}" style="--x:${x}%;--y:${y}%" aria-label="聽「${W[k].char}」的讀音 ${W[k].pinyin}"><b>${W[k].char}</b><span>${W[k].pinyin}</span></button>`;
   root.innerHTML = `<div class="qx-layout">
-    <div class="qx-head"><p class="qx-instruction"></p><span class="qx-progress"></span></div>
+    <div class="qx-head"><p class="qx-instruction"></p><div class="qx-head-r"><button type="button" class="qx-howbtn" data-qx-howto aria-haspopup="dialog">怎麼玩？</button><span class="qx-progress"></span></div></div>
     <div class="qx-stage" aria-busy="true">
       <div class="qx-cam">
         ${C.art.scenes.map((p, i) => `<img class="qx-scene" data-qx-scene="${i}" src="${file(p)}" alt="" width="1600" height="900" draggable="false">`).join('')}
@@ -146,9 +151,13 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
           <button type="button" class="qx-target qx-stone" data-qx-target="stone" style="--x:68.5%;--y:66%;--w:11%;--h:30%" aria-label="石頭，按住刻刀"><span>按住</span></button>
         </div>
       </div>
-      <i class="qx-hand" aria-hidden="true">${handSvg}</i>
       <div class="qx-fx" aria-hidden="true"></div>
       <div class="qx-caption" hidden></div>
+      <div class="qx-howto" role="dialog" aria-labelledby="${uidv}-how" hidden><div class="qx-howto-card">
+        <h3 id="${uidv}-how">怎麼玩</h3>
+        <ol><li><b>1</b>${howIcons.drag}<span>把東西拖到發亮的圈圈</span></li><li><b>2</b>${howIcons.tap}<span>點一點發亮的東西</span></li><li><b>3</b>${howIcons.hold}<span>刻字時按住不放手</span></li></ol>
+        <button type="button" class="qx-start" data-qx-start>開始</button>
+      </div></div>
       <div class="qx-loading" role="status"><span>畫卷正在展開…</span><button type="button" data-qx-retry hidden>再試一次</button></div>
     </div>
     <div class="qx-side">
@@ -166,13 +175,13 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
       </div>
       <div class="qx-actionline"><span class="qx-method"></span><button type="button" class="qx-audio" data-qx-listen>${ear}<span>聽這句詩</span></button></div>
       <p class="qx-feedback" role="status" aria-live="polite"></p>
-    </div></div>`;
+    </div><i class="qx-hand" aria-hidden="true">${handSvg}</i></div>`;
   holder.append(root);
   const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)], stage = q('.qx-stage'), cam = q('.qx-cam');
   const tell = t => { if (!dead) q('.qx-feedback').textContent = t; };
   const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
   const shown = () => (solved || readOnly ? TOTAL : step);
-  const live = () => !dead && ready && !readOnly && !solved && step < TOTAL;
+  const live = () => !dead && ready && !readOnly && !solved && step < TOTAL && !howto;
   const busy = () => Date.now() < lockUntil;
   const state = () => ({version: 1, step, count, picks: [...picks], carve: Math.round(carve * 100), releases, waiting});
   const save = () => { if (!dead && !readOnly && !solved) onState?.(state()); };
@@ -238,7 +247,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     for (const el of qa('[data-qx-target]')) {
       const k = el.dataset.qxTarget; let show = !!targetsOn[k] && !done;
       if (k === 'spring') show = show && !picks.has(el.dataset.qxSpring);
-      const usable = show && on && (k !== 'steed' || !leapt) && (k !== 'cart' || leapt);
+      const usable = show && on && (k !== 'steed' || !leapt) && (k !== 'cart' || leapt && !driving);
       if (el.classList.contains('qx-runner')) { el.disabled = !usable; el.classList.toggle('is-calling', usable); continue; }
       el.hidden = !show || readOnly || solved; el.disabled = !usable;
       el.classList.toggle('is-calling', usable && (!!selected || ['book', 'foot', 'spring', 'stone'].includes(k)));
@@ -255,11 +264,13 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     const acts = {walk: scene === 2 && walked < 6, leap: scene === 4 && !leapt, drive: scene === 4 && leapt && drives < DRIVES, hold: scene === 5 && cut < 1, next: waiting};
     for (const el of qa('[data-qx-act]')) {
       const k = el.dataset.qxAct, show = !!acts[k] && !done && !readOnly && !solved && (k === 'next' || !waiting);
-      el.hidden = !show; el.disabled = !show || !live() || (k !== 'next' && waiting) || (k === 'drive' && leaping);
+      el.hidden = !show; el.disabled = !show || !live() || (k !== 'next' && waiting) || (k === 'drive' && (leaping || driving));
     }
     q('.qx-summary').hidden = !done;
     // instruction, progress and meter
-    const instr = done ? '六句做完：一點一點積累，一直不停下來！' : waiting ? '做到了！聽聽這句詩，再按「下一句」。' : scene === 0 && soil === 3 ? '風雨興起來了！再一滴一滴積水成淵。' : steps[scene].task;
+    // one concrete, verb-first action naming what is on screen
+    const instr = done ? '六句做完：一點一點積累，一直不停下來！' : waiting ? '按「下一句」接着玩' : [soil < 3 ? '把一筐土拖到山腳' : '把一滴水拖到水潭',
+      picks.size < 2 ? '把東西拖給老人家' : '點一點書生的書', '點發亮的腳印走半步', '點山上發亮的水滴', leapt ? '點駑馬，走滿十駕' : '點白色的騏驥跳一下', '按住石頭，刻滿兩個字'][scene];
     q('.qx-instruction').innerHTML = instr.replace(/[，：？。！]/g, '$&|').split('|').filter(Boolean).map(t => `<span>${t}</span>`).join('');
     const pr = done ? TOTAL : step + (waiting ? 1 : 0);
     q('.qx-progress').textContent = `${pr} / ${TOTAL}`; q('.qx-progress').setAttribute('aria-label', `已完成 ${pr} 句，共 ${TOTAL} 句`);
@@ -270,6 +281,9 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     const cap = waiting || done ? C.lines[scene].split(/(?<=[，；])/) : [];
     const capEl = q('.qx-caption'); capEl.hidden = !cap.length;
     if (capEl.dataset.text !== cap.join('')) { capEl.dataset.text = cap.join(''); capEl.innerHTML = cap.map(t => `<span>${t}</span>`).join(''); }
+    root.classList.toggle('is-howto', howto); q('.qx-howto').hidden = !howto; q('[data-qx-howto]').hidden = readOnly;
+    qa('.is-glow').forEach(el => el.classList.remove('is-glow'));
+    if (help && live()) { const d = demoParts(); d?.to.classList.add('is-glow'); d?.from?.classList.add('is-glow'); }
     stage.setAttribute('aria-label', ['雲霧中的高山和深潭，一位書生站在潭邊。', '背着柴的老人家，和坐在石上看書的書生。', '一條小路彎彎曲曲，伸向遠方的群山。', '山上的小溪流下來，遠處是大海。', '白色的騏驥和拉車的駑馬在路上。', '書生拿着刻刀，在青石上刻字。'][scene]);
   }
   function renderMeter(scene, done, v) {
@@ -333,30 +347,82 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function toStage(x, y) { const [s, cx, cy] = camFor(shown() === TOTAL ? 5 : shown()); return [cx + (x - cx) * s, cy + (y - cy) * s]; }
   function fxAt(cls, x, y, html = '', ms = 1600, extra = '') { const [sx, sy] = toStage(x, y); return spawn(cls, `--x:${sx}%;--y:${sy}%;${extra}`, html, ms); }
 
-  // ---------- idle help ----------
-  function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } q('.qx-hand').classList.remove('is-on', 'is-press'); qa('.qx-target.is-hint').forEach(el => el.classList.remove('is-hint')); }
-  function waitIdle(ms = 6000) {
-    stopIdle(); if (!live() || waiting) return;
-    idleId = later(() => {
-      idleId = 0; if (!live() || waiting) return;
-      const t = qa('.qx-target:not([hidden]):not(:disabled)')[0] || qa('.qx-runner:not(:disabled)')[0]; if (!t) return;
-      const sr = stage.getBoundingClientRect(), r = t.getBoundingClientRect();
-      if (!sr.width) return;
-      const hand = q('.qx-hand');
-      hand.style.setProperty('--x', `${(r.left + r.width / 2 - sr.left) / sr.width * 100}%`); hand.style.setProperty('--y', `${(r.top + r.height / 2 - sr.top) / sr.height * 100}%`);
-      hand.classList.toggle('is-press', step === 5); hand.classList.add('is-on'); t.classList.add('is-hint'); research.hint(steps[step].id, 'demo');
-      idleId = later(() => { idleId = 0; q('.qx-hand').classList.remove('is-on'); }, 4200);
-    }, ms);
+  // ---------- how to play: card, demo finger, hints ----------
+  // The finger lives in the layout (not the stage), so it can travel from a tray item to its target on the picture.
+  function demoParts() {
+    if (waiting) { const n = q('[data-qx-act="next"]'); return visible(n) ? {to: n, kind: 'tap'} : null; }
+    const to = qa('.qx-target').find(el => !el.hidden && !el.disabled) || qa('.qx-runner').find(el => !el.disabled);
+    if (!to) return null;
+    const from = ['mount', 'pool', 'elder'].includes(to.dataset.qxTarget) ? qa('[data-qx-item]').find(el => !el.hidden && !el.disabled) : null;
+    return {from: from || null, to, kind: from ? 'drag' : step === 5 ? 'hold' : 'tap'};
+  }
+  function stopIdle() {
+    if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; }
+    if (handRaf) { view.cancelAnimationFrame(handRaf); handRaf = 0; }
+    q('.qx-hand').classList.remove('is-on'); qa('.is-hint').forEach(el => el.classList.remove('is-hint'));
+  }
+  function playDemo() {
+    stopIdle(); if (!live() || drag || hold || leaping || driving) return;
+    const d = demoParts(); if (!d) return;
+    const hand = q('.qx-hand'), lay = q('.qx-layout'), t0 = performance.now(), T = d.from ? 2700 : 2200;
+    d.to.classList.add('is-hint'); d.from?.classList.add('is-hint'); research.hint(steps[step].id, 'demo');
+    const pt = el => { const l = lay.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left + r.width / 2 - l.left, r.top + r.height / 2 - l.top]; };
+    const frame = now => {
+      handRaf = 0; if (dead || !d.to.isConnected) return;
+      const t = now - t0; if (t > T) { stopIdle(); if (demos < 4) waitIdle(); return; }
+      let [x, y] = pt(d.to), press = 0;
+      if (d.from) {
+        const [fx, fy] = pt(d.from), m = reducedMotion ? (t < 1200 ? 0 : 1) : Math.min(1, Math.max(0, (t - 550) / 1250)), e = m < .5 ? 2 * m * m : 1 - (2 - 2 * m) ** 2 / 2;
+        x = fx + (x - fx) * e; y = fy + (y - fy) * e; press = t < 1900 ? 1 : 0;
+      } else if (d.kind === 'hold') press = t > 300 && t < 2000 ? 1 : 0;
+      else press = reducedMotion ? 0 : Math.max(0, Math.sin(t / 1000 * Math.PI * 2.4));
+      const w = hand.offsetWidth, h = hand.offsetHeight;
+      hand.style.transform = `translate(${Math.round(x - w * .44)}px,${Math.round(y - h * .08 + press * 5)}px) scale(${1 - press * .08})`;
+      hand.classList.add('is-on'); handRaf = view.requestAnimationFrame(frame);
+    };
+    handRaf = view.requestAnimationFrame(frame);
+  }
+  // the demo plays once as a step begins, then again after ~5 s without a touch (a few times at most)
+  function waitIdle(ms = 5000) {
+    stopIdle(); if (!live()) return;
+    idleId = later(() => { idleId = 0; if (!live() || demos >= 4) return; demos++; playDemo(); }, ms);
+  }
+  function startDemo(ms = 400) { demos = 0; stopIdle(); if (!live()) return; idleId = later(() => { idleId = 0; playDemo(); }, reducedMotion ? 0 : ms); }
+  function hintFor() {
+    if (waiting) return '按「下一句」，去下一幅畫。';
+    return step === 0 ? (count < 3 ? '按住「一筐土」，拖到發亮的山腳上。' : '按住「一滴水」，拖到發亮的水潭上。')
+      : step === 1 ? (picks.size < 2 ? '按住桃子或水，拖到老人家身上。' : '點書生手裏發亮的書。')
+      : step === 2 ? '點路上發亮的腳印，或按「邁半步」。' : step === 3 ? '點山上發亮的水滴，三條都要點。'
+      : step === 4 ? (count < 1 ? '點白色的騏驥，或按「讓騏驥跳」。' : '點拉車的駑馬，或按「駑馬走一駕」。') : '手指按住石頭，等字刻滿了才放開。';
+  }
+  // two misses in a step: light up the right thing and its target, and say exactly what to do
+  function miss() {
+    if (!live()) return;
+    misses++; if (misses < 2) return;
+    if (!help) { help = true; render(); playDemo(); }
+    tell(hintFor());
+  }
+  function openHowto() {
+    if (dead || readOnly) return;
+    endDrag(); if (hold) holdEnd(false); stopIdle(); howto = true; selected = null; render();
+    q('[data-qx-start]').focus({preventScroll: true});
+  }
+  function closeHowto() {
+    if (!howto) return;
+    howto = false; render();
+    if (keyboard) refocus(true);
+    startDemo();
   }
 
   // ---------- actions ----------
   function settle(message, lock = 380) { lockUntil = Date.now() + (reducedMotion ? Math.min(lock, 120) : lock); render(); save(); if (message) tell(message); waitIdle(); }
-  function finishStep(message, words) {
+  function finishStep(message) {
     waiting = true; selected = null; stopIdle(); render(); save(); tone('ok'); tell(message);
-    play([...words, line(step)], true);
+    play([line(step)], true); // the whole verse once; no single characters
+    help = false; misses = 0; demos = 0;
     onProgress?.({completed: step + 1, total: TOTAL});
     if (step === TOTAL - 1) finishGame();
-    else later(() => { if (live() && waiting) refocus(true); }, 50);
+    else { later(() => { if (live() && waiting) refocus(true); }, 50); waitIdle(7000); }
   }
   function finishGame() {
     step = TOTAL; waiting = false; save(); render(); refocus();
@@ -365,22 +431,22 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function nextStep() {
     if (!live() || !waiting) return;
     research.action(steps[step].id, 'next');
-    step++; count = 0; picks = new Set(); waiting = false; selected = null; carve = 0; releases = 0;
+    step++; count = 0; picks = new Set(); waiting = false; selected = null; carve = 0; releases = 0; misses = 0; help = false;
     lockUntil = Date.now() + (reducedMotion ? 150 : 600); save(); render(); refocus(true);
     tell(['', '老人家背着一大捆柴，走得好辛苦。', '書生要去很遠很遠的地方。', '山上有幾條小溪，水很少很少。', '白色的是騏驥，跑得最快；拉車的是駑馬，走得很慢。', '書生想在硬硬的石頭上刻字。'][step]);
-    research.present(steps[step].id, {position: step, total: TOTAL}); waitIdle();
+    research.present(steps[step].id, {position: step, total: TOTAL}); startDemo(900);
   }
   function addSoil() {
     count = Math.min(3, count + 1); research.answer('s1', `soil.${count}`, true); tone('thud');
     fxAt('qx-clod', 27, 30, `<img src="${art('soil')}" alt="">`, 1100);
-    if (count === 3) { play([W.xing]); settle('一筐一筐堆成了高山，山上風雨興起來了！'); }
+    if (count === 3) { settle('一筐一筐堆成了高山，山上風雨興起來了！'); }
     else settle(count === 1 ? '倒下一筐土，山長高了一點。再來！' : '山又高了一些，還差一筐。');
   }
   function addWater() {
     count = Math.min(6, count + 1); const w = count - 3; research.answer('s1', `drop.${w}`, true); tone('drip');
     fxAt('qx-fall', 64, 60, dropSvg, 1100); fxAt('qx-ripple', 64, 90, '', 1600, `--d:600ms`);
-    if (w === 3) finishStep('積水成了深淵，蛟龍從水裏出來了！', [W.jiao]);
-    else { if (w === 2) play([W.yuan]); settle(w === 1 ? '一滴水落下，潭水深了一點。' : '水越積越多，潭變深了。'); }
+    if (w === 3) finishStep('積水成了深淵，蛟龍從水裏出來了！');
+    else { settle(w === 1 ? '一滴水落下，潭水深了一點。' : '水越積越多，潭變深了。'); }
   }
   function give(key) {
     if (picks.has(key)) return;
@@ -389,39 +455,45 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     settle(picks.size === 2 ? '老人家笑了。好事一件一件積起來，書生的心也亮了。點一點他的書。' : `把${gifts[key].name}送給老人家，做了一件好事。`);
   }
   function readBook() {
-    count = 1; research.action('s2', 'book'); finishStep('積善成德：做好事成了習慣，自然越來越明白道理。', [W.de]);
+    count = 1; research.action('s2', 'book'); finishStep('積善成德：做好事成了習慣，自然越來越明白道理。');
   }
+  // one tap = a left and a right half step, so the six feet take three taps
   function walk() {
-    count = Math.min(6, count + 1); research.action('s3', `half.${count}`); tone('hoof');
-    if (count === 1) play([W.kui]);
-    if (count === 6) finishStep('一個半步一個半步，積起來就走到千里之外了！', []);
-    else settle(['', '「蹞步」就是半步。再邁一步！', '又走了半步。', '一點一點向前走。', '路越走越遠了。', '還差一個半步！'][count], 220);
+    const from = count; count = Math.min(6, count + 2); for (let n = from + 1; n <= count; n++) research.action('s3', `half.${n}`); tone('hoof');
+    if (count === 6) finishStep('一個半步一個半步，積起來就走到千里之外了！');
+    else settle(count === 2 ? '「蹞步」就是半步。左一步、右一步，再走！' : count === 4 ? '路越走越遠了，還差一下！' : '一點一點向前走。', 220);
   }
   function flow(key) {
     if (picks.has(key)) return;
     picks.add(key); research.action('s4', `stream.${key}`); tone('drip');
-    if (picks.size === 3) { later(() => { if (!dead && step === 3) tone('ok'); }, 900); finishStep('三條小溪匯在一起，成了大江，流進大海！', [W.jiang]); }
+    if (picks.size === 3) { later(() => { if (!dead && step === 3) tone('ok'); }, 900); finishStep('三條小溪匯在一起，成了大江，流進大海！'); }
     else settle(picks.size === 1 ? '小溪流下來了，可是水還很少。' : '兩條小溪匯在一起，水多了。');
   }
   function leap() {
     if (count >= 1 || leaping) return;
-    research.action('s5', 'leap'); leaping = true; tone('hoof'); render();
-    play([W.qi, W.ji]);
+    research.action('s5', 'leap'); leaping = true; stopIdle(); tone('hoof'); render();
     later(() => { leaping = false; count = 1; settle('騏驥一躍，跳得好遠！可是牠只跳一下，就停下來吃草了。輪到駑馬了。', 0); }, reducedMotion ? 50 : 900);
   }
+  // one tap: the cart keeps walking, 駕 by 駕, for up to four 駕
   function drive() {
-    if (count < 1 || leaping) return;
-    count = Math.min(1 + DRIVES, count + 1); const k = count - 1; research.action('s5', `drive.${k}`); tone('hoof');
-    if (k === 1) play([W.nu, W.jia]);
-    fxAt('qx-pop', cartX(k) + 17, 76, '駕！', 900);
-    if (k >= DRIVES) finishStep('駑馬走了十駕，比只跳一下的騏驥遠得多。功在不舍！', []);
-    else settle(cartX(k) > STEED_LAND && cartX(k - 1) <= STEED_LAND ? '駑馬追過騏驥了！不要停，繼續走。' : `第${NUMS[k - 1]}駕，一天又一天地走。`, 220);
+    if (count < 1 || leaping || driving) return;
+    const goal = Math.min(1 + DRIVES, count + DRIVE_BATCH), start = count - 1;
+    driving = true; stopIdle();
+    const one = () => {
+      if (dead || !driving || step !== 4 || solved) { driving = false; return; }
+      count++; const k = count - 1; research.action('s5', `drive.${k}`); tone('hoof');
+      fxAt('qx-pop', cartX(k) + 17, 76, '駕！', 900);
+      if (k >= DRIVES) { driving = false; finishStep('駑馬走了十駕，比只跳一下的騏驥遠得多。功在不舍！'); return; }
+      if (count < goal) { render(); save(); later(one, reducedMotion ? 120 : 420); return; }
+      driving = false;
+      settle(cartX(k) > STEED_LAND && cartX(start) <= STEED_LAND ? '駑馬追過騏驥了！不要停，再點一下。' : `走到第${NUMS[k - 1]}駕了，再點一下，繼續走。`, 220);
+    };
+    one();
   }
   // ---- 鍥而不舍: the chisel only cuts while held ----
   function holdStart(source) {
     if (!live() || waiting || step !== 5 || hold || carve >= 1) return;
     stopIdle(); hold = {t0: performance.now(), last: performance.now(), source, bites: 0};
-    if (carve === 0 && releases === 0) play([W.qie]);
     research.action('s6', 'hold'); tell('刻刀一點一點刻進石頭裏……不要放手！'); render();
     const tick = now => {
       if (dead || !hold) return;
@@ -444,9 +516,8 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     const h = hold; hold = null; if (raf) { view.cancelAnimationFrame(raf); raf = 0; }
     if (dead) return;
     if (!full && carve < 1 && performance.now() - h.t0 < 350) { carve = Math.min(1, carve + TAP_CUT); tone('scrape'); chip(); paintCarve(); }
-    if (carve >= 1) { carve = 1; research.answer('s6', 'carved', true); finishStep('鍥而不舍，金石可鏤：一直刻下去，連金石也能刻出花紋！', [W.lou]); return; }
+    if (carve >= 1) { carve = 1; research.answer('s6', 'carved', true); finishStep('鍥而不舍，金石可鏤：一直刻下去，連金石也能刻出花紋！'); return; }
     releases++; research.action('s6', `release.${Math.min(releases, 9)}`);
-    play([releases % 2 ? W.she : W.xiu]);
     settle('鍥而舍之，朽木不折——刻一下就停，連爛木頭也刻不斷。刻痕還在，再按住試試！');
   }
   function addFor(where) {
@@ -488,8 +559,13 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   }
 
   // ---------- pointer: drag items, hold the chisel ----------
+  // forgiving drop: 44px around the glowing target, or anywhere on the picture when only one target is open
   function targetAt(x, y) {
-    return qa('.qx-target').find(el => { if (el.hidden || el.disabled) return false; const r = el.getBoundingClientRect(), pad = 14; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }) || null;
+    const open = qa('.qx-target').filter(el => !el.hidden && !el.disabled && ['mount', 'pool', 'elder'].includes(el.dataset.qxTarget));
+    const hit = open.find(el => { const r = el.getBoundingClientRect(), pad = 44; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; });
+    if (hit) return hit;
+    const sr = stage.getBoundingClientRect();
+    return open.length === 1 && x >= sr.left && x <= sr.right && y >= sr.top && y <= sr.bottom ? open[0] : null;
   }
   function endDrag() { const d = drag; drag = null; if (!d) return null; d.ghost?.remove(); d.over?.classList.remove('is-over'); d.item?.classList.remove('is-source'); try { d.item?.releasePointerCapture(d.id); } catch {} return d; }
   function down(e) {
@@ -518,10 +594,10 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function up(e) {
     if (hold && hold.source === `p${e.pointerId}`) { suppressUntil = Date.now() + 600; holdEnd(false); return; }
     if (!drag || e.pointerId !== drag.id) return;
-    const d = endDrag(); if (!d.moved) return; suppressUntil = Date.now() + 600;
+    const d = endDrag(); if (!d.moved) return; suppressUntil = Date.now() + 350; // only the click the drop itself makes
     const t = e.type === 'pointerup' ? targetAt(e.clientX, e.clientY) : null;
     if (t) { selected = d.key; addFor(t.dataset.qxTarget); }
-    else if (e.type === 'pointerup') { research.action('drop', 'miss'); tone('soft'); tell('放到發亮的圈圈上就可以了。'); }
+    else if (e.type === 'pointerup') { research.action('drop', 'miss'); tone('soft'); tell('放到發亮的圈圈上就可以了。'); miss(); }
     if (live() && selected === d.key && !t) { selected = null; render(); }
   }
 
@@ -537,7 +613,8 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
       await loadImages(need, {onTimeout: unavailable});
       if (dead || id !== loadId) return;
       ready = true; box.hidden = true; stage.setAttribute('aria-busy', 'false'); render();
-      if (live() && !waiting) { research.present(steps[step].id, {position: step, total: TOTAL}); waitIdle(); }
+      if (live() && !waiting) research.present(steps[step].id, {position: step, total: TOTAL});
+      if (!howto && !readOnly && step < TOTAL) startDemo(600);
       onProgress?.({completed: shown(), total: TOTAL});
     } catch { unavailable(); }
   }
@@ -551,6 +628,8 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   root.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-qx-retry]')) { void load(); return; }
+    if (t.closest('[data-qx-start]')) { closeHowto(); return; }
+    if (t.closest('[data-qx-howto]')) { openHowto(); return; }
     if (t.closest('[data-qx-listen]')) { if (!dead) { research.hint(shown() === TOTAL ? 'game' : steps[shown()].id, 'audio'); play([line(verseIndex())]); } return; }
     const word = t.closest('[data-qx-word]'); if (word) { if (!dead) { research.hint(shown() === TOTAL ? 'game' : steps[shown()].id, 'audio'); play([W[word.dataset.qxWord]]); } return; }
     if (t.closest('[data-qx-act="hold"],[data-qx-target="stone"]')) return; // handled by pointer / key hold
@@ -558,25 +637,28 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     const a = t.closest('[data-qx-act]'); if (a) { act(a.dataset.qxAct); return; }
     const item = t.closest('[data-qx-item]'); if (item) { pickItem(item.dataset.qxItem); return; }
     const target = t.closest('[data-qx-target]'); if (target) { hitTarget(target); return; }
+    if (t.closest('.qx-stage') && !t.closest('button') && !waiting && e.detail !== 0) miss(); // a tap on the picture that hit nothing
   }, opt);
   root.addEventListener('keydown', e => {
     keyboard = true;
     if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('[data-qx-act="hold"],[data-qx-target="stone"]')) { e.preventDefault(); if (!e.repeat && !hold) holdStart('key'); return; }
+    if (e.key === 'Escape' && howto) { e.preventDefault(); closeHowto(); return; }
     if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell('放下了。想再拿，就點一下。'); }
   }, opt);
   root.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && hold?.source === 'key') { e.preventDefault(); holdEnd(false); } }, opt);
-  root.addEventListener('pointerdown', () => { keyboard = false; }, {...opt, capture: true});
+  root.addEventListener('pointerdown', () => { keyboard = false; if (live() && !driving && !leaping) waitIdle(); }, {...opt, capture: true});
   render();
   tell(shown() === TOTAL ? '鍥而不舍，金石可鏤。' : step || count ? '接着做下去，不要停喔。' : '荀子說：學習要一點一點積累。先來堆一座山！');
   void load();
   return {
-    showSolution() { if (dead || solved) return; endDrag(); if (hold) { hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; } stopIdle(); research.hint('game', 'reveal'); solved = true; selected = null; waiting = false; render(); tell('土積成山、水積成淵；半步積成千里，小流匯成江海；駑馬十駕，鍥而不舍。'); },
+    showSolution() { if (dead || solved) return; endDrag(); if (hold) { hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; } stopIdle(); research.hint('game', 'reveal'); solved = true; howto = false; driving = false; help = false; selected = null; waiting = false; render(); tell('土積成山、水積成淵；半步積成千里，小流匯成江海；駑馬十駕，鍥而不舍。'); },
     reset() {
       if (dead || readOnly) return; endDrag(); hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; research.reset();
       timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; q('.qx-fx').replaceChildren(); stopIdle();
-      step = 0; count = 0; picks = new Set(); carve = 0; releases = 0; waiting = false; leaping = false; solved = false; reported = false; selected = null; lockUntil = 0; speakGen++;
+      step = 0; count = 0; picks = new Set(); carve = 0; releases = 0; waiting = false; leaping = false; driving = false; solved = false; reported = false; selected = null; lockUntil = 0; speakGen++;
+      howto = true; misses = 0; help = false; demos = 0;
       render(); tell('荀子說：學習要一點一點積累。先來堆一座山！'); save(); onProgress?.({completed: 0, total: TOTAL});
-      if (ready) { research.present('s1', {position: 0, total: TOTAL}); waitIdle(); } else void load();
+      if (ready) research.present('s1', {position: 0, total: TOTAL}); else void load();
     },
     destroy() { if (dead) return; endDrag(); hold = null; dead = true; loadId++; speakGen++; abort.abort(); if (raf) view.cancelAnimationFrame(raf); timers.forEach(id => view.clearTimeout(id)); timers.clear(); try { void ctx?.close().catch(() => {}); } catch {} root.remove(); }
   };

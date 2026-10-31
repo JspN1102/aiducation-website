@@ -23,7 +23,7 @@ export const SPRING_POND = Object.freeze({
   }),
   // text + punctuation exactly as poems-round3.json, so playAudio plays the official recitation.
   lines: Object.freeze(['泉眼無聲惜細流，', '樹陰照水愛晴柔。', '小荷才露尖尖角，', '早有蜻蜓立上頭。']),
-  // Reading points: `at` is the character's index in its line; it lights up (and is read) during that line's action.
+  // Reading points: `at` is the character's index in its line; it lights up during that line's action (sound only when tapped).
   focus: Object.freeze([
     Object.freeze([{char: '泉', pinyin: 'quán', at: 0}, {char: '眼', pinyin: 'yǎn', at: 1}, {char: '細', pinyin: 'xì', at: 5}, {char: '流', pinyin: 'liú', at: 6}]),
     Object.freeze([{char: '陰', pinyin: 'yīn', at: 1}, {char: '晴', pinyin: 'qíng', at: 5}]),
@@ -39,12 +39,15 @@ export const SPRING_POND = Object.freeze({
 
 const {lines: LINES, focus: FOCUS, say: SAY, knowledge: KNOWLEDGE} = SPRING_POND;
 const TOTAL = 4;
+// task: the always-visible instruction (verb first, names what is on screen); method: the quiet tap alternative;
+// help: the exact hint shown (with the right things glowing) after two misses in a step.
 const STEPS = [
-  {task: '泉眼捨不得流水。從泉眼慢慢往下拖，讓水細細地流。', method: '慢慢拖；也可以按住泉眼，或點一點泉眼。'},
-  {task: '樹喜歡晴天柔和的陽光。把樹陰拖到水面上。', method: '拖過去；也可以先點樹陰，再點水面。'},
-  {task: '水面有小小的漣漪。點一點漣漪，看看誰露出來。', method: '點三下水面的漣漪。'},
-  {task: '一隻蜻蜓飛來了。帶牠停到最好的地方。', method: '拖蜻蜓過去；也可以先點蜻蜓，再點要停的地方。'}
+  {task: '把水滴慢慢往下拖', method: '也可以按住水滴，或點三下水滴。', help: '按住發亮的水滴不放，水就會慢慢流下去。'},
+  {task: '把樹陰拖到水面上', method: '也可以先點樹陰，再點水面。', help: '按住樹陰，拖到發亮的水面圈裏。'},
+  {task: '點三下水面的漣漪', method: '水下有東西，點一點看看。', help: '點發亮的漣漪，一共點三下。'},
+  {task: '把蜻蜓拖到小荷尖上', method: '也可以先點蜻蜓，再點小荷尖。', help: '按住蜻蜓，拖到發亮的小荷尖上。'}
 ];
+const HOWTO = [['drag', '拖水滴慢慢往下流'], ['move', '把樹陰、蜻蜓拖進虛線圈'], ['tap', '點三下水面的漣漪']];
 // Geometry (scene %).
 const STREAM = {x0: 22.5, y0: 36.67, x1: 26.13, y1: 63.89};            // spring mouth → where the trickle meets the pond
 const DRY = {l: 16.75, t: 35.333, w: 19.375, m0: 2, m1: 62.7};         // spring-dry patch over scene-1; mask stops in patch %
@@ -58,7 +61,12 @@ const PAD = {x: 74, y: 79, w: 11, h: 8};
 const FLY4 = {x: 48.6, y: 54, w: 8.5};                                 // where scene-4 paints its dragonfly
 const CAMS = [{z: 2, x: 25, y: 50}, {z: 1, x: 50, y: 50}, {z: 1, x: 50, y: 50}, {z: 1, x: 50, y: 50}, {z: 1, x: 50, y: 50}];
 const CAM_TIP = {z: 2.2, x: 45.3, y: 80}, CAM_LAND = {z: 1.6, x: 48.6, y: 62};
-const DEMO = [[STREAM.x0, STREAM.y0, STREAM.x1, STREAM.y1], [SHADE.x, SHADE.y, WATER.x, WATER.y], [RIPPLE.x, RIPPLE.y, RIPPLE.x, RIPPLE.y], [FLY.x, FLY.y, TIP.x, TIP.y]];
+const DEMO = [null, [SHADE.x, SHADE.y, WATER.x, WATER.y], [RIPPLE.x, RIPPLE.y, RIPPLE.x, RIPPLE.y], [FLY.x, FLY.y, TIP.x, TIP.y]];   // line 1 starts wherever the drop is
+const ICON = {
+  drag: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="sp-i-f" cx="16" cy="7" r="5"/><path class="sp-i-a" d="M16 14v13m-5-5 5 5 5-5"/></svg>',
+  move: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="sp-i-f" cx="8" cy="9" r="5"/><path class="sp-i-a" d="m13 14 13 12m-7 0h7v-7"/></svg>',
+  tap: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="sp-i-f" cx="16" cy="16" r="5"/><circle class="sp-i-r" cx="16" cy="16" r="10"/><circle class="sp-i-r" cx="16" cy="16" r="14.5"/></svg>'
+};
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 const dropSvg = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1.5C7 7 2.5 12.4 2.5 18.2a7.5 7.5 0 0 0 15 0C17.5 12.4 13 7 10 1.5Z"/><path class="sp-shine" d="M6.6 17.5c0-2 .9-3.8 2-5.2"/></svg>';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -80,8 +88,10 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   }
   let reported = step === TOTAL, dead = false, ready = false, solved = false, busy = false, stepDone = false;
   let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speakGen = 0, audioContext = null, idleId = 0, demoId = 0;
-  let fastCount = 0, picked = false, landed = false, padTries = 0;
-  const heard = new Set(), spoken = new Set(focusKeys.filter(f => f.line < step).map(f => f.key));
+  let fastCount = 0, picked = false, landed = false, padTries = 0, misses = 0;
+  // 怎麼玩 card: shown on a fresh start (and after reset); play waits for 開始.
+  let intro = !readOnly && step === 0 && flow === 0;
+  const heard = new Set(), revealed = new Set(focusKeys.filter(f => f.line < step).map(f => f.key));
   const research = createProcessResearch(onResearch, {prefix: 'game.pond2', alive: () => !dead});
 
   // 2. DOM
@@ -90,7 +100,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   root.setAttribute('aria-label', SPRING_POND.title);
   const pos = o => `--x:${o.x}%;--y:${o.y}%;--w:${o.w}%${o.h ? `;--h:${o.h}%` : ''}`;
   root.innerHTML = `<div class="sp-layout">
-   <div class="sp-head"><p class="sp-instruction"></p><span class="sp-progress"></span></div>
+   <div class="sp-head"><p class="sp-instruction"></p><button type="button" class="sp-help" data-sp-howto-open>怎麼玩？</button><span class="sp-progress"></span></div>
    <div class="sp-stage" aria-busy="true">
     <div class="sp-cam">
      ${SPRING_POND.art.scenes.map((p, i) => `<img class="sp-scene" data-sp-scene="${i + 1}" src="${file(p)}" width="1600" height="900" alt="${['池塘邊的泉眼，細細的泉水流進池塘', '大樹的樹陰照在水面上', '水面露出一支捲着的小荷葉尖', '一隻紅蜻蜓停在小荷葉尖上'][i]}" draggable="false">`).join('')}
@@ -99,7 +109,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
      <i class="sp-sun" aria-hidden="true"></i>
      <i class="sp-anchor" data-sp-a="0" style="--x:${STREAM.x0}%;--y:${STREAM.y0}%" aria-hidden="true"></i>
      <i class="sp-anchor" data-sp-a="1" data-mg-target style="--x:${STREAM.x1}%;--y:${STREAM.y1}%" aria-hidden="true"></i>
-     <button type="button" class="sp-drop" data-sp-drag="drop" aria-label="泉眼：慢慢往下拖，或按住、點一點">${dropSvg}</button>
+     <button type="button" class="sp-drop" data-sp-drag="drop" aria-label="水滴：慢慢往下拖，或按住、點一點">${dropSvg}</button>
      <button type="button" class="sp-target sp-water" data-sp-target="water" style="${pos(WATER)}" aria-label="水面"><span>水面</span></button>
      <button type="button" class="sp-shade" data-sp-drag="shade" style="${pos(SHADE)}" aria-label="樹陰"><img src="${file(SPRING_POND.art.shade)}" alt="" width="270" height="180" draggable="false"><span>樹陰</span></button>
      <button type="button" class="sp-target sp-ripple" data-sp-target="ripple" style="${pos(RIPPLE)}" aria-label="水面的漣漪"><i></i><i></i></button>
@@ -110,6 +120,11 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
      <div class="sp-fx" aria-hidden="true"></div>
     </div>
     <p class="sp-caption" aria-hidden="true"></p>
+    <div class="sp-howto" data-sp-howto role="dialog" aria-labelledby="sp-howto-title-${SLUG}" hidden><div class="sp-howto-card">
+     <h3 class="sp-howto-title" id="sp-howto-title-${SLUG}">怎麼玩</h3>
+     <ol class="sp-howto-steps">${HOWTO.map(([icon, text], i) => `<li><span class="sp-howto-n">${i + 1}</span>${ICON[icon]}<span>${text}</span></li>`).join('')}</ol>
+     <button type="button" class="sp-howto-go" data-sp-start>開始</button>
+    </div></div>
     <div class="sp-loading" role="status"><span>小池塘正在打開…</span><button type="button" data-sp-retry hidden>再試一次</button></div>
    </div>
    <div class="sp-side">
@@ -131,7 +146,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   const tell = text => { if (!dead) { fbText = text; showFeedback(); } };
   const state = () => ({version: 1, step: Math.min(step, TOTAL), flow: step === 0 ? Math.round(flow * 100) : 0, taps: step === 2 ? taps : 0});
   const finished = () => step >= TOTAL || solved || readOnly;
-  const live = () => !dead && ready && !busy && !finished();
+  const live = () => !dead && ready && !busy && !intro && !finished();
   const save = () => { if (!readOnly && !solved && !dead) onState?.(state()); };
   const progress = () => onProgress?.({completed: finished() ? TOTAL : step, total: TOTAL});
   const motion = ms => reducedMotion ? Math.min(ms, 250) : ms;
@@ -161,6 +176,10 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     root.classList.toggle('is-done', fin);
     root.dataset.step = String(fin ? TOTAL : step);
     root.classList.toggle('is-step-done', stepDone && !fin);
+    if (fin) intro = false;
+    root.classList.toggle('is-intro', intro);
+    q('[data-sp-howto]').hidden = !intro;
+    q('[data-sp-howto-open]').hidden = fin;
     q('.sp-instruction').textContent = fin ? '小池塘的早晨，你都看到了！' : STEPS[step].task;
     const chip = q('.sp-progress'), n = fin ? TOTAL : step + (stepDone ? 1 : 0);
     chip.textContent = `${n} / ${TOTAL}`;
@@ -173,7 +192,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
       li.classList.toggle('is-current', !fin && line === cur);
       li.querySelectorAll('.sp-ch').forEach(ch => ch.classList.toggle('is-lit', +ch.dataset.k < lit || (ch.classList.contains('sp-punct') && lit >= 7)));
     });
-    all('[data-sp-word]').forEach(w => { const on = fin || spoken.has(w.dataset.spWord); w.disabled = !on || !ready; w.classList.toggle('is-said', on); });
+    all('[data-sp-word]').forEach(w => { const on = fin || revealed.has(w.dataset.spWord); w.disabled = !on || !ready; w.classList.toggle('is-said', on); });
     showFeedback();
     root.style.setProperty('--f', String(step === 0 && !stepDone ? flow : 1));
     root.style.setProperty('--rise', String(step === 2 ? (stepDone ? 1 : taps / 3) : 0));
@@ -244,13 +263,15 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
       o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
     } catch {}
   }
-  // Light characters of the current line; newly lit reading points are read aloud once.
+  // Light characters of the current line; newly lit reading points show their pinyin (silently: sound only when tapped).
   function lightUp() {
     const lit = litCount(step);
-    FOCUS[step]?.forEach(f => {
-      const key = `w${step}${f.at}`;
-      if (f.at < lit && !spoken.has(key)) { spoken.add(key); void enqueue({char: f.char, pinyin: f.pinyin}); }
-    });
+    FOCUS[step]?.forEach(f => { if (f.at < lit) revealed.add(`w${step}${f.at}`); });
+  }
+  // Two misses in a step: the right thing and its target glow, and the exact hint shows.
+  function miss() {
+    misses++;
+    if (misses >= 2 && !finished()) { root.classList.add('is-help'); tell(STEPS[step].help); }
   }
 
   // Effects (never created with reducedMotion).
@@ -263,18 +284,32 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   const rings = (x, y) => spawn('sp-rings', x, y, '<i></i><i></i><i></i>', 1800);
   const flowPoint = f => ({x: STREAM.x0 + (STREAM.x1 - STREAM.x0) * f, y: STREAM.y0 + (STREAM.y1 - STREAM.y0) * f});
 
-  // Idle demo: a soft finger shows the gesture after a quiet moment.
-  function poke() {
+  // Demo finger: once as each step begins (now = true), then again after 5 s without a touch.
+  // It uses the same scene % as the overlays, inside the camera box, so it lands on them at any size.
+  function poke(now = false) {
     root.classList.remove('is-demo'); clear(idleId); clear(demoId);
     if (!live()) return;
     idleId = later(() => {
       if (!live()) return;
-      const [x0, y0, x1, y1] = DEMO[step];
+      if (drag) { poke(); return; }
+      const p = flowPoint(flow), [x0, y0, x1, y1] = DEMO[step] || [p.x, p.y, STREAM.x1, STREAM.y1];
       const hand = q('.sp-hand');
       ['--hx0', '--hy0', '--hx1', '--hy1'].forEach((k, i) => hand.style.setProperty(k, `${[x0, y0, x1, y1][i]}%`));
       root.classList.add('is-demo');
-      demoId = later(poke, 3400);
-    }, 7000);
+      demoId = later(() => poke(), 3400);
+    }, now ? 450 : 5000);
+  }
+  function openHowto() {
+    if (dead || finished()) return;
+    endDrag(); selected = null; intro = true; poke(); render();
+    q('[data-sp-start]').focus({preventScroll: true});
+  }
+  function closeHowto() {
+    if (!intro) return;
+    const inside = root.contains(doc.activeElement);
+    intro = false; render();
+    if (inside) [btn.drop, btn.shade, btn.ripple, btn.fly][step]?.focus({preventScroll: true});
+    poke(true);
   }
 
   // 5. The four actions.
@@ -282,6 +317,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     if (!live() || step !== 0) return;
     const before = flow;
     flow = clamp(f, 0, 1);
+    if (flow > .94) flow = 1;   // the last few pixels count: reaching the pond finishes the stream
     if (flow > before) {
       if (Math.floor(flow * 6) > Math.floor(before * 6)) tone(1320 + flow * 400, 0, .18, .05);
       lightUp();
@@ -294,7 +330,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     research.action('flow', 'tap');
     tell('水細細地流出來了。');
     poke();
-    setFlow(Math.min(1, Math.round((flow + .25) * 4) / 4), 'tap');
+    setFlow(Math.min(1, Math.round((flow + 1 / 3) * 3) / 3), 'tap');   // three taps fill the stream
     if (step === 0 && !stepDone) save();
   }
   function tooFast(x, y) {
@@ -303,7 +339,8 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     tone(330, 0, .2, .08);
     for (let i = 0; i < 2; i++) spawn('sp-splash', x, y, '<i></i><i></i><i></i><i></i><i></i><i></i>', 900);
     tell(SAY.fast);
-    if (fastCount <= 2) void enqueue({text: SAY.fast});
+    if (fastCount === 1) void enqueue({text: SAY.fast});   // the spoken reminder once, then text only
+    miss();
   }
 
   function pick(kind) {
@@ -312,7 +349,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     research.action(kind === 'fly' ? 'dragonfly' : 'shade', selected ? 'select' : 'deselect', 'option_selected');
     if (selected && !picked) { picked = true; lightUp(); }
     render(); poke();
-    tell(selected ? (kind === 'fly' ? '再點要停的地方。' : '再點水面。') : '');
+    tell(selected ? (kind === 'fly' ? '再點小荷尖。' : '再點水面。') : '');
   }
   function placeShade(dropAt) {
     if (!live() || step !== 1) return;
@@ -352,7 +389,8 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
       busy = true; f.classList.add('is-flying'); render();
       view.requestAnimationFrame?.(() => { if (!dead) { f.style.setProperty('--x', `${PAD.x}%`); f.style.setProperty('--y', `${PAD.y - 5}%`); } });
       tell(SAY.pad);
-      if (padTries <= 2) void enqueue({text: SAY.pad});
+      if (padTries === 1) void enqueue({text: SAY.pad});
+      miss();
       later(() => {
         f.style.setProperty('--x', `${FLY.x}%`); f.style.setProperty('--y', `${FLY.y}%`);
         later(() => { f.classList.remove('is-flying'); busy = false; render(); poke(); }, motion(900));
@@ -371,7 +409,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   // A line is done: show its picture, read the line, then move on.
   async function finishStep() {
     const n = step;
-    busy = true; stepDone = true; selected = null; poke(); lightUp(); render();
+    busy = true; stepDone = true; selected = null; misses = 0; root.classList.remove('is-help'); poke(); lightUp(); render();
     const caption = q('.sp-caption');
     caption.textContent = LINES[n]; caption.classList.add('is-on');
     if (n === 0) { rings(STREAM.x1, STREAM.y1 + 1); later(() => setCam(CAMS[1]), motion(1500)); }
@@ -399,12 +437,13 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     busy = false; render();
     research.present(`step.${step + 1}`, {position: step + 1, total: TOTAL});
     tell('');
-    poke();
+    poke(true);
   }
 
   // 6. Pointer: drop (slow drag along the stream / hold), shade and dragonfly (drag with a ghost).
   const camPoint = (x, y) => { const r = cam.getBoundingClientRect(); return {x: clamp((x - r.left) / r.width * 100, 0, 100), y: clamp((y - r.top) / r.height * 100, 0, 100)}; };
-  const over = (el, x, y) => { const r = el.getBoundingClientRect(), pad = 14; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
+  // Drops count up to 32px outside a target (generous for small fingers).
+  const over = (el, x, y) => { const r = el.getBoundingClientRect(), pad = 32; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
   const targetsFor = kind => kind === 'shade' ? [btn.water] : kind === 'fly' ? [btn.tip, btn.pad] : [];
   function endDrag() {
     const d = drag; drag = null; if (!d) return null;
@@ -417,7 +456,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   }
   function holdTick() {
     if (!drag || drag.kind !== 'drop' || !drag.holding || !live()) return;
-    setFlow(flow + .03, 'hold');
+    setFlow(flow + .05, 'hold');   // about two seconds of holding fills it
     if (drag && step === 0 && !stepDone) drag.holdId = later(holdTick, 100);
   }
   function down(e) {
@@ -430,7 +469,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
       const a = q('[data-sp-a="0"]').getBoundingClientRect(), b = q('[data-sp-a="1"]').getBoundingClientRect();
       drag.a = {x: a.left + a.width / 2, y: a.top + a.height / 2}; drag.b = {x: b.left + b.width / 2, y: b.top + b.height / 2};
       drag.len = Math.max(40, Math.hypot(drag.b.x - drag.a.x, drag.b.y - drag.a.y));
-      drag.limit = Math.max(340, drag.len * 2.1) * (1 + .45 * Math.min(fastCount, 2));   // px per second; gentler after each warning
+      drag.limit = fastCount >= 2 ? Infinity : Math.max(700, drag.len * 4) * (1 + .6 * fastCount);   // px per second; gentler after a warning, off after two
       drag.holdId = later(() => { if (drag && !drag.moved) { drag.holding = true; el.classList.add('is-holding'); research.action('flow', 'hold'); tell('按住了，水細細地流……'); holdTick(); } }, 420);
     }
     poke();
@@ -488,12 +527,12 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     const at = camPoint(e.clientX, e.clientY);
     if (d.kind === 'shade') {
       if (over(btn.water, e.clientX, e.clientY)) placeShade(at);
-      else { research.action('drop', 'miss'); tell('樹陰要照在水面上喔，拖到池塘的水面。'); }
+      else { research.action('drop', 'miss'); tell('樹陰要照在水面上喔，拖到水面的圈裏。'); miss(); poke(); }
       return;
     }
     if (over(btn.tip, e.clientX, e.clientY)) land('tip', at);
     else if (over(btn.pad, e.clientX, e.clientY)) land('pad', at);
-    else { research.action('drop', 'miss'); tell('蜻蜓還在飛，帶牠停到水面上的地方。'); }
+    else { research.action('drop', 'miss'); tell('蜻蜓還在飛，帶牠停到小荷尖的圈裏。'); miss(); poke(); }
   }
 
   // 7. Images: all four paintings and the cut-outs, before the first action.
@@ -502,7 +541,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     const show = () => {
       ready = true; box.hidden = true; stage.setAttribute('aria-busy', 'false');
       setCam(finished() ? CAMS[4] : CAMS[step]); render();
-      if (!finished()) { research.present(`step.${step + 1}`, {position: step + 1, total: TOTAL}); poke(); }
+      if (!finished()) { research.present(`step.${step + 1}`, {position: step + 1, total: TOTAL}); poke(true); }
     };
     if (!retry && images.every(ok)) { show(); return; }
     if (retry) research.retry('assets');
@@ -529,6 +568,9 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   root.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-sp-retry]')) { void load(true); return; }
+    if (t.closest('[data-sp-start]')) { closeHowto(); return; }
+    if (t.closest('[data-sp-howto-open]')) { openHowto(); return; }
+    if (t.closest('[data-sp-howto]')) return;
     if (t.closest('[data-sp-listen]')) {
       research.hint('game', 'audio');
       if (finished()) { void (async () => { for (const line of LINES) { if (await listen({text: line}) !== true) break; } })(); }
@@ -545,9 +587,14 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     if (t.closest('[data-sp-target="water"]')) { placeShade(); return; }
     if (t.closest('[data-sp-target="ripple"]')) { tapRipple(); return; }
     if (t.closest('[data-sp-target="tip"]')) { land('tip'); return; }
-    if (t.closest('[data-sp-target="pad"]')) land('pad');
+    if (t.closest('[data-sp-target="pad"]')) { land('pad'); return; }
+    if (t.closest('.sp-stage') && !t.closest('button')) { miss(); poke(); }   // a tap on the bare picture
   }, opt);
-  root.addEventListener('keydown', e => { if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell('放下了。'); } }, opt);
+  root.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (intro) { e.preventDefault(); closeHowto(); return; }
+    if (selected && live()) { selected = null; render(); tell('放下了。'); }
+  }, opt);
 
   render();
   tell(finished() ? KNOWLEDGE : '');
@@ -558,16 +605,16 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; stepDone = false;
-      clear(idleId); clear(demoId); root.classList.remove('is-demo');
+      endDrag(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; stepDone = false; intro = false;
+      clear(idleId); clear(demoId); root.classList.remove('is-demo', 'is-help');
       if (ready) setCam(CAMS[4]);
       render(); tell(`看看答案：${KNOWLEDGE}`);
     },
     reset() {
       if (dead || readOnly) return;
       endDrag(); research.reset(); stopQueue(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
-      step = 0; flow = 0; taps = 0; reported = false; solved = false; busy = false; stepDone = false; selected = null; picked = false; landed = false; fastCount = 0; padTries = 0;
-      spoken.clear(); root.classList.remove('is-landed', 'is-demo');
+      step = 0; flow = 0; taps = 0; reported = false; solved = false; busy = false; stepDone = false; selected = null; picked = false; landed = false; fastCount = 0; padTries = 0; misses = 0; intro = true;
+      revealed.clear(); root.classList.remove('is-landed', 'is-demo', 'is-help');
       [btn.shade, btn.fly].forEach(el => { el.classList.remove('is-placed', 'is-flying', 'is-landing', 'is-morph'); el.removeAttribute('style'); });
       btn.shade.setAttribute('style', pos(SHADE)); btn.fly.setAttribute('style', pos(FLY));
       fx.replaceChildren(); q('.sp-caption').classList.remove('is-on');

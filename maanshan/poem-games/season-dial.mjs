@@ -40,13 +40,24 @@ const SEASONS = [
   {id: 'winter', name: '冬', cap: '冬：初冬好景'},
   {id: 'spring', name: '春', cap: '春：百花開'}
 ];
-// 每步：詩句、指示、做法、詩句裏會亮起的字（點一下可以聽）。
+// 每步：指示（動詞開頭、說出畫面上的東西）、做法、兩次不對後的提示、詩句裏會亮起的字（孩子自己點才念）。
 const STEPS = [
-  {id: 's1', task: '夏天荷葉像雨傘。把季節盤轉到「秋」。', method: '蘇軾寫詩送給朋友劉景文。按住季節盤轉一轉，也可以點盤上的「秋」。', keys: {1: 'jin', 4: 'qing'}},
-  {id: 's2', task: '寒霜落下來了。把霜拖到菊枝上。', method: '可以把霜拖過去，也可以先點霜，再點菊枝。壓三次看看！', keys: {1: 'can', 4: 'ao', 5: 'shuang'}},
-  {id: 's3', task: '好景要記住！把季節盤轉到「冬」。', method: '蘇軾對朋友說：一年裏的好景，你要記住喔。按住季節盤轉一轉，也可以點盤上的「冬」。', keys: {0: 'yi'}},
-  {id: 's4', task: '點樹上的橙和橘，讓它們亮起來。', method: '初冬清早，果子還藏在霜霧裏。點黃色的橙和綠色的橘，一共四個。', keys: {2: 'cheng', 3: 'huang', 4: 'ju', 5: 'lv'}}
+  {id: 's1', task: '把季節盤轉到「秋」', method: '夏天荷葉像雨傘。按住季節盤轉一轉，也可以點盤上的「秋」。', help: '點季節盤上發亮的「秋」字。', keys: {1: 'jin', 4: 'qing'}},
+  {id: 's2', task: '把霜拖到菊枝上，壓三次', method: '寒霜落下來了。可以把霜拖過去，也可以先點霜，再點菊枝。', help: '先點發亮的霜，再點發亮的菊枝。', keys: {1: 'can', 4: 'ao', 5: 'shuang'}},
+  {id: 's3', task: '把季節盤轉到「冬」', method: '蘇軾對朋友說：一年裏的好景，你要記住喔。按住季節盤轉一轉，也可以點盤上的「冬」。', help: '點季節盤上發亮的「冬」字。', keys: {0: 'yi'}},
+  {id: 's4', task: '點樹上的橙和橘，共四個', method: '初冬清早，果子還藏在霜霧裏。點黃色的橙和綠色的橘。', help: '點樹上有虛線圈的果子。', keys: {2: 'cheng', 3: 'huang', 4: 'ju', 5: 'lv'}}
 ];
+// 「怎麼玩」卡：三步，每步配一個手勢小圖。
+const HOW = [
+  ['turn', '轉季節盤，讓字對準紅箭頭'],
+  ['drag', '把霜拖到菊枝上'],
+  ['tap', '點樹上的橙和橘']
+];
+const GESTURE = {
+  tap: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="9" r="5.5" class="sd-g-ring"/><path d="M13 9v12.5l-2.6-2.4a2 2 0 0 0-2.8 2.8l5.4 6.1h9.2l1.8-7.4a2.4 2.4 0 0 0-1.9-2.9L17 16.6V9a2 2 0 0 0-4 0Z"/></svg>',
+  drag: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h12m-3.5-3.5L15 7l-3.5 3.5" class="sd-g-ring"/><path d="M15 12v9.5l-2.6-2.4a2 2 0 0 0-2.8 2.8l5.4 6.1h9.2l1.8-7.4a2.4 2.4 0 0 0-1.9-2.9L19 15.6V12a2 2 0 0 0-4 0Z"/></svg>',
+  turn: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16A11 11 0 0 1 24.5 9m0-5v5h-5" class="sd-g-ring"/><path d="M14 14v8.5l-2.6-2.4a2 2 0 0 0-2.8 2.8l5 5.6h9.2l1.8-7.4a2.4 2.4 0 0 0-1.9-2.9L18 17.6V14a2 2 0 0 0-4 0Z"/></svg>'
+};
 const WRONG = [
   {0: '荷葉還撐着雨傘呢。轉到「秋」看看。', 2: '冬天荷葉也沒了。不過詩人說的是荷剛謝、菊還開的時候，往回轉一格，轉到「秋」。', 3: '春天荷葉才剛長出來。往另一邊轉，轉到「秋」。'},
   {},
@@ -88,6 +99,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   let reported = step === TOTAL, dead = false, ready = false, solved = false, busy = false, selected = false, drag = null;
   let suppressUntil = 0, lockUntil = 0, loadGen = 0, speakGen = 0, audioContext = null, idleId = 0, keyboard = false;
   let rot = step === 2 ? 90 : step >= 3 ? 180 : 0;
+  let howOpen = !readOnly && step === 0, misses = 0;   // 新開的遊戲先看「怎麼玩」；misses：這一步做錯幾次
   const heard = new Set();
   const research = createProcessResearch(onResearch, {prefix: 'game.seasondial', alive: () => !dead});
 
@@ -98,7 +110,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   const pct = (x, y) => `--x:${x}%;--y:${y}%`;
   const sectorPos = k => { const a = -90 * k * Math.PI / 180, r = 30; return `--sx:${(50 + Math.sin(a) * r).toFixed(2)}%;--sy:${(50 - Math.cos(a) * r).toFixed(2)}%`; };
   root.innerHTML = `<div class="sd-layout">
-   <header class="sd-head"><p class="sd-instruction"></p><span class="sd-progress"></span></header>
+   <header class="sd-head"><p class="sd-instruction"></p><button type="button" class="sd-howbtn" data-sd-how aria-label="怎麼玩？看玩法">怎麼玩？</button><span class="sd-progress"></span></header>
    <div class="sd-stage" aria-busy="true">
     <div class="sd-cam">
      <img class="sd-scene sd-scene-1" src="${file(SEASON_DIAL.art.scenes[0])}" width="1600" height="900" alt="" draggable="false">
@@ -123,6 +135,11 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
      <div class="sd-fx" aria-hidden="true"></div>
      <i class="sd-touch" aria-hidden="true"></i>
     </div>
+    <div class="sd-how" role="dialog" aria-label="怎麼玩" hidden><div class="sd-how-box">
+     <h3 class="sd-how-title">怎麼玩</h3>
+     <ol class="sd-how-steps">${HOW.map(([g, t], i) => `<li><b>${i + 1}</b>${GESTURE[g]}<span>${t}</span></li>`).join('')}</ol>
+     <button type="button" class="sd-how-go" data-sd-how-go>開始</button>
+    </div></div>
     <div class="sd-loading" role="status"><span>畫面正在展開…</span><button type="button" data-sd-retry hidden>再試一次</button></div>
    </div>
    <div class="sd-side">
@@ -151,7 +168,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   const tell = text => { if (!dead) q('.sd-feedback').textContent = text; };
   const shown = () => (solved || readOnly) ? TOTAL : step;
   const finished = () => step === TOTAL || solved || readOnly;
-  const live = () => !dead && ready && !finished() && !busy;
+  const live = () => !dead && ready && !finished() && !busy && !howOpen;
   const state = () => ({version: 1, step, ...(step === 1 && presses ? {presses} : {}), ...(step === 3 && lit.length ? {lit: [...lit]} : {})});
   const save = () => { if (!readOnly && !solved && !dead) onState?.(state()); };
   const progress = () => onProgress?.({completed: shown(), total: TOTAL});
@@ -170,7 +187,8 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     stage.style.setProperty('--sum', near(f, 0).toFixed(3));
     stage.style.setProperty('--win', near(f, 2).toFixed(3));
     const s = season();
-    qa('[data-sd-season]').forEach(el => el.classList.toggle('is-current', Number(el.dataset.sdSeason) === s));
+    const goal = step === 0 ? 1 : step === 2 ? 2 : -1;
+    qa('[data-sd-season]').forEach(el => { const k = Number(el.dataset.sdSeason); el.classList.toggle('is-current', k === s); el.classList.toggle('is-goal', k === goal && k !== s); });
     dial.setAttribute('aria-valuenow', String(s));
     dial.setAttribute('aria-valuetext', SEASONS[s].cap);
     q('.sd-cap').textContent = SEASONS[s].cap;
@@ -180,6 +198,11 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     root.dataset.step = String(n);
     root.classList.toggle('is-done', fin);
     root.classList.toggle('is-selecting', selected && n === 1);
+    const how = howOpen && !fin;
+    q('.sd-how').hidden = !how;
+    root.classList.toggle('is-how', how);
+    q('[data-sd-how]').hidden = fin;
+    root.classList.toggle('is-help', on && misses >= 2);
     q('.sd-instruction').innerHTML = (fin ? '一年好景，記住了！' : STEPS[n].task).replace(/[，：！。]/g, '$&|').split('|').filter(Boolean).map(t => `<span>${t}</span>`).join('');
     const chip = q('.sd-progress');
     chip.textContent = `${n} / ${TOTAL}`;
@@ -265,7 +288,9 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
 
   // 5. 玩法
   function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } root.classList.remove('is-demo'); }
-  function waitIdle(ms = 6000) {
+  // 示範手指：每步一開始示範一次，之後 5 秒沒動作再示範。起點、終點用和元素一樣的 % 座標（霜、菊枝、果子都在 .sd-cam 裏，一起縮放）。
+  const IDLE = 5000;
+  function waitIdle(ms = IDLE) {
     stopIdle();
     if (!live()) return;
     idleId = later(() => {
@@ -273,10 +298,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
       if (!live()) return;
       research.hint(STEPS[step].id, 'demo');
       const touch = q('.sd-touch');
-      if (step === 1) touch.setAttribute('style', `--x1:${FROST.x}%;--y1:${FROST.y}%;--x2:${BRANCH.l + BRANCH.w / 2}%;--y2:${BRANCH.t + 8}%`);
+      if (step === 1) touch.setAttribute('style', `--x1:${FROST.x}%;--y1:${FROST.y}%;--x2:${BRANCH.l + BRANCH.w / 2}%;--y2:${BRANCH.t + BRANCH.h * 0.31}%`);
       if (step === 3) { const f = FRUITS.find(x => !lit.includes(x.id)); if (f) touch.setAttribute('style', `--x1:${f.x}%;--y1:${f.y}%;--x2:${f.x}%;--y2:${f.y}%`); }
+      if (step === 0 || step === 2) {   // 從目標季節字現在的位置，沿着盤上的字轉到紅箭頭
+        const goal = step === 0 ? 1 : 2, a = mod(rot - 90 * goal + 180, 360) - 180;
+        q('.sd-orbit').setAttribute('style', `--o1:${a === -180 ? 180 : a}deg`);
+      }
       root.classList.add('is-demo');
-      later(() => { root.classList.remove('is-demo'); waitIdle(9000); }, 2600);
+      later(() => { root.classList.remove('is-demo'); waitIdle(); }, 2600);
     }, ms);
   }
   function present() {
@@ -284,7 +313,22 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     research.present(STEPS[step].id, {position: step, total: TOTAL});
     tell(STEPS[step].method);
     progress();
+    waitIdle(reducedMotion ? 200 : step === 1 ? 1700 : 600);
+  }
+  // 做錯一次說原因；兩次以後亮出正確的東西，換成一句準確的提示。
+  function miss(why) {
+    misses++;
+    if (misses >= 2) { render(); tell(STEPS[step].help); } else tell(why);
     waitIdle();
+  }
+  function openHow() {
+    if (dead || finished()) return;
+    endDrag(); stopIdle(); selected = false; howOpen = true; render();
+    q('[data-sd-how-go]').focus({preventScroll: true});
+  }
+  function closeHow() {
+    if (!howOpen) return;
+    howOpen = false; render(); present();
   }
   function wait(ms) { return new Promise(resolve => later(resolve, ms)); }
   // 做完一句：念重點字和那句詩，然後換下一張畫。
@@ -298,15 +342,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
       return;
     }
     render();
-    const t0 = Date.now(), token = speakGen + 1;
+    const t0 = Date.now();
     void Promise.race([chain(audios, true), wait(9000)]).then(() => {
       if (dead) return;
       later(() => {
         if (dead || solved) return;
-        step++; presses = 0; lit.length = 0; busy = false; lockUntil = Date.now() + (reducedMotion ? 150 : 900);
+        step++; presses = 0; lit.length = 0; misses = 0; busy = false; lockUntil = Date.now() + (reducedMotion ? 150 : 400);
         if (step === 2) rot = 90;
         save(); render(); present();
-        void token;
       }, Math.max(0, (reducedMotion ? 500 : 2200) - (Date.now() - t0)));
     });
   }
@@ -315,14 +358,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   function landed(from) {
     const s = season();
     if (!live() || (step !== 0 && step !== 2)) return;
-    if (s === from) { tell(step === 0 ? '再轉多一點，轉到「秋」。' : '再轉多一點，轉到「冬」。'); return; }
+    if (s === from) { miss(step === 0 ? '再轉多一點，轉到「秋」。' : '再轉多一點，轉到「冬」。'); return; }
     const target = step === 0 ? 1 : 2, ok = s === target;
     research.answer(STEPS[step].id, SEASONS[s].id, ok, {position: step, total: TOTAL});
     tone(ok ? 'chime' : 'click');
-    if (!ok) { tell(WRONG[step][s] || ''); waitIdle(); return; }
+    if (!ok) { miss(WRONG[step][s] || ''); return; }
     if (step === 0) {
       litChars.add('jin'); litChars.add('qing');
-      succeed('荷葉收起來了，雨點直接落進水裏。「荷盡已無擎雨蓋」：荷花謝了，像雨傘一樣的荷葉也沒有了。', [C.jin, lineOf(0)]);
+      succeed('荷葉收起來了，雨點直接落進水裏。「荷盡已無擎雨蓋」：荷花謝了，像雨傘一樣的荷葉也沒有了。', [lineOf(0)]);
     } else {
       litChars.add('yi');
       succeed('初冬到了！樹上掛滿了果子。「一年好景君須記」：一年裏最好的景色，你一定要記住。', [lineOf(2)]);
@@ -362,20 +405,19 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     const br = q('.sd-branch');
     br.classList.remove('is-spring'); br.classList.add('is-press');
     tone('soft');
-    lockUntil = Date.now() + (reducedMotion ? 300 : 1300);
+    lockUntil = Date.now() + (reducedMotion ? 300 : 1000);
     const n = presses, key = ['shuang', 'can', 'ao'][n - 1];
     litChars.add(key);
     render();
     if (n < PRESSES) {
       tell(n === 1 ? '霜壓下來，枝彎了……又彈回來！再壓一次。' : '花瓣殘了，枝還是不肯倒。再壓一次！');
-      void chain([C[key]], true);
       save();
     }
     later(() => {
       br.classList.remove('is-press'); br.classList.add('is-spring'); tone('spring');
       sparkle(BRANCH.l + BRANCH.w / 2, BRANCH.t + 6);
       later(() => br.classList.remove('is-spring'), 1200);
-      if (n >= PRESSES) succeed('怎樣壓都挺着！菊花殘了，枝還頂着寒霜，這就是「傲霜枝」。', [C.ao, lineOf(1)]);
+      if (n >= PRESSES) succeed('怎樣壓都挺着！菊花殘了，枝還頂着寒霜，這就是「傲霜枝」。', [lineOf(1)]);
       else waitIdle();
     }, reducedMotion ? 200 : 650);
   }
@@ -399,15 +441,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     if (lit.length < FRUITS.length) {
       render(); save();
       tell({cheng: '橙 chéng，這是橙。', huang: '黃 huáng，橙子金黃金黃的。', ju: '橘 jú，這是橘。', lv: '綠 lǜ，橘子青綠青綠的。'}[key] + (lit.length < FRUITS.length ? ` 還有 ${FRUITS.length - lit.length} 個。` : ''));
-      void chain([C[key]], true);
       waitIdle();
       return;
     }
-    succeed('霜霧散了，橙黃橘綠，滿樹好景！「最是橙黃橘綠時」：最好的，就是橙子金黃、橘子青綠的時候。', [C[key], lineOf(3)]);
+    succeed('霜霧散了，橙黃橘綠，滿樹好景！「最是橙黃橘綠時」：最好的，就是橙子金黃、橘子青綠的時候。', [lineOf(3)]);
   }
 
   // 6. 指標：季節盤轉動；霜可拖到菊枝上。移動超過 8px 才算拖，之前都當點擊。
-  const over = (el, x, y) => { const r = el.getBoundingClientRect(), pad = 14; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
+  const over = (el, x, y) => { const r = el.getBoundingClientRect(), pad = 40; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
   const angleAt = (x, y) => { const r = dial.getBoundingClientRect(); return Math.atan2(x - (r.left + r.width / 2), -(y - (r.top + r.height / 2))) * 180 / Math.PI; };
   function endDrag() {
     const d = drag; drag = null;
@@ -420,7 +461,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     return d;
   }
   function down(e) {
-    stopIdle(); if (live()) waitIdle(9000);
+    stopIdle(); if (live()) waitIdle();
     if (drag || e.button > 0 || e.isPrimary === false || !live() || Date.now() < lockUntil) return;
     const onDial = (step === 0 || step === 2) && e.target.closest?.('.sd-dial');
     const frost = step === 1 && e.target.closest?.('[data-sd-frost]');
@@ -465,7 +506,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     }
     if (e.type !== 'pointerup') { selected = false; render(); return; }
     if (over(q('[data-sd-target]'), e.clientX, e.clientY)) press();
-    else { selected = false; render(); research.action('s2', 'drop.miss'); tell('把霜放到菊枝上喔。'); }
+    else { selected = false; render(); research.action('s2', 'drop.miss'); miss('把霜放到菊枝上喔。'); }
   }
 
   // 7. 圖片：等全部圖到齊才讓孩子操作；12 秒未到顯示「再試一次」。
@@ -498,6 +539,8 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   root.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-sd-retry]')) { void load(true); return; }
+    if (t.closest('[data-sd-how-go]')) { if (e.detail === 0) keyboard = true; closeHow(); return; }
+    if (t.closest('[data-sd-how]')) { openHow(); return; }
     if (t.closest('[data-sd-listen]')) {
       if (dead) return;
       const n = shown();
@@ -516,7 +559,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     if (t.closest('[data-sd-frost]')) { pickFrost(); return; }
     if (t.closest('[data-sd-target]')) {
       if (!live() || step !== 1) return;
-      if (selected) press(); else { research.hint('s2', 'explanation'); tell('先點一點霜，再點菊枝。'); }
+      if (selected) press(); else { research.hint('s2', 'explanation'); miss('先點一點霜，再點菊枝。'); }
       return;
     }
     const fruit = t.closest('[data-sd-fruit]');
@@ -524,6 +567,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   }, opt);
   root.addEventListener('keydown', e => {
     keyboard = true;
+    if (e.key === 'Escape' && howOpen) { e.preventDefault(); closeHow(); return; }
     if (e.key === 'Escape' && selected && live()) { selected = false; render(); tell('放下了。'); return; }
     if (e.target === dial && live()) {
       const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
@@ -546,14 +590,14 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); stopIdle(); research.hint('game', 'reveal'); solved = true; selected = false; busy = false; rot = 180;
+      endDrag(); stopIdle(); research.hint('game', 'reveal'); solved = true; selected = false; busy = false; howOpen = false; rot = 180;
       render(); tell(`看看答案：${KNOWLEDGE}`);
     },
     reset() {
       if (dead || readOnly) return;
       endDrag(); stopIdle(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; speakGen++;
       q('.sd-fx').replaceChildren(); q('.sd-branch').classList.remove('is-press', 'is-spring');
-      step = 0; presses = 0; lit.length = 0; litChars.clear(); rot = 0; reported = false; solved = false; busy = false; selected = false; lockUntil = 0;
+      step = 0; presses = 0; lit.length = 0; litChars.clear(); rot = 0; reported = false; solved = false; busy = false; selected = false; lockUntil = 0; misses = 0; howOpen = true;
       render(); onState?.(state()); progress();
       if (ready) present(); else void load();
     },

@@ -7,9 +7,10 @@
 .poem-lime-kiln img{max-width:none}
 .poem-lime-kiln .lk-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;height:100%;align-content:center}
 .poem-lime-kiln .lk-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.poem-lime-kiln .lk-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-lime-kiln .lk-instruction{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
 .poem-lime-kiln .lk-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#edf3e7;color:#3c6447;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .poem-lime-kiln.is-done .lk-progress{background:#f6e5c8;color:#8a4f24}
+.poem-lime-kiln .lk-howbtn{flex:none;min-height:44px;padding:0 12px;border:1px solid #97ad9b;border-radius:22px;background:#fffefa;font-size:16px;font-weight:650;white-space:nowrap;cursor:pointer}
 
 /* 舞台 16:9；overflow:clip 防止聚焦熱點時畫面在框內被捲動。 */
 .poem-lime-kiln .lk-stage{--heat:0;--grind:0;--pull:0;grid-area:stage;position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:16/9;overflow:hidden;overflow:clip;border-radius:20px;background:#e9e2d2;border:1px solid #d6d2c1;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -98,20 +99,42 @@
 .poem-lime-kiln .lk-bubble::after{content:'';position:absolute;left:50%;bottom:-.6cqi;width:1.1cqi;height:1.1cqi;background:inherit;border-right:1px solid #d9cfb5;border-bottom:1px solid #d9cfb5;transform:translateX(-50%) rotate(45deg)}
 .poem-lime-kiln .lk-bubble.is-on{opacity:1;transform:translate(-50%,-100%) scale(1);transition:opacity .5s ease 1.2s,transform .5s cubic-bezier(.3,1.5,.5,1) 1.2s}
 
-/* 閒置手勢示範：一個發光的指尖 */
+/* 錯兩次：工具和目標一起發亮 */
+@keyframes lk-help{0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffc23d)}50%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 18px #ff9a1a)}}
+.poem-lime-kiln.is-help:not(.is-step-done)[data-shown="0"] :is(.lk-hammer img,.lk-boulder),
+.poem-lime-kiln.is-help:not(.is-step-done)[data-shown="1"] :is(.lk-rod,.lk-bellows,.lk-embers),
+.poem-lime-kiln.is-help:not(.is-step-done)[data-shown="2"] :is(.lk-pestle img,.lk-mortar),
+.poem-lime-kiln.is-help:not(.is-step-done)[data-shown="3"] .lk-brush:not(.is-moving) img{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px #ffb020);animation:lk-help 1s ease-in-out infinite}
+.poem-lime-kiln.is-help:not(.is-step-done)[data-shown="3"] .lk-wall:not(:disabled){background:#ffe08a55;animation:lk-wall 1s ease-in-out infinite}
+@keyframes lk-wall{50%{background:#ffd76e99}}
+
+/* 手勢示範：一個發光的指尖，從工具開始，落在目標上（位置與工具同一套舞台 %） */
 .poem-lime-kiln .lk-demo{position:absolute;left:50%;top:50%;z-index:8;width:max(30px,4.4cqi);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fffef6 0 32%,#fff6d0aa 45%,#fff3c000 70%);box-shadow:0 0 0 2px #ffffffb0;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
 .poem-lime-kiln .lk-demo i{position:absolute;inset:-30%;border:2px solid #fff8dd;border-radius:50%;opacity:0}
 .poem-lime-kiln.is-demo .lk-demo{opacity:1}
 .poem-lime-kiln.is-demo[data-shown="0"] .lk-demo{left:37%;top:66%;animation:lk-d-tap .55s ease-in-out infinite}
 .poem-lime-kiln.is-demo[data-shown="0"] .lk-demo i{animation:lk-d-ring .55s ease-out infinite}
-.poem-lime-kiln.is-demo[data-shown="1"] .lk-demo{top:82%;animation:lk-d-pull 1.4s ease-in-out infinite}
-.poem-lime-kiln.is-demo[data-shown="2"] .lk-demo{animation:lk-d-circle 1.6s linear infinite}
-.poem-lime-kiln.is-demo[data-shown="3"] .lk-demo{animation:lk-d-brush 2.6s ease-in-out infinite}
+.poem-lime-kiln.is-demo[data-shown="1"] .lk-demo{left:9%;top:82%;animation:lk-d-pull 1.4s ease-in-out infinite}
+.poem-lime-kiln.is-demo[data-shown="2"] .lk-demo{left:47%;top:64%;animation:lk-d-circle 1.6s linear infinite}
+.poem-lime-kiln.is-demo[data-shown="3"] .lk-demo{left:57.5%;top:80%;animation:lk-d-brush 2.6s ease-in-out 1 forwards}
 @keyframes lk-d-tap{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-30%) scale(.82)}}
 @keyframes lk-d-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
 @keyframes lk-d-pull{0%,100%{left:9%}50%{left:3.5%}}
-@keyframes lk-d-circle{0%{left:51%;top:76%}25%{left:47%;top:82%}50%{left:43%;top:76%}75%{left:47%;top:70%}100%{left:51%;top:76%}}
-@keyframes lk-d-brush{0%{left:57.5%;top:80%}25%{left:72%;top:40%}45%{left:74%;top:72%}65%{left:80%;top:35%}85%{left:82%;top:70%}100%{left:57.5%;top:80%}}
+@keyframes lk-d-circle{0%,100%{left:47%;top:64%}25%{left:50%;top:70%}50%{left:47%;top:76%}75%{left:44%;top:70%}}
+@keyframes lk-d-brush{0%,15%{left:57.5%;top:80%}40%{left:72%;top:40%}55%{left:74%;top:72%}75%{left:80%;top:35%}100%{left:84%;top:68%}}
+
+/* 「怎麼玩」卡：蓋在舞台上，按「開始」才開始玩 */
+.poem-lime-kiln .lk-howto{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:3%;background:#2f4a3c4d}
+.poem-lime-kiln.is-howto :is(.lk-tool,.lk-wall){visibility:hidden}
+.poem-lime-kiln.is-howto .lk-tool img{visibility:visible}
+.poem-lime-kiln .lk-howto-card{display:grid;grid-template-columns:minmax(0,auto) auto;grid-template-areas:"title go" "steps go";align-items:center;column-gap:clamp(10px,3cqi,30px);row-gap:clamp(3px,1.2cqi,12px);max-width:100%;max-height:100%;padding:clamp(8px,2.4cqi,24px) clamp(10px,3cqi,30px);border:1px solid #e3d6b6;border-radius:clamp(12px,2cqi,22px);background:#fffdf6;box-shadow:0 6px 24px #2c443140;animation:lk-pop .35s ease}
+.poem-lime-kiln .lk-howto-title{grid-area:title;font-size:clamp(17px,3.4cqi,30px);line-height:1.2;letter-spacing:.12em;color:#7a4a22}
+.poem-lime-kiln .lk-howto-steps{grid-area:steps;display:grid;gap:clamp(3px,1cqi,10px);margin:0;padding:0;list-style:none;counter-reset:lk}
+.poem-lime-kiln .lk-howto-steps li{display:flex;align-items:center;gap:clamp(4px,1cqi,10px);font-size:clamp(14px,2.7cqi,22px);font-weight:650;line-height:1.3}
+.poem-lime-kiln .lk-howto-steps li::before{counter-increment:lk;content:counter(lk);flex:none;display:grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;background:#3f7a52;color:#fff;font-size:.78em}
+.poem-lime-kiln .lk-howto-steps svg{flex:none;width:1.5em;height:1.5em;fill:none;stroke:#7a4a22;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.poem-lime-kiln .lk-howto-steps .lk-ic-ring{stroke:#e3a548}
+.poem-lime-kiln .lk-howto-go{grid-area:go;min-height:max(48px,8cqi);min-width:max(76px,13cqi);padding:0 clamp(12px,2.6cqi,28px);border:0;border-radius:16px;background:#3f7a52;color:#fff;font-size:clamp(19px,3.2cqi,28px);font-weight:700;box-shadow:0 3px 0 #2c5a3b;cursor:pointer}
 
 .poem-lime-kiln .lk-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#f7f3e9e6;font-size:19px;text-align:center}
 .poem-lime-kiln .lk-loading button{min-height:48px;padding:8px 18px;border:1px solid #97ad9b;border-radius:14px;background:#fffefa;font-size:18px;font-weight:600;cursor:pointer}

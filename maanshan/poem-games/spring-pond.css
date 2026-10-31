@@ -6,9 +6,10 @@
 .poem-spring-pond button:disabled{opacity:1}
 .poem-spring-pond .sp-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;height:100%;align-content:center}
 .poem-spring-pond .sp-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.poem-spring-pond .sp-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:pretty}
+.poem-spring-pond .sp-instruction{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:pretty}
 .poem-spring-pond .sp-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#e6f0ec;color:#2f5f55;font-size:19px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .poem-spring-pond.is-done .sp-progress{background:#f6e5c8;color:#8a4f24}
+.poem-spring-pond .sp-help{flex:none;min-height:44px;padding:4px 12px;border:1.5px solid #b2c9c0;border-radius:999px;background:#fffef7;color:#2f5f55;font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer}
 
 /* Stage: the four paintings stay 16:9; every overlay sits in % of the painting inside the camera box. */
 .poem-spring-pond .sp-stage{container-type:inline-size;grid-area:stage;position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;justify-self:center;overflow:hidden;overflow:clip;border-radius:20px;background:#dfe8e0;border:1px solid #cdd8cc;box-shadow:0 6px 20px #2c443114;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -81,6 +82,12 @@
 .poem-spring-pond .sp-fly.is-morph{transition:left 1.4s ease,top 1.4s ease,width 1.4s ease,opacity .7s ease 1.2s}
 .poem-spring-pond.is-landed .sp-fly{opacity:0}
 
+/* After two misses in a step: the thing to move and where it goes glow gold. */
+.poem-spring-pond.is-help[data-step="0"] .sp-drop,.poem-spring-pond.is-help[data-step="0"] .sp-anchor[data-mg-target],.poem-spring-pond.is-help[data-step="1"] .sp-water,.poem-spring-pond.is-help[data-step="2"] .sp-ripple,.poem-spring-pond.is-help[data-step="3"] .sp-tipspot{border:3px solid #ffc75a;box-shadow:0 0 0 4px #ffcf7399,0 0 26px 10px #ffd98acc;animation:sp-helpglow 1.2s ease-in-out infinite}
+.poem-spring-pond.is-help[data-step="0"] .sp-anchor[data-mg-target]{opacity:1}
+.poem-spring-pond.is-help[data-step="1"] .sp-shade::before,.poem-spring-pond.is-help[data-step="3"] .sp-fly::before{border:3px solid #ffc75a;box-shadow:0 0 0 4px #ffcf7399,0 0 26px 10px #ffd98acc}
+.poem-spring-pond.is-help[data-step="1"] .sp-shade img,.poem-spring-pond.is-help[data-step="3"] .sp-fly img{filter:drop-shadow(0 0 6px #ffd98a) drop-shadow(0 0 14px #ffe7a8)}
+
 /* Idle demo: a soft fingertip shows the gesture. */
 .poem-spring-pond .sp-hand{position:absolute;left:var(--hx0);top:var(--hy0);z-index:6;width:calc(54px / var(--k));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fffffff2 45%,#ffffff99 62%,transparent 64%);box-shadow:0 0 0 calc(2px / var(--k)) #2b4a3a80,0 0 0 calc(6px / var(--k)) #ffffffb3,0 0 0 calc(12px / var(--k)) #ffffff4d,0 4px 12px #1d3a2a66;pointer-events:none;opacity:0}
 .poem-spring-pond.is-demo .sp-hand{animation:sp-demo 3.2s ease-in-out both}
@@ -107,6 +114,31 @@
 .poem-spring-pond .sp-ghost{position:fixed;left:0;top:0;z-index:80;transform:translate(-50%,-55%) rotate(-4deg);pointer-events:none;filter:drop-shadow(0 8px 10px #2a1d1045)}
 .poem-spring-pond .sp-ghost img{display:block;width:100%;height:auto}
 .poem-spring-pond .sp-ghost-fly img{animation:sp-buzz .12s linear infinite}
+
+/* 怎麼玩 card over the picture; the hotspots wait underneath until 開始. */
+.poem-spring-pond.is-intro .sp-cam button,.poem-spring-pond.is-intro .sp-hand{visibility:hidden}
+.poem-spring-pond .sp-howto{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:12px;background:#22392e5c}
+.poem-spring-pond .sp-howto-card{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(100%,440px);max-height:100%;padding:14px 20px 16px;border-radius:18px;background:#fffdf7;border:1px solid #e3ddcb;box-shadow:0 10px 30px #1d3a2a40;animation:sp-pop .35s ease both}
+.poem-spring-pond .sp-howto-title{margin:0;font-size:24px;font-weight:700;line-height:1.3;text-align:center;color:#7b3e22}
+.poem-spring-pond .sp-howto-steps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.poem-spring-pond .sp-howto-steps li{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;line-height:1.35}
+.poem-spring-pond .sp-howto-n{flex:none;display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:#e6f0ec;color:#2f5f55;font-size:.8em}
+.poem-spring-pond .sp-howto-steps svg{flex:none;width:30px;height:30px}
+.poem-spring-pond .sp-i-f{fill:#f6d58f;stroke:#8a4f24;stroke-width:1.6}
+.poem-spring-pond .sp-i-a{fill:none;stroke:#2f5f55;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.poem-spring-pond .sp-i-r{fill:none;stroke:#5f9fb0;stroke-width:1.8}
+.poem-spring-pond .sp-howto-go{justify-self:center;min-width:160px;min-height:52px;padding:6px 30px;border:0;border-radius:999px;background:#2f6b57;color:#fff;font-size:22px;font-weight:700;letter-spacing:.2em;line-height:1.2;cursor:pointer;box-shadow:0 4px 12px #1d3a2a40}
+.poem-spring-pond .sp-howto-go:hover{background:#285c4a}
+/* Small pictures (phones): title and 開始 share the top row, the steps go below in smaller type. */
+@container (max-width:529px){
+ .poem-spring-pond .sp-howto{padding:8px}
+ .poem-spring-pond .sp-howto-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:8px 12px}
+ .poem-spring-pond .sp-howto-title{grid-column:1;grid-row:1;font-size:20px;text-align:left}
+ .poem-spring-pond .sp-howto-go{grid-column:2;grid-row:1;min-width:0;min-height:48px;padding:4px 18px;font-size:19px;letter-spacing:.1em}
+ .poem-spring-pond .sp-howto-steps{grid-column:1/-1;gap:2px}
+ .poem-spring-pond .sp-howto-steps li{gap:6px;font-size:16px}
+ .poem-spring-pond .sp-howto-steps svg{width:22px;height:22px}
+}
 
 /* Side: the poem lights up character by character as the pond wakes up. */
 .poem-spring-pond .sp-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -146,6 +178,7 @@
 @keyframes sp-hover{0%,100%{transform:translate(0,0) rotate(-2deg)}30%{transform:translate(4%,-7%) rotate(2deg)}65%{transform:translate(-4%,-2%) rotate(-1deg)}}
 @keyframes sp-buzz{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
 @keyframes sp-splash{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.6)}}
+@keyframes sp-helpglow{50%{box-shadow:0 0 0 6px #ffcf73cc,0 0 34px 14px #ffd98ae6}}
 @keyframes sp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:none}}
 @keyframes sp-demo{0%{opacity:0;left:var(--hx0);top:var(--hy0)}15%{opacity:1;left:var(--hx0);top:var(--hy0)}80%{opacity:1;left:var(--hx1);top:var(--hy1)}100%{opacity:0;left:var(--hx1);top:var(--hy1)}}
 @keyframes sp-tapdemo{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(1)}12%,30%,48%{opacity:1;transform:translate(-50%,-50%) scale(1)}21%,39%,57%{opacity:1;transform:translate(-50%,-50%) scale(.72)}70%{opacity:0}}

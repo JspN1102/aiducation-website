@@ -7,6 +7,12 @@ const EAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 // Tone contours on a 5-level pitch scale, the way the 讀音 pages draw them.
 const TONE_PATH = {1:'M6 8H42', 2:'M6 30L42 8', 3:'M6 18L22 36L42 10', 4:'M6 8L42 36'};
 const toneSVG = n => `<svg class="tb-tone" viewBox="0 0 48 44" aria-hidden="true" focusable="false"><path d="${TONE_PATH[n]}"/></svg>`;
+// Gesture icons for the 怎麼玩 card, and the demo finger (its tip is at 18,4 of a 48px box).
+const HAND = 'M10 8V17l-2-1.6a1.6 1.6 0 0 0-2.2 2.3L9.6 22h7.2l1.7-6.6V12.6a1.4 1.4 0 0 0-2.8 0v-.8a1.4 1.4 0 0 0-2.8 0v-.6a1.4 1.4 0 0 0-2.9 0';
+const TAP_ICON = `<svg class="tb-how-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.2 5.4a5 5 0 0 1 7.6 0" opacity=".6"/><path d="${HAND}"/></svg>`;
+const DRAG_ICON = `<svg class="tb-how-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3.5h7m-2.6-2.4L22 3.5l-2.6 2.4" opacity=".75"/><path d="${HAND}"/></svg>`;
+const FINGER = '<svg viewBox="0 0 48 52" width="48" height="52" aria-hidden="true" focusable="false"><path d="M18 4c2.2 0 4 1.8 4 4v14l2-.4c1.6-.3 3.2.6 3.7 2.1l.3.9 1.6-.3c1.7-.3 3.3.7 3.8 2.3l.2.7 1.2-.2c1.9-.3 3.6 1 3.8 2.9l.9 8c.4 3.6-1 7.1-3.6 9.5L34 50H18l-8.6-11.7c-1.2-1.6-.9-3.9.7-5.1 1.5-1.1 3.6-1 4.9.3L14 32V8c0-2.2 1.8-4 4-4Z" fill="#fffdf7" stroke="#2d4a43" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+const TIP = {x: 18, y: 4};
 
 /** 《春曉》「小鳥回枝頭」: four peach branches are the four tones. The pupil first taps each branch to hear its tone,
  *  then a bird sings one character of the poem and the pupil sends it (tap the branch, or drag the bird) to the branch
@@ -42,7 +48,13 @@ export const TONE_BRANCH = Object.freeze({
     {line: 2, art: 'chun-xiao/scene-3.webp', alt: '夜裏颳風下雨', caption: '夜來風雨聲，'},
     {line: 3, art: 'chun-xiao/scene-4.webp', alt: '早上，花瓣落了一地', caption: '花落知多少？'}
   ],
-  tasks: {warm: '先點每根樹枝，聽聽四個聲調。', sort: '聽字音，點小鳥要飛去的樹枝。', night: '小鳥都回家了，聽聽詩人怎樣說。', done: '小鳥都回到枝頭了！'},
+  tasks: {warm: '點每根樹枝，聽四個聲調', ready: '按「開始」，送小鳥回家', sort: '點小鳥聽字，再拖到對的樹枝', night: '小鳥都回家了，聽聽詩人怎樣說。', done: '小鳥都回到枝頭了！'},
+  // The 怎麼玩 card: what to do, in the words of what is on screen. Step 1 is only for the warm-up.
+  how: [
+    {icon: 'tap', text: '點四根樹枝，聽聲調', warm: true},
+    {icon: 'tap', text: '點小鳥，聽它唱的字'},
+    {icon: 'drag', text: '把小鳥拖到對的樹枝'}
+  ],
   say: {
     warm: '點一點每根樹枝，聽聽四個聲調。',
     ready: '四個聲調都聽過了，按開始喔。',
@@ -64,7 +76,8 @@ const G = TONE_BRANCH;
 const PHASES = ['warm', 'sort', 'night', 'done'];
 
 /** Built from the warm-up and tone sort of ear-core.mjs (spring-birds), on its own. Readings are word clips
- *  ({char, pinyin}); verses use the official recitation ({text}); every other sentence is a pre-recorded prompt. */
+ *  ({char, pinyin}) and play ONLY when the pupil taps a branch in the warm-up, the bird, or 聽字音 — never on their own;
+ *  verses use the official recitation ({text}); every other sentence is a pre-recorded prompt, said at most once per step. */
 export function mountToneBranch(holder, {initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false, onProgress} = {}) {
   const doc = holder.ownerDocument, view = doc.defaultView, abort = new view.AbortController(), signal = abort.signal, timers = new Set();
   const loadImages = createGameImageLoader({signal});
@@ -83,41 +96,49 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   const fill = () => {phase = 'done';at = total;warmed = targets.map(t => t.id);solved = true;night = -1;};
   if (readOnly || raw.gameCompleted === true) fill();
   let dead = false, ready = false, loadId = 0, reported = solved, misses = 0, voiceGen = 0, speaking = '', audioContext = null, praise = 0, locked = false, noSound = false, epoch = 0, idleId = 0;
-  let drag = null, suppressUntil = 0;
-  const revealed = new Set();
+  let drag = null, suppressUntil = 0, demoGen = 0, demoAnims = [];
+  // The 怎麼玩 card opens on a fresh game; nothing plays and no finger moves until 開始 is pressed.
+  let howOpen = !readOnly && !solved && phase === 'warm' && warmed.length === 0;
+  const revealed = new Set(), spoken = new Set();
   const still = mine => !dead && mine === epoch;
   const research = createProcessResearch(onResearch, {prefix: G.researchPrefix, alive: () => !dead && !readOnly});
   const root = doc.createElement('section');
   root.className = `poem-tone-branch${reducedMotion ? ' is-reduced' : ''}`;root.setAttribute('aria-label', G.title);
   const targetHTML = t => `<button type="button" class="tb-target" data-tb-target="${t.id}" style="--x:${t.x}%;--y:${t.y}%;--w:${t.w}%" aria-label="${esc(t.aria)}">
       <img class="tb-target-art" src="${file(t.art)}" alt="" draggable="false" decoding="async"><span class="tb-tag">${toneSVG(t.tone)}<b>${esc(t.label)}</b></span><span class="tb-nest" aria-hidden="true"></span></button>`;
+  const howHTML = `<div class="tb-how" role="dialog" aria-label="怎麼玩" hidden><div class="tb-how-card">
+        <h3 class="tb-how-title">怎麼玩</h3>
+        <ol class="tb-how-steps">${G.how.map(h => `<li${h.warm ? ' data-tb-how-warm' : ''}><span class="tb-how-no" aria-hidden="true"></span>${h.icon === 'drag' ? DRAG_ICON : TAP_ICON}<span>${esc(h.text)}</span></li>`).join('')}</ol>
+        <button type="button" class="tb-how-go" data-tb-how-go>開始</button></div></div>`;
   root.innerHTML = `<div class="tb-layout">
-    <div class="tb-head"><p class="tb-task"></p><span class="tb-chip"></span></div>
+    <div class="tb-head"><p class="tb-task"></p><span class="tb-chip"></span><button type="button" class="tb-howbtn" data-tb-how>怎麼玩？</button></div>
     <div class="tb-stage" aria-busy="true">
       <img class="tb-bg" src="" alt="${esc(G.alt)}" width="1600" height="900" draggable="false" decoding="async">
       <div class="tb-targets" role="group" aria-label="${esc(G.targetGroup)}">${targets.map(targetHTML).join('')}</div>
-      <div class="tb-carrier" aria-hidden="true"><img class="tb-carrier-art" src="${file(G.carrier)}" alt="" draggable="false" decoding="async"><b class="tb-carrier-char"></b></div>
+      <div class="tb-carrier" aria-hidden="true"><img class="tb-carrier-art" src="${file(G.carrier)}" alt="" draggable="false" decoding="async"><b class="tb-carrier-char"><span class="tb-carrier-glyph"></span><i class="tb-carrier-ear">${EAR}</i></b></div>
       <span class="tb-ripple" aria-hidden="true" hidden></span>
       ${G.night.map((n, k) => `<div class="tb-night" data-tb-night="${k}" hidden><img class="tb-night-art" src="" alt="${esc(n.alt)}" width="1600" height="900" draggable="false" decoding="async"><p class="tb-caption">${esc(n.caption)}</p></div>`).join('')}
       <div class="tb-end" hidden></div>
+      ${howHTML}
       <div class="tb-loading" role="status"><span>${esc(G.loading)}</span><button type="button" data-tb-retry hidden>再試一次</button></div>
     </div>
     <div class="tb-side">
       <div class="tb-card" aria-live="polite"><span class="tb-card-pinyin"></span><b class="tb-card-char"></b><span class="tb-card-note"></span></div>
-      <div class="tb-actions"><button type="button" class="tb-hear" data-tb-hear>${EAR}<span>再聽一次</span></button><button type="button" class="tb-go" data-tb-go hidden>開始 <span aria-hidden="true">→</span></button><button type="button" class="tb-again" data-tb-again hidden>再玩一次</button></div>
+      <div class="tb-actions"><button type="button" class="tb-hear" data-tb-hear>${EAR}<span>聽字音</span></button><button type="button" class="tb-go" data-tb-go hidden>開始 <span aria-hidden="true">→</span></button><button type="button" class="tb-again" data-tb-again hidden>再玩一次</button></div>
       <p class="tb-verse" hidden></p>
       <p class="tb-feedback" role="status" aria-live="polite"></p>
     </div>
+    <span class="tb-finger" aria-hidden="true" hidden>${FINGER}</span>
   </div>`;
   holder.append(root);
-  const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], stageEl = q('.tb-stage'), carrierEl = q('.tb-carrier');
+  const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], stageEl = q('.tb-stage'), carrierEl = q('.tb-carrier'), layoutEl = q('.tb-layout'), fingerEl = q('.tb-finger');
   const later = (fn, ms) => {const id = view.setTimeout(() => {timers.delete(id);if (!dead) fn();}, ms);timers.add(id);return id;};
   const wait = ms => new Promise(r => later(r, ms));
   const tell = text => {if (!dead) q('.tb-feedback').textContent = text;};
   const state = () => ({version: 1, phase, order: [...order], at, warmed: [...warmed], solved});
   const save = () => {if (!readOnly && !dead) onState?.(state());};
   const progress = () => {if (!readOnly && !dead) onProgress?.({completed: phase === 'done' ? total : Math.min(total, at), total});};
-  const live = () => ready && !dead && !readOnly && !locked;
+  const live = () => ready && !dead && !readOnly && !locked && !howOpen;
   const item = () => items[order[at]];
   const lineOf = ch => G.lines.find(text => text.includes(ch)) || '';
 
@@ -140,10 +161,12 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   }
   const word = w => ({char: w.char, pinyin: w.pinyin});
   const say = text => play({text}, 'voice');
+  // A prompt sentence plays at most once per step (key), never on a loop.
+  const sayOnce = (key, text) => {if (spoken.has(key)) return Promise.resolve(null);spoken.add(key);return say(text);};
 
   function render() {
     const s = phase;root.dataset.phase = s;root.classList.toggle('no-sound', noSound);
-    const task = q('.tb-task'), text = G.tasks[s] || '';
+    const task = q('.tb-task'), text = (s === 'warm' && warmed.length === targets.length ? G.tasks.ready : G.tasks[s]) || '';
     if (task.textContent !== text) task.textContent = text;
     const chip = q('.tb-chip'), no = s === 'warm' ? warmed.length : at + 1, of = s === 'warm' ? targets.length : total;
     chip.textContent = s === 'done' || s === 'night' ? '完成' : `${Math.min(no, of)} / ${of}`;
@@ -152,13 +175,15 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
       const id = b.dataset.tbTarget, got = order.slice(0, s === 'sort' ? at : total).map(k => items[k]).filter(it => it.target === id);
       b.disabled = !(live() && (s === 'warm' || s === 'sort'));
       b.classList.toggle('is-heard', warmed.includes(id));b.classList.toggle('is-playing', speaking === `t.${id}`);
+      b.classList.toggle('is-lit', s === 'sort' && misses >= 2 && !!item() && item().target === id);
       const nest = b.querySelector('.tb-nest'), html = (s === 'warm' ? [] : got).map(it => `<i>${esc(it.char)}</i>`).join('');
       if (nest.innerHTML !== html) nest.innerHTML = html;
     });
     const current = s === 'sort' ? item() : null;
     carrierEl.hidden = s !== 'warm' && s !== 'sort';
-    q('.tb-carrier-char').textContent = current ? current.char : '';
+    q('.tb-carrier-glyph').textContent = current ? current.char : '';
     carrierEl.classList.toggle('is-asking', !!current);
+    carrierEl.classList.toggle('is-lit', !!current && misses >= 2);
     carrierEl.classList.toggle('is-grab', !!current && live());
     all('[data-tb-night]').forEach(el => {const k = +el.dataset.tbNight;el.hidden = !(s === 'night' && night >= k);el.classList.toggle('is-now', s === 'night' && night === k);});
     const card = q('.tb-card'), cc = q('.tb-card-char'), cp = q('.tb-card-pinyin'), cn = q('.tb-card-note');
@@ -183,25 +208,24 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     hear.classList.toggle('is-playing', speaking === 'item');
     go.hidden = !(s === 'warm' && warmed.length === targets.length);go.disabled = !live();
     again.hidden = !(s === 'done' && !readOnly);again.disabled = dead;
+    const how = q('.tb-how'), open = howOpen && ready && !dead && (s === 'warm' || s === 'sort');
+    how.hidden = !open;root.classList.toggle('is-how', open);
+    all('[data-tb-how-warm]').forEach(li => {li.hidden = s !== 'warm';});
+    const howBtn = q('[data-tb-how]');howBtn.hidden = readOnly || !(s === 'warm' || s === 'sort');howBtn.disabled = !ready || dead;
   }
   function pulse(el, name, ms = 900) {if (!el) return;el.classList.remove(name);void el.offsetWidth;el.classList.add(name);later(() => el.classList.remove(name), ms);}
 
-  // Idle: after a quiet while, show where to tap (warm-up) or let the bird sing again (sort). Never gives the answer.
+  // Idle: after 5 s with no touch, the demo finger shows again what to do. No voice, no reading.
   function idle() {
     if (idleId) {view.clearTimeout(idleId);timers.delete(idleId);idleId = 0;}
-    if (dead || readOnly || !ready || (phase !== 'warm' && phase !== 'sort')) return;
+    if (dead || readOnly || !ready || howOpen || (phase !== 'warm' && phase !== 'sort')) return;
     const mine = epoch;
     idleId = later(() => {
-      idleId = 0;if (!still(mine) || locked || drag) return idle();
-      if (phase === 'warm') {
-        const t = targets.find(x => !warmed.includes(x.id));
-        if (t) {research.hint('warm', 'demo');ripple(q(`[data-tb-target="${t.id}"]`));} else pulse(q('[data-tb-go]'), 'is-pulse', 1400);
-      } else if (phase === 'sort' && item()) {
-        const it = item();research.hint(`item.${order[at]}`, 'demo');ripple(carrierEl);pulse(carrierEl, 'is-sing', 1200);
-        tell(G.say.idle);void say(G.say.idle).then(r => {if (r !== null && still(mine) && item() === it) void play(word(it), 'item');});
-      }
-      idle();
-    }, 9000);
+      idleId = 0;if (!still(mine) || howOpen) return;
+      if (locked || drag || speaking) return idle();
+      research.hint(phase === 'sort' && item() ? `item.${order[at]}` : 'warm', 'demo');
+      demo();idle();
+    }, 5000);
   }
   function ripple(el) {
     const r = q('.tb-ripple');if (!el || reducedMotion) return;
@@ -209,15 +233,84 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     r.style.left = `${(b.left + b.width / 2 - a.left) / a.width * 100}%`;r.style.top = `${(b.top + b.height / 2 - a.top) / a.height * 100}%`;
     r.hidden = false;pulse(r, 'is-on', 2000);later(() => {r.hidden = true;}, 2000);
   }
+  // The demo finger: taps the next branch (warm-up) or 開始, taps the bird to hear it (sort), and after two misses
+  // drags the bird onto the right branch. Points come from the elements' own rects, so it lands right at every size.
+  function stopDemo() {
+    demoGen++;demoAnims.forEach(a => {try {a.cancel();} catch {}});demoAnims = [];
+    fingerEl.hidden = true;fingerEl.style.removeProperty('transform');
+    all('.tb-ghost.is-demo').forEach(n => n.remove());all('.tb-target.is-call').forEach(b => b.classList.remove('is-call'));
+  }
+  function demo() {
+    if (!live() || drag) return;
+    stopDemo();
+    const gen = demoGen, L = layoutEl.getBoundingClientRect();
+    const pt = el => {if (!el) return null;const r = el.getBoundingClientRect();return r.width ? {x: r.left + r.width / 2 - L.left, y: r.top + r.height / 2 - L.top} : null;};
+    const T = (p, k = 1) => `translate(${p.x - TIP.x}px,${p.y - TIP.y}px) scale(${k})`;
+    let tapEl = null, from = null, to = null, call = false;
+    if (phase === 'warm') {
+      const t = targets.find(x => !warmed.includes(x.id)), go = q('[data-tb-go]');
+      tapEl = t ? q(`[data-tb-target="${t.id}"] .tb-tag`) : go.hidden ? null : go;
+    } else if (phase === 'sort' && item()) {
+      if (misses >= 2) {from = q('.tb-carrier-char');to = q(`[data-tb-target="${item().target}"]`);} else {tapEl = q('.tb-carrier-char');call = true;}
+    }
+    const a = pt(tapEl || from), b = to && pt(to);
+    if (!a || (to && !b)) return;
+    fingerEl.hidden = false;
+    const anim = (el, frames, ms) => {if (typeof el.animate !== 'function') return null;const x = el.animate(frames, {duration: ms, easing: 'ease-in-out', fill: 'forwards'});demoAnims.push(x);return x;};
+    const done = () => {if (gen === demoGen) stopDemo();};
+    if (tapEl) {
+      if (reducedMotion || typeof fingerEl.animate !== 'function') {fingerEl.style.transform = T(a);later(done, 1800);}
+      else {const x = anim(fingerEl, [{transform: T({x: a.x + 34, y: a.y + 44}), opacity: 0}, {transform: T(a), opacity: 1, offset: .35}, {transform: T(a, .84), offset: .5}, {transform: T(a), offset: .62}, {transform: T(a), opacity: 1, offset: .86}, {transform: T(a), opacity: 0}], 1700);x.onfinish = done;}
+      if (stageEl.contains(tapEl)) later(() => {if (gen === demoGen) ripple(tapEl);}, reducedMotion ? 0 : 700);
+      // "Then pick a branch": the four tone tags light up one after another (it does not point at the answer).
+      if (call) targets.forEach((t, k) => later(() => {if (gen !== demoGen) return;const el = q(`[data-tb-target="${t.id}"]`);el.classList.add('is-call');later(() => el.classList.remove('is-call'), 420);}, 1100 + k * 380));
+      return;
+    }
+    // Drag: the finger carries a faint copy of the bird from the bird to the branch.
+    const ghost = carrierEl.cloneNode(true);ghost.classList.add('tb-ghost', 'is-demo');ghost.classList.remove('is-grab', 'is-drag', 'is-lit');ghost.style.removeProperty('translate');
+    stageEl.append(ghost);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (reducedMotion || typeof fingerEl.animate !== 'function') {
+      fingerEl.style.transform = T(a);ghost.style.opacity = '.7';
+      later(() => {if (gen !== demoGen) return;fingerEl.style.transform = T(b);ghost.style.translate = `${dx}px ${dy}px`;}, 1000);later(done, 2200);
+    } else {
+      const x = anim(fingerEl, [{transform: T(a), opacity: 0}, {transform: T(a), opacity: 1, offset: .14}, {transform: T(a, .84), offset: .24}, {transform: T(b, .84), offset: .74}, {transform: T(b), opacity: 1, offset: .86}, {transform: T(b), opacity: 0}], 2300);
+      anim(ghost, [{translate: '0px 0px', opacity: 0}, {translate: '0px 0px', opacity: .75, offset: .24}, {translate: `${dx}px ${dy}px`, opacity: .75, offset: .74}, {translate: `${dx}px ${dy}px`, opacity: 0}], 2300);
+      x.onfinish = done;
+    }
+  }
 
   function present() {
     if (!ready || readOnly || dead) return;
     if (phase === 'warm') research.present('warm', {total: targets.length});
     else if (phase === 'sort' && item()) research.present(`item.${order[at]}`, {position: at, total, optionOrder: targets.map(t => t.id)});
   }
+  // Only ever called from a tap: the bird, or 聽字音.
   async function ask() {
-    if (!ready || dead || readOnly || phase !== 'sort' || !item()) return;
+    if (!ready || dead || readOnly || howOpen || phase !== 'sort' || !item()) return;
+    stopDemo();pulse(carrierEl, 'is-sing', 1200);
     await play(word(item()), 'item');
+  }
+  // Each step starts here once the 怎麼玩 card is closed: its prompt (once), then the demo finger.
+  function startStep() {
+    if (!ready || dead || readOnly || howOpen || (phase !== 'warm' && phase !== 'sort')) return;
+    const intro = G.say[phase];
+    tell(phase === 'warm' && warmed.length === targets.length ? G.say.ready : intro);void sayOnce(phase, intro);
+    const mine = epoch;later(() => {if (still(mine)) demo();}, reducedMotion ? 200 : 700);
+    idle();
+  }
+  function openHow(focus = false) {
+    if (dead || readOnly || !(phase === 'warm' || phase === 'sort') || drag) return;
+    stopDemo();howOpen = true;voiceGen++;speaking = '';
+    if (idleId) {view.clearTimeout(idleId);timers.delete(idleId);idleId = 0;}
+    render();if (focus) q('[data-tb-how-go]')?.focus({preventScroll: true});
+  }
+  function closeHow() {
+    if (!howOpen) return;
+    const back = !!doc.activeElement?.closest?.('.tb-how');
+    howOpen = false;render();
+    if (back) q('[data-tb-how]')?.focus({preventScroll: true});
+    startStep();
   }
   function enter(next) {
     phase = next;misses = 0;locked = false;
@@ -225,8 +318,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     render();present();save();progress();idle();
     if (phase === 'done') return finish();
     if (phase === 'night') return void nightfall();
-    const mine = epoch, intro = G.say[phase];
-    tell(intro);void say(intro).then(ok => {if (ok !== null && still(mine) && phase === next) void ask();});
+    if (howOpen) tell(G.say[phase]);else startStep();
   }
   // 夜來風雨聲 / 花落知多少: the poem's own paintings, each with its official recitation; nothing to tap.
   async function nightfall() {
@@ -259,21 +351,23 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   async function warm(id) {
     const t = targets.find(x => x.id === id);if (!t) return;
     if (!warmed.includes(id)) {warmed.push(id);research.action('warm', `target.${id}`);save();}
-    render();pulse(q(`[data-tb-target="${id}"]`), 'is-bounce', 700);idle();
+    stopDemo();render();pulse(q(`[data-tb-target="${id}"]`), 'is-bounce', 700);idle();
     tell(t.hint);
+    // The pupil tapped this branch to hear its tone: the warm-up's listen control.
     await play(word(t.example), `t.${id}`);
-    if (!dead && phase === 'warm' && warmed.length === targets.length) {tell(G.say.ready);pulse(q('[data-tb-go]'), 'is-pulse', 1400);}
+    if (!dead && phase === 'warm' && warmed.length === targets.length) {tell(G.say.ready);pulse(q('[data-tb-go]'), 'is-pulse', 1400);const mine = epoch;later(() => {if (still(mine) && phase === 'warm') demo();}, 500);}
   }
   // Sort: the branch that matches the sound (tapped, or the bird dropped on it).
   function choose(id, dragged = false) {
     if (!live() || phase !== 'sort' || !item()) return;
     const it = item(), k = order[at], ok = it.target === id, b = q(`[data-tb-target="${id}"]`), right = targets.find(x => x.id === it.target);
-    research.answer(`item.${k}`, id, ok);idle();
+    research.answer(`item.${k}`, id, ok);stopDemo();idle();
     if (!ok) {
       misses++;oops();pulse(b, 'is-shake', 600);pulse(carrierEl, 'is-hop', 600);
+      // After two misses the bird and the right branch stay lit, the pinyin shows, and the hint says exactly where.
       if (misses >= 2) {research.hint(`item.${k}`, 'pinyin');pulse(q(`[data-tb-target="${it.target}"]`), 'is-hint', 2400);revealed.add(k);}
-      tell(misses >= 2 ? `聽：「${it.char}」${it.pinyin}，是${right.label}喔。` : G.say.tryAgain);render();
-      const mine = epoch;void say(G.say.tryAgain).then(r => {if (r !== null && still(mine) && item() === it) void play(word(it), 'item');});
+      tell(misses >= 2 ? `「${it.char}」${it.pinyin} 是${right.label}，拖到亮着的樹枝。` : '點小鳥再聽一次，再試試喔。');render();
+      void sayOnce(`try.${k}`, G.say.tryAgain);
       return;
     }
     locked = true;happy();if (!dragged) fly(b);
@@ -283,7 +377,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     render();
     const mine = epoch;void say(said).then(() => {
       if (!still(mine)) return;
-      later(() => {locked = false;if (at >= total) enter('night');else {render();present();idle();void ask();}}, reducedMotion ? 150 : 500);
+      later(() => {locked = false;if (at >= total) enter('night');else {render();present();idle();}}, reducedMotion ? 150 : 500);
     });
   }
   // The bird flies to the chosen branch before the next sound appears.
@@ -299,9 +393,14 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   }
 
   // Drag the bird onto a branch (the tap on a branch does the same).
+  // Generous drop: a little outside a branch still counts; if two are near, the closer one wins.
   function hitTarget(x, y) {
-    for (const b of all('.tb-target')) {const r = b.getBoundingClientRect();if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return b.dataset.tbTarget;}
-    return '';
+    const pad = Math.min(32, stageEl.getBoundingClientRect().width * .04);let best = '', bestD = Infinity;
+    for (const b of all('.tb-target')) {
+      const r = b.getBoundingClientRect();if (x < r.left - pad || x > r.right + pad || y < r.top - pad || y > r.bottom + pad) continue;
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));if (d < bestD) {bestD = d;best = b.dataset.tbTarget;}
+    }
+    return best;
   }
   function endDrag() {
     if (!drag) return;
@@ -311,7 +410,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   }
   carrierEl.addEventListener('pointerdown', event => {
     if (drag || !live() || phase !== 'sort' || !item() || event.button > 0) return;
-    event.preventDefault();
+    event.preventDefault();stopDemo();
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY, moved: false};
     try {carrierEl.setPointerCapture?.(event.pointerId);} catch {}
     carrierEl.classList.add('is-drag');
@@ -345,7 +444,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
       ready = true;box.hidden = true;stageEl.setAttribute('aria-busy', 'false');render();present();progress();
       // The night paintings come in quietly while the pupil plays.
       if (phase !== 'done') all('.tb-night-art').forEach((img, k) => {if (!img.getAttribute('src')) img.src = file(G.night[k].art);});
-      if (phase === 'warm') {tell(G.say.warm);void say(G.say.warm);idle();}
+      if (phase === 'warm') {if (howOpen) tell(G.say.warm);else startStep();}
       else if (phase === 'done') tell(G.say.done);
       else enter(phase);
     } catch {unavailable();}
@@ -357,29 +456,35 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
     if (target) {if (Date.now() < suppressUntil) return;if (phase === 'warm') {if (live()) void warm(target.dataset.tbTarget);} else choose(target.dataset.tbTarget);}
     else if (at$('[data-tb-hear]')) {if (phase === 'sort' && item()) {research.hint(`item.${order[at]}`, 'audio');idle();void ask();}}
     else if (at$('[data-tb-verse]')) {research.hint(phase === 'sort' && item() ? `item.${order[at]}` : phase, 'audio');void play({text: at$('[data-tb-verse]').dataset.text}, 'verse');}
-    else if (at$('[data-tb-go]')) {if (live() && phase === 'warm') enter('sort');}
+    else if (at$('[data-tb-how-go]')) closeHow();
+    else if (at$('[data-tb-how]')) openHow(true);
+    else if (at$('[data-tb-go]')) {if (live() && phase === 'warm') {stopDemo();enter('sort');}}
     else if (at$('[data-tb-again]')) api.reset();
     else if (at$('[data-tb-retry]')) void load();
   }, {signal});
+  // Any touch puts the demo finger away and restarts the 5 s wait; Escape closes the 怎麼玩 card.
+  root.addEventListener('pointerdown', event => {if (!howOpen && !event.target.closest?.('[data-tb-how]')) {stopDemo();idle();}}, {signal, capture: true});
+  root.addEventListener('keydown', event => {if (howOpen && event.key === 'Escape') {event.preventDefault();closeHow();}}, {signal});
   for (const type of ['contextmenu', 'selectstart', 'dragstart']) root.addEventListener(type, event => {if (event.target.closest?.('.tb-stage') && event.cancelable) event.preventDefault();}, {signal});
 
-  function quiet() {endDrag();epoch++;idleId = 0;revealed.clear();timers.forEach(id => view.clearTimeout(id));timers.clear();voiceGen++;speaking = '';locked = false;night = -1;all('.tb-ghost').forEach(n => n.remove());root.classList.remove('is-celebrate');q('.tb-ripple').hidden = true;}
+  function quiet() {stopDemo();endDrag();epoch++;idleId = 0;revealed.clear();spoken.clear();misses = 0;timers.forEach(id => view.clearTimeout(id));timers.clear();voiceGen++;speaking = '';locked = false;night = -1;all('.tb-ghost').forEach(n => n.remove());root.classList.remove('is-celebrate');q('.tb-ripple').hidden = true;}
   const api = {
     showSolution() {
       if (dead || readOnly) return;quiet();
       if (phase !== 'done') {research.hint('game', 'reveal');reported = true;}
-      fill();render();tell(G.say.done);
+      howOpen = false;fill();render();tell(G.say.done);
     },
     reset() {
       if (dead || readOnly) return;quiet();research.reset();
       order = shuffle(total);at = 0;warmed = targets.map(t => t.id);solved = false;reported = false;
       q('.tb-end').innerHTML = '';
-      // A second round skips the warm-up: the pupil has heard every branch already.
+      // A second round skips the warm-up: the pupil has heard every branch already. The 怎麼玩 card shows again.
+      howOpen = true;
       enter('sort');
       if (!ready && !loadId) void load();
     },
     destroy() {
-      if (dead) return;endDrag();dead = true;loadId++;voiceGen++;abort.abort();timers.forEach(id => view.clearTimeout(id));timers.clear();
+      if (dead) return;stopDemo();endDrag();dead = true;loadId++;voiceGen++;abort.abort();timers.forEach(id => view.clearTimeout(id));timers.clear();
       try {void audioContext?.close().catch(() => {});} catch {}root.remove();
     }
   };

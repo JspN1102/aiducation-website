@@ -6,8 +6,9 @@
 .poem-rice-sweat button:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
 .poem-rice-sweat img{max-width:none;-webkit-user-drag:none}
 .poem-rice-sweat .rs-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:10px;align-content:center}
-.poem-rice-sweat .rs-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.poem-rice-sweat .rs-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-rice-sweat .rs-head{grid-area:head;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;min-width:0}
+.poem-rice-sweat .rs-instruction{flex:1 1 11em;min-width:0;margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-rice-sweat .rs-how-btn{flex:none;min-height:44px;padding:6px 14px;border:1px solid #c7ad83;border-radius:22px;background:#fffefa;color:#7a4b1d;font-size:17px;font-weight:600;cursor:pointer}
 .poem-rice-sweat .rs-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#f4ead6;color:#80551f;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 
 /* 舞台：16:9，所有疊加物用 % 座標；cqi = 舞台寬的 1%。 */
@@ -52,21 +53,25 @@
 .poem-rice-sweat [data-rs-bowl="qiao"] .rs-chip{color:#28508a;border:2px solid #7d9ccb}
 .poem-rice-sweat [data-rs-bowl="ping"] .rs-chip{color:#7a4b1d;border:2px solid #c09a6b}
 .poem-rice-sweat .rs-grain{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(52px,8cqi);height:max(96px,17cqi);transform:translate(-50%,-50%);padding:0;border:0;border-radius:2cqi;background:transparent;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.poem-rice-sweat .rs-grain img{height:76%;width:auto;pointer-events:none;filter:drop-shadow(0 .4cqi .5cqi #4a361e55)}
-.poem-rice-sweat .rs-grain .rs-tag{margin-top:-1%;min-width:1.6em;padding:0 .2em;border-radius:.5em;background:#fffdf5;border:2px solid #d4b07a;font-size:max(19px,2.6cqi);line-height:1.25;font-weight:700;pointer-events:none}
+.poem-rice-sweat .rs-grain img{height:58%;width:auto;pointer-events:none;filter:drop-shadow(0 .4cqi .5cqi #4a361e55)}
+.poem-rice-sweat .rs-grain .rs-tag{display:flex;flex-direction:column;align-items:center;margin-top:-1%;min-width:1.6em;padding:0 .25em .1em;border-radius:.5em;background:#fffdf5;border:2px solid #d4b07a;font-size:max(19px,2.6cqi);line-height:1.15;font-weight:700;pointer-events:none}
+.poem-rice-sweat .rs-grain .rs-tag small{font-size:max(14px,.66em);font-weight:600;color:#6b5332;font-family:system-ui,sans-serif;line-height:1.15}
+.poem-rice-sweat .rs-grain.is-glow img{filter:drop-shadow(0 0 1cqi #ffd36b) drop-shadow(0 0 .5cqi #ffb52e)}
+.poem-rice-sweat .rs-grain.is-glow .rs-tag{border-color:#e39a1d;box-shadow:0 0 0 3px #ffd36b99}
+/* 小喇叭：只有點它才唸米粒上的字。 */
+.poem-rice-sweat .rs-say{position:absolute;left:calc(var(--x) + max(34px,5.6cqi) + 6px);top:calc(var(--y) - max(26px,5cqi));z-index:5;width:44px;height:44px;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:2px solid #7d9ccb;border-radius:50%;background:#fffdf5;box-shadow:0 2px 6px #3a29163d;cursor:pointer}
+.poem-rice-sweat .rs-say svg{width:24px;height:24px}
+.poem-rice-sweat .rs-say:disabled{opacity:.6;cursor:default}
 .poem-rice-sweat .rs-grain[aria-pressed="true"] img{filter:drop-shadow(0 0 .9cqi #ffd36b) drop-shadow(0 0 .4cqi #ffd36b)}
 .poem-rice-sweat .rs-grain.is-source{opacity:.35}
 .poem-rice-sweat .rs-grain.is-hop{animation:rs-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .poem-rice-sweat .rs-grain.is-no{animation:rs-no .5s ease-in-out}
-.poem-rice-sweat .rs-demo{position:absolute;left:43%;top:45%;z-index:5;height:12cqi;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
-.poem-rice-sweat .rs-demo img{height:100%;width:auto}
-.poem-rice-sweat.is-hint[data-step="2"] .rs-demo{animation:rs-demo 2.2s ease-in-out 2}
 .poem-rice-sweat .rs-ghost{position:fixed;z-index:50;transform:translate(-50%,-60%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .poem-rice-sweat .rs-ghost img{height:100%;width:auto;filter:drop-shadow(0 4px 6px #0004)}
 .poem-rice-sweat .rs-ghost b{margin-top:-6px;padding:0 4px;border-radius:6px;background:#fffdf5;border:2px solid #d4b07a;font-size:19px}
 
 /* 第四步：桌上掉下的米粒 → 飯碗 */
-.poem-rice-sweat .rs-bowl4{position:absolute;left:var(--x);top:var(--y);width:var(--w);min-width:56px;aspect-ratio:1.6;transform:translate(-50%,-50%);border:3px dashed #fff6dc00;border-radius:50%;background:transparent;cursor:pointer}
+.poem-rice-sweat .rs-bowl4{position:absolute;left:var(--x);top:var(--y);width:var(--w);min-width:56px;min-height:44px;aspect-ratio:1.6;transform:translate(-50%,-50%);border:3px dashed #fff6dc00;border-radius:50%;background:transparent;cursor:pointer}
 .poem-rice-sweat .rs-bowl4.is-cue,.poem-rice-sweat .rs-bowl4.is-over{border-color:#fff6dce6;background:#fff3c133}
 .poem-rice-sweat .rs-spill{position:absolute;left:var(--x);top:var(--y);z-index:3;width:max(48px,6cqi);aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#fff8e055 0 40%,#fff8e000 70%);touch-action:none;cursor:grab;transition:left .6s ease-in,top .6s cubic-bezier(.2,-.6,.6,1),opacity .4s .4s}
 .poem-rice-sweat .rs-spill img{height:min(100%,7cqi);width:auto;transform:rotate(var(--r));pointer-events:none;filter:drop-shadow(0 .3cqi .3cqi #4a361e66)}
@@ -75,6 +80,34 @@
 .poem-rice-sweat .rs-spill.is-in{left:58%!important;top:66%!important;opacity:0;visibility:hidden;transition:left .6s ease-in,top .6s cubic-bezier(.2,-.6,.6,1),opacity .3s .5s,visibility 0s .8s}
 .poem-rice-sweat.is-hint[data-step="3"] .rs-spill:not(:disabled),.poem-rice-sweat.is-hint[data-step="1"] .rs-drop:not(:disabled){animation:rs-pulse 1s ease-in-out 3}
 .poem-rice-sweat.is-hint[data-step="0"] .rs-hoe::after{border-color:#fff;box-shadow:0 0 0 7px #e0a13f99}
+/* 錯兩次：亮出正確的東西和放的地方。 */
+.poem-rice-sweat .rs-bowl.is-glow>img{filter:drop-shadow(0 0 1.4cqi #ffcf55) drop-shadow(0 0 .6cqi #ffb52e)}
+.poem-rice-sweat .rs-bowl.is-glow,.poem-rice-sweat .rs-spill.is-glow{animation:rs-pulse 1.4s ease-in-out infinite}
+.poem-rice-sweat .rs-spill.is-glow{background:radial-gradient(circle,#ffd66bcc 0 45%,#ffd66b00 72%)}
+.poem-rice-sweat .rs-bowl4.is-glow{border-color:#ffd66b;background:#fff3c14d;box-shadow:0 0 0 4px #ffcf5577}
+
+/* 示範手指：位置由程式量出真正按鈕的中心（指尖在 15px,3px）。 */
+.poem-rice-sweat .rs-finger{position:absolute;left:0;top:0;z-index:8;width:44px;height:44px;opacity:0;pointer-events:none;transform-origin:15px 3px;filter:drop-shadow(0 3px 4px #2b1d0c66)}
+.poem-rice-sweat .rs-finger.is-on{opacity:1}
+.poem-rice-sweat .rs-finger svg{position:relative;z-index:1;width:100%;height:100%;display:block}
+.poem-rice-sweat .rs-finger img{position:absolute;left:-2px;top:-30px;height:34px;width:auto;opacity:0}
+.poem-rice-sweat .rs-finger.is-carry img{opacity:.9}
+
+/* 「怎麼玩」卡片：蓋在舞台上，按「開始」才可以玩。 */
+.poem-rice-sweat.is-card .rs-layer,.poem-rice-sweat.is-card .rs-loading{visibility:hidden}
+.poem-rice-sweat .rs-how{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:2%;background:#3a2b1652}
+.poem-rice-sweat .rs-how-card{display:grid;grid-template-areas:"t" "s" "go";justify-items:center;gap:clamp(6px,1.6cqi,16px);max-width:100%;max-height:100%;padding:clamp(8px,2.4cqi,26px) clamp(10px,3.4cqi,36px);border-radius:clamp(12px,2cqi,22px);background:#fffaf0f7;border:2px solid #e2c48e;box-shadow:0 8px 24px #2b1d0c40;font-size:clamp(14px,2.7cqi,24px)}
+.poem-rice-sweat .rs-how-title{grid-area:t;margin:0;font-size:1.2em;font-weight:700;line-height:1.2;color:#7a4b1d}
+.poem-rice-sweat .rs-how-steps{grid-area:s;margin:0;padding:0;list-style:none;display:grid;gap:.4em}
+.poem-rice-sweat .rs-how-steps li{display:flex;align-items:center;gap:.35em;line-height:1.3;white-space:nowrap;font-weight:600}
+.poem-rice-sweat .rs-how-n{flex:none;display:grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;background:#b9782f;color:#fff;font-size:.8em;line-height:1;font-weight:700}
+.poem-rice-sweat .rs-how-steps svg{flex:none;width:1.5em;height:1.5em}
+.poem-rice-sweat .rs-how-go{grid-area:go;min-height:48px;min-width:4.6em;padding:6px 26px;border:0;border-radius:24px;background:#7a5a2c;color:#fffaf0;font-size:max(19px,1em);font-weight:700;cursor:pointer;box-shadow:0 3px 0 #523b1a}
+@container (max-width:560px){
+ .poem-rice-sweat .rs-how-card{grid-template-areas:"t go" "s go";grid-template-columns:auto auto;align-items:center;column-gap:12px;row-gap:6px}
+ .poem-rice-sweat .rs-how-title,.poem-rice-sweat .rs-how-steps{justify-self:start}
+ .poem-rice-sweat .rs-how-go{padding:6px 14px;min-width:0}
+}
 
 /* 側欄 */
 .poem-rice-sweat .rs-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -119,7 +152,6 @@
 @keyframes rs-hop{0%{transform:translate(-50%,20%) scale(.6);opacity:0}60%{transform:translate(-50%,-62%) scale(1.05);opacity:1}100%{transform:translate(-50%,-50%)}}
 @keyframes rs-no{20%{transform:translate(-62%,-50%) rotate(-8deg)}40%{transform:translate(-38%,-50%) rotate(8deg)}60%{transform:translate(-58%,-50%) rotate(-5deg)}80%{transform:translate(-44%,-50%) rotate(4deg)}}
 @keyframes rs-in{0%{transform:translateY(60%) scale(.4);opacity:0}100%{opacity:1}}
-@keyframes rs-demo{0%{left:43%;top:45%;opacity:0}15%{opacity:.75}75%{left:var(--tx);top:var(--ty);opacity:.75}100%{left:var(--tx);top:var(--ty);opacity:0}}
 @keyframes rs-pulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
 
 .poem-rice-sweat.is-reduced *{transition:none!important;animation:none!important}

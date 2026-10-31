@@ -160,3 +160,36 @@
 @keyframes tb-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
 @keyframes tb-hop{30%{transform:translate(-50%,-62%)}60%{transform:translate(-50%,-46%)}}
 
+
+/* How to play: the header button, the 怎麼玩 card over the painting, the demo finger, the hint glow. */
+.poem-tone-branch .tb-layout{position:relative}
+.poem-tone-branch .tb-task{flex:1 1 auto;min-width:0}
+.poem-tone-branch .tb-howbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border:2px solid var(--tb-line);border-radius:999px;background:var(--tb-paper);font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.poem-tone-branch .tb-howbtn:disabled{opacity:.55;cursor:default}
+.poem-tone-branch .tb-how{position:absolute;inset:0;z-index:15;display:grid;place-items:center;padding:clamp(6px,2cqw,18px);background:#f4efe2c4;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:tb-fade .25s ease-out}
+.poem-tone-branch.is-how .tb-targets,.poem-tone-branch.is-how .tb-carrier,.poem-tone-branch.is-how .tb-ripple{visibility:hidden}
+.poem-tone-branch .tb-how-card{display:grid;grid-template-columns:auto auto;grid-template-areas:"title title" "steps go";align-items:center;column-gap:clamp(10px,3.4cqw,32px);row-gap:clamp(4px,1.4cqw,14px);max-width:100%;max-height:100%;padding:clamp(8px,2.4cqw,24px) clamp(10px,3.2cqw,32px);border-radius:clamp(14px,2.4cqw,24px);background:var(--tb-paper);border:2px solid var(--tb-line);box-shadow:0 8px 24px #2a1d1030}
+.poem-tone-branch .tb-how-title{grid-area:title;margin:0;font-size:clamp(17px,3.6cqw,32px);font-weight:800;line-height:1.2;letter-spacing:.06em;color:var(--tb-ink)}
+.poem-tone-branch .tb-how-steps{grid-area:steps;display:grid;gap:clamp(2px,1.2cqw,12px);margin:0;padding:0;list-style:none;counter-reset:tbhow}
+.poem-tone-branch .tb-how-steps li{display:flex;align-items:center;gap:.35em;font-size:clamp(14px,2.9cqw,25px);font-weight:700;line-height:1.25;white-space:nowrap;counter-increment:tbhow}
+.poem-tone-branch .tb-how-no{display:grid;place-items:center;flex:none;width:1.3em;height:1.3em;border-radius:50%;background:var(--tb-accent);color:#fff;font-size:.8em;font-weight:800;line-height:1}
+.poem-tone-branch .tb-how-no::before{content:counter(tbhow)}
+.poem-tone-branch .tb-how-icon{width:1.35em;height:1.35em;color:#8a4f24}
+.poem-tone-branch .tb-how-go{grid-area:go;align-self:center;min-width:max(64px,12cqw);min-height:max(48px,9cqw);padding:.3em .8em;border:0;border-radius:18px;background:var(--tb-accent);color:#fff!important;box-shadow:0 4px 0 #9a4a5a;font-size:clamp(19px,3.6cqw,30px);font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.poem-tone-branch .tb-how-go:focus-visible{outline:3px solid var(--tb-ink);outline-offset:3px}
+/* The demo finger (its tip is the point it shows), over everything, never in the way. */
+.poem-tone-branch .tb-finger{position:absolute;left:0;top:0;z-index:30;width:48px;height:52px;pointer-events:none;transform-origin:18px 4px;filter:drop-shadow(0 3px 4px #2a1d1059)}
+.poem-tone-branch .tb-finger svg{display:block;width:48px;height:52px}
+.poem-tone-branch .tb-ghost.is-demo{pointer-events:none;opacity:.75}
+/* The bird is a listen button: a small speaker on its character. */
+.poem-tone-branch .tb-carrier-glyph{display:block}
+.poem-tone-branch .tb-carrier-ear{position:absolute;right:-.42em;bottom:-.42em;display:grid;place-items:center;width:max(24px,3.4cqw);height:max(24px,3.4cqw);border-radius:50%;background:var(--tb-accent);color:#fff;box-shadow:0 2px 4px #2a1d1040;font-style:normal}
+.poem-tone-branch .tb-carrier-ear svg{width:62%;height:62%}
+/* Demo "pick a branch", and after two misses the bird and the right branch stay lit. */
+.poem-tone-branch .tb-target.is-call .tb-tag{border-color:var(--tb-accent);background:var(--tb-accent-soft)}
+.poem-tone-branch .tb-target.is-lit .tb-tag{border-color:var(--tb-accent);background:var(--tb-accent-soft);box-shadow:0 0 0 4px #f4c27a99,0 2px 6px #2a1d1033}
+.poem-tone-branch .tb-target.is-lit .tb-target-art{filter:drop-shadow(0 0 10px #ffd27a) drop-shadow(0 0 4px #ffe8b0)}
+.poem-tone-branch .tb-carrier.is-lit .tb-carrier-char{box-shadow:0 0 0 5px #f4c27a99,0 3px 8px #2a1d1040}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-tone-branch .tb-howbtn{font-size:15px;padding:4px 10px}
+}

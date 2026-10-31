@@ -8,6 +8,8 @@
 .poem-east-river .er-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;align-content:center}
 .poem-east-river .er-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .poem-east-river .er-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-east-river .er-tools{flex:none;display:flex;align-items:center;gap:8px}
+.poem-east-river .er-help{min-height:44px;padding:6px 12px;border:2px solid #c9b48a;border-radius:14px;background:#fffaf0;font-size:19px;font-weight:650;white-space:nowrap;cursor:pointer}
 .poem-east-river .er-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#edf3e7;font-size:19px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 
 /* 畫面與鏡頭 */
@@ -99,12 +101,12 @@
 .poem-east-river .er-glow.is-on{opacity:1}
 
 /* 閒置示範手勢 */
-.poem-east-river .er-hand{position:absolute;left:var(--x);top:var(--y);z-index:7;width:max(40px,4.8%);opacity:0;pointer-events:none;transform:translate(-30%,-8%)}
+.poem-east-river .er-hand{position:absolute;left:var(--x);top:var(--y);z-index:7;width:max(40px,4.8%);opacity:0;pointer-events:none;transform:translate(-46%,-9%)}
 .poem-east-river .er-hand svg{display:block;width:100%;fill:#fffaf0;stroke:#5a4a3a;stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0005)}
 .poem-east-river .er-hand.is-tap{animation:er-tap 1.4s ease-in-out 3}
 .poem-east-river .er-hand.is-move{animation:er-move 2s ease-in-out 2}
 .poem-east-river .er-hand.is-swing{animation:er-swing 2s ease-in-out 2}
-@keyframes er-tap{0%,100%{opacity:0}20%,80%{opacity:1}45%{transform:translate(-30%,-8%) scale(.86)}}
+@keyframes er-tap{0%,100%{opacity:0}20%,80%{opacity:1}45%{transform:translate(-46%,-9%) scale(.86)}}
 @keyframes er-move{0%{opacity:0;left:var(--x);top:var(--y)}15%{opacity:1;left:var(--x);top:var(--y)}80%{opacity:1;left:var(--x2);top:var(--y2)}100%{opacity:0;left:var(--x2);top:var(--y2)}}
 @keyframes er-swing{0%{opacity:0;left:var(--x)}15%{opacity:1;left:var(--x)}38%{left:var(--x2)}62%{left:var(--x)}85%{opacity:1;left:var(--x2)}100%{opacity:0;left:var(--x2)}}
 
@@ -154,3 +156,33 @@
 }
 .poem-east-river.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-east-river *{transition:none!important;animation:none!important}}
+
+/* 拖動目標圓圈 + 做錯兩次後發亮提示 */
+.poem-east-river .er-goal{position:absolute;left:var(--x);top:var(--y);z-index:2;width:max(48px,7%);aspect-ratio:1;transform:translate(-50%,-50%);border:3px dashed #fff6c8;border-radius:50%;background:radial-gradient(circle,#fff6c84d 0,#fff6c800 70%);box-shadow:0 0 10px #ffd96a99;pointer-events:none;animation:er-goal 2s ease-in-out infinite}
+.poem-east-river.is-busy .er-goal{opacity:0}
+@keyframes er-goal{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+.poem-east-river.is-hint .er-goal{border-style:solid;border-color:#ffe58a;box-shadow:0 0 0 4px #ffd96a88,0 0 22px #ffd96a}
+.poem-east-river.is-hint .er-drop:not(.is-dry),.poem-east-river.is-hint .er-sun,.poem-east-river.is-hint .er-leaf{box-shadow:0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
+.poem-east-river.is-hint .er-tree{box-shadow:inset 0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
+.poem-east-river.is-hint [data-er-choice="study"]{border-color:#e7a63c;box-shadow:0 0 0 4px #ffd96acc,0 0 16px #ffd96a}
+
+/* 「怎麼玩」卡：蓋在畫面上，按「開始」才玩 */
+.poem-east-river.is-guide .er-cam button,.poem-east-river.is-guide .er-fx,.poem-east-river.is-guide .er-caption,.poem-east-river.is-guide .er-tag,.poem-east-river.is-guide .er-hand,.poem-east-river.is-guide .er-goal{visibility:hidden}
+.poem-east-river .er-guide{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:clamp(6px,2.5cqi,24px);background:#22382c66}
+.poem-east-river .er-guide-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "list go";align-items:center;gap:clamp(4px,1.4cqi,14px) clamp(8px,2.4cqi,24px);max-width:100%;max-height:100%;padding:clamp(8px,2cqi,22px) clamp(10px,3cqi,30px);border-radius:18px;background:#fffaf0;box-shadow:0 8px 30px #1a2a1f55;animation:er-guide-in .4s ease both}
+@keyframes er-guide-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.poem-east-river .er-guide-title{grid-area:title;margin:0;font-family:var(--serif,serif);font-size:max(19px,3.2cqi);line-height:1.15;color:#7a3b12}
+.poem-east-river .er-guide-list{grid-area:list;display:grid;gap:clamp(2px,1cqi,10px);margin:0;padding:0;list-style:none}
+.poem-east-river .er-guide-list li{display:flex;align-items:center;gap:clamp(4px,1cqi,10px);font-size:max(16px,2.6cqi);font-weight:650;line-height:1.25;white-space:nowrap}
+.poem-east-river .er-guide-num{flex:none;display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:#2f4a3a;color:#fffaf0;font-size:.8em}
+.poem-east-river .er-guide-ic{flex:none;display:block;width:1.6em;height:1.4em}
+.poem-east-river .er-guide-ic svg{display:block;width:100%;height:100%;fill:#fffaf0;stroke:#5a4a3a;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.poem-east-river .er-guide-ic .er-ic-ring{fill:none;stroke:#de8f22;stroke-width:3.2}
+.poem-east-river .er-guide-go{grid-area:go;min-width:max(88px,13cqi);min-height:max(48px,8cqi);padding:6px 18px;border:0;border-radius:16px;background:#e7a63c;box-shadow:0 3px 0 #b97a1f;font-size:max(22px,3.4cqi);font-weight:750;color:#3a2410!important;cursor:pointer}
+.poem-east-river .er-guide-go:active{transform:translateY(2px);box-shadow:none}
+@container (max-width:480px){
+ .poem-east-river .er-guide{padding:5px}
+ .poem-east-river .er-guide-card{grid-template-areas:"title go" "list list";gap:4px 10px;padding:6px 12px 8px}
+ .poem-east-river .er-guide-list{gap:2px}
+ .poem-east-river .er-guide-go{min-width:84px;min-height:48px;padding:4px 14px}
+}

@@ -6,8 +6,10 @@
 .poem-needle-thread button:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
 .poem-needle-thread img{max-width:none;-webkit-user-drag:none}
 .poem-needle-thread .nt-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;align-content:center}
-.poem-needle-thread .nt-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.poem-needle-thread .nt-instruction{margin:0;font-size:clamp(19px,2.4vw,23px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-needle-thread .nt-head{grid-area:head;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;min-width:0}
+.poem-needle-thread .nt-instruction{flex:1 1 11em;min-width:0;margin:0;font-size:clamp(19px,2.4vw,23px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-needle-thread .nt-head-tools{flex:none;display:flex;align-items:center;gap:8px;margin-left:auto}
+.poem-needle-thread .nt-help{min-height:44px;padding:4px 12px;border:1px solid #c9a46b;border-radius:14px;background:#fff8e8;color:var(--nt-warm);font-size:17px;font-weight:650;cursor:pointer}
 .poem-needle-thread .nt-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#e8edf5;color:#3c5478;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .poem-needle-thread.is-done .nt-progress{background:#f6e5c8;color:var(--nt-warm)}
 
@@ -40,6 +42,8 @@
 
 /* 第二步：比一比 */
 .poem-needle-thread .nt-son{left:var(--x);top:var(--y);z-index:2;width:var(--w);height:var(--h);transform:translate(-50%,-50%);border:3px dashed #0000;border-radius:44% 44% 30% 30%;background:none;cursor:pointer}
+.poem-needle-thread[data-step="robe"] .nt-son{border-color:#fff3cfaa}
+.poem-needle-thread[data-step="pack"] .nt-cloth{outline:3px dashed #fff3cfcc;outline-offset:4px;border-radius:12px}
 .poem-needle-thread .nt-son.is-cue{border-color:#fff3cf;background:#fff6d822;box-shadow:0 0 24px #ffe7a088}
 .poem-needle-thread .nt-piece{left:var(--x);top:var(--y);z-index:5;width:var(--w);min-width:48px;min-height:48px;padding:0;transform:translate(-50%,-50%);border:0;border-radius:14px;background:none;touch-action:none;cursor:grab;transition:left .35s,top .35s}
 .poem-needle-thread .nt-piece img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px #23314d66);pointer-events:none}
@@ -97,13 +101,35 @@
 .poem-needle-thread .nt-burst{left:var(--x);top:var(--y);z-index:7;width:12%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border:3px solid #ffe08a;border-radius:50%;opacity:0;pointer-events:none}
 .poem-needle-thread .nt-burst.is-on{animation:nt-burst .9s ease-out forwards}
 @keyframes nt-burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
-.poem-needle-thread .nt-hand{left:var(--fx);top:var(--fy);z-index:8;width:max(30px,3.6%);opacity:0;pointer-events:none;transform:translate(-30%,-10%)}
+/* 指尖在圖形 (17,4)/(40,48)：對準 --fx/--fy */
+.poem-needle-thread .nt-hand{left:var(--fx);top:var(--fy);z-index:8;width:max(30px,3.6%);opacity:0;pointer-events:none;transform:translate(-42.5%,-8%)}
+.poem-needle-thread .nt-hand.is-still{opacity:1}
 .poem-needle-thread .nt-hand svg{display:block;width:100%;height:auto;fill:#fffdf6;stroke:#5b4630;stroke-width:2;filter:drop-shadow(0 2px 3px #0005)}
 .poem-needle-thread .nt-hand.is-on{animation:nt-demo 2.4s ease-in-out forwards}
 @keyframes nt-demo{0%{left:var(--fx);top:var(--fy);opacity:0}15%{left:var(--fx);top:var(--fy);opacity:1}80%{left:var(--tx);top:var(--ty);opacity:1}100%{left:var(--tx);top:var(--ty);opacity:0}}
+/* 錯兩次：要拿的和要放的一起亮 */
+.poem-needle-thread .nt-glow{outline:4px solid #ffcf4a;outline-offset:3px;box-shadow:0 0 0 7px #ffcf4a55,0 0 22px 8px #ffd76acc;animation:nt-glow-pulse 1.2s ease-in-out infinite}
+.poem-needle-thread .nt-tip.nt-glow,.poem-needle-thread .nt-eye.nt-glow,.poem-needle-thread .nt-stitch.nt-glow{border-radius:50%}
+@keyframes nt-glow-pulse{50%{box-shadow:0 0 0 11px #ffcf4a33,0 0 30px 12px #ffd76aee}}
 @keyframes nt-breathe{50%{transform:translate(-50%,-50%) scale(1.12)}}
 @keyframes nt-pulse{50%{transform:scale(1.25)}}
 
+/* 「怎麼玩」卡：蓋住畫面。窄畫面：標題和「開始」同一行，步驟在下面；寬畫面：「開始」放最下面 */
+.poem-needle-thread .nt-howto{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:clamp(5px,2.2cqw,24px);background:#f4efe2b8}
+.poem-needle-thread .nt-howto-card{display:grid;grid-template-columns:auto auto;grid-template-areas:"h go" "ol ol";align-items:center;gap:clamp(8px,2.4cqw,28px);max-width:100%;max-height:100%;padding:clamp(6px,2cqw,24px) clamp(8px,2.6cqw,32px);border:2px solid #e3c98f;border-radius:16px;background:#fffdf6;box-shadow:0 6px 18px #2c443129}
+.poem-needle-thread .nt-howto-text{display:contents}
+.poem-needle-thread .nt-howto h3{grid-area:h;margin:0;font-size:clamp(17px,3.4cqw,30px);line-height:1.2;color:var(--nt-warm)}
+.poem-needle-thread .nt-howto ol{grid-area:ol;display:grid;gap:clamp(2px,1.1cqw,12px);margin:0;padding:0;list-style:none}
+.poem-needle-thread .nt-howto li{display:flex;align-items:center;gap:clamp(4px,.9cqw,10px);font-size:clamp(14px,2.7cqw,23px);font-weight:600;line-height:1.25;white-space:nowrap}
+.poem-needle-thread .nt-howto li b{flex:none;display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:#e8edf5;color:#3c5478;font-size:.82em}
+.poem-needle-thread .nt-howto li svg{flex:none;width:1.35em;height:1.35em;fill:none;stroke:#8a4f24;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#8a4f24}
+.poem-needle-thread .nt-start{grid-area:go;justify-self:end;min-height:48px;min-width:4em;padding:6px 16px;border:0;border-radius:16px;background:#b8652b;color:#fffaf0!important;font-size:clamp(19px,2.8cqw,26px);font-weight:700;box-shadow:0 3px 0 #7c3f15;cursor:pointer}
+.poem-needle-thread .nt-start:active{transform:translateY(2px);box-shadow:0 1px 0 #7c3f15}
+@container (min-width:560px){
+ .poem-needle-thread .nt-howto-card{grid-template-columns:auto;grid-template-areas:"h" "ol" "go";justify-items:center;row-gap:clamp(8px,1.6cqw,18px)}
+ .poem-needle-thread .nt-howto h3{justify-self:start}
+ .poem-needle-thread .nt-start{justify-self:center;min-width:6em}
+}
 .poem-needle-thread .nt-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#f7f3e9e6;font-size:19px;text-align:center}
 .poem-needle-thread .nt-loading button{min-height:48px;padding:8px 18px;border:1px solid #9aa8bd;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
 

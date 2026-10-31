@@ -1,5 +1,5 @@
 /* poem-games/night-bell.css：《楓橋夜泊》「夜半鐘聲」（night-bell.mjs）。所有選擇器都以 .poem-night-bell 開頭。 */
-.poem-night-bell{--nb-ink:#2f3446;--nb-gold:#e9b44c;--nb-warm:#ffcf73;display:block;width:100%;max-width:880px;margin-inline:auto;color:var(--nb-ink);font-family:var(--sans);min-width:0}
+.poem-night-bell{--nb-ink:#2f3446;--nb-gold:#e9b44c;--nb-warm:#ffcf73;display:block;position:relative;width:100%;max-width:880px;margin-inline:auto;color:var(--nb-ink);font-family:var(--sans);min-width:0}
 .poem-night-bell *{box-sizing:border-box}
 .poem-night-bell [hidden]{display:none!important}
 .poem-night-bell button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -7,7 +7,9 @@
 .poem-night-bell img{max-width:none;-webkit-user-drag:none}
 .poem-night-bell .nb-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:10px;align-content:center}
 .poem-night-bell .nb-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.poem-night-bell .nb-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-night-bell .nb-instruction{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
+.poem-night-bell .nb-howto-open{flex:none;min-height:44px;padding:4px 12px;border:1px solid #9aa3c0;border-radius:14px;background:#fffefa;color:#3c4a73;font-size:17px;font-weight:650;white-space:nowrap;cursor:pointer}
+.poem-night-bell .nb-howto-open[aria-expanded="true"]{background:#2f3d68;border-color:#2f3d68;color:#fff7e2}
 .poem-night-bell .nb-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#e7ebf4;color:#3c4a73;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 
 /* 舞台：16:9，疊層用 % 座標；cqi = 舞台寬的 1%。 */
@@ -73,7 +75,8 @@
 .poem-night-bell .nb-boat{width:max(56px,8cqi);aspect-ratio:1;border-radius:50%}
 .poem-night-bell .nb-boat::after{content:"";position:absolute;inset:14%;border:3px dashed #ffe7b0cc;border-radius:50%;animation:nb-ring 2s ease-in-out infinite}
 .poem-night-bell .nb-boat.is-cue::after,.poem-night-bell .nb-boat.is-over::after{border-style:solid;border-color:#ffd36b;box-shadow:0 0 0 5px #ffd36b55,inset 0 0 1.5cqi #ffd36b88}
-.poem-night-bell .nb-place{width:max(64px,var(--w));aspect-ratio:2;border-radius:50%}
+.poem-night-bell .nb-place{width:max(88px,var(--w));aspect-ratio:2;border-radius:50%}
+.poem-night-bell .nb-place[data-nb-place="city"]{z-index:1}
 .poem-night-bell .nb-place::after{content:"";position:absolute;inset:8%;border-radius:50%;border:3px dashed #ffe7b099;opacity:.7;animation:nb-ring 2.4s ease-in-out infinite}
 .poem-night-bell .nb-place.is-over::after{border-style:solid;border-color:#ffd36b;opacity:1;box-shadow:0 0 0 5px #ffd36b55}
 .poem-night-bell .nb-lantern{position:absolute;left:var(--x);top:var(--y);z-index:2;width:max(52px,6.5cqi);aspect-ratio:140/220;transform:translate(-50%,-62%);padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
@@ -104,17 +107,36 @@
 .poem-night-bell .nb-range:disabled{cursor:default;opacity:.75}
 
 /* 手勢示範、句子字幕、載入 */
-.poem-night-bell .nb-hand{position:absolute;left:var(--x,50%);top:var(--y,50%);z-index:6;width:max(40px,5cqi);transform:translate(-30%,-10%);opacity:0;pointer-events:none;fill:#fffdf5;stroke:#3a3a4a;stroke-width:2.5;filter:drop-shadow(0 2px 4px #0007)}
+.poem-night-bell .nb-hand{position:absolute;left:0;top:0;z-index:20;width:46px;opacity:0;pointer-events:none;transform-origin:37.5% 8.3%;fill:#fffdf5;stroke:#3a3a4a;stroke-width:2.5;filter:drop-shadow(0 2px 4px #0007)}
 .poem-night-bell .nb-hand svg{display:block;width:100%;height:auto}
-.poem-night-bell.is-demo .nb-hand{opacity:1}
-.poem-night-bell.is-demo .nb-hand[data-kind="tap"]{animation:nb-tap 1.2s ease-in-out infinite}
-.poem-night-bell.is-demo .nb-hand[data-kind="slide"]{animation:nb-slide 2s ease-in-out infinite}
-.poem-night-bell.is-demo .nb-hand[data-kind="pull"]{animation:nb-pull 1.8s ease-in-out infinite}
 .poem-night-bell .nb-caption{position:absolute;left:50%;top:6%;z-index:5;margin:0;transform:translate(-50%,-30%);padding:.2em .9em;border-radius:1em;background:#fffaf0e6;color:#5a2f12;font-size:max(20px,3cqi);font-weight:700;letter-spacing:.08em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
 .poem-night-bell .nb-caption.is-on{opacity:1;transform:translate(-50%,0)}
 .poem-night-bell .nb-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#eef0f6e6;font-size:19px;text-align:center}
 .poem-night-bell .nb-ghost{position:fixed;z-index:50;width:44px;transform:translate(-50%,-70%);pointer-events:none}
 .poem-night-bell .nb-ghost img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 10px #ffb84a)}
+
+/* 「怎麼玩」卡：蓋在舞台上，按「開始」才玩。字和間距跟着舞台大小（cqi）縮放，最小的手機也放得下。 */
+.poem-night-bell .nb-howto{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:clamp(4px,2cqi,18px);background:#0d1530b3}
+.poem-night-bell .nb-howto-card{display:flex;flex-direction:column;align-items:stretch;gap:clamp(4px,1.6cqi,14px);width:min(100%,520px);max-height:100%;padding:clamp(6px,2.2cqi,22px) clamp(10px,3cqi,26px);border-radius:clamp(10px,2cqi,18px);background:#fffaf0;border:2px solid #d6b06a;box-shadow:0 8px 24px #0008;color:#3a2a18}
+.poem-night-bell .nb-howto h3{margin:0;font-size:clamp(17px,3.4cqi,28px);line-height:1.15;text-align:center;color:#6b3d14}
+.poem-night-bell .nb-howto ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:clamp(2px,1cqi,10px)}
+.poem-night-bell .nb-howto li{display:flex;align-items:center;gap:clamp(4px,1.2cqi,10px);font-size:clamp(14px,2.6cqi,21px);font-weight:600;line-height:1.25}
+.poem-night-bell .nb-howto li b{flex:none;display:grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;background:#2f3d68;color:#fff7e2;font-size:.85em}
+.poem-night-bell .nb-howto li span{min-width:0}
+.poem-night-bell .nb-icon{flex:none;width:1.6em;height:1.6em;fill:none;stroke:#6b3d14;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.poem-night-bell .nb-start{align-self:center;min-height:48px;min-width:min(100%,180px);padding:6px 28px;border:0;border-radius:16px;background:#b4561c;color:#fffaf0;font-size:clamp(18px,3cqi,24px);font-weight:700;letter-spacing:.2em;cursor:pointer;box-shadow:0 3px 0 #7c3a10}
+.poem-night-bell .nb-start:active{transform:translateY(2px);box-shadow:0 1px 0 #7c3a10}
+@container (max-width:420px){
+ .poem-night-bell .nb-howto{padding:3px}
+ .poem-night-bell .nb-howto-card{gap:3px;padding:4px 10px;border-width:1px}
+ .poem-night-bell .nb-howto ol{gap:1px}
+ .poem-night-bell .nb-howto li{line-height:1.2}
+ .poem-night-bell .nb-icon{width:1.25em;height:1.25em}
+}
+
+/* 錯兩次：正確的東西和目標發光 */
+.poem-night-bell .nb-item.is-help,.poem-night-bell .nb-lantern.is-help{border-radius:16px;box-shadow:0 0 0 5px #ffd36b,0 0 22px 6px #ffd36baa;animation:nb-help 1.4s ease-in-out infinite}
+.poem-night-bell .nb-boat.is-help::after,.poem-night-bell .nb-place.is-help::after,.poem-night-bell .nb-striker.is-help::after{border-style:solid;border-color:#ffd36b;opacity:1;box-shadow:0 0 0 6px #ffd36b66,0 0 20px 6px #ffd36baa}
 
 /* 側欄 */
 .poem-night-bell .nb-side{grid-area:side;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -170,9 +192,7 @@
 @keyframes nb-bell{15%{transform:translateX(-50%) rotate(7deg)}40%{transform:translateX(-50%) rotate(-5deg)}65%{transform:translateX(-50%) rotate(3deg)}85%{transform:translateX(-50%) rotate(-1deg)}}
 @keyframes nb-swing{0%{transform:translateX(-30%)}50%{transform:translateX(8%)}100%{transform:translateX(0)}}
 @keyframes nb-ringout{0%{opacity:.9;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
-@keyframes nb-tap{0%,100%{transform:translate(-30%,-10%) scale(1)}50%{transform:translate(-30%,-10%) scale(.85)}}
-@keyframes nb-slide{0%{transform:translate(-30%,-10%)}70%,100%{transform:translate(calc(-30% + 18cqi),-10%)}}
-@keyframes nb-pull{0%{transform:translate(-30%,-10%)}60%{transform:translate(calc(-30% - 6cqi),-10%)}100%{transform:translate(-30%,-10%)}}
+@keyframes nb-help{50%{box-shadow:0 0 0 9px #ffd36b44,0 0 22px 6px #ffd36baa}}
 
 .poem-night-bell.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-night-bell *{transition:none!important;animation:none!important}}

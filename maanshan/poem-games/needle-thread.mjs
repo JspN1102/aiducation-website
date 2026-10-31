@@ -36,14 +36,20 @@ const ART = NEEDLE_THREAD.art;
 const STEPS = ['thread', 'robe', 'sew', 'pack', 'grass'], TOTAL = STEPS.length;
 const LINE_OF = [0, 0, 1, 1, 2], SCENE_OF = [1, 1, 2, 2, 3];
 const KEY_CHARS = [[[0, 'ci'], [4, 'xian'], [6, 'you']], [[4, 'feng'], [7, 'kong'], [8, 'chi']], [[10, 'hui']]];
-const TASKS = [
-  '媽媽要縫衣服了。把線頭拖到針眼，穿過去！',
-  '衣服是給誰的？把衣服拖到遊子身上，比一比。',
-  '沿着衣襟的虛線，一針一針縫。手指慢慢拖，也可以點發亮的針位。',
-  '衣服縫好了。把衣服放進包袱，交給遊子。',
-  '小草想報答太陽。把小草往上拉，拉得高高的！'
-];
-const TIPS = ['也可以先點線頭，再點針眼。', '也可以先點衣服，再點遊子。', '', '也可以先點衣服，再點包袱布。', '也可以一下一下點小草上的把手。'];
+// 每步頂上的一句：先說動作，再說畫面上的東西（16 字以內）。
+const TASKS = ['把線頭拖到針眼裏', '把衣服拖到遊子身上', '點發亮的圓點，縫一針', '把衣服拖到包袱布上', '按住箭頭，把小草往上拉'];
+const TASK_CHOOSE = '點一個答案：媽媽怎樣縫？', TASK_DENSE = '點發亮的圓點，密密縫';
+const TIPS = ['也可以先點線頭，再點針眼。', '也可以先點衣服，再點遊子。', '也可以沿着虛線拖過去。', '也可以先點衣服，再點包袱布。', '也可以一下一下點箭頭。'];
+// 同一步錯兩次：把要拿的東西和要放的地方亮起來，再說清楚一點。
+const HINTS = {thread: '把亮亮的線頭，拖進上面的針眼圓圈。', robe: '把衣服拖到右邊遊子的身上。', sew: '點一下發亮的黃圓點，就縫好了。',
+  choose: '點「縫得密密的」。', pack: '把衣服拖到右邊的包袱布上。'};
+// 「怎麼玩」卡：三步，圖示是手勢（拖、點、按住往上）。
+const ICON = {
+  drag: '<circle cx="6" cy="12" r="3.2" fill="currentColor"/><path d="M11 12h9m-3.5-3.5L20 12l-3.5 3.5"/>',
+  tap: '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2.5 2.5"/>',
+  up: '<circle cx="12" cy="18.5" r="3.2" fill="currentColor"/><path d="M12 13.5V3.5M8.5 7 12 3.5 15.5 7"/>'
+};
+const HOWTO = [['drag', '拖線頭、衣服到虛線框'], ['tap', '點發亮的圓點縫衣服'], ['up', '按住箭頭，拉高小草']];
 // 畫面座標（% of 16:9）。
 const BALL = {x: 19, y: 84}, TIP0 = {x: 27, y: 75}, EYE = {x: 27, y: 44}, NEEDLE = {x: 27, y: 42.6, h: 22, r: -28};
 const ROBE0 = {x: 30, y: 75, w: 14}, SON = {x: 65, y: 47, w: 16, h: 74};
@@ -66,6 +72,8 @@ function along(t) { // 衣襟折線上按長度取點（畫面比例換成 16:9 
   return COLLAR[COLLAR.length - 1];
 }
 const START = along(0), POINTS = [...SPARSE, ...DENSE].map(along), NS = SPARSE.length, NP = POINTS.length;
+const DENSE_STOPS = [NS + 3, NS + 5, NP]; // 密密縫：每點一下縫兩三針，三下縫完
+let howtoSeq = 0;
 const r2 = n => Math.round(n * 100) / 100;
 
 export function mountNeedleThread(holder, {initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false, onProgress} = {}) {
@@ -87,7 +95,8 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   }
   let done = step === TOTAL, reported = done, dead = false, ready = false, solved = false, busy = false, moving = false;
   let selected = null, drag = null, suppressUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null;
-  let bagged = false, idleTimer = 0, shownScene = 0, lastFeng = 0;
+  let bagged = false, idleTimer = 0, shownScene = 0, misses = 0, saidLoose = false, handTimers = [];
+  let helpOpen = !done && step === 0; // 一開始（甚麼都還沒做）先出「怎麼玩」卡
   const lit = new Set();
   const research = createProcessResearch(onResearch, {prefix: 'game.needle', alive: () => !dead});
 
@@ -99,7 +108,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   const dots = POINTS.map((p, i) => `<path class="nt-dot${i >= NS ? ' is-dense' : ''}" data-nt-dot="${i}" d="M${r2(p[0])} ${r2(p[1])}h.001"/>`).join('');
   const seam = `M${COLLAR.map(p => `${r2(p[0])} ${r2(p[1])}`).join('L')}`;
   root.innerHTML = `<div class="nt-layout">
-   <header class="nt-head"><p class="nt-instruction"></p><span class="nt-progress"></span></header>
+   <header class="nt-head"><p class="nt-instruction"></p><div class="nt-head-tools"><button type="button" class="nt-help" data-nt-help aria-haspopup="dialog">怎麼玩？</button><span class="nt-progress"></span></div></header>
    <div class="nt-stage" aria-busy="true">
     <div class="nt-cam">
      ${ART.scenes.map((s, i) => `<img class="nt-scene" data-nt-scene="${i + 1}" src="${file(s)}" width="1600" height="900" alt="${['燈下，媽媽拿着針線，遊子站在旁邊。', '天快亮了，媽媽還在縫衣服，遊子在門口收拾行李。', '媽媽在門口送遊子出遠門，路邊有小草和春天的陽光。'][i]}" draggable="false">`).join('')}
@@ -130,6 +139,9 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
      <div class="nt-burst" aria-hidden="true"></div>
      <div class="nt-hand" aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M14 22V7a3 3 0 0 1 6 0v12l1-1a3 3 0 0 1 5 2v1a3 3 0 0 1 5 1v2a3 3 0 0 1 5 2v8c0 7-5 12-12 12h-2c-5 0-8-3-11-7l-6-8a3 3 0 0 1 5-4Z"/></svg></div>
     </div>
+    <div class="nt-howto" role="dialog" aria-labelledby="nt-howto-${++howtoSeq}" hidden><div class="nt-howto-card">
+     <div class="nt-howto-text"><h3 id="nt-howto-${howtoSeq}">怎麼玩</h3><ol>${HOWTO.map(([icon, text], i) => `<li><b>${i + 1}</b><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg><span>${text}</span></li>`).join('')}</ol></div>
+     <button type="button" class="nt-start" data-nt-start>開始</button></div></div>
     <div class="nt-loading" role="status"><span>畫面正在展開…</span><button type="button" data-nt-retry hidden>再試一次</button></div>
    </div>
    <div class="nt-side">
@@ -150,7 +162,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   const state = () => ({version: 1, step: done ? TOTAL : step, stitches, choice});
   const save = () => { if (!readOnly && !solved && !dead) onState?.(state()); };
   const finished = () => done || solved || readOnly;
-  const live = () => !dead && ready && !busy && !moving && !finished();
+  const live = () => !dead && ready && !busy && !moving && !helpOpen && !finished();
   const progress = () => onProgress?.({completed: finished() ? TOTAL : step, total: TOTAL});
   const sceneNo = () => finished() ? 3 : SCENE_OF[step];
   const lineNo = () => finished() ? 2 : LINE_OF[step];
@@ -188,7 +200,8 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     all('[data-nt-scene]').forEach(img => img.classList.toggle('is-on', Number(img.dataset.ntScene) === sc));
     all('[data-nt-s]').forEach(el => { el.hidden = Number(el.dataset.ntS) !== (shownScene || sc); });
     const choosing = !fin && step === 2 && stitches >= NS && !choice;
-    q('.nt-instruction').textContent = fin ? '完成啦！小草長高了，陽光灑滿大地。' : choosing ? SAY.ask : step === 2 && choice ? '密密地縫！針腳一針挨着一針。' : TASKS[step];
+    q('.nt-instruction').textContent = fin ? '完成啦！小草長高了，陽光灑滿大地。' : choosing ? TASK_CHOOSE : step === 2 && choice ? TASK_DENSE : TASKS[step];
+    const glow = misses >= 2 && canAct;
     const chip = q('.nt-progress'), n = fin ? TOTAL : step;
     chip.textContent = `${n} / ${TOTAL}`;
     chip.setAttribute('aria-label', `完成 ${n} 步，共 ${TOTAL} 步`);
@@ -199,6 +212,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     setPos(tip, tipAt);
     tip.setAttribute('aria-pressed', String(selected === 'tip'));
     eye.classList.toggle('is-cue', s0 && canAct && selected === 'tip');
+    tip.classList.toggle('nt-glow', glow && s0); eye.classList.toggle('nt-glow', glow && s0);
     const threaded = fin || step > 0;
     q('.nt-thread').setAttribute('d', sc !== 1 ? '' : threaded
       ? `M${BALL.x} ${BALL.y}Q${BALL.x + 10} ${BALL.y - 2} ${EYE.x} ${EYE.y}` : `M${BALL.x} ${BALL.y}Q${(BALL.x + tipAt.x) / 2 + 3} ${Math.max(BALL.y, tipAt.y) + 3} ${r2(tipAt.x)} ${r2(tipAt.y)}`);
@@ -212,6 +226,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     setPos(robePiece, robeAt);
     robePiece.setAttribute('aria-pressed', String(selected === 'robe'));
     son.classList.toggle('is-cue', s1 && canAct && (selected === 'robe' || drag?.kind === 'robe'));
+    robePiece.classList.toggle('nt-glow', glow && s1); son.classList.toggle('nt-glow', glow && s1);
     // 第三步：縫
     const s2 = !fin && step === 2;
     q('.nt-robe-big').classList.toggle('is-folded', !s2);
@@ -227,7 +242,8 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     if (!drag || drag.kind !== 'sew') { const p = stitches ? POINTS[stitches - 1] : START; needleAt = {x: p[0], y: p[1]}; }
     setPos(needleSmall, needleAt);
     q('.nt-choice').hidden = !choosing;
-    all('[data-nt-choice]').forEach(b => { b.disabled = !canAct || !choosing; });
+    all('[data-nt-choice]').forEach(b => { b.disabled = !canAct || !choosing; b.classList.toggle('nt-glow', glow && choosing && b.dataset.ntChoice === 'dense'); });
+    stitchBtn.classList.toggle('nt-glow', glow && canSew);
     // 第四步：包袱
     const s3 = !fin && step === 3, packed = fin || step > 3 || bagged;
     fold.hidden = !s3; cloth.hidden = !s3;
@@ -235,6 +251,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     setPos(fold, foldAt);
     fold.setAttribute('aria-pressed', String(selected === 'fold'));
     cloth.classList.toggle('is-cue', s3 && canAct && (selected === 'fold' || drag?.kind === 'fold'));
+    fold.classList.toggle('nt-glow', glow && s3); cloth.classList.toggle('nt-glow', glow && s3);
     q('.nt-bundle').classList.toggle('is-on', packed);
     // 第五步：小草
     const s4 = !fin && step === 4, g = fin ? 1 : grow;
@@ -244,7 +261,9 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     pull.hidden = !s4; pull.disabled = !canAct || !s4;
     setPos(pull, {x: GRASS.x + 1, y: GRASS.y - GRASS_H * (1 + (GROW - 1) * g) - 3});
     root.classList.toggle('is-sunlit', fin);
-    if (shownScene !== 0 && shownScene !== sc) { // 換畫還沒完成：新一幕的道具先別出現在舊畫上
+    q('.nt-howto').hidden = !helpOpen || fin;
+    q('[data-nt-help]').hidden = fin;
+    if (helpOpen || (shownScene !== 0 && shownScene !== sc)) { // 「怎麼玩」卡打開時、換畫還沒完成時：道具先收起來
       [tip, eye, robePiece, son, stitchBtn, needleSmall, fold, cloth, pull, sewLayer].forEach(el => { el.hidden = true; });
       q('.nt-sewing').style.display = 'none';
     }
@@ -256,7 +275,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     listen.setAttribute('aria-disabled', String(speaking));
     listen.querySelector('span').textContent = speaking ? '仔細聽…' : '聽這句詩';
     if (had && (had.disabled || had.hidden || had.closest('[hidden]') || !root.contains(had))) all('button').find(el => !el.disabled && !el.hidden && !el.closest('[hidden]'))?.focus({preventScroll: true});
-    idle();
+    if (!live()) stopHand(); else if (!handTimers.length) idle(); // 正在示範就讓它做完；有動作時 down/click 會叫 idle()
   }
   function drawStitches() {
     const g = q('.nt-stitches'), n = stitches;
@@ -287,7 +306,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     for (const item of list) {
       if (dead) return false;
       if (item.lit) { lit.add(item.lit); render(); }
-      if (item.audio) { const ok = await speak(item.audio, true); if (dead) return false; if (ok === null && item.stopOnCut) return true; }
+      if (item.audio) { await speak(item.audio, true); if (dead) return false; }
       if (item.wait) await new Promise(resolve => later(resolve, item.wait));
     }
     return !dead;
@@ -311,10 +330,27 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   function present() {
     if (finished() || dead) return;
     research.present(`step.${STEPS[step]}`, {position: step + 1, total: TOTAL});
+    demo();
+  }
+  function miss(text) { // 同一步錯第二次起，亮出要拿的和要放的，並換成更清楚的一句
+    misses += 1; render();
+    const key = step === 2 && stitches >= NS && !choice ? 'choose' : STEPS[step];
+    tell(misses >= 2 && HINTS[key] ? HINTS[key] : text);
+  }
+  function openHelp() {
+    if (dead || finished()) return;
+    endDrag(); selected = null; helpOpen = true; render();
+    q('[data-nt-start]').focus({preventScroll: true});
+  }
+  function closeHelp() {
+    if (!helpOpen) return;
+    helpOpen = false; render();
+    q('[data-nt-help]').focus({preventScroll: true});
+    demo();
   }
   function advance(next, delay = 600) {
     later(() => {
-      step = next; selected = null; busy = false;
+      step = next; selected = null; busy = false; misses = 0;
       const changeScene = sceneNo() !== shownScene;
       moving = true; render(); save(); progress(); tell(TIPS[next] || '');
       if (changeScene) void ensureScene(); else later(() => { moving = false; render(); present(); }, reducedMotion ? 0 : 1300);
@@ -326,7 +362,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     research.answer('step.thread', 'eye', true);
     tone(660); tone(990, .1);
     pop(EYE); render(); tell('穿過去了！媽媽手中有了線。');
-    if (await sequence([{lit: '0.ci', audio: WORDS.ci}, {lit: '0.xian', audio: WORDS.xian}])) advance(1, 300);
+    if (await sequence([{lit: '0.ci', wait: 350}, {lit: '0.xian', wait: 500}])) advance(1, 300);
   }
   async function dress() {
     if (!live() || step !== 1) return;
@@ -334,16 +370,15 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     research.answer('step.robe', 'son', true);
     robePiece.classList.add('is-worn'); tone(587); tone(880, .1);
     pop({x: SON.x, y: SON.y}); render(); tell('長短剛剛好！這是媽媽為遊子縫的衣服。');
-    if (await sequence([{lit: '0.you', audio: WORDS.you}, {audio: {text: LINES[0]}}])) { robePiece.classList.remove('is-worn'); advance(2, 400); }
+    if (await sequence([{lit: '0.you', wait: 400}, {audio: {text: LINES[0]}}])) { robePiece.classList.remove('is-worn'); advance(2, 400); }
   }
   function stitch(how) {
     if (!live() || step !== 2 || stitches >= NP || (stitches >= NS && choice !== 'dense')) return;
-    const p = POINTS[stitches];
-    stitches += 1;
+    const to = stitches < NS ? stitches + 1 : DENSE_STOPS.find(n => n > stitches), p = POINTS[to - 1];
+    stitches = to; misses = 0;
     research.action('step.sew', `stitch.${stitches}`, how === 'trace' ? 'stroke_finished' : 'game_action');
-    tone(stitches >= NS ? 880 : 740, 0, .18, .08);
+    tone(stitches > NS ? 880 : 740, 0, .18, .08);
     lit.add('1.feng');
-    if (!speaking && Date.now() - lastFeng > 900) { lastFeng = Date.now(); void speak(WORDS.feng, true); }
     if (stitches === NS && !choice) {
       endDrag(); busy = true; render(); save(); tell('縫好三針了。');
       later(() => { busy = false; render(); research.present('step.choice', {position: 3, total: TOTAL}); void speak({text: SAY.ask}, true); }, 700);
@@ -356,7 +391,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       return;
     }
     render(); save();
-    if (stitches > NS) tell(`密密縫！還有 ${NP - stitches} 針。`);
+    if (stitches > NS) tell(`密密縫！再點 ${DENSE_STOPS.filter(n => n > stitches).length} 下。`);
   }
   function choose(id) {
     if (!live() || step !== 2 || stitches < NS || choice) return;
@@ -365,16 +400,16 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       busy = true;
       const a = POINTS[NS - 1], b = along(.62), c = along(.92);
       q('.nt-loose').innerHTML = `<path class="nt-lst" d="M${r2(a[0])} ${r2(a[1])}L${r2(b[0])} ${r2(b[1])}"/><path class="nt-lst" d="M${r2(b[0] + .4)} ${r2(b[1] + 1)}L${r2(c[0])} ${r2(c[1])}"/>`;
-      root.classList.add('is-loose'); tone(330, 0, .4);
+      root.classList.add('is-loose'); tone(330, 0, .4); misses += 1;
       render(); tell(SAY.loose);
-      void speak({text: SAY.loose}, true);
-      later(() => { root.classList.remove('is-loose'); q('.nt-loose').innerHTML = ''; busy = false; render(); tell('再想一想：孩子要走很遠的路喔。'); }, 2600);
+      if (!saidLoose) { saidLoose = true; void speak({text: SAY.loose}, true); }
+      later(() => { root.classList.remove('is-loose'); q('.nt-loose').innerHTML = ''; busy = false; render(); tell(misses >= 2 ? HINTS.choose : '再想一想：孩子要走很遠的路喔。'); }, 2600);
       return;
     }
-    choice = 'dense'; busy = true; tone(784); tone(1047, .1);
+    choice = 'dense'; busy = true; misses = 0; tone(784); tone(1047, .1);
     render(); save(); tell(SAY.dense);
     void speak({text: SAY.dense}, true);
-    later(() => { busy = false; render(); }, 900);
+    later(() => { busy = false; render(); demo(); }, 900);
   }
   async function pack() {
     if (!live() || step !== 3) return;
@@ -383,7 +418,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     fold.classList.add('is-in'); tone(523); tone(784, .12);
     later(() => { bagged = true; render(); pop(BUNDLE); }, 450);
     render(); tell('包好了！媽媽心想：怕你很久很久才回來。');
-    if (await sequence([{lit: '1.kong', audio: WORDS.kong}, {lit: '1.chi', audio: WORDS.chi}, {audio: {text: LINES[1]}}])) { fold.classList.remove('is-in'); advance(4, 400); }
+    if (await sequence([{lit: '1.kong', wait: 350}, {lit: '1.chi', wait: 400}, {audio: {text: LINES[1]}}])) { fold.classList.remove('is-in'); advance(4, 400); }
   }
   function growBy(dv, how) {
     if (!live() || step !== 4) return;
@@ -406,7 +441,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       tone(659); tone(880, .15); tone(1175, .3);
       tell('太陽不要小草報答，還是把暖暖的陽光灑下來。');
       if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
-      void sequence([{audio: WORDS.hui, stopOnCut: true}, {audio: {text: LINES[2]}}]);
+      void sequence([{audio: {text: LINES[2]}}]);
     }, reducedMotion ? 300 : 1500);
   }
   function pickPiece(kind) {
@@ -421,28 +456,40 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     const need = {eye: 'tip', son: 'robe', cloth: 'fold'}[kind];
     if (selected === need) { ({eye: threadIt, son: dress, cloth: pack})[kind](); return; }
     research.hint(`step.${STEPS[step]}`, 'explanation');
-    tell({eye: '先點線頭，再點這裏。', son: '先點衣服，再點遊子。', cloth: '先點衣服，再點包袱布。'}[kind]);
+    miss({eye: '先點線頭，再點這裏。', son: '先點衣服，再點遊子。', cloth: '先點衣服，再點包袱布。'}[kind]);
   }
 
-  // 閒置示範：6 秒沒動就出現手指，示範從哪裏拖到哪裏。
-  function idle() {
+  // 示範手指：每步開始時示範一次，之後 5 秒沒動再示範。從真正要拿的東西出發，停在真正要放的地方（同一套 % 座標）。
+  function demoPath() {
+    if (step === 0) return [tipAt, EYE];
+    if (step === 1) return [robeAt, {x: SON.x, y: SON.y}];
+    if (step === 2 && stitches < NP && (stitches < NS || choice)) { const b = POINTS[stitches]; return [{x: b[0] + 3, y: b[1] + 7}, {x: b[0], y: b[1]}]; }
+    if (step === 3) return [foldAt, CLOTH];
+    if (step === 4) { const y = GRASS.y - GRASS_H * (1 + (GROW - 1) * grow) - 3; return [{x: GRASS.x + 1, y}, {x: GRASS.x + 1, y: Math.max(8, y - 22)}]; }
+    return null;
+  }
+  function stopHand() {
     view.clearTimeout(idleTimer); timers.delete(idleTimer);
-    hand.classList.remove('is-on');
+    handTimers.forEach(id => { view.clearTimeout(id); timers.delete(id); }); handTimers = [];
+    hand.classList.remove('is-on', 'is-still');
+  }
+  function demo() {
+    stopHand();
     if (!live() || drag) return;
-    idleTimer = later(() => {
-      if (!live() || drag) return;
-      let from, to;
-      if (step === 0) { from = tipAt; to = EYE; }
-      else if (step === 1) { from = robeAt; to = {x: SON.x, y: SON.y}; }
-      else if (step === 2 && (stitches < NS || choice)) { const a = stitches ? POINTS[stitches - 1] : START, b = POINTS[Math.min(stitches + 1, NP - 1)]; from = {x: a[0], y: a[1]}; to = {x: b[0], y: b[1]}; }
-      else if (step === 3) { from = foldAt; to = CLOTH; }
-      else if (step === 4) { from = {x: GRASS.x + 1, y: GRASS.y - GRASS_H * (1 + (GROW - 1) * grow)}; to = {x: from.x, y: Math.max(8, from.y - 22)}; }
-      if (!from) return;
-      hand.style.setProperty('--fx', `${r2(from.x)}%`); hand.style.setProperty('--fy', `${r2(from.y)}%`);
-      hand.style.setProperty('--tx', `${r2(to.x)}%`); hand.style.setProperty('--ty', `${r2(to.y)}%`);
-      hand.classList.remove('is-on'); void hand.offsetWidth; hand.classList.add('is-on');
-      later(() => { hand.classList.remove('is-on'); idle(); }, 2600);
-    }, 6000);
+    const path = demoPath();
+    if (!path) { idle(); return; }
+    const [from, to] = path, set = (a, b) => { hand.style.setProperty('--fx', `${r2(a.x)}%`); hand.style.setProperty('--fy', `${r2(a.y)}%`); hand.style.setProperty('--tx', `${r2(b.x)}%`); hand.style.setProperty('--ty', `${r2(b.y)}%`); };
+    set(from, to);
+    void hand.offsetWidth;
+    const still = reducedMotion || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    hand.classList.add(still ? 'is-still' : 'is-on');
+    if (still) handTimers.push(later(() => set(to, to), 1200));
+    handTimers.push(later(() => { hand.classList.remove('is-on', 'is-still'); idle(); }, 2600));
+  }
+  function idle() {
+    stopHand();
+    if (!live() || drag) return;
+    idleTimer = later(demo, 5000);
   }
 
   // 6. 指標
@@ -482,12 +529,12 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     if (drag.kind === 'tip') {
       tipAt = p; render();
       const c = eye.getBoundingClientRect();
-      if (Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) < Math.max(30, c.width * .55)) { const d = drag; drag = null; d.el.classList.remove('is-dragging'); try { d.el.releasePointerCapture(d.id); } catch {} suppressUntil = Date.now() + 600; void threadIt(); }
+      if (Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) < Math.max(40, c.width * .8)) { const d = drag; drag = null; d.el.classList.remove('is-dragging'); try { d.el.releasePointerCapture(d.id); } catch {} suppressUntil = Date.now() + 600; void threadIt(); }
     } else if (drag.kind === 'robe') { robeAt = p; render(); }
     else if (drag.kind === 'fold') { foldAt = p; render(); }
     else if (drag.kind === 'sew') {
       needleAt = p; setPos(needleSmall, p);
-      const next = POINTS[stitches], s = screenPoint(next), tol = Math.max(30, stage.getBoundingClientRect().width * .05);
+      const next = POINTS[stitches], s = screenPoint(next), tol = Math.max(36, stage.getBoundingClientRect().width * .07);
       if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < tol) { suppressUntil = Date.now() + 600; stitch('trace'); }
     } else if (drag.kind === 'grass') {
       const h = cam.getBoundingClientRect().height * .32;
@@ -501,14 +548,14 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     if (!moved) { endDrag(); return; }
     suppressUntil = Date.now() + 600;
     const ok = e.type === 'pointerup' && live();
-    if (ok && kind === 'robe' && over(son, e.clientX, e.clientY, 10)) { drag = null; el.classList.remove('is-dragging'); void dress(); return; }
-    if (ok && kind === 'fold' && over(cloth, e.clientX, e.clientY)) { drag = null; el.classList.remove('is-dragging'); void pack(); return; }
-    if (ok && kind === 'tip' && over(eye, e.clientX, e.clientY, 22)) { drag = null; el.classList.remove('is-dragging'); void threadIt(); return; }
+    if (ok && kind === 'robe' && over(son, e.clientX, e.clientY, 30)) { drag = null; el.classList.remove('is-dragging'); void dress(); return; }
+    if (ok && kind === 'fold' && over(cloth, e.clientX, e.clientY, 34)) { drag = null; el.classList.remove('is-dragging'); void pack(); return; }
+    if (ok && kind === 'tip' && over(eye, e.clientX, e.clientY, 34)) { drag = null; el.classList.remove('is-dragging'); void threadIt(); return; }
     endDrag();
     if (!ok) return;
     if (kind === 'grass') { research.action('step.grass', 'pull', 'game_action'); tell(grow < 1 ? '長高了！再往上拉一拉。' : ''); }
-    else if (kind === 'sew') tell(stitches < NP ? '手指慢慢拖到下一個發亮的針位。' : '');
-    else { research.action('drop', 'miss'); tell({tip: '線頭要對準針頂上的小眼兒。', robe: '拖到遊子身上就可以了。', fold: '放到包袱布上就可以了。'}[kind]); }
+    else if (kind === 'sew') { if (stitches < NP) miss('手指拖到發亮的圓點上，或者點一下它。'); }
+    else { research.action('drop', 'miss'); miss({tip: '線頭要對準針頂上的小眼兒。', robe: '拖到遊子身上就可以了。', fold: '放到包袱布上就可以了。'}[kind]); }
   }
 
   // 7. 圖片
@@ -547,6 +594,8 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   root.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-nt-retry]')) { void ensureScene(true); return; }
+    if (t.closest('[data-nt-start]')) { closeHelp(); return; }
+    if (t.closest('[data-nt-help]')) { openHelp(); return; }
     if (t.closest('[data-nt-listen]')) { if (!speaking) { research.hint('game', 'audio'); void speak({text: LINES[lineNo()]}); } return; }
     const word = t.closest('[data-nt-word]');
     if (word) { if (!word.disabled) { research.hint('word', 'audio'); void speak(WORDS[word.dataset.ntWord]); } return; }
@@ -561,6 +610,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     if (target) hitTarget(target.dataset.ntTarget);
   }, opt);
   root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && helpOpen) { e.preventDefault(); closeHelp(); return; }
     if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell('放下了。'); }
     if (e.key === 'ArrowUp' && step === 4 && live() && e.target.closest?.('[data-nt-drag="grass"]')) { e.preventDefault(); growBy(1 / 3, 'tap'); }
   }, opt);
@@ -573,7 +623,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; moving = false;
+      endDrag(); stopHand(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; moving = false; helpOpen = false;
       lightLine(0); lightLine(1); lightLine(2); stitches = NP; choice = 'dense'; grow = 1;
       render(); tell(`看看答案：${KNOWLEDGE}`);
       if (!ready) void ensureScene();
@@ -583,6 +633,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
       endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       step = 0; stitches = 0; choice = ''; grow = 0; lit.clear(); bagged = false; tipAt = {...TIP0}; robeAt = {...ROBE0}; foldAt = {...FOLD0};
       done = false; reported = false; solved = false; busy = false; moving = false; selected = null; speaking = false; speakGen++; shownScene = 0;
+      misses = 0; saidLoose = false; helpOpen = true; handTimers = []; hand.classList.remove('is-on', 'is-still');
       root.classList.remove('is-loose', 'is-reaching'); q('.nt-loose').innerHTML = ''; q('.nt-bundle').classList.remove('is-on');
       render(); tell(TIPS[0]); onState?.(state()); progress(); void ensureScene();
     },

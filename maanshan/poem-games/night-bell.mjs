@@ -59,12 +59,27 @@ const frostDots = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 
   for (let i = 0; i < 70; i++) { const low = i < 52; out.push([+(r() * 100).toFixed(1), +((low ? 52 + r() * 46 : 4 + r() * 40)).toFixed(1), +(0.5 + r() * 0.8).toFixed(2)]); }
   return out; })();
 
+// task：頂部一句話（動詞開頭、說出畫面上的東西，≤16 字）；method：側欄的另一種做法。
 const STEP_TEXT = [
-  {task: '把夜色往右拖，從黃昏拖到半夜。', method: '拖動月亮，也可以按「夜深一點」。'},
-  {task: '夜深了，點亮江上的漁火。', method: '把漁火拖到小船上，也可以直接點小船。'},
-  {task: '提着燈籠，先找姑蘇城，再看看城外。', method: '把燈籠拖過去，也可以直接點發光的地方。'},
-  {task: '撞響寒山寺的鐘，讓鐘聲傳到客船。', method: '把撞鐘的木頭往左拉再放手，也可以點一下。'}
+  {task: '把月亮往右拖到半夜', method: '拖動月亮，也可以按「夜深一點」。'},
+  {task: '把漁火拖到江上的小船', method: '把漁火拖到小船上，也可以直接點小船。'},
+  {task: '把燈籠拖到遠處的城牆', method: '把燈籠拖過去，也可以直接點發光的地方。'},
+  {task: '往左拉木頭，撞響大鐘', method: '把撞鐘的木頭往左拉再放手，也可以點一下。'}
 ];
+const TASK_TEMPLE = '再把燈籠拖到城外的寺';
+// 錯兩次後的一句準確提示（同時正確的東西和目標會發光）。
+const HELP_TEXT = ['', '把漁火放到發光的小船上，或直接點小船。', '把燈籠拖到發光的圈裏，或直接點它。', '點一下發光的木頭，就能撞鐘。'];
+// 第四步撞三下：每下亮一組字。
+const STRIKES = 3, STRIKE_LIT = [[0, 1], [2, 3], [4, 5, 6]];
+const STRIKE_TEXT = ['咚——「夜半」，半夜裏鐘響了。', '咚——「鐘聲」一圈圈傳過江面。', '咚——鐘聲「到客船」了！'];
+// 「怎麼玩」卡：每步一個手勢小圖。
+const icon = body => `<svg class="nb-icon" viewBox="0 0 32 32" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  slide: icon('<path d="M4 20h24" stroke-width="3"/><circle cx="11" cy="20" r="5" fill="#f6e1ad"/><path d="M19 11h8m-3-3 3 3-3 3"/>'),
+  drag: icon('<circle cx="24" cy="9" r="5" stroke-dasharray="3 3"/><path d="M5 26 20 13m-6 0h6v6"/><circle cx="6" cy="25" r="3" fill="#f6e1ad"/>'),
+  pull: icon('<path d="M27 16H7m5-5-5 5 5 5"/><rect x="21" y="9" width="7" height="14" rx="3" fill="#f6e1ad"/>')
+};
+const HOWTO = [['slide', '拖動月亮，讓天黑下來'], ['drag', '把漁火、燈籠拖到虛線圈'], ['pull', '往左拉木頭，撞響大鐘']];
 const SCENE_ALT = ['黃昏的江邊：楓樹、小船、石橋，月亮貼着遠山。', '夜裏的江面：楓樹下停着客船，江上有幾艘漁船。', '夜色裏遠遠有一道城牆，城外山上有一座寺。', '寒山寺的鐘聲傳過江面，傳到客船上。'];
 
 let uid = 0;
@@ -84,12 +99,14 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     if (step === 0 && Number.isInteger(init.night)) night = Math.max(0, Math.min(99, init.night));
     if (step === 1 && Array.isArray(init.fires)) init.fires.forEach(id => { if (FIRES.some(f => f.id === id) && fires.size < FIRES.length - 1) fires.add(id); });
     if (step === 2 && Array.isArray(init.seen) && init.seen[0] === 'city') seen.push('city');
-    if (step === 3 && Number.isInteger(init.strikes)) strikes = Math.max(0, Math.min(6, init.strikes));
+    if (step === 3 && Number.isInteger(init.strikes)) strikes = Math.max(0, Math.min(STRIKES - 1, init.strikes));
   }
   let done = step === TOTAL, reported = done, dead = false, ready = false, solved = false, busy = false;
   let shownNight = night, marks = new Set(NIGHT_MARKS.filter(m => night >= m.at).map(m => m.id));
   let drag = null, selected = null, suppressUntil = 0, lockUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null;
-  let raf = 0, idleId = 0, queue = [], queueRunning = false, lantern = {...LANTERN0}, finale = done;
+  let raf = 0, idleId = 0, nightEnd = 0, lantern = {...LANTERN0}, finale = done, wrongs = 0, demoGen = 0, demoAnim = null;
+  // 新開的一局先看「怎麼玩」卡，按「開始」才開始玩、才出示範手指。
+  let howto = !readOnly && !done && step === 0 && night === 0, started = !howto;
   if (step === 2 && seen.includes('city')) lantern = {x: PLACES[0].x, y: PLACES[0].y + 6};
   const research = createProcessResearch(onResearch, {prefix: 'game.nightbell', alive: () => !dead});
 
@@ -99,8 +116,8 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   root.setAttribute('aria-label', '楓橋夜泊：夜半鐘聲');
   const pos = p => `--x:${p.x}%;--y:${p.y}%`;
   root.innerHTML = `<div class="nb-layout">
-   <header class="nb-head"><p class="nb-instruction"></p><span class="nb-progress"></span></header>
-   <div class="nb-stage" aria-busy="true" role="img">
+   <header class="nb-head"><p class="nb-instruction"></p><button type="button" class="nb-howto-open" data-nb-howto aria-haspopup="dialog">怎麼玩？</button><span class="nb-progress"></span></header>
+   <div class="nb-stage" aria-busy="true" role="group">
     <div class="nb-cam" style="--zs:${ZS};--tx:${ZOOM.tx}%;--ty:${ZOOM.ty}%">
      ${[1, 2, 3, 4].map(n => `<img class="nb-scene" data-nb-scene="${n}" src="${scene(n)}" width="1600" height="900" alt="" draggable="false">`).join('')}
      <div class="nb-s1" aria-hidden="true">
@@ -142,8 +159,12 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
      <input class="nb-range" type="range" min="0" max="100" step="1" value="${night}" aria-label="夜色：從黃昏到半夜">
      <span class="nb-band-end">半夜</span>
     </div>
-    <span class="nb-hand" aria-hidden="true">${hand}</span>
     <p class="nb-caption" aria-hidden="true"></p>
+    <div class="nb-howto" data-nb-card role="dialog" aria-labelledby="${gid}-howto" hidden><div class="nb-howto-card">
+     <h3 id="${gid}-howto">怎麼玩</h3>
+     <ol>${HOWTO.map(([k, t], i) => `<li><b>${i + 1}</b>${ICONS[k]}<span>${t}</span></li>`).join('')}</ol>
+     <button type="button" class="nb-start" data-nb-start>開始</button>
+    </div></div>
     <div class="nb-loading" role="status"><span>夜色正在展開…</span><button type="button" data-nb-retry hidden>再試一次</button></div>
    </div>
    <div class="nb-side">
@@ -156,13 +177,14 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     <div class="nb-summary" hidden><b>夜半鐘聲到客船</b><p>${KNOWLEDGE}</p></div>
     <div class="nb-actionline"><span class="nb-method"></span><button type="button" class="nb-listen" data-nb-listen>${ear}<span>聽這句詩</span></button></div>
     <p class="nb-feedback" role="status" aria-live="polite"></p>
-   </div></div>`;
+   </div></div>
+   <span class="nb-hand" aria-hidden="true">${hand}</span>`;
   holder.append(root);
   const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], stage = q('.nb-stage'), range = q('.nb-range');
   const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
   const tell = text => { if (!dead) q('.nb-feedback').textContent = text; };
   const finished = () => done || solved || readOnly;
-  const live = () => !dead && ready && !busy && !finished();
+  const live = () => !dead && ready && !busy && !howto && !finished();
   const shown = () => finished() ? TOTAL : step;
   const state = () => ({version: 1, step, ...(step === 0 ? {night: Math.round(night)} : {}), ...(step === 1 ? {fires: [...fires]} : {}), ...(step === 2 ? {seen: [...seen]} : {}), ...(step === 3 ? {strikes} : {}), ...(done ? {gameCompleted: true} : {})});
   const save = () => { if (!readOnly && !solved && !dead) onState?.(state()); };
@@ -171,7 +193,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   const litFor = n => { lit.clear(); if (n === 0) NIGHT_MARKS.forEach((m, i) => { if (marks.has(m.id)) lit.add(READ[0][i].at); });
     if (n === 1) { const k = fires.size; READ[1].slice(0, k).forEach(r => lit.add(r.at)); if (k === 3) lit.add(READ[1][3].at); }
     if (n === 2) seen.forEach(id => lit.add(READ[2][id === 'city' ? 0 : 1].at));
-    if (n === 3) READ[3].slice(0, strikes).forEach(r => lit.add(r.at)); };
+    if (n === 3) STRIKE_LIT.slice(0, strikes).flat().forEach(k => lit.add(READ[3][k].at)); };
 
   // 3. render
   function applyNight() {
@@ -189,7 +211,11 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     root.dataset.step = String(n);
     root.classList.toggle('is-done', n === TOTAL); root.classList.toggle('is-finale', finale || n === TOTAL);
     root.classList.toggle('is-crow', marks.has('crow')); root.classList.toggle('is-glide', shownNight >= 46 || marks.has('crow'));
-    q('.nb-instruction').textContent = n === TOTAL ? '鐘聲到了客船，夜更靜了。' : STEP_TEXT[n].task;
+    q('.nb-instruction').textContent = n === TOTAL ? '鐘聲到了客船，夜更靜了。' : n === 2 && seen.includes('city') ? TASK_TEMPLE : STEP_TEXT[n].task;
+    q('[data-nb-card]').hidden = !howto;
+    const howBtn = q('[data-nb-howto]'); howBtn.hidden = readOnly; howBtn.setAttribute('aria-expanded', String(howto));
+    // 錯兩次：正確的東西和目標一起發光。
+    const help = on && wrongs >= 2, nextFire = FIRES.find(f => !fires.has(f.id))?.id, nextPlace = PLACES.find(p => !seen.includes(p.id))?.id;
     const chip = q('.nb-progress'); chip.textContent = `${n} / ${TOTAL}`; chip.setAttribute('aria-label', `完成 ${n} 句，共 ${TOTAL} 句`);
     all('[data-nb-scene]').forEach(img => img.classList.toggle('is-on', +img.dataset.nbScene <= Math.min(4, n + 1)));
     stage.setAttribute('aria-label', SCENE_ALT[Math.min(3, n)]);
@@ -205,23 +231,23 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     const laterBtn = q('[data-nb-later]'); laterBtn.hidden = n !== 0; laterBtn.disabled = !on || n !== 0;
     // 第二步：漁火
     FIRES.forEach(f => { const litF = n > 1 || fires.has(f.id); q(`[data-nb-fire-art="${f.id}"]`).classList.toggle('is-lit', litF);
-      const b = q(`[data-nb-boat="${f.id}"]`); b.hidden = n !== 1 || litF; b.disabled = !on || litF; b.classList.toggle('is-cue', on && !!selected); });
+      const b = q(`[data-nb-boat="${f.id}"]`); b.hidden = n !== 1 || litF; b.disabled = !on || litF; b.classList.toggle('is-cue', on && !!selected); b.classList.toggle('is-help', help && n === 1 && f.id === nextFire); });
     Object.keys(GLOWS).forEach(k => q(`[data-nb-glow="${k}"]`).classList.toggle('is-on', n > 1 || FIRES.some(f => f.lights === k && fires.has(f.id))));
-    const item = q('[data-nb-item]'); item.hidden = n !== 1; item.disabled = !on || n !== 1; item.setAttribute('aria-pressed', String(selected === 'fire'));
+    const item = q('[data-nb-item]'); item.hidden = n !== 1; item.disabled = !on || n !== 1; item.setAttribute('aria-pressed', String(selected === 'fire')); item.classList.toggle('is-help', help && n === 1);
     // 第三步：燈籠和地方
     q('.nb-dark').style.setProperty('--lx', `${lantern.x}%`); q('.nb-dark').style.setProperty('--ly', `${lantern.y}%`);
     root.classList.toggle('is-revealed', n > 2 || seen.includes('temple'));
-    PLACES.forEach(p => { const got = n > 2 || seen.includes(p.id), b = q(`[data-nb-place="${p.id}"]`); b.hidden = n !== 2 || got; b.disabled = !on || got;
+    PLACES.forEach(p => { const got = n > 2 || seen.includes(p.id), b = q(`[data-nb-place="${p.id}"]`); b.hidden = n !== 2 || got; b.disabled = !on || got; b.classList.toggle('is-help', help && n === 2 && p.id === nextPlace);
       q(`[data-nb-chip="${p.id}"]`).classList.toggle('is-on', got && n === 2); });
     q('[data-nb-chip="out"]').classList.toggle('is-on', n === 2 && seen.includes('city'));
     root.classList.toggle('is-outside', n === 2 && seen.includes('city'));
-    const lan = q('[data-nb-lantern]'); lan.hidden = n !== 2; lan.disabled = !on || n !== 2;
+    const lan = q('[data-nb-lantern]'); lan.hidden = n !== 2; lan.disabled = !on || n !== 2; lan.classList.toggle('is-help', help && n === 2);
     lan.style.setProperty('--x', `${lantern.x}%`); lan.style.setProperty('--y', `${lantern.y}%`);
     // 第四步：鐘
-    const striker = q('[data-nb-striker]'); striker.disabled = !on || n !== 3;
+    const striker = q('[data-nb-striker]'); striker.disabled = !on || n !== 3; striker.classList.toggle('is-help', help && n === 3);
     q('.nb-belfry').hidden = n !== 3; q('.nb-leader').hidden = n !== 3;
     const count = q('.nb-count'); count.hidden = n !== 3 && n !== 1;
-    count.textContent = n === 3 ? `鐘聲 ${strikes} / 7` : n === 1 ? `漁火 ${fires.size} / ${FIRES.length}` : '';
+    count.textContent = n === 3 ? `鐘聲 ${strikes} / ${STRIKES}` : n === 1 ? `漁火 ${fires.size} / ${FIRES.length}` : '';
     q('.nb-summary').hidden = n !== TOTAL;
     q('.nb-method').textContent = n === TOTAL ? '再聽一次最後一句。' : STEP_TEXT[n].method;
     const listen = q('[data-nb-listen]'); listen.setAttribute('aria-disabled', String(speaking)); listen.querySelector('span').textContent = speaking ? '仔細聽…' : '聽這句詩';
@@ -263,23 +289,72 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
 
   // 5. 玩法
   function lightChar() { litFor(shown()); render(); }
-  function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } root.classList.remove('is-demo'); }
-  function idle(ms = 6000) {
-    stopIdle(); if (!live()) return;
-    idleId = later(() => { idleId = 0; if (!live()) return; placeHand(); root.classList.add('is-demo'); research.hint(`line.${step}`, 'demo'); }, ms);
+  function stopDemo() {
+    demoGen++; demoAnim?.cancel(); demoAnim = null;
+    q('.nb-hand').style.opacity = '0'; root.classList.remove('is-demo');
   }
-  function placeHand() {
-    const h = q('.nb-hand');
-    let p = {x: 18 + night * .64, y: 92}, kind = 'slide';
-    if (step === 1) { const f = FIRES.find(x => !fires.has(x.id)); if (f) p = {x: f.x, y: f.y + 4}; kind = 'tap'; }
-    if (step === 2) { const pl = PLACES.find(x => !seen.includes(x.id)); if (pl) p = {x: pl.x, y: pl.y + 4}; kind = 'tap'; }
-    if (step === 3) { p = {x: BELFRY.x - BELFRY.w * .3, y: BELFRY.y + BELFRY.w * .2}; kind = 'pull'; }
-    h.style.setProperty('--x', `${p.x}%`); h.style.setProperty('--y', `${p.y}%`); h.dataset.kind = kind;
+  function stopIdle() { if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; } stopDemo(); }
+  function idle(ms = 5000) {
+    if (idleId) { view.clearTimeout(idleId); timers.delete(idleId); idleId = 0; }
+    if (!live()) return;
+    idleId = later(() => { idleId = 0; if (!live()) return; research.hint(`line.${step}`, 'demo'); demo(); }, ms);
+  }
+  // 示範手指：從真正要拖/點的東西出發，落在真正的目標上（每次按當下的位置量）。
+  function demoPath() {
+    const R = root.getBoundingClientRect();
+    const mid = el => { if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width ? {x: r.left + r.width / 2 - R.left, y: r.top + r.height / 2 - R.top} : null; };
+    if (step === 0) {
+      const r = range.getBoundingClientRect(), y = r.top + r.height / 2 - R.top, at = v => r.left - R.left + 22 + (r.width - 44) * v / 100;
+      return r.width ? [{x: at(night), y}, {x: at(100), y}] : null;
+    }
+    if (step === 1) { const f = FIRES.find(x => !fires.has(x.id)); return f ? [mid(q('[data-nb-item]')), mid(q(`[data-nb-boat="${f.id}"]`))] : null; }
+    if (step === 2) { const p = PLACES.find(x => !seen.includes(x.id)); return p ? [mid(q('[data-nb-lantern]')), mid(q(`[data-nb-place="${p.id}"]`))] : null; }
+    if (step === 3) { const a = mid(q('[data-nb-striker]')); return a ? [a, {x: a.x - Math.max(44, stage.getBoundingClientRect().width * .08), y: a.y}] : null; }
+    return null;
+  }
+  function demo() {
+    stopDemo();
+    if (!live()) return;
+    const path = demoPath(); if (!path || !path[0] || !path[1]) { idle(); return; }
+    const [a, b] = path, h = q('.nb-hand'), w = h.offsetWidth || 46, hh = h.offsetHeight || 52, token = demoGen;
+    const tf = (p, s = 1) => `translate(${(p.x - w * .375).toFixed(1)}px,${(p.y - hh * .083).toFixed(1)}px) scale(${s})`;
+    root.classList.add('is-demo');
+    const end = () => { if (token !== demoGen || dead) return; demoAnim = null; h.style.opacity = '0'; root.classList.remove('is-demo'); idle(); };
+    if (reducedMotion || typeof h.animate !== 'function') {
+      h.style.transform = tf(a); h.style.opacity = '1';
+      later(() => { if (token === demoGen) h.style.transform = tf(b); }, 1100);
+      later(end, 2400);
+      return;
+    }
+    h.style.transform = tf(a); h.style.opacity = '0';
+    demoAnim = h.animate([
+      {transform: tf(a), opacity: 0, offset: 0}, {transform: tf(a), opacity: 1, offset: .12}, {transform: tf(a, .86), opacity: 1, offset: .22},
+      {transform: tf(b, .86), opacity: 1, offset: .7}, {transform: tf(b), opacity: 1, offset: .82}, {transform: tf(b), opacity: 0, offset: 1}
+    ], {duration: 2000, iterations: 2, easing: 'ease-in-out'});
+    demoAnim.onfinish = end;
+  }
+  // 做錯一次給原來的提示；同一步錯兩次就讓正確的東西和目標發光，並說清楚怎麼做。
+  function miss(text) {
+    wrongs++;
+    if (wrongs >= 2) { render(); tell(HELP_TEXT[step] || text); } else tell(text);
+    idle();
   }
   function present() {
     if (!ready || !live()) return;
     research.present(`line.${step}`, {position: step + 1, total: TOTAL, lineIndex: step});
-    idle();
+    demo();
+  }
+  function openHowto() {
+    if (dead || readOnly || howto) return;
+    endDrag(); stopIdle(); howto = true; render();
+    q('[data-nb-start]').focus({preventScroll: true});
+  }
+  function closeHowto() {
+    if (!howto) return;
+    const first = !started; howto = false; started = true; render();
+    q('[data-nb-howto]').focus({preventScroll: true});
+    if (finished()) return;
+    if (first) present(); else demo();
   }
   // 一步做完：整句亮起、念這句詩，然後換下一張畫。
   async function finishLine() {
@@ -293,34 +368,30 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     later(() => {
       cap.classList.remove('is-on');
       if (n === 3) return;
-      step = n + 1; selected = null; render(); save(); progress();
+      step = n + 1; selected = null; wrongs = 0; render(); save(); progress();
       tell(''); later(() => { busy = false; render(); present(); }, reducedMotion ? 50 : 900);
     }, r === true ? 500 : 1500);
   }
-  function runQueue() {
-    if (queueRunning || dead) return;
-    queueRunning = true;
-    void (async () => {
-      while (queue.length && !dead) await say(queue.shift(), true);
-      queueRunning = false;
-      if (!dead && step === 0 && night >= 100 && shownNight >= 100 && marks.size === NIGHT_MARKS.length && !finished()) finishLine();
-    })();
+  // 第一步：到了半夜、三件事都出現了，停一下讓孩子看見霜，再念整句。
+  function endNight() {
+    if (nightEnd || dead || step !== 0 || night < 100 || shownNight < 100 || marks.size !== NIGHT_MARKS.length || finished()) return;
+    nightEnd = later(() => { nightEnd = 0; if (step === 0) finishLine(); }, reducedMotion ? 400 : 1400);
   }
   const MARK_TEXT = {moon: '月亮慢慢落到山後面去了，這就是「月落」。', crow: '樹上的烏鴉被驚醒，啼叫起來，這就是「烏啼」。', frost: '天地都冷了，白白的霜好像鋪滿了天，這就是「霜滿天」。'};
   function tick() {
     raf = 0; if (dead) return;
     const speed = reducedMotion ? 400 : .6;
     shownNight = Math.min(night, shownNight + speed);
-    NIGHT_MARKS.forEach((m, i) => {
+    NIGHT_MARKS.forEach(m => {
       if (shownNight >= m.at && !marks.has(m.id)) {
         marks.add(m.id); research.action('night', m.id);
         if (m.id === 'crow') sound('caw'); else sound('find');
-        tell(MARK_TEXT[m.id]); queue.push({char: READ[0][i].char, pinyin: READ[0][i].pinyin}); lightChar(); runQueue();
+        tell(MARK_TEXT[m.id]); lightChar();
       }
     });
     applyNight(); root.classList.toggle('is-glide', shownNight >= 46 || marks.has('crow')); root.classList.toggle('is-crow', marks.has('crow'));
     if (shownNight < night) raf = view.requestAnimationFrame(tick);
-    else if (night >= 100) runQueue();
+    else endNight();
   }
   function setNight(v, source) {
     if (!live() || step !== 0) return;
@@ -330,23 +401,17 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     if (source === 'button') research.action('night', 'later');
     stopIdle(); if (!raf) raf = view.requestAnimationFrame(tick);
     if (night >= 100) render();
-    save(); if (night < 100) idle(8000);
+    save(); if (night < 100) idle();
   }
 
   function lightFire(id, how) {
     if (!live() || step !== 1 || fires.has(id)) return;
     fires.add(id); selected = null; stopIdle(); sound('fire');
     research.answer(`fire.${id}`, how === 'drag' ? 'drag' : 'tap', true);
-    const k = fires.size, r = READ[1][k - 1];
+    const k = fires.size;
     const words = ['火光照亮了江邊的楓樹，這是「江楓」。', '江上一點一點的燈火，這是「漁火」。', '火光照着客船上的詩人，他心裏發愁，睡不着，這是「對愁眠」。'];
     tell(words[k - 1]); render(); save(); progress();
-    void (async () => {
-      const ok = await say({char: r.char, pinyin: r.pinyin}, true);
-      if (dead || step !== 1) return;
-      if (k === FIRES.length && ok !== null) await say({char: READ[1][3].char, pinyin: READ[1][3].pinyin}, true);
-      if (dead || step !== 1) return;
-      if (k === FIRES.length) finishLine(); else idle();
-    })();
+    if (k === FIRES.length) later(() => { if (step === 1) finishLine(); }, reducedMotion ? 400 : 1200); else idle();
   }
 
   function visit(id, how) {
@@ -355,41 +420,29 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     lantern = {x: pl.x, y: pl.y + 6}; stopIdle();
     if (id === 'temple' && !seen.includes('city')) {
       research.answer('place.temple', how, false);
-      tell('那邊太遠了，先找到姑蘇城的城牆吧，寺在城外喔。'); render(); idle(4000); return;
+      render(); miss('那邊太遠了，先找到姑蘇城的城牆吧，寺在城外喔。'); return;
     }
     seen.push(id); sound('find');
     research.answer(`place.${id}`, how, true);
-    const r = READ[2][id === 'city' ? 0 : 1];
     tell(id === 'city' ? '這是姑蘇城的城牆。寒山寺在城外，提着燈籠再往外走。' : '看見了！城外山上的寒山寺。');
     render(); save(); progress();
-    void (async () => {
-      await say({char: r.char, pinyin: r.pinyin}, true);
-      if (dead || step !== 2) return;
-      if (seen.length === PLACES.length) finishLine(); else idle();
-    })();
+    if (seen.length === PLACES.length) later(() => { if (step === 2) finishLine(); }, reducedMotion ? 400 : 1200);
+    else later(() => { if (live() && step === 2) demo(); }, reducedMotion ? 200 : 900);
   }
 
   function strike(how) {
-    if (!live() || step !== 3 || strikes >= 7 || Date.now() < lockUntil) return;
-    strikes++; lockUntil = Date.now() + 750; stopIdle(); sound('bell');
+    if (!live() || step !== 3 || strikes >= STRIKES || Date.now() < lockUntil) return;
+    strikes++; lockUntil = Date.now() + 600; stopIdle(); sound('bell');
     research.action('bell', `strike.${strikes}`);
-    const n = strikes, r = READ[3][n - 1];
+    const n = strikes;
     root.classList.remove('is-hit'); void root.offsetWidth; root.classList.add('is-hit');
     spawnWave(n);
-    tell(n < 7 ? `咚——第 ${n} 下，「${r.char}」。` : '咚——第七下！鐘聲一聲聲傳到客船上。');
-    if (n === 7) {                                 // 第七下：完成（只報一次），之後只播尾聲
+    tell(STRIKE_TEXT[n - 1]);
+    if (n === STRIKES) {                           // 最後一下：完成（只報一次），之後只念最後一句
       done = true; finale = true; render(); save(); progress();
       if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
-    } else { render(); save(); progress(); }
-    void (async () => {
-      const ok = await say({char: r.char, pinyin: r.pinyin}, true);
-      if (dead) return;
-      if (n === 7) {
-        if (ok !== null) later(() => { if (!dead && !solved) { const cap = q('.nb-caption'); cap.textContent = LINES[3]; cap.classList.add('is-on'); void say({text: LINES[3]}, true); tell(''); } }, 500);
-        return;
-      }
-      lockUntil = Math.min(lockUntil, Date.now() + 150); idle();
-    })();
+      later(() => { if (!dead && !solved) { const cap = q('.nb-caption'); cap.textContent = LINES[3]; cap.classList.add('is-on'); void say({text: LINES[3]}, true); } }, reducedMotion ? 300 : 1200);
+    } else { render(); save(); progress(); idle(); }
     void how;
   }
   function spawnWave(n) {
@@ -401,7 +454,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   }
 
   // 6. 指標：漁火（側欄 → 小船）、燈籠（在畫上走）、撞鐘木頭（往左拉）。
-  const over = (el, x, y, pad = 14) => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
+  const over = (el, x, y, pad = 36) => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
   const stageXY = (x, y) => { const r = stage.getBoundingClientRect(); return {x: Math.max(3, Math.min(97, (x - r.left) / r.width * 100)), y: Math.max(8, Math.min(92, (y - r.top) / r.height * 100))}; };
   function endDrag() {
     const d = drag; drag = null; if (!d) return null;
@@ -446,17 +499,17 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     if (e.type !== 'pointerup') { endDrag(); return; }                   // 取消：不算答案，燈籠回原處
     if (!d.moved) { endDrag(); return; }                                  // 沒移動：交給 click
     suppressUntil = Date.now() + 600;
-    if (d.kind === 'striker') { endDrag(); if (d.pull > .25) strike('pull'); else { tell('再往左多拉一點，放手就撞到鐘了。'); research.action('bell', 'short'); } return; }
+    if (d.kind === 'striker') { endDrag(); if (d.pull > .2) strike('pull'); else { research.action('bell', 'short'); miss('再往左多拉一點，或直接點一下木頭。'); } return; }
     if (d.kind === 'fire') {
       const boat = all('[data-nb-boat]').find(b => !b.disabled && over(b, e.clientX, e.clientY));
       endDrag();
-      if (boat) lightFire(boat.dataset.nbBoat, 'drag'); else { research.action('drop', 'miss'); tell('把漁火放到江上的小船上。'); idle(4000); }
+      if (boat) lightFire(boat.dataset.nbBoat, 'drag'); else { research.action('drop', 'miss'); miss('把漁火放到江上的小船上。'); }
       return;
     }
     const place = all('[data-nb-place]').find(b => !b.disabled && over(b, e.clientX, e.clientY));
     d.placed = true; endDrag();
     if (place) visit(place.dataset.nbPlace, 'drag');
-    else { research.action('drop', 'miss'); tell(seen.includes('city') ? '寒山寺在城外的山上，往那邊找找。' : '看看遠處，城牆在哪裏？'); save(); idle(5000); }
+    else { research.action('drop', 'miss'); save(); miss(seen.includes('city') ? '寒山寺在城外的山上，往那邊找找。' : '看看遠處，城牆在哪裏？'); }
   }
 
   // 7. 圖片：第一張畫和第一步要用的圖到齊才開始；後面的畫一起等。
@@ -491,16 +544,21 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   root.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-nb-retry]')) { void load(true); return; }
+    if (t.closest('[data-nb-start]')) { closeHowto(); return; }
+    if (t.closest('[data-nb-howto]')) { if (howto) closeHowto(); else openHowto(); return; }
     if (t.closest('[data-nb-listen]')) { if (!speaking || finished()) { research.hint(`line.${Math.min(3, shown())}`, 'audio'); void say({text: LINES[Math.min(3, shown())]}); } return; }
     if (e.detail !== 0 && Date.now() < suppressUntil) return;
-    if (t.closest('[data-nb-later]')) { setNight(night + 25, 'button'); return; }
+    if (t.closest('[data-nb-later]')) { setNight(night + 34, 'button'); return; }
     if (t.closest('[data-nb-item]')) { if (live() && step === 1) { selected = selected ? null : 'fire'; research.action('fire', selected ? 'select' : 'deselect', 'option_selected'); render(); tell(selected ? '再點江上的一艘小船。' : ''); } return; }
     const boat = t.closest('[data-nb-boat]'); if (boat) { lightFire(boat.dataset.nbBoat, selected ? 'select' : 'tap'); return; }
     const place = t.closest('[data-nb-place]'); if (place) { visit(place.dataset.nbPlace, 'tap'); return; }
-    if (t.closest('[data-nb-lantern]')) { if (live()) tell(seen.includes('city') ? '提着燈籠，到城外的寺那邊看看。' : '提着燈籠，到遠處的城牆那邊看看。'); return; }
+    if (t.closest('[data-nb-lantern]')) { if (live()) miss(seen.includes('city') ? '把燈籠拖到城外的寺，或直接點寺。' : '把燈籠拖到遠處的城牆，或直接點城牆。'); return; }
     if (t.closest('[data-nb-striker]')) strike('tap');
   }, opt);
-  root.addEventListener('keydown', e => { if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell(''); } }, opt);
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && howto) { e.preventDefault(); closeHowto(); return; }
+    if (e.key === 'Escape' && selected && live()) { selected = null; render(); tell(''); }
+  }, opt);
 
   render();
   void load();
@@ -509,14 +567,15 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); stopIdle(); research.hint('game', 'reveal'); solved = true; selected = null; finale = true; render(); tell(`看看答案：${KNOWLEDGE}`);
+      endDrag(); stopIdle(); research.hint('game', 'reveal'); solved = true; selected = null; finale = true; howto = false; render(); tell(`看看答案：${KNOWLEDGE}`);
     },
     reset() {
       if (dead || readOnly) return;
       endDrag(); stopIdle(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       if (raf) view.cancelAnimationFrame(raf); raf = 0;
-      step = 0; night = 0; shownNight = 0; strikes = 0; fires.clear(); seen.length = 0; marks = new Set(); queue = []; queueRunning = false;
+      step = 0; night = 0; shownNight = 0; strikes = 0; fires.clear(); seen.length = 0; marks = new Set(); nightEnd = 0; wrongs = 0;
       lantern = {...LANTERN0}; done = false; reported = false; solved = false; busy = false; finale = false; selected = null; speaking = false; speakGen++;
+      howto = true; started = false;
       q('.nb-caption').classList.remove('is-on'); render(); tell(''); onState?.(state()); progress(); void load();
     },
     destroy() {

@@ -7,7 +7,10 @@
 .poem-golden-scale button:focus-visible{outline:3px solid #de9b34;outline-offset:3px}
 .poem-golden-scale img{max-width:none;-webkit-user-drag:none}
 .poem-golden-scale .gs-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";gap:12px;height:100%;align-content:center}
-.poem-golden-scale .gs-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.poem-golden-scale .gs-head{grid-area:head;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;min-width:0}
+.poem-golden-scale .gs-instruction{flex:1 1 13em;min-width:0}
+.poem-golden-scale .gs-tools{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.poem-golden-scale .gs-howbtn{min-height:44px;padding:6px 12px;border:1px solid #c9b48a;border-radius:14px;background:#fffaf0;color:#7b3e22;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
 .poem-golden-scale .gs-instruction{margin:0;font-size:clamp(19px,2.4vw,24px);font-weight:650;line-height:1.42;text-wrap:balance}
 .poem-golden-scale .gs-progress{flex:none;min-width:66px;padding:5px 12px;border-radius:18px;background:#edf3e7;color:#3c6447;font-size:19px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .poem-golden-scale.is-done .gs-progress{background:#f6e5c8;color:#8a4f24}
@@ -112,10 +115,39 @@
 }
 
 /* 閒置示範手勢 */
-.poem-golden-scale .gs-hand{position:absolute;left:var(--x0,50%);top:var(--y0,50%);z-index:8;width:max(40px,6.5cqi);opacity:0;pointer-events:none;transform:translate(-30%,-8%)}
+.poem-golden-scale .gs-hand{position:absolute;left:var(--x0,50%);top:var(--y0,50%);z-index:8;width:max(40px,6.5cqi);opacity:0;pointer-events:none;transform:translate(-45%,-8%)}
 .poem-golden-scale .gs-hand svg{display:block;width:100%;filter:drop-shadow(0 3px 3px #2c1f1240)}
 .poem-golden-scale .gs-hand.is-on{animation:gs-tap 1.1s ease-in-out 3}
 .poem-golden-scale .gs-hand.is-on.is-drag{animation:gs-hand-drag 2.1s ease-in-out 2}
+
+.poem-golden-scale .gs-item.is-help::before{opacity:1;background:radial-gradient(closest-side,#ffe08a,#ffe08a00);animation:gs-breathe 1.2s ease-in-out infinite}
+.poem-golden-scale.is-reduced .gs-hand.is-on{opacity:1}
+@media (prefers-reduced-motion:reduce){.poem-golden-scale .gs-hand.is-on{opacity:1}}
+
+/* 怎麼玩：蓋在舞台上，按「開始」才玩。 */
+.poem-golden-scale .gs-how{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:8px;background:#2c3a2f66}
+.poem-golden-scale.is-how .gs-tag,.poem-golden-scale.is-how .gs-snap span,.poem-golden-scale.is-how .gs-keep,.poem-golden-scale.is-how .gs-end{visibility:hidden}
+.poem-golden-scale .gs-how-card{width:min(100%,430px);max-height:100%;display:grid;gap:10px;padding:14px 18px 16px;border-radius:18px;background:#fffaf0;border:2px solid #e8c178;box-shadow:0 8px 24px #2c1f1240;color:#5b3a22}
+.poem-golden-scale .gs-how-h{margin:0;font-size:22px;line-height:1.25;text-align:center;color:#7b3e22;letter-spacing:.12em}
+.poem-golden-scale .gs-how-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.poem-golden-scale .gs-how-list li{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:650;line-height:1.3}
+.poem-golden-scale .gs-how-n{flex:none;width:24px;height:24px;border-radius:50%;background:#3f6b4c;color:#fffdf5;font-size:15px;line-height:24px;text-align:center}
+.poem-golden-scale .gs-how-i{flex:none;display:block;width:28px;height:28px}
+.poem-golden-scale .gs-how-i svg{display:block;width:100%;height:100%}
+.poem-golden-scale .gs-how-t{min-width:0}
+.poem-golden-scale .gs-how-foot{position:relative;height:52px}
+.poem-golden-scale .gs-how-go{position:absolute;inset:0;width:100%;min-height:48px;border:0;border-radius:14px;background:#3f6b4c;color:#fffdf5;font-size:21px;font-weight:700;letter-spacing:.2em;cursor:pointer;box-shadow:0 3px 0 #2b4d36}
+@container (max-width:520px){
+ .poem-golden-scale .gs-how{padding:6px}
+ .poem-golden-scale .gs-how-card{width:100%;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto auto;gap:4px 10px;padding:6px 10px 7px;border-radius:14px}
+ .poem-golden-scale .gs-how-h{grid-column:1;grid-row:1;align-self:center;font-size:17px;text-align:left;letter-spacing:.06em}
+ .poem-golden-scale .gs-how-list{grid-column:1 / -1;grid-row:2;gap:3px}
+ .poem-golden-scale .gs-how-list li{font-size:14px;gap:5px;line-height:1.25}
+ .poem-golden-scale .gs-how-n{width:18px;height:18px;font-size:12px;line-height:18px}
+ .poem-golden-scale .gs-how-i{width:20px;height:20px}
+ .poem-golden-scale .gs-how-foot{grid-column:2;grid-row:1;height:48px}
+ .poem-golden-scale .gs-how-go{font-size:18px;letter-spacing:.1em}
+}
 
 .poem-golden-scale .gs-loading{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:10px;background:#f7f3e9e6;font-size:19px;text-align:center}
 .poem-golden-scale .gs-loading button{min-height:48px;padding:8px 18px;border:1px solid #97ad9b;border-radius:14px;background:#fffefa;font-size:19px;font-weight:600;cursor:pointer}
@@ -148,7 +180,7 @@
 @keyframes gs-pick{0%{transform:translate(-50%,-82%) scale(1);opacity:1}40%{transform:translate(-50%,-90%) scale(1.15);opacity:1}100%{transform:translate(-120%,40%) scale(.5);opacity:0}}
 @keyframes gs-drop{0%{opacity:0;transform:none}18%{opacity:1}55%{opacity:1;transform:none}100%{opacity:0;transform:translateY(260%) rotate(50deg)}}
 @keyframes gs-petal{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,80%),700%) rotate(220deg)}}
-@keyframes gs-tap{0%{opacity:0;transform:translate(-30%,10%)}30%{opacity:1;transform:translate(-30%,-8%)}50%{transform:translate(-30%,-8%) scale(.9)}70%{opacity:1;transform:translate(-30%,-8%)}100%{opacity:0}}
+@keyframes gs-tap{0%{opacity:0;transform:translate(-45%,10%)}30%{opacity:1;transform:translate(-45%,-8%)}50%{transform:translate(-45%,-8%) scale(.9)}70%{opacity:1;transform:translate(-45%,-8%)}100%{opacity:0;transform:translate(-45%,-8%)}}
 @keyframes gs-hand-drag{0%{left:var(--x0);top:var(--y0);opacity:0}12%{left:var(--x0);top:var(--y0);opacity:1}75%{left:var(--x1);top:var(--y1);opacity:1}90%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x1);top:var(--y1);opacity:0}}
 
 /* 橫屏：左畫右文。 */
