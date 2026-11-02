@@ -336,6 +336,42 @@
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
     {
+      "source": "/maanshan/media/chang-ge-xing/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chang-ge-xing/animation-20261102.mp4",
+      "bytes": 17874139,
+      "sha256": "f9516585369e1a6e0f91a7eb502dec4b0a79b3650ee61c47633bafa6c9f5f6a2",
+      "md5": "aba4ec512fb92555ae93472a10e55413",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/chang-ge-xing/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/fdeeed60385314ea5932/maanshan/media/chang-ge-xing/animation-poster-20261102.webp",
+      "bytes": 39088,
+      "sha256": "fdeeed60385314ea59324db5e661dde371bf942cffc85fe8eb01c9f7cd33f2ae",
+      "md5": "a1b29c3ddb7c512a8f85406072bd80b4",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/chun-xiao/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chun-xiao/animation-20261102.mp4",
+      "bytes": 20583703,
+      "sha256": "2a0b0d5635d665220a0c880ed691e49c81caff1e455020151ee0bd4593efd2a2",
+      "md5": "46ad1e482cc40b170fdb175d94e6c2ef",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/chun-xiao/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4b14722ecfc1c3519c25/maanshan/media/chun-xiao/animation-poster-20261102.webp",
+      "bytes": 35980,
+      "sha256": "4b14722ecfc1c3519c258cbf9bb59be733649910011620b3609c9072009e38af",
+      "md5": "e2b302cffc755ebdbe944c16e3f5d43c",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
       "source": "/maanshan/media/exploration/bo-chuan-gua-zhou/model-20260919b.glb",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/2ea7d5ebb933becacdb4/maanshan/media/exploration/bo-chuan-gua-zhou/model-20260919b.glb",
       "bytes": 2005312,
@@ -548,6 +584,24 @@
       "bytes": 298352,
       "sha256": "4b4ee7787100a2ef118dc8a7ff5a317f09ffe5269de6567d0099d49b0646446b",
       "md5": "2744504c6765fe4eaf1584f710bcf803",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/feng-qiao-ye-bo/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/feng-qiao-ye-bo/animation-20261102.mp4",
+      "bytes": 16576259,
+      "sha256": "f8f7efe7467ac8440f329b49702e15c98bb5ce5c8ab0e11972546b7b0b1c2273",
+      "md5": "ef708510c69befcb96a9d5ce14ccb64f",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/feng-qiao-ye-bo/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/b96c644b5f8fd8b4a007/maanshan/media/feng-qiao-ye-bo/animation-poster-20261102.webp",
+      "bytes": 32274,
+      "sha256": "b96c644b5f8fd8b4a007ba19dea22b4f5c0cae1d11b8e1293301a6a6da7e3eb4",
+      "md5": "5d26e0c984456ed7ad56448ddc0e4e6d",
       "contentType": "image/webp",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
@@ -872,6 +926,24 @@
       "bytes": 308708,
       "sha256": "bafc823899fe4d78fef3838f5451253c1a57f26e7f182938384a644836c86e64",
       "md5": "c9f1e1724eb8f86f7adcf27d66d196d2",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/jin-lv-yi/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/jin-lv-yi/animation-20261102.mp4",
+      "bytes": 20634766,
+      "sha256": "1c0fbf24ffb6d02974d2e1149ca138d045c0b27b5c6e2c7aff46b16edb770635",
+      "md5": "1606c13f2752caf8562b02d31a2fecd2",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/jin-lv-yi/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/1d4b7fe7bf099f0eb332/maanshan/media/jin-lv-yi/animation-poster-20261102.webp",
+      "bytes": 33526,
+      "sha256": "1d4b7fe7bf099f0eb332778d41e6f1daca9c635c2b8af530b326036947205f4f",
+      "md5": "8a0bb51ce10e2fba5b22d07631251456",
       "contentType": "image/webp",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
@@ -1416,6 +1488,24 @@
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
     {
+      "source": "/maanshan/media/min-nong/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/min-nong/animation-20261102.mp4",
+      "bytes": 17970252,
+      "sha256": "7eb1f67783c42001053b0a71333f592164021dc922e2cd726f8a875a7ff38a48",
+      "md5": "9d9ab345864d67d7ad0d19666c05ace0",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/min-nong/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f8d36eeb19bc6b94aaec/maanshan/media/min-nong/animation-poster-20261102.webp",
+      "bytes": 52158,
+      "sha256": "f8d36eeb19bc6b94aaec38f610b2b216684fded9fa3d2c33e97dbb848e666d32",
+      "md5": "8c8566cadbf458ef4b046fb7bcab5454",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
       "source": "/maanshan/media/paper-crane-flight-v3.webp",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/dd80d6ac6400303c91a3/maanshan/media/paper-crane-flight-v3.webp",
       "bytes": 69432,
@@ -1772,6 +1862,24 @@
       "bytes": 271488,
       "sha256": "17322176fd2d54ff52b07f03b00ab94837579ad9ec2d9696a1ff7d175639a8e6",
       "md5": "54626a863558c8c3c6f02be7277c58ca",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/quan-xue/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/quan-xue/animation-20261102.mp4",
+      "bytes": 17560655,
+      "sha256": "22f864cbb7a468890f1da21bb42a0c580cb9f43c52bf607f54cfcf9bad3d4525",
+      "md5": "1a99734f69c666425421d1e331307127",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/quan-xue/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/e85beb876d17025172bf/maanshan/media/quan-xue/animation-poster-20261102.webp",
+      "bytes": 36050,
+      "sha256": "e85beb876d17025172bf66c137968b30c9e344916977a15cda224b616ec6154b",
+      "md5": "bd876c3d37d65ddcb5273f069215a9f6",
       "contentType": "image/webp",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
@@ -2826,6 +2934,24 @@
       "group": "recitations/round2-20261005"
     },
     {
+      "source": "/maanshan/media/shi-hui-yin/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/shi-hui-yin/animation-20261102.mp4",
+      "bytes": 18968094,
+      "sha256": "a8f24e8fc9b10bb3f5490ce3562e2a21200d5808bfb2cdb83e12088ed9fd1d9e",
+      "md5": "a4e22f9dc8645310140680da555c5e3d",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/shi-hui-yin/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/16b9bcf7d3b9ab34560d/maanshan/media/shi-hui-yin/animation-poster-20261102.webp",
+      "bytes": 35658,
+      "sha256": "16b9bcf7d3b9ab34560d46a3f1d15f7fb7184c389734ad708f469f451fcacaab",
+      "md5": "1e5328a98f314e88bc8418d7e91a8089",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
       "source": "/maanshan/media/shishi-guide.webp",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/2c63b8a8bb809c5b968d/maanshan/media/shishi-guide.webp",
       "bytes": 151384,
@@ -2894,6 +3020,24 @@
       "bytes": 490482,
       "sha256": "648a92b85a1e47f6931982886eb8267f5793f80cd51f9e073741f57de11c4a20",
       "md5": "f561e0dd0683bef2bdfd457e658d1bc6",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/shu-du-jing-si/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/shu-du-jing-si/animation-20261102.mp4",
+      "bytes": 16259910,
+      "sha256": "a75be27558890c50adf9d265e334642efe376c3ba63ea4bd471c8dc669711558",
+      "md5": "ffbe6b013eb70bdaf38cf14b15d7c359",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/shu-du-jing-si/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/6cdc569f917c97bd21e6/maanshan/media/shu-du-jing-si/animation-poster-20261102.webp",
+      "bytes": 39518,
+      "sha256": "6cdc569f917c97bd21e646a427776ca6e37aa70c7a56ff13e9ff2050b8770b8e",
+      "md5": "7358ebc83cfd2370ebaf19cd784dde72",
       "contentType": "image/webp",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
@@ -5344,6 +5488,24 @@
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
     {
+      "source": "/maanshan/media/wang-mei-zhi-ke/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/wang-mei-zhi-ke/animation-20261102.mp4",
+      "bytes": 20189456,
+      "sha256": "93cb911d31ef153937ddaff75f14cf7eb9bfc4629b6727d55014852b546d87d7",
+      "md5": "f5d43b8fc099ae23cd74432f19f8cc27",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/wang-mei-zhi-ke/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/7058338038f067bf77c4/maanshan/media/wang-mei-zhi-ke/animation-poster-20261102.webp",
+      "bytes": 32018,
+      "sha256": "7058338038f067bf77c49abd62b2869a9a6d7abf90a149dfac1dc4a1ad8a2707",
+      "md5": "9789dc12469689563d48134ec40d0c86",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
       "source": "/maanshan/media/words/008daafd1eaef8909f28-f403001-20260921natural1.mp3",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/g-9181908b9a88540cf3bd/maanshan/media/words/008daafd1eaef8909f28-f403001-20260921natural1.mp3",
       "bytes": 10989,
@@ -7364,6 +7526,24 @@
       "group": "words"
     },
     {
+      "source": "/maanshan/media/xiao-chi/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/xiao-chi/animation-20261102.mp4",
+      "bytes": 20119732,
+      "sha256": "6ab4787458695bf6d3194582141647c04d14c46400e9b7b3fa9779d5a9044559",
+      "md5": "ded0864c9db4dca464fbce402a4163ab",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/xiao-chi/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4fcd61a68081664651b3/maanshan/media/xiao-chi/animation-poster-20261102.webp",
+      "bytes": 1002,
+      "sha256": "4fcd61a68081664651b37a92efd4dddeaca3716308e7a61375d4bd864085af1c",
+      "md5": "d9c06656daaa54be90ff466b2680bbc6",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
       "source": "/maanshan/media/yong-e/animation-20260918c.mp4",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/yong-e/animation-20260918c.mp4",
       "bytes": 17836964,
@@ -7616,6 +7796,24 @@
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
     {
+      "source": "/maanshan/media/you-zi-yin/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/you-zi-yin/animation-20261102.mp4",
+      "bytes": 19728397,
+      "sha256": "d7ffff3bb0128376f927d1f9bc59543fac656c908f076498f42100b413a0a700",
+      "md5": "7dc6670eab6a03e6912a83dbe27fc7dd",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/you-zi-yin/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/488755b65fe9617a7285/maanshan/media/you-zi-yin/animation-poster-20261102.webp",
+      "bytes": 33318,
+      "sha256": "488755b65fe9617a72854509a4971f38e131d9f235c9628dde80b469608e573f",
+      "md5": "7f831836a7d99b18897d6c25237038ec",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
       "source": "/maanshan/media/zao-chun/animation-20260917.mp4",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/zao-chun/animation-20260917.mp4",
       "bytes": 30904798,
@@ -7738,6 +7936,69 @@
       "bytes": 320612,
       "sha256": "cb79e3744299e071525d95d19a90a45a7bf833219e6ce379332256a61bad5a8b",
       "md5": "320328f43a746c9bd554330caef0bdab",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/animation-20261102.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/zeng-liu-jing-wen/animation-20261102.mp4",
+      "bytes": 20871870,
+      "sha256": "0f73e8dfcb96cee4c57b57d2cb80fe5decd7aae81063c0e83f09463c47a768cb",
+      "md5": "bad37c2ad09b3185a2a21135affc56d8",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/animation-poster-20261102.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/63a02ad14cbfecc40caf/maanshan/media/zeng-liu-jing-wen/animation-poster-20261102.webp",
+      "bytes": 35140,
+      "sha256": "63a02ad14cbfecc40caf93a36f7b0a861b6c0dae82f930d3a312469a10796a6d",
+      "md5": "e8abcfc05ab1f4973bd5bb1582f83ee8",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/game/season-spring-friends.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/b3146376ef055649ea77/maanshan/media/zeng-liu-jing-wen/game/season-spring-friends.webp",
+      "bytes": 115534,
+      "sha256": "b3146376ef055649ea77cfc95a2c4bb15f340f5998c7f3f9260d30d2f80cd98d",
+      "md5": "ee4e534513ba452b3629ba250aad4e3b",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/game/season-spring.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/59cc638b8c8678a08bd4/maanshan/media/zeng-liu-jing-wen/game/season-spring.webp",
+      "bytes": 118610,
+      "sha256": "59cc638b8c8678a08bd44eab0bc57862da03903a0801de2cf14768ee63d88543",
+      "md5": "00b9f34e07f6a76776802632edd5ed49",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/game/season-summer-friends.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/284818ca7ace72fce933/maanshan/media/zeng-liu-jing-wen/game/season-summer-friends.webp",
+      "bytes": 115758,
+      "sha256": "284818ca7ace72fce9337b0913e351e4af6e5e6d1a4ae74c3e86d01929effba5",
+      "md5": "a6ead0200c4accbfab9cc41a6d3bb40f",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/game/season-summer-pond.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f5ad061b570162d033ca/maanshan/media/zeng-liu-jing-wen/game/season-summer-pond.webp",
+      "bytes": 114332,
+      "sha256": "f5ad061b570162d033ca071ce0173b96fd779818017564b5720a98e385e2c6d5",
+      "md5": "662fdeb6569d55207ec68ce16dc1cc79",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/zeng-liu-jing-wen/game/season-winter-empty.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/67e82656b84440466de8/maanshan/media/zeng-liu-jing-wen/game/season-winter-empty.webp",
+      "bytes": 118798,
+      "sha256": "67e82656b84440466de8e00b2ed7c2873fe1ed03fec10fed8d58b356e52be754",
+      "md5": "7673e4f88e4770eea77f89c78411b92b",
       "contentType": "image/webp",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
