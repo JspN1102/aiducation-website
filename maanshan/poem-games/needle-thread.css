@@ -167,3 +167,46 @@
 }
 .poem-needle-thread.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-needle-thread *{transition:none!important;animation:none!important}}
+
+/* 2026-11-02 橫屏和其他遊戲一致：畫面用滿高度，側欄上面任務、中間詩句和選項、按鈕在最下面。 */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-needle-thread{height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+ .poem-needle-thread .nt-layout{grid-column:1/-1;width:100%;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;row-gap:14px;column-gap:24px}
+ .poem-needle-thread .nt-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-needle-thread .nt-head{align-self:start;padding-bottom:12px;border-bottom:1.5px solid #dfe4ec}
+ .poem-needle-thread .nt-instruction{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px);line-height:1.38}
+ .poem-needle-thread .nt-progress{font-size:19px}
+ .poem-needle-thread .nt-side{align-self:stretch;gap:16px}
+ .poem-needle-thread .nt-side::before,.poem-needle-thread .nt-side::after{content:'';flex:1 1 0;min-height:0}
+ .poem-needle-thread .nt-side::before{order:-1}.poem-needle-thread .nt-side::after{order:8}
+ .poem-needle-thread .nt-half{font-size:clamp(26px,2.8vw,32px)}
+ .poem-needle-thread .nt-ask{font-size:21px}
+ .poem-needle-thread .nt-options button{min-height:58px;font-size:21px}
+ .poem-needle-thread .nt-summary b{font-size:23px}
+ .poem-needle-thread .nt-summary p{font-size:20px}
+ .poem-needle-thread .nt-feedback{min-height:0;font-size:21px;text-align:center}
+ .poem-needle-thread .nt-tools{order:9}
+ .poem-needle-thread.is-done .nt-feedback{display:none}
+ .poem-needle-thread .nt-listen{width:100%;justify-content:center;min-height:62px;font-size:23px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-needle-thread .nt-layout{grid-template-columns:min(calc((100cqh - 4px) * 16 / 9),60%) minmax(0,1fr);row-gap:4px;column-gap:14px}
+ .poem-needle-thread .nt-stage{border-radius:14px}
+ .poem-needle-thread .nt-head{flex-wrap:nowrap;padding-bottom:3px;border-bottom:0;gap:6px}
+ .poem-needle-thread .nt-instruction{flex:1 1 auto;font-size:16px;line-height:1.25}
+ .poem-needle-thread .nt-head-tools{gap:4px}
+ .poem-needle-thread .nt-progress{min-width:0;padding:2px 8px;font-size:14px}
+ .poem-needle-thread .nt-help{min-height:32px;padding:2px 10px;font-size:14px}
+ .poem-needle-thread .nt-side{gap:3px}
+ .poem-needle-thread .nt-verse{flex-direction:row;justify-content:center;gap:0 .5em;padding:2px 8px}
+ .poem-needle-thread .nt-half{font-size:17px;line-height:1.35}
+ .poem-needle-thread .nt-choice{padding:3px 8px}
+ .poem-needle-thread .nt-ask{margin:0 0 3px;font-size:14px}
+ .poem-needle-thread .nt-options{gap:6px}
+ .poem-needle-thread .nt-options button{min-height:36px;padding:2px 6px;font-size:15px}
+ .poem-needle-thread .nt-summary{padding:3px 8px}
+ .poem-needle-thread .nt-summary b{font-size:15px;margin-right:.4em}
+ .poem-needle-thread .nt-summary p{display:inline;margin:0;font-size:14px;line-height:1.35}
+ .poem-needle-thread .nt-feedback{font-size:14px;line-height:1.3}
+ .poem-needle-thread .nt-listen{min-height:36px;padding:2px 10px;font-size:16px}
+}

@@ -1,8 +1,8 @@
 import {imageAsset} from './media-images.mjs?v=20261007-school46';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261031-r3d';
-import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261031-r3d';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261102-r3e';
+import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261102-r3e';
 import {mountChallengeWriting} from './challenge-writing.mjs?v=20261015-school66';
-import {mountChallengeModel} from './challenge-model.mjs?v=20261031-r3d';
+import {mountChallengeModel} from './challenge-model.mjs?v=20261102-r3e';
 import {mountLivingField} from './living-field.mjs?v=20261007-school46';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,7 +189,7 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
     const locked = !!answer;
     const active = () => !dead && epoch === gameEpoch && generation === renderGeneration;
     try {
-      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261031-r3d');
+      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261102-r3e');
       if (!active()) return;
       let completionReceived = false;
       const mounted = mountPoemGame(holder, {slug: poem.slug, game: item.game, initialState: state, readOnly: locked,

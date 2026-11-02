@@ -4167,7 +4167,8 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-tone-branch:is([data-phase="night"],[data-phase="done"]) .tb-feedback:empty{display:none}
 .poem-tone-branch .tb-card-note{white-space:pre-line}
 
-@keyframes tb-pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+/* The end card is centred with translate(-50%,-50%); the pop keeps that translate in every frame, so it never starts off-centre and jumps. */
+@keyframes tb-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes tb-call{50%{box-shadow:0 0 0 4px #f4c27a66,0 2px 6px #2a1d1033}}
 @keyframes tb-glow{50%{filter:drop-shadow(0 0 10px #ffd27a) drop-shadow(0 0 4px #ffe8b0)}}
 @keyframes tb-bounce{30%{transform:translate(-50%,-56%)}60%{transform:translate(-50%,-48%)}}
@@ -4274,6 +4275,54 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-tone-branch .tb-carrier.is-lit .tb-carrier-char{box-shadow:0 0 0 5px #f4c27a99,0 3px 8px #2a1d1040}
 @media (orientation:landscape) and (max-height:500px){
  .poem-tone-branch .tb-howbtn{font-size:15px;padding:4px 10px}
+}
+
+/* 2026-11-02 Side panel uses the picture's full height: task and chip on top, the card and verse in the middle,
+   buttons at the bottom; bigger type. The whole game is centred in the play area. */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-tone-branch{max-width:1280px;height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+ .poem-tone-branch .tb-layout{grid-column:1/-1;width:100%;height:auto;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;row-gap:14px;column-gap:24px}
+ .poem-tone-branch .tb-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-tone-branch .tb-head{align-self:start;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-bottom:12px;border-bottom:1.5px solid var(--tb-line)}
+ .poem-tone-branch .tb-task{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px);line-height:1.38}
+ .poem-tone-branch .tb-chip{order:2;font-size:19px}
+ .poem-tone-branch .tb-howbtn{order:3;margin-left:auto}
+ .poem-tone-branch .tb-side{align-self:stretch;display:flex;flex-direction:column;gap:16px}
+ .poem-tone-branch .tb-card{min-height:118px;padding:14px 18px}
+ .poem-tone-branch .tb-card-char{font-size:clamp(52px,6vw,72px)}
+ .poem-tone-branch .tb-card-pinyin{font-size:28px}
+ .poem-tone-branch .tb-card-note{font-size:21px}
+ .poem-tone-branch .tb-verse{justify-content:center;padding:14px 16px}
+ .poem-tone-branch .tb-verse-text{font-size:clamp(26px,2.9vw,34px)}
+ .poem-tone-branch .tb-verse-play{min-height:52px;font-size:19px}
+ .poem-tone-branch .tb-feedback{order:5;min-height:0;font-size:21px}
+ .poem-tone-branch .tb-actions{order:9}
+ .poem-tone-branch .tb-side::before,.poem-tone-branch .tb-side::after{content:'';flex:1 1 0;min-height:0}
+ .poem-tone-branch .tb-side::before{order:-1}.poem-tone-branch .tb-side::after{order:8}
+ .poem-tone-branch .tb-actions button{min-height:62px;font-size:23px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-tone-branch .tb-layout{grid-template-columns:min(calc((100cqh - 4px) * 16 / 9),60%) minmax(0,1fr);row-gap:6px;column-gap:14px}
+ .poem-tone-branch .tb-stage{width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-tone-branch .tb-head{padding-bottom:5px;gap:4px 8px}
+ .poem-tone-branch .tb-task{font-size:18px;line-height:1.3}
+ .poem-tone-branch .tb-chip{font-size:15px;padding:2px 10px}
+ .poem-tone-branch .tb-side{gap:6px}
+ .poem-tone-branch .tb-card{min-height:0;padding:5px 10px}
+ .poem-tone-branch .tb-card-char{font-size:38px}
+ .poem-tone-branch .tb-card-pinyin{font-size:18px}
+ .poem-tone-branch .tb-card-note{font-size:15px}
+ .poem-tone-branch .tb-verse{padding:4px 8px}.poem-tone-branch .tb-verse-text{font-size:19px}.poem-tone-branch .tb-verse-play{min-height:40px;font-size:15px}
+ .poem-tone-branch .tb-feedback{font-size:15px}
+ .poem-tone-branch .tb-actions button{min-height:36px;padding:2px 12px;font-size:16px}
+ .poem-tone-branch .tb-head{flex-wrap:nowrap;padding-bottom:3px;border-bottom:0}
+ .poem-tone-branch .tb-task{flex:1 1 auto;font-size:16px;line-height:1.25}
+ .poem-tone-branch .tb-howbtn{min-height:32px;padding:2px 10px;font-size:14px}
+ .poem-tone-branch .tb-side{gap:3px}
+ .poem-tone-branch .tb-card{padding:0 10px}
+ .poem-tone-branch .tb-card-char{font-size:30px;line-height:1.1}
+ .poem-tone-branch .tb-verse{padding:2px 8px}.poem-tone-branch .tb-verse-text{font-size:17px}.poem-tone-branch .tb-verse-play{min-height:30px;padding:1px 10px;font-size:14px}
+ .poem-tone-branch .tb-feedback{font-size:14px;line-height:1.3}
 }
 
 /* poem-games/rice-sweat.css */
@@ -4457,6 +4506,43 @@ dialog h2{font-size:26px;line-height:1.4}
 
 .poem-rice-sweat.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-rice-sweat *{transition:none!important;animation:none!important}}
+
+/* 2026-11-02 橫屏側欄用滿畫面高度：上面是任務，中間是詩句和說明，按鈕在最下面；字和按鈕放大。 */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-rice-sweat{max-width:1280px;height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+ .poem-rice-sweat .rs-layout{grid-column:1/-1;width:100%;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;row-gap:14px;column-gap:24px}
+ .poem-rice-sweat .rs-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-rice-sweat .rs-head{align-self:start;justify-content:flex-start;gap:8px 10px;padding-bottom:12px;border-bottom:1.5px solid #e2d4b6}
+ .poem-rice-sweat .rs-instruction{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px);line-height:1.38}
+ .poem-rice-sweat .rs-progress{font-size:19px}
+ .poem-rice-sweat .rs-how-btn{margin-left:auto}
+ .poem-rice-sweat .rs-side{align-self:stretch;gap:16px}
+ .poem-rice-sweat .rs-side::before,.poem-rice-sweat .rs-side::after{content:'';flex:1 1 0;min-height:0}
+ .poem-rice-sweat .rs-side::before{order:-1}.poem-rice-sweat .rs-side::after{order:8}
+ .poem-rice-sweat .rs-verse{padding:12px 14px;font-size:clamp(30px,3.2vw,38px)}
+ .poem-rice-sweat .rs-way{font-size:21px;line-height:1.45}
+ .poem-rice-sweat .rs-feedback{min-height:0;font-size:21px;text-align:center}
+ .poem-rice-sweat .rs-summary b{font-size:25px}
+ .poem-rice-sweat .rs-summary p,.poem-rice-sweat .rs-summary ol{font-size:20px}
+ .poem-rice-sweat .rs-actions{order:9;flex-wrap:nowrap}
+ .poem-rice-sweat .rs-act,.poem-rice-sweat .rs-listen{flex:1 1 0;min-height:62px;font-size:23px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-rice-sweat .rs-layout{grid-template-columns:min(calc((100cqh - 4px) * 16 / 9),60%) minmax(0,1fr);row-gap:4px;column-gap:14px}
+ .poem-rice-sweat .rs-stage{border-radius:14px}
+ .poem-rice-sweat .rs-head{flex-wrap:nowrap;padding-bottom:3px;border-bottom:0;gap:6px}
+ .poem-rice-sweat .rs-instruction{flex:1 1 auto;font-size:16px;line-height:1.25}
+ .poem-rice-sweat .rs-progress{min-width:0;padding:2px 8px;font-size:14px}
+ .poem-rice-sweat .rs-how-btn{min-height:32px;padding:2px 10px;font-size:14px}
+ .poem-rice-sweat .rs-side{gap:3px}
+ .poem-rice-sweat .rs-verse{padding:2px 8px;font-size:19px}
+ .poem-rice-sweat .rs-way,.poem-rice-sweat .rs-feedback{font-size:14px;line-height:1.3}
+ .poem-rice-sweat .rs-summary{padding:3px 8px}
+ .poem-rice-sweat .rs-summary b{font-size:16px}
+ .poem-rice-sweat .rs-summary p{margin:1px 0;font-size:14px;line-height:1.3}
+ .poem-rice-sweat .rs-summary ol{font-size:14px;line-height:1.3}
+ .poem-rice-sweat .rs-act,.poem-rice-sweat .rs-listen{min-height:36px;padding:2px 10px;font-size:16px}
+}
 
 /* poem-games/spring-pond.css */
 .poem-spring-pond{--sp-ink:#28473a;--sp-soft:#5b7264;--sp-paper:#fffdf7;--sp-line:#dcd8c8;--sp-gold:#e3a548;--sp-water:#5f9fb0;--k:1;--f:0;--rise:0;display:block;width:100%;max-width:900px;margin-inline:auto;align-self:start;align-self:safe center;color:var(--sp-ink);font-family:var(--sans);min-width:0}
@@ -4688,6 +4774,43 @@ dialog h2{font-size:26px;line-height:1.4}
  .poem-spring-pond *,.poem-spring-pond *::before,.poem-spring-pond *::after{animation-duration:.01ms!important;animation-iteration-count:1!important}
  .poem-spring-pond .sp-cam,.poem-spring-pond .sp-shade,.poem-spring-pond .sp-fly,.poem-spring-pond .sp-tip,.poem-spring-pond .sp-drop,.poem-spring-pond .sp-scene,.poem-spring-pond .sp-dry,.poem-spring-pond .sp-well{transition-duration:.2s!important;transition-delay:0s!important}
  .poem-spring-pond.is-demo .sp-hand{opacity:1;left:var(--hx0);top:var(--hy0)}
+}
+
+/* 2026-11-02 Landscape side panel fills the picture's height: task on top, poem and words in the middle,
+   the listen button at the bottom; bigger type. */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-spring-pond{max-width:1280px;height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+ .poem-spring-pond .sp-layout{grid-column:1/-1;width:100%;height:auto;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);align-items:stretch;row-gap:14px;column-gap:24px}
+ .poem-spring-pond .sp-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-spring-pond .sp-head{align-self:start;flex-wrap:wrap;justify-content:flex-start;gap:8px 10px;padding-bottom:12px;border-bottom:1.5px solid #d6dfd3}
+ .poem-spring-pond .sp-instruction{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px);line-height:1.38}
+ .poem-spring-pond .sp-progress{order:2}
+ .poem-spring-pond .sp-help{order:3;margin-left:auto}
+ .poem-spring-pond .sp-side{align-self:stretch;gap:16px}
+ .poem-spring-pond .sp-side::before,.poem-spring-pond .sp-side::after{content:'';flex:1 1 0;min-height:0}
+ .poem-spring-pond .sp-side::before{order:-1}.poem-spring-pond .sp-side::after{order:8}
+ .poem-spring-pond .sp-poem{padding:14px 14px;gap:6px}
+ .poem-spring-pond .sp-poem li{font-size:clamp(26px,2.7vw,32px)}
+ .poem-spring-pond .sp-feedback{min-height:0;font-size:21px}
+ .poem-spring-pond .sp-summary p{font-size:21px}
+ .poem-spring-pond .sp-actions{order:9}
+ .poem-spring-pond .sp-listen{width:100%;justify-content:center;min-height:62px;font-size:23px}
+ .poem-spring-pond .sp-listen svg{width:26px;height:26px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-spring-pond .sp-layout{grid-template-columns:min(calc((100cqh - 4px) * 16 / 9),60%) minmax(0,1fr);row-gap:4px;column-gap:14px}
+ .poem-spring-pond .sp-head{flex-wrap:nowrap;padding-bottom:3px;border-bottom:0;gap:6px}
+ .poem-spring-pond .sp-instruction{flex:1 1 auto;font-size:16px;line-height:1.25}
+ .poem-spring-pond .sp-progress{min-width:0;padding:2px 8px;font-size:14px}
+ .poem-spring-pond .sp-help{min-height:32px;padding:2px 10px;font-size:14px}
+ .poem-spring-pond .sp-side{gap:3px}
+ .poem-spring-pond .sp-poem{padding:2px 8px;gap:0 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .poem-spring-pond .sp-poem li{font-size:16px;line-height:1.3}
+ .poem-spring-pond .sp-feedback{font-size:14px;line-height:1.3}
+ .poem-spring-pond .sp-summary{padding:3px 8px}
+ .poem-spring-pond .sp-summary p{font-size:14px;line-height:1.35}
+ .poem-spring-pond .sp-listen{min-height:36px;padding:2px 10px;font-size:16px}
+ .poem-spring-pond .sp-listen svg{width:20px;height:20px}
 }
 
 /* poem-games/plum-thirst.css */
@@ -5067,6 +5190,49 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-needle-thread.is-reduced *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-needle-thread *{transition:none!important;animation:none!important}}
 
+/* 2026-11-02 橫屏和其他遊戲一致：畫面用滿高度，側欄上面任務、中間詩句和選項、按鈕在最下面。 */
+@media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
+ .poem-needle-thread{height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+ .poem-needle-thread .nt-layout{grid-column:1/-1;width:100%;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;row-gap:14px;column-gap:24px}
+ .poem-needle-thread .nt-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-needle-thread .nt-head{align-self:start;padding-bottom:12px;border-bottom:1.5px solid #dfe4ec}
+ .poem-needle-thread .nt-instruction{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px);line-height:1.38}
+ .poem-needle-thread .nt-progress{font-size:19px}
+ .poem-needle-thread .nt-side{align-self:stretch;gap:16px}
+ .poem-needle-thread .nt-side::before,.poem-needle-thread .nt-side::after{content:'';flex:1 1 0;min-height:0}
+ .poem-needle-thread .nt-side::before{order:-1}.poem-needle-thread .nt-side::after{order:8}
+ .poem-needle-thread .nt-half{font-size:clamp(26px,2.8vw,32px)}
+ .poem-needle-thread .nt-ask{font-size:21px}
+ .poem-needle-thread .nt-options button{min-height:58px;font-size:21px}
+ .poem-needle-thread .nt-summary b{font-size:23px}
+ .poem-needle-thread .nt-summary p{font-size:20px}
+ .poem-needle-thread .nt-feedback{min-height:0;font-size:21px;text-align:center}
+ .poem-needle-thread .nt-tools{order:9}
+ .poem-needle-thread.is-done .nt-feedback{display:none}
+ .poem-needle-thread .nt-listen{width:100%;justify-content:center;min-height:62px;font-size:23px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-needle-thread .nt-layout{grid-template-columns:min(calc((100cqh - 4px) * 16 / 9),60%) minmax(0,1fr);row-gap:4px;column-gap:14px}
+ .poem-needle-thread .nt-stage{border-radius:14px}
+ .poem-needle-thread .nt-head{flex-wrap:nowrap;padding-bottom:3px;border-bottom:0;gap:6px}
+ .poem-needle-thread .nt-instruction{flex:1 1 auto;font-size:16px;line-height:1.25}
+ .poem-needle-thread .nt-head-tools{gap:4px}
+ .poem-needle-thread .nt-progress{min-width:0;padding:2px 8px;font-size:14px}
+ .poem-needle-thread .nt-help{min-height:32px;padding:2px 10px;font-size:14px}
+ .poem-needle-thread .nt-side{gap:3px}
+ .poem-needle-thread .nt-verse{flex-direction:row;justify-content:center;gap:0 .5em;padding:2px 8px}
+ .poem-needle-thread .nt-half{font-size:17px;line-height:1.35}
+ .poem-needle-thread .nt-choice{padding:3px 8px}
+ .poem-needle-thread .nt-ask{margin:0 0 3px;font-size:14px}
+ .poem-needle-thread .nt-options{gap:6px}
+ .poem-needle-thread .nt-options button{min-height:36px;padding:2px 6px;font-size:15px}
+ .poem-needle-thread .nt-summary{padding:3px 8px}
+ .poem-needle-thread .nt-summary b{font-size:15px;margin-right:.4em}
+ .poem-needle-thread .nt-summary p{display:inline;margin:0;font-size:14px;line-height:1.35}
+ .poem-needle-thread .nt-feedback{font-size:14px;line-height:1.3}
+ .poem-needle-thread .nt-listen{min-height:36px;padding:2px 10px;font-size:16px}
+}
+
 /* poem-games/season-dial.css */
 /* poem-games/season-dial.css：《贈劉景文》季節盤。所有畫面疊加物都用 16:9 畫面的 % 座標。 */
 .poem-season-dial{--sd-ink:#2f4a3c;--sd-soft:#5d7163;--sd-paper:#fffdf7;--sd-line:#ddd6c4;--sd-gold:#e3a548;--sd-wood:#7a4a2c;display:block;width:100%;max-width:900px;margin-inline:auto;align-self:start;align-self:safe center;color:var(--sd-ink);font-family:var(--sans);min-width:0}
@@ -5104,28 +5270,17 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-season-dial .sd-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .poem-season-dial :is(.sd-scene-2,.sd-scene-3,.sd-scene-4){opacity:0;transition:opacity 1.1s ease,filter 1.6s ease}
 .poem-season-dial .sd-scene.is-on{opacity:1}
-.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-scene-4{opacity:var(--win);transition:opacity .6s ease,filter 1.6s ease}
+.poem-season-dial[data-step="2"] .sd-scene-4{opacity:var(--win);transition:opacity .6s ease,filter 1.6s ease}
 .poem-season-dial .sd-scene-4.is-misty{filter:saturate(.3) brightness(1.1) contrast(.88)}
 .poem-season-dial[data-step="2"] .sd-scene-4.is-misty{filter:saturate(.6) brightness(1.05) contrast(.94)}
 /* 夏天的荷塘（只蓋左邊荷塘；第三步遮到人物前就淡出）。春天用同一張圖調成淡淡的嫩綠，不另外畫花。 */
-.poem-season-dial :is(.sd-summer,.sd-spring){position:absolute;left:0;top:16.6667%;width:84.375%;height:83.3333%;opacity:0;pointer-events:none;transition:opacity .6s ease}
-.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-summer{opacity:var(--sum)}
-.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-spring{opacity:var(--spr)}
-.poem-season-dial[data-step="2"] :is(.sd-summer,.sd-spring){-webkit-mask-image:linear-gradient(90deg,#000 0 69%,transparent 79%);mask-image:linear-gradient(90deg,#000 0 69%,transparent 79%)}
-.poem-season-dial .sd-spring{overflow:hidden}
-.poem-season-dial .sd-spring>img{display:block;width:100%;height:100%;filter:saturate(.95) brightness(1.06) hue-rotate(-18deg)}
-.poem-season-dial .sd-spring::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 40% 60%,#dff0b04d,#eef6d633 70%,transparent);mix-blend-mode:soft-light}
-.poem-season-dial[data-step="0"] .sd-spring{-webkit-mask-image:linear-gradient(180deg,transparent,#000 6%);mask-image:linear-gradient(180deg,transparent,#000 6%)}
-/* 雨 */
-.poem-season-dial .sd-rain{position:absolute;left:0;top:0;width:72%;height:100%;pointer-events:none;display:none;opacity:calc(var(--sum) + var(--aut));transition:opacity .6s ease}
-.poem-season-dial[data-step="0"] .sd-rain{display:block}
-.poem-season-dial .sd-rain i{position:absolute;left:var(--rx);top:-12%;width:2.5px;height:10%;border-radius:2px;background:linear-gradient(#ffffff00,#f4fbfdf2);box-shadow:0 0 2px #5a7f8c66;transform:rotate(8deg);animation:sd-rain 1.15s linear var(--rd) infinite}
-.poem-season-dial .sd-ripple{position:absolute;left:var(--x);top:var(--y);width:5.5%;aspect-ratio:2.8;border-radius:50%;border:2px solid #f4fbfcd0;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:none}
-.poem-season-dial[data-step="0"] .sd-ripple{display:block;animation:sd-ring 1.5s ease-out var(--d) infinite}
-.poem-season-dial .sd-leaf{position:absolute;left:var(--l);top:var(--t);width:var(--w);transform-origin:50% 100%;opacity:0;pointer-events:none;display:none;transition:opacity .6s ease,transform .6s ease,filter .6s ease}
-.poem-season-dial[data-step="0"] .sd-leaf{display:block;opacity:var(--sum);transform:rotate(calc((1 - var(--sum)) * 28deg)) scale(calc(.55 + var(--sum) * .45));filter:sepia(calc(1 - var(--sum))) saturate(calc(.5 + var(--sum) * .5)) drop-shadow(0 4px 5px #1d2a2240)}
-.poem-season-dial .sd-leaf>img{display:block;width:100%;height:auto}
-.poem-season-dial .sd-bead{position:absolute;left:var(--x);top:var(--y);width:7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d5edf3 45%,#8fbccb);box-shadow:0 1px 2px #2a4a5566;animation:sd-bead 1.6s ease-in-out var(--d) infinite alternate}
+.poem-season-dial .sd-season{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .6s ease}
+/* 第一輪（找秋）：四張畫都沒有人；第二輪（找冬）：四張畫都有蘇軾和朋友。 */
+.poem-season-dial[data-step="0"] .sd-r1-spring{opacity:var(--spr)}
+.poem-season-dial[data-step="0"] .sd-r1-summer{opacity:var(--sum)}
+.poem-season-dial[data-step="0"] .sd-r1-winterEmpty{opacity:var(--win)}
+.poem-season-dial[data-step="2"] .sd-r2-springFriends{opacity:var(--spr)}
+.poem-season-dial[data-step="2"] .sd-r2-summerFriends{opacity:var(--sum)}
 /* 菊枝：三節，各自繞節點轉；霜壓下來彎，放開彈回去。 */
 .poem-season-dial .sd-branch{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:var(--h);pointer-events:none;display:none;filter:drop-shadow(0 4px 6px #2a1d1040)}
 .poem-season-dial[data-step="1"] .sd-branch{display:block}
@@ -5225,9 +5380,6 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-season-dial .sd-listen svg path:first-child{fill:currentColor}
 .poem-season-dial .sd-feedback{margin:0;min-height:3em;font-size:19px;line-height:1.5;color:#4a6a59;text-align:center;text-wrap:pretty}
 
-@keyframes sd-rain{from{top:-12%}to{top:104%}}
-@keyframes sd-ring{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{opacity:var(--aut,0)}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
-@keyframes sd-bead{from{transform:translateY(0)}to{transform:translateY(12%)}}
 @keyframes sd-spring{0%{transform:rotate(calc(var(--b) * 1deg))}30%{transform:rotate(calc(var(--b) * -.5deg))}55%{transform:rotate(calc(var(--b) * .25deg))}78%{transform:rotate(calc(var(--b) * -.1deg))}100%{transform:rotate(0)}}
 @keyframes sd-float{from{transform:translateY(-3%)}to{transform:translateY(3%)}}
 @keyframes sd-call{50%{box-shadow:0 0 0 4px #ffd27a59,0 0 20px 8px #ffd98a4d}}
@@ -5298,13 +5450,11 @@ dialog h2{font-size:26px;line-height:1.4}
 @media (max-width:360px){
  .poem-season-dial .sd-verse{font-size:18px}
 }
-.poem-season-dial.is-reduced :is(.sd-cam,.sd-scene,.sd-summer,.sd-spring,.sd-rain,.sd-leaf,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
-.poem-season-dial.is-reduced :is(.sd-rain i,.sd-confirm,.sd-ripple,.sd-bead,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
-.poem-season-dial.is-reduced[data-step="0"] .sd-ripple{opacity:var(--aut);transform:translate(-50%,-50%)}
+.poem-season-dial.is-reduced :is(.sd-cam,.sd-scene,.sd-season,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
+.poem-season-dial.is-reduced :is(.sd-confirm,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
 @media (prefers-reduced-motion:reduce){
- .poem-season-dial :is(.sd-cam,.sd-scene,.sd-summer,.sd-spring,.sd-rain,.sd-leaf,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
- .poem-season-dial :is(.sd-rain i,.sd-confirm,.sd-ripple,.sd-bead,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
- .poem-season-dial[data-step="0"] .sd-ripple{opacity:var(--aut);transform:translate(-50%,-50%)}
+ .poem-season-dial :is(.sd-cam,.sd-scene,.sd-season,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
+ .poem-season-dial :is(.sd-confirm,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
 }
 
 /* poem-games/night-bell.css */
@@ -5595,29 +5745,11 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-golden-scale .gs-deco.is-gone .gs-deco-bloom{opacity:0}
 .poem-golden-scale .gs-deco.is-gone .gs-deco-wilt{animation:gs-drop 1.7s ease-in forwards}
 .poem-golden-scale .gs-petal{position:absolute;left:45%;top:40%;width:22%;height:22%;opacity:0;pointer-events:none}
-.poem-golden-scale .gs-deco.is-gone .gs-petal,.poem-golden-scale .gs-flower[data-phase="wilt"] .gs-petal{animation:gs-petal 1.6s ease-in calc(var(--i) * .15s) forwards}
+.poem-golden-scale .gs-deco.is-gone .gs-petal{animation:gs-petal 1.6s ease-in calc(var(--i) * .15s) forwards}
 .poem-golden-scale .gs-petal:nth-of-type(2n){--dx:-120%}
 .poem-golden-scale .gs-petal:nth-of-type(2n+1){--dx:140%}
 
-.poem-golden-scale .gs-flower{position:absolute;left:85%;top:17%;z-index:2;width:10.5cqi;height:10.5cqi;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-82%);cursor:pointer}
-.poem-golden-scale .gs-f{position:absolute;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .6s ease,filter .4s ease;transform:scale(.85)}
-.poem-golden-scale .gs-f-bud{height:62%;left:50%;bottom:4%;translate:-50% 0;transform-origin:50% 100%}
-.poem-golden-scale .gs-f-half{height:76%;left:50%;bottom:4%;translate:-50% 0;transform-origin:50% 100%}
-.poem-golden-scale .gs-f-bloom{width:100%;left:0;top:4%}
-.poem-golden-scale .gs-f-wilt{width:80%;left:10%;top:40%;transform-origin:50% 0}
-.poem-golden-scale .gs-flower[data-phase="bud"] .gs-f-bud,.poem-golden-scale .gs-flower[data-phase="half"] .gs-f-half,.poem-golden-scale .gs-flower[data-phase="bloom"] .gs-f-bloom,.poem-golden-scale .gs-flower[data-phase="wilt"] .gs-f-wilt{opacity:1;transform:none}
-.poem-golden-scale .gs-flower[data-phase="bloom"] .gs-f-bloom{filter:drop-shadow(0 0 6px #fff6c8) drop-shadow(0 0 14px #ffe38a)}
-.poem-golden-scale .gs-shine{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,#fff8d8e6,#ffe9a066 55%,#ffe9a000);opacity:0;pointer-events:none;transition:opacity .4s}
-.poem-golden-scale .gs-flower[data-phase="bloom"] .gs-shine{opacity:1;animation:gs-shine 1.1s ease-in-out infinite}
-.poem-golden-scale .gs-flower.is-shake{animation:gs-shake .45s ease}
-.poem-golden-scale .gs-flower{transform-origin:50% 100%}
-.poem-golden-scale .gs-flower.is-picked{pointer-events:none;opacity:0}
-.poem-golden-scale.is-pickfx .gs-flower.is-picked{opacity:1;animation:gs-pick .95s linear forwards}
-.poem-golden-scale .gs-flower.is-picked .gs-f-bloom{opacity:1;transform:none}
-.poem-golden-scale .gs-flower.is-picked .gs-shine{opacity:0}
 .poem-golden-scale .gs-fall{position:absolute;pointer-events:none}
-.poem-golden-scale .gs-fall-flower{left:85%;top:17%;width:10.5cqi;height:10.5cqi;transform:translate(-50%,-82%)}
-.poem-golden-scale .gs-fall-twig{left:86%;top:16%;width:11cqi;height:11cqi;transform:translate(-50%,-50%)}
 .poem-golden-scale .gs-fall-twig .gs-petal path{fill:#c9a46a;stroke:#8a6a3a}
 .poem-golden-scale.is-pickfx .gs-fall-flower .gs-petal{animation:gs-petal 1.1s ease-in calc(.3s + var(--i) * .07s) forwards}
 .poem-golden-scale.is-snapfx .gs-fall-twig .gs-petal{animation:gs-petal 1.1s ease-in calc(var(--i) * .08s) forwards}
@@ -5625,8 +5757,42 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-golden-scale.is-snapfx .gs-card[data-gs-card="1"]{transition-delay:.5s}
 .poem-golden-scale.is-snapfx .gs-keep{transition-delay:.35s}
 
-.poem-golden-scale .gs-snap{position:absolute;left:86%;top:16%;z-index:2;width:11cqi;height:11cqi;min-width:48px;min-height:48px;padding:0;border:3px dashed #fffaeef2;border-radius:50%;background:radial-gradient(closest-side,#fff8e440,#fff8e414 70%,transparent);transform:translate(-50%,-50%);cursor:pointer;animation:gs-breathe 2.2s ease-in-out infinite}
-.poem-golden-scale .gs-snap span{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);padding:2px 12px;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(15px,1.8cqi);font-weight:700;box-shadow:0 2px 6px #3b2a1a26}
+
+/* 折枝：樹枝從右邊樹上伸出（圖片左右翻轉，斷口在右＝連着樹）；--bend 越拉越彎，第三下「啪」折斷。 */
+.poem-golden-scale .gs-twig{position:absolute;left:69%;top:12%;z-index:5;width:28cqi;aspect-ratio:380/142;min-height:48px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.poem-golden-scale .gs-twig:disabled{cursor:default}
+.poem-golden-scale .gs-twig-bend{position:absolute;inset:0;transform-origin:97% 50%;transform:rotate(var(--bend,0deg));transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.poem-golden-scale .gs-twig-bend::before{content:'';position:absolute;inset:-14% -6%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#fff6d0d9,#fff6d000);opacity:0;transition:opacity .4s}
+.poem-golden-scale .gs-twig.is-cue .gs-twig-bend::before{opacity:.9;animation:gs-glow 2.2s ease-in-out infinite}
+.poem-golden-scale .gs-twig.is-help .gs-twig-bend::before{opacity:1;background:radial-gradient(closest-side,#fff0b0f2,#ffe38a00)}
+.poem-golden-scale .gs-twig-img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;transform:scaleX(-1);filter:drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 3px 3px #3b2a1a59)}
+.poem-golden-scale .gs-twig-bare{top:7.7%}
+.poem-golden-scale .gs-twig[data-kind="flowers"] .gs-twig-bare,.poem-golden-scale .gs-twig[data-kind="bare"] .gs-twig-flowers{display:none}
+.poem-golden-scale .gs-twig.is-tug .gs-twig-bend{animation:gs-tug .32s ease-out}
+.poem-golden-scale .gs-twig.is-broken .gs-twig-bend{transition:transform .3s cubic-bezier(.5,0,.8,.4);translate:-3% 30%}
+.poem-golden-scale .gs-pull{position:absolute;left:34%;top:118%;display:inline-flex;align-items:center;gap:.5cqi;padding:.35cqi 1.2cqi;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(14px,1.75cqi);font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #3b2a1a33;transform:translateX(-50%);pointer-events:none}
+.poem-golden-scale .gs-pull svg{width:max(11px,1.25cqi);height:auto;animation:gs-down 1.2s ease-in-out infinite}
+.poem-golden-scale .gs-dots{display:inline-flex;gap:.35cqi;margin-left:.3cqi}
+.poem-golden-scale .gs-dots i{width:max(10px,1.15cqi);height:max(10px,1.15cqi);border-radius:50%;border:2px solid #c78390;background:#fffaf0}
+.poem-golden-scale .gs-dots i.is-on{background:#e07f94;border-color:#b85a70}
+.poem-golden-scale .gs-twig.is-broken .gs-pull{visibility:hidden}
+.poem-golden-scale .gs-crack{position:absolute;left:91%;top:14%;z-index:6;padding:.2cqi 1cqi;border-radius:12px;background:#fffaf0;color:#a23b2a;font-size:max(18px,2.6cqi);font-weight:800;box-shadow:0 3px 8px #3b2a1a40;opacity:0;transform:translate(-50%,-50%);pointer-events:none}
+.poem-golden-scale .gs-crack.is-on{opacity:1;animation:gs-crack .45s cubic-bezier(.3,1.6,.5,1)}
+.poem-golden-scale .gs-fall-flower{left:70%;top:14%;width:24cqi;height:12cqi}
+.poem-golden-scale .gs-fall-twig{left:84%;top:14%;width:12cqi;height:10cqi}
+/* 花瓶：折到的花枝插在裏面，一直留在左下角。 */
+.poem-golden-scale .gs-vase{position:absolute;left:2.5%;bottom:3%;z-index:6;width:9cqi;min-width:42px;opacity:0;transform:translateY(12%) scale(.85);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.poem-golden-scale .gs-vase.is-on{opacity:1;transform:none}
+.poem-golden-scale .gs-vase-svg{position:relative;z-index:2;display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #3b2a1a40)}
+.poem-golden-scale .gs-vase-twig{position:absolute;z-index:1;left:50%;top:6%;width:250%;height:auto;transform-origin:0 50%;transform:translateY(-50%) rotate(-62deg)}
+.poem-golden-scale .gs-vase.is-fly .gs-vase-twig{visibility:hidden}
+.poem-golden-scale .gs-vase-tag{position:absolute;left:50%;top:100%;z-index:3;padding:1px 8px;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(12px,1.35cqi);font-weight:700;white-space:nowrap;transform:translate(-50%,-115%);box-shadow:0 1px 4px #3b2a1a26}
+.poem-golden-scale .gs-flyer{position:fixed;z-index:50;pointer-events:none}
+.poem-golden-scale .gs-flyer img{display:block;width:100%;height:auto;transform-origin:0 50%;filter:drop-shadow(0 3px 3px #3b2a1a4d)}
+@keyframes gs-glow{0%,100%{transform:scale(.94)}50%{transform:scale(1.06)}}
+@keyframes gs-tug{0%{translate:0 0}40%{translate:0 6%}100%{translate:0 0}}
+@keyframes gs-down{0%,100%{transform:translateY(-15%)}50%{transform:translateY(15%)}}
+@keyframes gs-crack{0%{transform:translate(-50%,-50%) scale(.3)}100%{transform:translate(-50%,-50%) scale(1)}}
 
 /* 沙漏：點一下翻過來 */
 .poem-golden-scale .gs-sand{position:absolute;left:30%;top:75%;z-index:4;width:8cqi;min-width:48px;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer}
@@ -5667,7 +5833,7 @@ dialog h2{font-size:26px;line-height:1.4}
 
 /* 怎麼玩：蓋在舞台上，按「開始」才玩。 */
 .poem-golden-scale .gs-how{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:8px;background:#2c3a2f66}
-.poem-golden-scale.is-how .gs-tag,.poem-golden-scale.is-how .gs-snap span,.poem-golden-scale.is-how .gs-keep,.poem-golden-scale.is-how .gs-end{visibility:hidden}
+.poem-golden-scale.is-how .gs-tag,.poem-golden-scale.is-how .gs-pull,.poem-golden-scale.is-how .gs-vase,.poem-golden-scale.is-how .gs-keep,.poem-golden-scale.is-how .gs-end{visibility:hidden}
 .poem-golden-scale .gs-how-card{width:min(100%,430px);max-height:100%;display:grid;gap:10px;padding:14px 18px 16px;border-radius:18px;background:#fffaf0;border:2px solid #e8c178;box-shadow:0 8px 24px #2c1f1240;color:#5b3a22}
 .poem-golden-scale .gs-how-h{margin:0;font-size:22px;line-height:1.25;text-align:center;color:#7b3e22;letter-spacing:.12em}
 .poem-golden-scale .gs-how-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}
@@ -5708,19 +5874,45 @@ dialog h2{font-size:26px;line-height:1.4}
 .poem-golden-scale .gs-feedback{margin:0;min-height:1.5em;font-size:19px;line-height:1.5;color:var(--gs-soft);text-align:center}
 
 @keyframes gs-breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 6px #ffe3a0)}}
-@keyframes gs-shine{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
-@keyframes gs-shake{0%,100%{transform:translate(-50%,-82%) rotate(0)}25%{transform:translate(-50%,-82%) rotate(-7deg)}75%{transform:translate(-50%,-82%) rotate(7deg)}}
-@keyframes gs-pick{0%{transform:translate(-50%,-82%) rotate(0);opacity:1;animation-timing-function:ease-out}28%{transform:translate(-50%,-76%) rotate(-16deg);opacity:1;animation-timing-function:ease-in}34%{transform:translate(-50%,-84%) rotate(5deg) scale(1.08);opacity:1;animation-timing-function:ease-in-out}55%{transform:translate(calc(-50% - 22cqi),calc(-82% + 12cqi)) rotate(-18deg) scale(.85);opacity:1;animation-timing-function:ease-in}100%{transform:translate(calc(-50% - 64cqi),calc(-82% + 34cqi)) rotate(-28deg) scale(.45);opacity:0}}
 @keyframes gs-drop{0%{opacity:0;transform:none}18%{opacity:1}55%{opacity:1;transform:none}100%{opacity:0;transform:translateY(260%) rotate(50deg)}}
 @keyframes gs-petal{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,80%),700%) rotate(220deg)}}
 @keyframes gs-tap{0%{opacity:0;transform:translate(-45%,10%)}30%{opacity:1;transform:translate(-45%,-8%)}50%{transform:translate(-45%,-8%) scale(.9)}70%{opacity:1;transform:translate(-45%,-8%)}100%{opacity:0;transform:translate(-45%,-8%)}}
 @keyframes gs-hand-drag{0%{left:var(--x0);top:var(--y0);opacity:0}12%{left:var(--x0);top:var(--y0);opacity:1}75%{left:var(--x1);top:var(--y1);opacity:1}90%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x1);top:var(--y1);opacity:0}}
 
-/* 橫屏：左畫右文。 */
+/* 橫屏：左畫右文；右欄佔滿整個高度（2026-11-02，跟春曉、遊子吟一致）。 */
 @media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
- .poem-golden-scale{max-width:1280px}
- .poem-golden-scale .gs-layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);grid-template-areas:"stage head" "stage side";column-gap:22px;align-items:center}
- .poem-golden-scale .gs-stage{width:min(100%,calc((100cqh - 24px) * 16 / 9));align-self:start}
+ .poem-golden-scale{max-width:none;height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+ .poem-golden-scale .gs-layout{grid-column:1/-1;width:100%;height:100%;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage head" "stage side";gap:14px 24px;align-items:stretch;align-content:stretch}
+ .poem-golden-scale .gs-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-golden-scale .gs-head{align-self:start;padding-bottom:12px;border-bottom:1px solid #e1e8d6}
+ .poem-golden-scale .gs-instruction{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px)}
+ .poem-golden-scale .gs-howbtn{min-height:48px;font-size:18px}
+ .poem-golden-scale .gs-side{align-self:stretch;gap:16px;min-height:0}
+ .poem-golden-scale .gs-side::before,.poem-golden-scale .gs-side::after{content:'';flex:1 1 0}
+ .poem-golden-scale .gs-side::before{order:-1}
+ .poem-golden-scale .gs-side::after{order:8}
+ .poem-golden-scale .gs-verse{font-size:clamp(24px,2.6vw,32px);white-space:normal}
+ .poem-golden-scale .gs-feedback{font-size:21px}
+ .poem-golden-scale .gs-summary p{font-size:20px}
+ .poem-golden-scale .gs-actionline{order:9;flex-wrap:nowrap}
+ .poem-golden-scale .gs-actionline>button{flex:1 1 0;justify-content:center;min-height:62px;font-size:23px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-golden-scale .gs-layout{grid-template-columns:min(calc((100cqh - 4px) * 16 / 9),60%) minmax(0,1fr);gap:4px 12px}
+ .poem-golden-scale .gs-head{flex-wrap:nowrap;padding-bottom:0;border-bottom:0;gap:6px}
+ .poem-golden-scale .gs-instruction{flex:1 1 auto;font-size:16px;line-height:1.3}
+ .poem-golden-scale .gs-progress{min-width:0;padding:2px 8px;font-size:14px}
+ .poem-golden-scale .gs-howbtn{min-height:32px;padding:2px 8px;font-size:14px}
+ .poem-golden-scale .gs-side{gap:3px}
+ .poem-golden-scale .gs-verse{padding:3px 6px;font-size:17px;line-height:1.3}
+ .poem-golden-scale .gs-summary{padding:3px 8px}
+ .poem-golden-scale .gs-summary b{font-size:14px}
+ .poem-golden-scale .gs-summary p{margin:1px 0;font-size:14px;line-height:1.3}
+ .poem-golden-scale .gs-feedback{min-height:0;font-size:14px;line-height:1.3}
+ .poem-golden-scale .gs-actionline{gap:6px}
+ .poem-golden-scale .gs-actionline>button{min-height:36px;padding:2px 8px;font-size:16px}
+ .poem-golden-scale .gs-listen svg{width:16px;height:16px}
+ .poem-golden-scale.is-done .gs-feedback{display:none}
 }
 .poem-golden-scale.is-reduced *,.poem-golden-scale.is-reduced *::before{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.poem-golden-scale *,.poem-golden-scale *::before{transition:none!important;animation:none!important}}

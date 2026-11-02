@@ -28,6 +28,6 @@ export function round3Site(host = location.hostname) {
   return ['aiducation.asia', 'www.aiducation.asia', 'localhost', '127.0.0.1'].includes(host) || /^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host);
 }
 export function loadRound3Curriculum() {
-  return Promise.all([loadJSON('./poems-round3.json?v=20261031-r3d'), loadJSON('./scene-previews-round3.json?v=20261031-r3d')])
+  return Promise.all([loadJSON('./poems-round3.json?v=20261102-r3e'), loadJSON('./scene-previews-round3.json?v=20261102-r3e')])
     .then(([data, scenePreviews]) => ({...data, scenePreviews}));
 }

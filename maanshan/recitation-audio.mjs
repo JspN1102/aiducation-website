@@ -1,4 +1,4 @@
-import { EDB_RECITATIONS } from './recitation-index.mjs?v=20261031-r3d';
+import { EDB_RECITATIONS } from './recitation-index.mjs?v=20261102-r3e';
 
 const variants = {'祇':'只','峯':'峰','霑':'沾','鐘':'鍾'};
 const normalize = value => String(value || '').normalize('NFC').replace(/[\s，。！？、；：,.!?;:「」『』《》]/gu, '').replace(/[祇峯霑鐘]/gu,char=>variants[char]);

@@ -16,7 +16,10 @@ export const SEASON_DIAL = Object.freeze({
   slug: SLUG,
   art: Object.freeze({
     scenes: Object.freeze([1, 2, 3, 4].map(n => `${SLUG}/scene-${n}.webp`)),
-    summer: `${SLUG}/game/summer.webp`, leaf: `${SLUG}/game/leaf.webp`, rim: `${SLUG}/game/rim.webp`, frost: `${SLUG}/game/frost.webp`,
+    // 季節盤兩輪的四季畫（都是整張 16:9）：第一輪沒有人（春、夏、秋=scene-1、冬=winterEmpty），第二輪有蘇軾和朋友（春、夏、秋=scene-3、冬=scene-4）。
+    spring: `${SLUG}/game/season-spring.webp`, summer: `${SLUG}/game/season-summer-pond.webp`, winterEmpty: `${SLUG}/game/season-winter-empty.webp`,
+    springFriends: `${SLUG}/game/season-spring-friends.webp`, summerFriends: `${SLUG}/game/season-summer-friends.webp`,
+    rim: `${SLUG}/game/rim.webp`, frost: `${SLUG}/game/frost.webp`,
     bloom: `${SLUG}/game/bloom.webp`, stemmid: `${SLUG}/game/stemmid.webp`, stemlow: `${SLUG}/game/stemlow.webp`,
     orange: `${SLUG}/game/orange.webp`, tangerine: `${SLUG}/game/tangerine.webp`
   }),
@@ -59,9 +62,6 @@ const WRONG = [
   {0: '春天花開很美。不過蘇軾說最好的是橙黃橘綠，在初冬喔。', 1: '夏天荷葉滿塘。不過橙黃橘綠的好景，在初冬喔。', 2: '這是荷盡菊殘的秋天。橙黃橘綠，還要再過一季，在初冬喔。'}
 ];
 // 畫面座標（% of 16:9）。
-const LEAF = {l: 33, t: 40, w: 19};
-const RIPPLES = [[14, 82], [28, 68], [50, 79], [8, 63], [36, 91], [61, 66], [22, 94]];
-const BEADS = [[30, 14], [52, 9], [71, 17]];
 const BRANCH = {l: 63.2, t: 42, w: 13.54, h: 58};
 const FROST = {x: 45, y: 42, w: 8};
 const FRUITS = [
@@ -72,7 +72,6 @@ const PRESSES = 3;
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 // 紅指針：從盤心指向上方，跟着 .sd-wheel 一起轉。
 const HAND = '<svg class="sd-hand" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 13 60 30H54.2V58H45.8V30H40Z"/><circle cx="50" cy="50" r="8"/><circle cx="50" cy="50" r="3" class="sd-hand-pin"/></svg>';
-// 春天：沒有現成的春景圖，用夏荷塘調成淡淡的嫩綠（不另外畫花，免得突兀）。
 
 const mod = (n, m) => ((n % m) + m) % m;
 const near = (f, k) => { const d = Math.abs(mod(f, 4) - k); return Math.max(0, 1 - Math.min(d, 4 - d)); };
@@ -112,13 +111,9 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
      <img class="sd-scene sd-scene-1" src="${file(SEASON_DIAL.art.scenes[0])}" width="1600" height="900" alt="" draggable="false">
      <img class="sd-scene sd-scene-2" src="${file(SEASON_DIAL.art.scenes[1])}" width="1600" height="900" alt="" draggable="false">
      <img class="sd-scene sd-scene-3" src="${file(SEASON_DIAL.art.scenes[2])}" width="1600" height="900" alt="" draggable="false">
-     <img class="sd-summer" src="${art('summer')}" width="1080" height="600" alt="" draggable="false">
-     <div class="sd-spring" aria-hidden="true"><img src="${art('summer')}" width="1080" height="600" alt="" draggable="false"></div>
+     ${['spring', 'summer', 'winterEmpty'].map(k => `<img class="sd-season sd-r1-${k}" src="${art(k)}" width="1280" height="720" alt="" draggable="false">`).join('')}
+     ${['springFriends', 'summerFriends'].map(k => `<img class="sd-season sd-r2-${k}" src="${art(k)}" width="1280" height="720" alt="" draggable="false">`).join('')}
      <img class="sd-scene sd-scene-4" src="${file(SEASON_DIAL.art.scenes[3])}" width="1600" height="900" alt="" draggable="false">
-     <div class="sd-rain" aria-hidden="true">${Array.from({length: 16}, (_, i) => `<i style="--rx:${(i * 4.4 + (i % 3) * 1.3).toFixed(1)}%;--rd:${((i * 0.37) % 1.1).toFixed(2)}s"></i>`).join('')}</div>
-     ${RIPPLES.map(([x, y], i) => `<i class="sd-ripple" style="${pct(x, y)};--d:${(i * 0.29).toFixed(2)}s" aria-hidden="true"></i>`).join('')}
-     <div class="sd-leaf" style="--l:${LEAF.l}%;--t:${LEAF.t}%;--w:${LEAF.w}%" aria-hidden="true"><img src="${art('leaf')}" width="480" height="530" alt="" draggable="false">
-      ${BEADS.map(([x, y], i) => `<i class="sd-bead" style="${pct(x, y)};--d:${(i * 0.41).toFixed(2)}s"></i>`).join('')}</div>
      <div class="sd-branch" style="--l:${BRANCH.l}%;--t:${BRANCH.t}%;--w:${BRANCH.w}%;--h:${BRANCH.h}%" aria-hidden="true">
       <div class="sd-seg sd-seg-low"><img class="sd-part" src="${art('stemlow')}" style="--pl:13.19%;--pt:60.22%;--pw:64.11%" alt="" draggable="false">
        <div class="sd-seg sd-seg-mid"><img class="sd-part" src="${art('stemmid')}" style="--pl:7.68%;--pt:35.27%;--pw:80.3%" alt="" draggable="false">
@@ -233,7 +228,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     q('.sd-summary').hidden = !fin;
     q('[data-sd-listen]').setAttribute('aria-label', fin ? '聽整首詩' : '聽這句詩');
     q('[data-sd-listen]').title = fin ? '聽整首詩' : '聽這句詩';
-    stage.setAttribute('aria-label', ['夏天的荷塘：荷葉像雨傘，雨點落在葉上。', '深秋的岸邊：一枝菊花，花瓣殘了。', '蘇軾和朋友在岸邊散步。', '初冬的橙橘園，樹上掛滿橙和橘。', '初冬的橙橘園：橙子金黃，橘子青綠。'][n]);
+    stage.setAttribute('aria-label', ['看四季的畫，找荷葉沒了的秋天。', '深秋的岸邊：一枝菊花，花瓣殘了。', '蘇軾和朋友在岸邊散步。', '初冬的橙橘園，樹上掛滿橙和橘。', '初冬的橙橘園：橙子金黃，橘子青綠。'][n]);
     refocus();
   }
   const usable = el => !el.disabled && !el.closest('[hidden]');
@@ -354,7 +349,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     tone(ok ? 'chime' : 'click');
     if (!ok) { miss(WRONG[step][s] || ''); return; }
     if (step === 0) {
-      succeed('荷葉收起來了，雨點直接落進水裏。「荷盡已無擎雨蓋」：荷花謝了，像雨傘一樣的荷葉也沒有了。', [lineOf(0)]);
+      succeed('荷葉都枯了。「荷盡已無擎雨蓋」：荷花謝了，像雨傘一樣的荷葉也沒有了。', [lineOf(0)]);
     } else {
       succeed('初冬到了！樹上掛滿了果子。「一年好景君須記」：一年裏最好的景色，你一定要記住。', [lineOf(2)]);
     }

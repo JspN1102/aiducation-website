@@ -34,28 +34,17 @@
 .poem-season-dial .sd-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .poem-season-dial :is(.sd-scene-2,.sd-scene-3,.sd-scene-4){opacity:0;transition:opacity 1.1s ease,filter 1.6s ease}
 .poem-season-dial .sd-scene.is-on{opacity:1}
-.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-scene-4{opacity:var(--win);transition:opacity .6s ease,filter 1.6s ease}
+.poem-season-dial[data-step="2"] .sd-scene-4{opacity:var(--win);transition:opacity .6s ease,filter 1.6s ease}
 .poem-season-dial .sd-scene-4.is-misty{filter:saturate(.3) brightness(1.1) contrast(.88)}
 .poem-season-dial[data-step="2"] .sd-scene-4.is-misty{filter:saturate(.6) brightness(1.05) contrast(.94)}
 /* 夏天的荷塘（只蓋左邊荷塘；第三步遮到人物前就淡出）。春天用同一張圖調成淡淡的嫩綠，不另外畫花。 */
-.poem-season-dial :is(.sd-summer,.sd-spring){position:absolute;left:0;top:16.6667%;width:84.375%;height:83.3333%;opacity:0;pointer-events:none;transition:opacity .6s ease}
-.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-summer{opacity:var(--sum)}
-.poem-season-dial:is([data-step="0"],[data-step="2"]) .sd-spring{opacity:var(--spr)}
-.poem-season-dial[data-step="2"] :is(.sd-summer,.sd-spring){-webkit-mask-image:linear-gradient(90deg,#000 0 69%,transparent 79%);mask-image:linear-gradient(90deg,#000 0 69%,transparent 79%)}
-.poem-season-dial .sd-spring{overflow:hidden}
-.poem-season-dial .sd-spring>img{display:block;width:100%;height:100%;filter:saturate(.95) brightness(1.06) hue-rotate(-18deg)}
-.poem-season-dial .sd-spring::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 40% 60%,#dff0b04d,#eef6d633 70%,transparent);mix-blend-mode:soft-light}
-.poem-season-dial[data-step="0"] .sd-spring{-webkit-mask-image:linear-gradient(180deg,transparent,#000 6%);mask-image:linear-gradient(180deg,transparent,#000 6%)}
-/* 雨 */
-.poem-season-dial .sd-rain{position:absolute;left:0;top:0;width:72%;height:100%;pointer-events:none;display:none;opacity:calc(var(--sum) + var(--aut));transition:opacity .6s ease}
-.poem-season-dial[data-step="0"] .sd-rain{display:block}
-.poem-season-dial .sd-rain i{position:absolute;left:var(--rx);top:-12%;width:2.5px;height:10%;border-radius:2px;background:linear-gradient(#ffffff00,#f4fbfdf2);box-shadow:0 0 2px #5a7f8c66;transform:rotate(8deg);animation:sd-rain 1.15s linear var(--rd) infinite}
-.poem-season-dial .sd-ripple{position:absolute;left:var(--x);top:var(--y);width:5.5%;aspect-ratio:2.8;border-radius:50%;border:2px solid #f4fbfcd0;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:none}
-.poem-season-dial[data-step="0"] .sd-ripple{display:block;animation:sd-ring 1.5s ease-out var(--d) infinite}
-.poem-season-dial .sd-leaf{position:absolute;left:var(--l);top:var(--t);width:var(--w);transform-origin:50% 100%;opacity:0;pointer-events:none;display:none;transition:opacity .6s ease,transform .6s ease,filter .6s ease}
-.poem-season-dial[data-step="0"] .sd-leaf{display:block;opacity:var(--sum);transform:rotate(calc((1 - var(--sum)) * 28deg)) scale(calc(.55 + var(--sum) * .45));filter:sepia(calc(1 - var(--sum))) saturate(calc(.5 + var(--sum) * .5)) drop-shadow(0 4px 5px #1d2a2240)}
-.poem-season-dial .sd-leaf>img{display:block;width:100%;height:auto}
-.poem-season-dial .sd-bead{position:absolute;left:var(--x);top:var(--y);width:7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d5edf3 45%,#8fbccb);box-shadow:0 1px 2px #2a4a5566;animation:sd-bead 1.6s ease-in-out var(--d) infinite alternate}
+.poem-season-dial .sd-season{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .6s ease}
+/* 第一輪（找秋）：四張畫都沒有人；第二輪（找冬）：四張畫都有蘇軾和朋友。 */
+.poem-season-dial[data-step="0"] .sd-r1-spring{opacity:var(--spr)}
+.poem-season-dial[data-step="0"] .sd-r1-summer{opacity:var(--sum)}
+.poem-season-dial[data-step="0"] .sd-r1-winterEmpty{opacity:var(--win)}
+.poem-season-dial[data-step="2"] .sd-r2-springFriends{opacity:var(--spr)}
+.poem-season-dial[data-step="2"] .sd-r2-summerFriends{opacity:var(--sum)}
 /* 菊枝：三節，各自繞節點轉；霜壓下來彎，放開彈回去。 */
 .poem-season-dial .sd-branch{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:var(--h);pointer-events:none;display:none;filter:drop-shadow(0 4px 6px #2a1d1040)}
 .poem-season-dial[data-step="1"] .sd-branch{display:block}
@@ -155,9 +144,6 @@
 .poem-season-dial .sd-listen svg path:first-child{fill:currentColor}
 .poem-season-dial .sd-feedback{margin:0;min-height:3em;font-size:19px;line-height:1.5;color:#4a6a59;text-align:center;text-wrap:pretty}
 
-@keyframes sd-rain{from{top:-12%}to{top:104%}}
-@keyframes sd-ring{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{opacity:var(--aut,0)}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
-@keyframes sd-bead{from{transform:translateY(0)}to{transform:translateY(12%)}}
 @keyframes sd-spring{0%{transform:rotate(calc(var(--b) * 1deg))}30%{transform:rotate(calc(var(--b) * -.5deg))}55%{transform:rotate(calc(var(--b) * .25deg))}78%{transform:rotate(calc(var(--b) * -.1deg))}100%{transform:rotate(0)}}
 @keyframes sd-float{from{transform:translateY(-3%)}to{transform:translateY(3%)}}
 @keyframes sd-call{50%{box-shadow:0 0 0 4px #ffd27a59,0 0 20px 8px #ffd98a4d}}
@@ -228,11 +214,9 @@
 @media (max-width:360px){
  .poem-season-dial .sd-verse{font-size:18px}
 }
-.poem-season-dial.is-reduced :is(.sd-cam,.sd-scene,.sd-summer,.sd-spring,.sd-rain,.sd-leaf,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
-.poem-season-dial.is-reduced :is(.sd-rain i,.sd-confirm,.sd-ripple,.sd-bead,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
-.poem-season-dial.is-reduced[data-step="0"] .sd-ripple{opacity:var(--aut);transform:translate(-50%,-50%)}
+.poem-season-dial.is-reduced :is(.sd-cam,.sd-scene,.sd-season,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
+.poem-season-dial.is-reduced :is(.sd-confirm,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
 @media (prefers-reduced-motion:reduce){
- .poem-season-dial :is(.sd-cam,.sd-scene,.sd-summer,.sd-spring,.sd-rain,.sd-leaf,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
- .poem-season-dial :is(.sd-rain i,.sd-confirm,.sd-ripple,.sd-bead,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
- .poem-season-dial[data-step="0"] .sd-ripple{opacity:var(--aut);transform:translate(-50%,-50%)}
+ .poem-season-dial :is(.sd-cam,.sd-scene,.sd-season,.sd-wheel,.sd-sector,.sd-branch .sd-seg,.sd-frost-on,.sd-fruit img,.sd-bubble){transition:none!important}
+ .poem-season-dial :is(.sd-confirm,.sd-frost img,.sd-fruit::before,.sd-target,.sd-fruit img,.sd-bubble,.sd-branch .sd-seg,.sd-orbit,.sd-orbit b,.sd-orbit b::after,.sd-touch,.sd-touch::after,.sd-how-box,.sd-sector){animation:none!important}
 }

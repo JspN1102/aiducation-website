@@ -222,8 +222,8 @@
         }
       ],
       "animation": {
-        "src": "media/chun-xiao/animation-20261030.mp4",
-        "poster": "media/chun-xiao/animation-poster-20261030.webp",
+        "src": "media/chun-xiao/animation-20261102.mp4",
+        "poster": "media/chun-xiao/animation-poster-20261102.webp",
         "caption": "跟着孟浩然聽聽窗外的鳥叫，數數落了多少花"
       }
     },
@@ -452,8 +452,8 @@
         }
       ],
       "animation": {
-        "src": "media/xiao-chi/animation-20261030.mp4",
-        "poster": "media/xiao-chi/animation-poster-20261030.webp",
+        "src": "media/xiao-chi/animation-20261102.mp4",
+        "poster": "media/xiao-chi/animation-poster-20261102.webp",
         "caption": "跟着楊萬里到小池邊，看小荷和蜻蜓"
       }
     },
@@ -687,8 +687,8 @@
         }
       ],
       "animation": {
-        "src": "media/jin-lv-yi/animation-20261030.mp4",
-        "poster": "media/jin-lv-yi/animation-poster-20261030.webp",
+        "src": "media/jin-lv-yi/animation-20261102.mp4",
+        "poster": "media/jin-lv-yi/animation-poster-20261102.webp",
         "caption": "聽詩人勸我們珍惜少年時光"
       }
     },
@@ -915,7 +915,12 @@
             "pinyin": "duì"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/feng-qiao-ye-bo/animation-20261102.mp4",
+        "poster": "media/feng-qiao-ye-bo/animation-poster-20261102.webp",
+        "caption": "跟着張繼在楓橋邊過夜，聽聽寒山寺的鐘聲"
+      }
     },
     {
       "id": 17,
@@ -1151,7 +1156,12 @@
             "pinyin": "huǒ"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/shi-hui-yin/animation-20261102.mp4",
+        "poster": "media/shi-hui-yin/animation-poster-20261102.webp",
+        "caption": "看石灰從山裏開出來、經過烈火，變得清清白白"
+      }
     },
     {
       "id": 18,
@@ -1450,7 +1460,12 @@
             "pinyin": "shàn"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/quan-xue/animation-20261102.mp4",
+        "poster": "media/quan-xue/animation-poster-20261102.webp",
+        "caption": "看積土成山、小溪匯成大海，學習要一步一步來"
+      }
     },
     {
       "id": 19,
@@ -1674,8 +1689,8 @@
         }
       ],
       "animation": {
-        "src": "media/min-nong/animation-20261030.mp4",
-        "poster": "media/min-nong/animation-poster-20261030.webp",
+        "src": "media/min-nong/animation-20261102.mp4",
+        "poster": "media/min-nong/animation-poster-20261102.webp",
         "caption": "跟着農夫在太陽下鋤禾，想想一粒米從哪裏來"
       }
     },
@@ -1898,8 +1913,8 @@
         }
       ],
       "animation": {
-        "src": "media/you-zi-yin/animation-20261030.mp4",
-        "poster": "media/you-zi-yin/animation-poster-20261030.webp",
+        "src": "media/you-zi-yin/animation-20261102.mp4",
+        "poster": "media/you-zi-yin/animation-poster-20261102.webp",
         "caption": "看慈母一針一線為遠行的孩子縫衣"
       }
     },
@@ -2142,7 +2157,12 @@
             "pinyin": "huáng"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/zeng-liu-jing-wen/animation-20261102.mp4",
+        "poster": "media/zeng-liu-jing-wen/animation-poster-20261102.webp",
+        "caption": "跟着蘇軾看荷葉、菊花和橙橘，認識一年好景"
+      }
     },
     {
       "id": 22,
@@ -2385,7 +2405,12 @@
             "pinyin": "shuǐ"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/wang-mei-zhi-ke/animation-20261102.mp4",
+        "poster": "media/wang-mei-zhi-ke/animation-poster-20261102.webp",
+        "caption": "跟着曹操的隊伍走過大熱天，想一想梅子為甚麼能止渴"
+      }
     },
     {
       "id": 23,
@@ -2661,7 +2686,12 @@
             "pinyin": "kuí"
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/chang-ge-xing/animation-20261102.mp4",
+        "poster": "media/chang-ge-xing/animation-poster-20261102.webp",
+        "caption": "看園中葵菜和百川東流，想一想少壯要努力"
+      }
     },
     {
       "id": 24,
@@ -3082,7 +3112,12 @@
             ]
           }
         }
-      ]
+      ],
+      "animation": {
+        "src": "media/shu-du-jing-si/animation-20261102.mp4",
+        "poster": "media/shu-du-jing-si/animation-poster-20261102.webp",
+        "caption": "跟着朱熹學讀書，眼到、口到、心到"
+      }
     }
   ]
 }
