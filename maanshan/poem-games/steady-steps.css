@@ -27,6 +27,7 @@
 .poem-steady-steps .qx-target{position:absolute;left:var(--x);top:var(--y);z-index:4;width:var(--w);height:var(--h);min-width:48px;min-height:48px;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
 .poem-steady-steps .qx-target::before{content:"";position:absolute;inset:0;border-radius:inherit;border:2.5px dashed #fffbefd0;box-shadow:0 0 0 2px #6d5a3a30,inset 0 0 18px #fff5d855;opacity:0;transition:opacity .3s}
 .poem-steady-steps .qx-target>span{position:absolute;left:50%;top:calc(100% + var(--ly,4px));transform:translateX(-50%);padding:2px 10px;border-radius:999px;background:#fffaf0e6;color:#5b4632;font-size:clamp(14px,1.8cqw,19px);font-weight:650;white-space:nowrap;opacity:0;transition:opacity .3s}
+.poem-steady-steps .qx-target[data-qx-target="boy"]>span{top:auto;bottom:calc(100% + 2px)}
 .poem-steady-steps .qx-target.is-calling::before,.poem-steady-steps .qx-target.is-over::before,.poem-steady-steps .qx-target.is-hint::before,.poem-steady-steps .qx-target.is-glow::before{opacity:1;animation:qx-breathe 1.8s ease-in-out infinite}
 .poem-steady-steps .qx-target.is-calling>span,.poem-steady-steps .qx-target.is-over>span,.poem-steady-steps.is-selecting .qx-target:not(:disabled)>span{opacity:1}
 .poem-steady-steps.is-selecting .qx-target:not(:disabled)::before{opacity:1}
@@ -50,7 +51,10 @@
 .poem-steady-steps.is-dragon .qx-cloud{opacity:.55}
 .poem-steady-steps .qx-deep{opacity:0;transform-origin:1120px 800px;transform-box:view-box;transition:opacity 1.6s ease .3s}
 .poem-steady-steps.is-dragon .qx-deep{opacity:1;animation:qx-swell 4.5s ease-in-out infinite}
-.poem-steady-steps .qx-fog-d{left:50%;top:-8%;width:42%;height:96%;background:radial-gradient(closest-side,var(--qx-mist) 0 38%,#efeadcd8 60%,#efeadc00);opacity:calc(1 - var(--water,0) * .95)}
+.poem-steady-steps .qx-fog-d{left:44%;top:-10%;width:40%;height:100%;background:radial-gradient(ellipse 26% 15% at 37% 16%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 22% 14% at 58% 10%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 32% 17% at 48% 34%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 30% 16% at 66% 44%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 34% 17% at 42% 55%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 30% 16% at 68% 64%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 36% 16% at 52% 74%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00),radial-gradient(ellipse 34% 14% at 46% 88%,#eeeadf 0 48%,#eeeadfd0 70%,#eeeadf00);-webkit-mask-image:linear-gradient(to top,transparent calc(var(--qx-wv) * 100% - 12%),#000 calc(var(--qx-wv) * 100% + 10%));mask-image:linear-gradient(to top,transparent calc(var(--qx-wv) * 100% - 12%),#000 calc(var(--qx-wv) * 100% + 10%));transition:opacity 1.4s ease .6s}
+.poem-steady-steps.is-dragon .qx-fog-d{opacity:0}
+@property --qx-wv{syntax:'<number>';inherits:true;initial-value:0}
+.poem-steady-steps{transition:--qx-wv 1.6s ease}
 .poem-steady-steps .qx-pool{position:absolute;left:30%;top:78%;width:66%;height:26%;border-radius:50%;background:radial-gradient(closest-side,#d4f1f8aa,#bfe3ee55 55%,transparent);opacity:calc(var(--water,0) * .9);transition:opacity 1.2s ease}
 .poem-steady-steps .qx-glow{position:absolute;border-radius:50%;opacity:0;transition:opacity 1.2s ease;mix-blend-mode:screen}
 .poem-steady-steps .qx-glow-dragon{left:52%;top:6%;width:30%;height:52%;background:radial-gradient(closest-side,#fff1c470,#ffd88a28 60%,transparent)}
@@ -59,47 +63,56 @@
 /* s2 積善成德 */
 .poem-steady-steps .qx-gift{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 3px 3px #3b2a1a40);-webkit-user-drag:none}
 .poem-steady-steps .qx-gift.is-on{opacity:1;transform:translate(-50%,-50%)}
-.poem-steady-steps .qx-glow-heart{left:36%;top:44%;width:22%;height:42%;background:radial-gradient(closest-side,#fff0bf88,#ffd27a30 60%,transparent);opacity:calc(var(--deeds,0) * .9)}
-.poem-steady-steps.is-wise .qx-glow-heart{opacity:1;animation:qx-breathe 2.2s ease-in-out infinite}
+.poem-steady-steps .qx-thanks{position:absolute;left:30%;top:34%;z-index:3;padding:.5cqi 1.4cqi;border:2px solid #8c7a5c;border-radius:1.6cqi;background:#fffaf0f2;color:var(--qx-ink);font-size:max(14px,2cqi);white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.poem-steady-steps .qx-thanks::after{content:"";position:absolute;left:18%;bottom:-1.1cqi;border:.6cqi solid transparent;border-top:.8cqi solid #8c7a5c}
+.poem-steady-steps.is-thanked .qx-thanks{opacity:1;transform:translate(-50%,-50%)}
+.poem-steady-steps .qx-person{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:none}
+.poem-steady-steps .qx-boy{left:8%;top:97%;height:27%;aspect-ratio:311/420}
+.poem-steady-steps .qx-granny{left:59%;top:90%;height:26%;aspect-ratio:342/420}
+.poem-steady-steps .qx-person img{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #3b2a1a40);transition:opacity .5s ease}
+.poem-steady-steps .qx-person .qx-p-happy,.poem-steady-steps .qx-person.is-happy .qx-p-sad{opacity:0}
+.poem-steady-steps .qx-person.is-happy .qx-p-happy{opacity:1;animation:qx-glad .6s ease both}
+.poem-steady-steps .qx-deedcard{position:absolute;left:70.5%;top:4%;width:24%;height:82%;z-index:2;border:2px solid #b9a682;border-radius:1.4cqi;background:#fffaf0e6;box-shadow:0 .4cqi 1.4cqi #3b2a1a2e}
+.poem-steady-steps .qx-stamp{position:absolute;left:50%;top:5%;height:36.6%;width:auto;transform:translateX(-50%);opacity:.38;filter:grayscale(.7) drop-shadow(0 4px 4px #3b2a1a40);transform-origin:50% 100%;transition:opacity .5s ease,filter .5s ease}
+.poem-steady-steps.is-deeds-full .qx-stamp{opacity:1;filter:drop-shadow(0 6px 6px #3b2a1a55);animation:qx-bob 1.6s ease-in-out infinite}
+.poem-steady-steps.is-stamping .qx-stamp{animation:qx-stamp .95s cubic-bezier(.5,0,.4,1) both}
+.poem-steady-steps.is-stamped .qx-stamp{opacity:0;animation:none}
+.poem-steady-steps .qx-stampbox{position:absolute;left:50%;top:45%;width:37.5%;aspect-ratio:1;transform:translateX(-50%);border:2px dashed #c9b893;border-radius:.6cqi;display:grid;place-items:center}
+.poem-steady-steps .qx-de{display:grid;place-items:center;width:84%;aspect-ratio:1;border:.4cqi solid #b5352b;border-radius:.5cqi;color:#b5352b;font-size:5.4cqi;line-height:1;font-weight:800;font-family:var(--serif,serif);opacity:0;transform:scale(1.25)}
+.poem-steady-steps.is-stamping .qx-de{animation:qx-de .5s ease .42s both}
+.poem-steady-steps.is-stamped .qx-de{opacity:1;transform:none}
+.poem-steady-steps .qx-de-word{position:absolute;left:0;right:0;top:72%;text-align:center;color:#8a2e24;font-size:max(14px,2.1cqi);letter-spacing:.2em;opacity:0;transition:opacity .5s ease .2s}
+.poem-steady-steps.is-stamped .qx-de-word{opacity:1}
+.poem-steady-steps .qx-deeds{position:absolute;left:0;right:0;top:83%;display:flex;justify-content:center;gap:4%}
+.poem-steady-steps .qx-deeds i{display:grid;place-items:center;width:20%;aspect-ratio:1;border:2px dashed #c9b893;border-radius:50%;color:transparent;font-style:normal;font-weight:800;font-size:max(13px,1.8cqi);transition:all .4s}
+.poem-steady-steps .qx-deeds i.is-on{border:2px solid #c78a2c;background:radial-gradient(circle,#ffe7a8,#f0b34f);color:#6b3d10;animation:qx-pip .5s ease both}
+.poem-steady-steps .qx-sealbtn{border-radius:1.2cqi}
+@keyframes qx-bob{50%{transform:translateX(-50%) translateY(-.6cqi)}}
+@keyframes qx-stamp{0%{transform:translateX(-50%)}30%{transform:translateX(-50%) translateY(-1.5cqi)}48%{transform:translateX(-50%) translateY(9.6cqi) scaleY(.9) scaleX(1.06)}62%{transform:translateX(-50%) translateY(9.6cqi) scaleY(.94)}100%{transform:translateX(-50%) translateY(-2cqi);opacity:0}}
+@keyframes qx-glad{0%{opacity:0;transform:translateX(-50%) scale(.92)}60%{transform:translateX(-50%) scale(1.04)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes qx-pip{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:none}}
+@keyframes qx-de{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
 
 /* s3 蹞步 */
-.poem-steady-steps .qx-foot{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%) rotate(20deg) scale(.7);opacity:0;transition:opacity .4s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
-.poem-steady-steps .qx-foot.is-right{transform:translate(-50%,-50%) rotate(20deg) scaleX(-1) scale(.7)}
-.poem-steady-steps .qx-foot svg{display:block;width:100%;height:auto;fill:#4b3b2c;opacity:.78}
+.poem-steady-steps .qx-foot{position:absolute;mix-blend-mode:multiply;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%) rotate(20deg) scale(.7);opacity:0;transition:opacity .4s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.poem-steady-steps .qx-foot img{display:block;width:100%;height:auto;mix-blend-mode:multiply;opacity:.92}
 .poem-steady-steps .qx-foot.is-on{opacity:1;transform:translate(-50%,-50%) rotate(20deg)}
-.poem-steady-steps .qx-foot.is-right.is-on{transform:translate(-50%,-50%) rotate(20deg) scaleX(-1)}
 .poem-steady-steps .qx-foot.is-trail{transition:opacity .5s ease var(--d)}
 .poem-steady-steps.is-far .qx-foot.is-trail{opacity:.65;transform:translate(-50%,-50%) rotate(28deg)}
-.poem-steady-steps.is-far .qx-foot.is-trail.is-right{transform:translate(-50%,-50%) rotate(28deg) scaleX(-1)}
 .poem-steady-steps .qx-flag{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:3px 12px;border:2px solid #8c7a5c;border-radius:8px;background:#fffaf0ee;color:var(--qx-ink);font-size:clamp(17px,2.4cqw,26px);font-weight:700;opacity:0;transition:opacity .6s ease 1s}
 .poem-steady-steps.is-far .qx-flag{opacity:1}
 .poem-steady-steps .qx-target-foot{border-radius:44%;transition:left .4s ease,top .4s ease}
 
 /* s4 小流 → 江海 */
-.poem-steady-steps .qx-water{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.poem-steady-steps .qx-water path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.poem-steady-steps .qx-river{stroke:#eef9fa;stroke-width:calc(1px + var(--streams,0) * 1.2px);opacity:calc(var(--streams,0) * .14);stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--streams,0) / 3);transition:stroke-width 1.2s ease,opacity 1.2s ease,stroke-dashoffset 1.6s ease .8s}
-.poem-steady-steps .qx-river-glow{stroke:#4d7f88;stroke-width:calc(var(--streams,0) * 7px);opacity:calc(var(--streams,0) * .07);transition:all 1.2s ease .6s}
-.poem-steady-steps .qx-stream{stroke:#9ccfd7;stroke-width:8px;stroke-dasharray:1;stroke-dashoffset:1;opacity:.92;transition:stroke-dashoffset 1.4s ease}
-.poem-steady-steps .qx-stream-glow{stroke:#4f828b;stroke-width:14px;stroke-dasharray:1;stroke-dashoffset:1;opacity:.42;transition:stroke-dashoffset 1.4s ease}
-.poem-steady-steps .qx-flow{stroke:#f7fdfd;stroke-width:2px;stroke-dasharray:.012 .04;opacity:0;transition:opacity .8s ease 1.2s}
-.poem-steady-steps .qx-flow.is-on{opacity:.55;animation:qx-flow 2.6s linear infinite}
-.poem-steady-steps .qx-flow-river{stroke-width:calc(2px + var(--streams,0) * 1.5px);opacity:calc(var(--streams,0) / 3 * .45);animation:qx-flow 3s linear infinite}
+.poem-steady-steps .qx-flowimg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
+.poem-steady-steps .qx-flowart{position:absolute;inset:0;width:100%;height:100%}
+.poem-steady-steps .qx-wetline{fill:none;stroke:#fff;stroke-width:120px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease}
+.poem-steady-steps .qx-wetline.is-on{stroke-dashoffset:0}
+.poem-steady-steps .qx-wetsea{fill:#fff;opacity:calc(var(--streams,0) / 3 * .3);transition:opacity 1.6s ease .8s}
+.poem-steady-steps.is-sea .qx-wetsea,.poem-steady-steps:not([data-step="3"]) .qx-wetsea{opacity:1}
+.poem-steady-steps .qx-flow{fill:none;stroke:#f7fdfd;stroke-width:3px;stroke-linecap:round;stroke-dasharray:.012 .04;opacity:0;transition:opacity .8s ease 1.4s}
+.poem-steady-steps .qx-flow.is-on{opacity:.6;animation:qx-flow 2.6s linear infinite}
 @keyframes qx-flow{to{stroke-dashoffset:-.104}}
-.poem-steady-steps .qx-stream.is-on,.poem-steady-steps .qx-stream-glow.is-on{stroke-dashoffset:0}
-.poem-steady-steps .qx-water .qx-river-body{stroke:none;opacity:calc(var(--streams,0) / 3 * .55);transition:opacity 1.4s ease .6s}
-.poem-steady-steps.is-sea .qx-water .qx-river-body{opacity:.95}
-.poem-steady-steps .qx-seawash{opacity:0;transition:opacity 1.6s ease 1s}
-.poem-steady-steps.is-sea .qx-seawash{opacity:1}
-.poem-steady-steps .qx-water .qx-sea-tint{stroke:none;opacity:.62}
-.poem-steady-steps .qx-sail{opacity:0;transition:opacity 1.6s ease 2s}
-.poem-steady-steps.is-sea .qx-sail{opacity:1}
-.poem-steady-steps.is-sea .qx-sail path{animation:qx-sail calc(14s + var(--i) * 5s) ease-in-out infinite alternate}
-@keyframes qx-sail{to{transform:translateX(-40px)}}
-.poem-steady-steps .qx-water .qx-wave{stroke:none;opacity:calc(.7 + var(--i) * .1)}
-.poem-steady-steps.is-sea .qx-wave{animation:qx-wave calc(9s + var(--i) * 2s) ease-in-out calc(var(--i) * -1.7s) infinite alternate}
-.poem-steady-steps .qx-glint{opacity:.7}
-.poem-steady-steps.is-sea .qx-glint{animation:qx-glint 2.4s ease-in-out calc(var(--i) * -.5s) infinite}
 .poem-steady-steps .qx-spring{border-radius:50%;display:grid;place-items:center}
 .poem-steady-steps .qx-spring svg{width:46%;height:auto;fill:#d8eef4;stroke:#4f86a0;stroke-width:1.5;filter:drop-shadow(0 2px 3px #24403566)}
 .poem-steady-steps .qx-spring::before{background:radial-gradient(closest-side,#e9f7fb88,transparent)}
@@ -230,6 +243,8 @@
 .poem-steady-steps .qx-item span,.poem-steady-steps .qx-act span{white-space:nowrap}
 .poem-steady-steps .qx-item img{display:block;height:50px;width:auto;max-width:86px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 2px #3b2a1a2e)}
 .poem-steady-steps .qx-drop-icon{display:block;width:26px}
+.poem-steady-steps[data-step="1"] .qx-item{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;font-size:16px}
+.poem-steady-steps[data-step="1"] .qx-item img{height:40px}
 .poem-steady-steps .qx-item.is-draggable{touch-action:none;cursor:grab}
 .poem-steady-steps .qx-item[aria-pressed=true]{border-color:#c98b3a;background:#fff3d9;box-shadow:0 0 0 4px #e3a54870,0 3px 0 #ead7b4;transform:translateY(-2px)}
 .poem-steady-steps .qx-item.is-source{opacity:.45}
@@ -271,8 +286,6 @@
 @keyframes qx-chip{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),120%)}}
 @keyframes qx-dust{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(-60%,-50%) scale(1.6)}}
 @keyframes qx-swell{0%,100%{transform:scale(1)}50%{transform:scale(1.05,1.08)}}
-@keyframes qx-wave{to{transform:translateX(-46px)}}
-@keyframes qx-glint{0%,100%{opacity:.25}50%{opacity:.9}}
 
 /* Landscape: picture on the left, actions on the right. */
 @media (orientation:landscape) and (min-width:701px),(orientation:landscape) and (max-height:500px){
@@ -291,6 +304,32 @@
 @media (orientation:portrait) and (min-width:701px){
  .poem-steady-steps :is(.qx-item,.qx-act){min-height:74px;font-size:21px}
  .poem-steady-steps .qx-item img{height:58px;max-width:100px}
+}
+/* 2026-11-03 平板橫屏側欄用滿畫面高度：上面是任務，中間是進度、材料和說明，「聽這句詩」在最下面；字和按鈕放大。 */
+@media (orientation:landscape) and (min-width:701px) and (min-height:501px){
+ .poem-steady-steps .qx-layout{grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);align-items:stretch;align-content:stretch;row-gap:14px;column-gap:24px}
+ .poem-steady-steps .qx-stage{align-self:center;width:min(100%,calc((100cqh - 4px) * 16 / 9))}
+ .poem-steady-steps .qx-head{align-self:start;flex-wrap:wrap;gap:8px 10px;padding-bottom:12px;border-bottom:1.5px solid #e2dccb}
+ .poem-steady-steps .qx-instruction{flex:1 1 100%;font-size:clamp(22px,2.3vw,28px);line-height:1.38}
+ .poem-steady-steps .qx-head-r{margin-left:auto}
+ .poem-steady-steps .qx-progress{font-size:19px}
+ .poem-steady-steps .qx-side{align-self:stretch;gap:16px}
+ .poem-steady-steps .qx-side::before,.poem-steady-steps .qx-side::after{content:'';flex:1 1 0;min-height:0}
+ .poem-steady-steps .qx-side::before{order:-1}.poem-steady-steps .qx-side::after{order:8}
+ .poem-steady-steps .qx-meter{min-height:58px}
+ .poem-steady-steps .qx-meter-label{font-size:21px}
+ .poem-steady-steps .qx-seal{min-width:50px;height:50px;font-size:22px}
+ .poem-steady-steps :is(.qx-item,.qx-act){min-height:78px;font-size:22px}
+ .poem-steady-steps .qx-item img{height:60px;max-width:100px}
+ .poem-steady-steps .qx-summary b{font-size:24px}
+ .poem-steady-steps .qx-summary p{font-size:20px}
+ .poem-steady-steps .qx-actionline{display:contents}
+ .poem-steady-steps .qx-method{font-size:21px;line-height:1.45;text-align:center}
+ .poem-steady-steps .qx-method:empty{display:none}
+ .poem-steady-steps .qx-feedback{min-height:0;font-size:21px}
+ .poem-steady-steps .qx-feedback:empty{display:none}
+ .poem-steady-steps .qx-audio{order:9;justify-content:center;align-self:stretch;min-height:62px;font-size:23px;border-radius:16px}
+ .poem-steady-steps .qx-audio svg{width:26px;height:26px}
 }
 /* Short phone landscape: the picture takes the full height, the right column packs everything. */
 @media (orientation:landscape) and (max-height:500px){
@@ -320,6 +359,8 @@
  .poem-steady-steps .qx-howbtn{min-height:44px;padding:2px 10px;font-size:14px}
  .poem-steady-steps.is-done .qx-meter{display:none}
  .poem-steady-steps.is-done .qx-side{grid-template-areas:"tray tray" "fb audio"}
+ .poem-steady-steps .qx-howbtn{min-height:32px}
+ .poem-steady-steps .qx-progress{padding:2px 8px;font-size:14px}
 }
 @media (max-width:420px){
  .poem-steady-steps .qx-layout{gap:10px}
@@ -336,10 +377,16 @@
 }
 
 /* reduced motion: no camera travel, no loops, instant states */
-.poem-steady-steps.is-reduced .qx-cam,.poem-steady-steps.is-reduced .qx-fog,.poem-steady-steps.is-reduced .qx-runner,.poem-steady-steps.is-reduced .qx-layer,.poem-steady-steps.is-reduced .qx-scene,.poem-steady-steps.is-reduced .qx-stream,.poem-steady-steps.is-reduced .qx-stream-glow,.poem-steady-steps.is-reduced .qx-river{transition:none!important}
-.poem-steady-steps.is-reduced .qx-sail path{animation:none}
+.poem-steady-steps.is-reduced .qx-cam,.poem-steady-steps.is-reduced .qx-fog,.poem-steady-steps.is-reduced .qx-runner,.poem-steady-steps.is-reduced .qx-layer,.poem-steady-steps.is-reduced .qx-scene,.poem-steady-steps.is-reduced .qx-wetline,.poem-steady-steps.is-reduced .qx-stamp{transition:none!important}
 .poem-steady-steps.is-reduced *,.poem-steady-steps.is-reduced *::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){
- .poem-steady-steps .qx-cam,.poem-steady-steps .qx-fog,.poem-steady-steps .qx-runner,.poem-steady-steps .qx-layer,.poem-steady-steps .qx-scene,.poem-steady-steps .qx-stream,.poem-steady-steps .qx-stream-glow,.poem-steady-steps .qx-river{transition:none!important}
+ .poem-steady-steps .qx-cam,.poem-steady-steps .qx-fog,.poem-steady-steps .qx-runner,.poem-steady-steps .qx-layer,.poem-steady-steps .qx-scene,.poem-steady-steps .qx-wetline{transition:none!important}
  .poem-steady-steps *,.poem-steady-steps *::before{animation:none!important}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .poem-steady-steps[data-step="1"] .qx-item{flex-direction:row;font-size:14px;padding:3px 4px;gap:3px}
+ .poem-steady-steps[data-step="1"] .qx-item img{height:28px;max-width:40px}
+ .poem-steady-steps .qx-de-word{display:none}
+ .poem-steady-steps .qx-deeds i{font-size:1.8cqi}
+ .poem-steady-steps .qx-thanks{font-size:max(11px,2cqi)}
 }

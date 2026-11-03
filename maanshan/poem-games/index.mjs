@@ -15,23 +15,23 @@ const loaders={
  'jue-ju':()=>import('./couplet.mjs?v=20261009-school54').then(m=>m.mountCouplet),
  'zheng-ren-mai-lu':()=>import('./shoe-market.mjs?v=20261007-school46').then(m=>m.mountShoeMarket),
  'ke-zhi':()=>import('./guest.mjs?v=20261009-school54').then(m=>m.mountGuest),
- 'chun-xiao':()=>import('./tone-branch.mjs?v=20261102-r3e').then(m=>m.mountToneBranch),
- 'min-nong':()=>import('./rice-sweat.mjs?v=20261102-r3e').then(m=>m.mountRiceSweat),
- 'xiao-chi':()=>import('./spring-pond.mjs?v=20261102-r3e').then(m=>m.mountSpringPond),
- 'wang-mei-zhi-ke':()=>import('./plum-thirst.mjs?v=20261102-r3e').then(m=>m.mountPlumThirst),
- 'you-zi-yin':()=>import('./needle-thread.mjs?v=20261102-r3e').then(m=>m.mountNeedleThread),
- 'zeng-liu-jing-wen':()=>import('./season-dial.mjs?v=20261102-r3e').then(m=>m.mountSeasonDial),
- 'feng-qiao-ye-bo':()=>import('./night-bell.mjs?v=20261102-r3e').then(m=>m.mountNightBell),
- 'jin-lv-yi':()=>import('./golden-scale.mjs?v=20261102-r3e').then(m=>m.mountGoldenScale),
- 'shi-hui-yin':()=>import('./lime-kiln.mjs?v=20261102-r3e').then(m=>m.mountLimeKiln),
- 'chang-ge-xing':()=>import('./east-river.mjs?v=20261102-r3e').then(m=>m.mountEastRiver),
- 'quan-xue':()=>import('./steady-steps.mjs?v=20261102-r3e').then(m=>m.mountSteadySteps),
- 'shu-du-jing-si':()=>import('./study-desk.mjs?v=20261102-r3e').then(m=>m.mountStudyDesk)
+ 'chun-xiao':()=>import('./tone-branch.mjs?v=20261103-r3f').then(m=>m.mountToneBranch),
+ 'min-nong':()=>import('./rice-sweat.mjs?v=20261103-r3f').then(m=>m.mountRiceSweat),
+ 'xiao-chi':()=>import('./spring-pond.mjs?v=20261103-r3f').then(m=>m.mountSpringPond),
+ 'wang-mei-zhi-ke':()=>import('./plum-thirst.mjs?v=20261103-r3f').then(m=>m.mountPlumThirst),
+ 'you-zi-yin':()=>import('./needle-thread.mjs?v=20261103-r3f').then(m=>m.mountNeedleThread),
+ 'zeng-liu-jing-wen':()=>import('./season-dial.mjs?v=20261103-r3f').then(m=>m.mountSeasonDial),
+ 'feng-qiao-ye-bo':()=>import('./night-bell.mjs?v=20261103-r3f').then(m=>m.mountNightBell),
+ 'jin-lv-yi':()=>import('./golden-scale.mjs?v=20261103-r3f').then(m=>m.mountGoldenScale),
+ 'shi-hui-yin':()=>import('./lime-kiln.mjs?v=20261103-r3f').then(m=>m.mountLimeKiln),
+ 'chang-ge-xing':()=>import('./east-river.mjs?v=20261103-r3f').then(m=>m.mountEastRiver),
+ 'quan-xue':()=>import('./steady-steps.mjs?v=20261103-r3f').then(m=>m.mountSteadySteps),
+ 'shu-du-jing-si':()=>import('./study-desk.mjs?v=20261103-r3f').then(m=>m.mountStudyDesk)
 };
 // 小老師找錯 and 讀音小偵探 are the same two games for every poem, with each poem's words.
 const practice={
- spot:()=>import('./teacher-spot.mjs?v=20261102-r3e').then(m=>m.mountTeacherSpot),
- rule:()=>import('./sound-rule.mjs?v=20261102-r3e').then(m=>m.mountSoundRule)
+ spot:()=>import('./teacher-spot.mjs?v=20261103-r3f').then(m=>m.mountTeacherSpot),
+ rule:()=>import('./sound-rule.mjs?v=20261103-r3f').then(m=>m.mountSoundRule)
 };
 export function mountPoemGame(holder,{slug,game:kind,...options}={}){
  const loader=kind?practice[kind]:loaders[slug];

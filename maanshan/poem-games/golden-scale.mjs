@@ -35,7 +35,7 @@ const TASKS = ['拖金縷衣，放上左邊秤盤', '拖沙漏，放上右邊秤
 const TASK_START = ['', '少年時比金子更貴重嗎？', '桃花開得正好！按住花枝往下拉，拉三下就折下來了。也可以點三下。', '如果一直等下去呢？', '花都謝了，枝頭空空的。'];
 const HELP = ['按住金縷衣，拖到發亮的左邊秤盤上。', '按住沙漏，拖到發亮的右邊秤盤上。'];
 const CLEARED = ['金縷衣好重！天平向它那邊沉下去了。', '天平倒向了沙漏！少年時光比金縷衣更貴重。', '折下來了！花開堪折直須折：花開得正好，就要快點折。', '', ''];
-const PULLS = 3, PULL_SAY = ['', '樹枝彎下來了，再拉！', '快斷了，再拉一下！'];
+const PULLS = 3, PULL_SAY = ['', '拉了一下，樹枝彎了。放手，再拉！', '拉了兩下，快斷了！再拉一下！'];
 const PETAL = 'M0 5C-3 4-5 0-4-3-3-5-1-5 0-4 1-5 3-5 4-3 5 0 3 4 0 5Z';
 const VOICE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
 const HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 30V10a5 5 0 0 1 10 0v16l2-.5a5 5 0 0 1 6 3.4l.4-.1a5 5 0 0 1 6 3.5l.3-.1a5 5 0 0 1 6.2 4.1L56 46c1 8-5 15-13 15H34c-5 0-8-2-11-6l-9-12a5 5 0 0 1 8-6Z" fill="#fffaf0" stroke="#5b4630" stroke-width="2.6" stroke-linejoin="round"/></svg>';
@@ -45,7 +45,6 @@ const DRAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 5.5
 const PULL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2.5v8.5m-3-3 3 3 3-3" fill="none" stroke="#e3a548" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 6.5v8.2l-1.7-1.6a1.5 1.5 0 0 0-2.2 2.1L9.4 21h7.8l1.6-6.4-6.8-1.5V6.5a1.5 1.5 0 0 0-3 0Z" fill="#fffaf0" stroke="#5b4630" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const HOW = [[DRAG_ICON, '把金縷衣、沙漏拖上秤盤'], [PULL_ICON, '花枝往下拉三下，折下來'], [TAP_ICON, '點沙漏翻一翻，再折空枝']];
 // 青花小花瓶：折到的花枝插在裏面，一直留在畫面左下角。
-const VASE = '<svg class="gs-vase-svg" viewBox="0 0 60 80" aria-hidden="true"><path d="M22 4h16v4c0 3 8 8 11 18 4 13 1 30-6 42-2 4-5 6-8 6H25c-3 0-6-2-8-6-7-12-10-29-6-42 3-10 11-15 11-18Z" fill="#f8f5ec" stroke="#2f4f86" stroke-width="2"/><path d="M14 30c10 4 22 4 32 0M13 60c11 4 23 4 34 0" fill="none" stroke="#2f4f86" stroke-width="1.6"/><path d="M23 45c3-6 11-6 14 0s-4 10-7 7 0-7 4-4" fill="none" stroke="#3d64a8" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="30" cy="5" rx="9" ry="2.4" fill="#e4dfd2" stroke="#2f4f86" stroke-width="1.6"/></svg>';
 const DOWN = '<svg viewBox="0 0 16 22" aria-hidden="true"><path d="M8 2v16m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const petals = n => Array.from({length: n}, (_, i) => `<svg class="gs-petal" style="--i:${i}" viewBox="-6 -6 12 12" aria-hidden="true"><path d="${PETAL}" fill="#f2bcc4" stroke="#c78390" stroke-width=".5"/></svg>`).join('');
 
@@ -95,7 +94,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
      <span class="gs-deco" data-gs-deco="1">${img('bloom', 'gs-deco-bloom')}${img('wilt', 'gs-deco-wilt')}${petals(4)}</span>
      <button type="button" class="gs-twig" data-gs-twig data-kind="flowers" aria-label="開滿桃花的樹枝：按住往下拉，或點一下，拉三下折下來">
       <span class="gs-twig-bend">${img('twigFlowers', 'gs-twig-img gs-twig-flowers')}${img('twigBare', 'gs-twig-img gs-twig-bare')}</span>
-      <span class="gs-pull" aria-hidden="true">${DOWN}<b>往下拉</b><span class="gs-dots"><i></i><i></i><i></i></span></span>
+      <span class="gs-pull" aria-hidden="true">${DOWN}<b>往下拉三下</b><span class="gs-dots"><i></i><i></i><i></i></span></span>
      </button>
      <span class="gs-crack" aria-hidden="true">啪！</span>
      <span class="gs-fall gs-fall-flower" aria-hidden="true">${petals(8)}</span>
@@ -103,7 +102,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     </div>
     <button type="button" class="gs-sand" data-gs-sand aria-label="沙漏，點一下翻過來，讓日子過去">${img('glass', 'gs-sand-img')}<span class="gs-tag">翻一翻</span></button>
    </div>
-   <div class="gs-vase" aria-hidden="true">${img('twigFlowers', 'gs-vase-twig')}${VASE}<span class="gs-vase-tag">花開時折的</span></div>
+   <div class="gs-got" aria-hidden="true">${img('twigFlowers', 'gs-got-twig')}<b>折到滿枝花！</b></div>
    <div class="gs-keep" aria-hidden="true">
     <figure class="gs-card" data-gs-card="0">${img('twigFlowers', 'gs-card-img')}<figcaption>花開時折：滿枝花</figcaption></figure>
     <figure class="gs-card" data-gs-card="1">${img('twigBare', 'gs-card-img')}<figcaption>花謝後折：一根空枝</figcaption></figure>
@@ -190,7 +189,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     twig.classList.toggle('is-help', twigOn && help);
     all('.gs-dots i').forEach((el, i) => el.classList.toggle('is-on', i < pulls));
     q('.gs-crack').classList.toggle('is-on', breaking);
-    q('.gs-vase').classList.toggle('is-on', !fin && (at > 2 || (at === 2 && cleared)));
+    q('.gs-got').classList.toggle('is-on', !fin && at === 2 && cleared && !breaking);
     const sand = q('[data-gs-sand]'), sandShow = !fin && at === 3;
     sand.hidden = !sandShow; sand.disabled = !sandShow || !live() || busy;
     sand.classList.toggle('is-cue', sandShow && live() && !busy);
@@ -333,9 +332,8 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     render(); save(); progress();
     tell(flowers ? CLEARED[2] : '只折到一根空枝……莫待無花空折枝，花開的時候就要折。');
     later(() => {
-      const from = flowers ? q('.gs-twig-flowers').getBoundingClientRect() : null;
       breaking = false;
-      if (flowers) { flyToVase(from); later(chime, reducedMotion ? 0 : 700); }
+      if (flowers) later(chime, reducedMotion ? 0 : 300);
       render();
       later(() => {
         moving = false;
@@ -344,28 +342,6 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
         if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
       }, reducedMotion ? 0 : (flowers ? 1100 : 500));
     }, reducedMotion ? 0 : 420);
-  }
-  // 折下的花枝飛進左下角的花瓶，之後一直插在瓶裏。
-  function flyToVase(from) {
-    const vase = q('.gs-vase'), dest = q('.gs-vase-twig');
-    if (reducedMotion || !from || !from.width || typeof doc.body.animate !== 'function') { vase.classList.remove('is-fly'); return; }
-    vase.classList.add('is-fly', 'is-on');
-    const to = dest.getBoundingClientRect(), w = dest.offsetWidth, h = dest.offsetHeight;
-    if (!to.width || !w) { vase.classList.remove('is-fly'); return; }
-    const ghost = doc.createElement('div');
-    ghost.className = 'gs-flyer'; ghost.setAttribute('aria-hidden', 'true');
-    ghost.innerHTML = `<img src="${file(G.art.twigFlowers)}" alt="" draggable="false">`;
-    ghost.style.width = `${w}px`; ghost.style.height = `${h}px`;
-    root.append(ghost);
-    const sx = from.left + from.width / 2, sy = from.top + from.height / 2, ex = to.left + to.width / 2, ey = to.top + to.height / 2;
-    const k = Math.max(.3, from.width / w);
-    const anim = ghost.animate([
-      {left: `${sx}px`, top: `${sy}px`, transform: `translate(-50%,-50%) scale(${k}) scaleX(-1) rotate(-34deg)`},
-      {left: `${(sx + ex) / 2}px`, top: `${Math.min(sy, ey) - 40}px`, transform: `translate(-50%,-50%) scale(${(k + 1) / 2}) rotate(-20deg)`, offset: .45},
-      {left: `${ex}px`, top: `${ey}px`, transform: 'translate(-50%,-50%) rotate(-62deg)'}
-    ], {duration: 950, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards'});
-    const land = () => { ghost.remove(); if (!dead) vase.classList.remove('is-fly'); };
-    anim.onfinish = land; later(land, 1300);
   }
   function flip() {
     if (!live() || at !== 3 || busy) return;
@@ -419,9 +395,10 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
   function pullMove(e) {
     const d = drag, unit = Math.max(22, stage.getBoundingClientRect().height * .09), dy = Math.max(0, e.clientY - d.y);
     d.moved = true;
-    while (d.counted < PULLS && dy >= (d.counted + 1) * unit && twigLive()) { d.counted += 1; pull('drag'); }
+    // 每次按住往下拉只算一下：要放手再拉，三下才折斷。
+    if (!d.counted && dy >= unit && twigLive()) { d.counted = 1; pull('drag'); }
     if (drag !== d || !twigLive()) return;
-    pullLive = Math.max(0, Math.min(1, (dy - d.counted * unit) / unit));
+    pullLive = d.counted ? 0 : Math.max(0, Math.min(1, dy / unit));
     twig.style.setProperty('--bend', `${-(Math.min(pulls, PULLS - 1) * 14 + pullLive * 10)}deg`);
   }
   function endDrag() {
@@ -543,7 +520,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
       endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       at = 0; cleared = false; flips = 0; done = false; reported = false; solved = false; selected = null; moving = false; busy = false;
       speaking = false; speakGen++; pulls = 0; pullLive = 0; breaking = false; misses = 0; help = false; said = new Set(); howOpen = true;
-      root.classList.remove('is-pickfx', 'is-snapfx'); q('.gs-vase').classList.remove('is-fly'); all('.gs-flyer').forEach(el => el.remove());
+      root.classList.remove('is-pickfx', 'is-snapfx');
       render(); tell(''); onState?.(state()); progress(); void load();
     },
     destroy() {

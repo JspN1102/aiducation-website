@@ -95,10 +95,10 @@
 .poem-golden-scale .gs-twig[data-kind="flowers"] .gs-twig-bare,.poem-golden-scale .gs-twig[data-kind="bare"] .gs-twig-flowers{display:none}
 .poem-golden-scale .gs-twig.is-tug .gs-twig-bend{animation:gs-tug .32s ease-out}
 .poem-golden-scale .gs-twig.is-broken .gs-twig-bend{transition:transform .3s cubic-bezier(.5,0,.8,.4);translate:-3% 30%}
-.poem-golden-scale .gs-pull{position:absolute;left:34%;top:118%;display:inline-flex;align-items:center;gap:.5cqi;padding:.35cqi 1.2cqi;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(14px,1.75cqi);font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #3b2a1a33;transform:translateX(-50%);pointer-events:none}
+.poem-golden-scale .gs-pull{position:absolute;left:34%;top:118%;display:inline-flex;align-items:center;gap:.5cqi;padding:.45cqi 1.3cqi;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(15px,2cqi);font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #3b2a1a33;transform:translateX(-50%);pointer-events:none}
 .poem-golden-scale .gs-pull svg{width:max(11px,1.25cqi);height:auto;animation:gs-down 1.2s ease-in-out infinite}
 .poem-golden-scale .gs-dots{display:inline-flex;gap:.35cqi;margin-left:.3cqi}
-.poem-golden-scale .gs-dots i{width:max(10px,1.15cqi);height:max(10px,1.15cqi);border-radius:50%;border:2px solid #c78390;background:#fffaf0}
+.poem-golden-scale .gs-dots i{width:max(13px,1.7cqi);height:max(13px,1.7cqi);border-radius:50%;border:2px solid #c78390;background:#fffaf0}
 .poem-golden-scale .gs-dots i.is-on{background:#e07f94;border-color:#b85a70}
 .poem-golden-scale .gs-twig.is-broken .gs-pull{visibility:hidden}
 .poem-golden-scale .gs-crack{position:absolute;left:91%;top:14%;z-index:6;padding:.2cqi 1cqi;border-radius:12px;background:#fffaf0;color:#a23b2a;font-size:max(18px,2.6cqi);font-weight:800;box-shadow:0 3px 8px #3b2a1a40;opacity:0;transform:translate(-50%,-50%);pointer-events:none}
@@ -106,14 +106,6 @@
 .poem-golden-scale .gs-fall-flower{left:70%;top:14%;width:24cqi;height:12cqi}
 .poem-golden-scale .gs-fall-twig{left:84%;top:14%;width:12cqi;height:10cqi}
 /* 花瓶：折到的花枝插在裏面，一直留在左下角。 */
-.poem-golden-scale .gs-vase{position:absolute;left:2.5%;bottom:3%;z-index:6;width:9cqi;min-width:42px;opacity:0;transform:translateY(12%) scale(.85);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
-.poem-golden-scale .gs-vase.is-on{opacity:1;transform:none}
-.poem-golden-scale .gs-vase-svg{position:relative;z-index:2;display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #3b2a1a40)}
-.poem-golden-scale .gs-vase-twig{position:absolute;z-index:1;left:50%;top:6%;width:250%;height:auto;transform-origin:0 50%;transform:translateY(-50%) rotate(-62deg)}
-.poem-golden-scale .gs-vase.is-fly .gs-vase-twig{visibility:hidden}
-.poem-golden-scale .gs-vase-tag{position:absolute;left:50%;top:100%;z-index:3;padding:1px 8px;border-radius:999px;background:#fffaf0f2;color:#7b3e22;font-size:max(12px,1.35cqi);font-weight:700;white-space:nowrap;transform:translate(-50%,-115%);box-shadow:0 1px 4px #3b2a1a26}
-.poem-golden-scale .gs-flyer{position:fixed;z-index:50;pointer-events:none}
-.poem-golden-scale .gs-flyer img{display:block;width:100%;height:auto;transform-origin:0 50%;filter:drop-shadow(0 3px 3px #3b2a1a4d)}
 @keyframes gs-glow{0%,100%{transform:scale(.94)}50%{transform:scale(1.06)}}
 @keyframes gs-tug{0%{translate:0 0}40%{translate:0 6%}100%{translate:0 0}}
 @keyframes gs-down{0%,100%{transform:translateY(-15%)}50%{transform:translateY(15%)}}
@@ -129,6 +121,10 @@
 .poem-golden-scale .gs-sand:disabled .gs-tag{opacity:0}
 
 /* 折到的花枝／空枝：舞台上的小紙卡；完成時並排對比。 */
+.poem-golden-scale .gs-got{position:absolute;left:50%;top:44%;z-index:7;display:flex;flex-direction:column;align-items:center;gap:.6cqi;padding:1.4cqi 2.4cqi 1.2cqi;border-radius:18px;background:#fffaf0f2;box-shadow:0 6px 18px #3b2a1a40;opacity:0;transform:translate(-50%,-40%) scale(.6);transition:opacity .4s ease,transform .55s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.poem-golden-scale .gs-got.is-on{opacity:1;transform:translate(-50%,-50%)}
+.poem-golden-scale .gs-got-twig{display:block;width:26cqi;min-width:150px;height:auto;transform:rotate(-12deg);filter:drop-shadow(0 3px 3px #3b2a1a40)}
+.poem-golden-scale .gs-got b{color:#b04a62;font-size:max(17px,2.8cqi);letter-spacing:.1em;white-space:nowrap}
 .poem-golden-scale .gs-keep{position:absolute;left:2%;bottom:3%;z-index:6;display:flex;gap:1.6cqi;pointer-events:none;transition:left .8s ease,bottom .8s ease,transform .8s ease}
 .poem-golden-scale .gs-card{margin:0;width:23cqi;padding:.8cqi 1cqi .6cqi;border-radius:12px;background:#fffaf0f0;border:1px solid #e3d6b8;box-shadow:0 4px 12px #3b2a1a2e;opacity:0;transform:translateY(20%) scale(.8);transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.4,.5,1),width .8s ease}
 .poem-golden-scale .gs-card.is-on{opacity:1;transform:none}
@@ -158,7 +154,7 @@
 
 /* 怎麼玩：蓋在舞台上，按「開始」才玩。 */
 .poem-golden-scale .gs-how{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:8px;background:#2c3a2f66}
-.poem-golden-scale.is-how .gs-tag,.poem-golden-scale.is-how .gs-pull,.poem-golden-scale.is-how .gs-vase,.poem-golden-scale.is-how .gs-keep,.poem-golden-scale.is-how .gs-end{visibility:hidden}
+.poem-golden-scale.is-how .gs-tag,.poem-golden-scale.is-how .gs-pull,.poem-golden-scale.is-how .gs-got,.poem-golden-scale.is-how .gs-keep,.poem-golden-scale.is-how .gs-end{visibility:hidden}
 .poem-golden-scale .gs-how-card{width:min(100%,430px);max-height:100%;display:grid;gap:10px;padding:14px 18px 16px;border-radius:18px;background:#fffaf0;border:2px solid #e8c178;box-shadow:0 8px 24px #2c1f1240;color:#5b3a22}
 .poem-golden-scale .gs-how-h{margin:0;font-size:22px;line-height:1.25;text-align:center;color:#7b3e22;letter-spacing:.12em}
 .poem-golden-scale .gs-how-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}

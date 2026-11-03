@@ -354,24 +354,6 @@
       "objectCacheControl": "public, max-age=31536000, immutable"
     },
     {
-      "source": "/maanshan/media/chun-xiao/animation-20261102.mp4",
-      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chun-xiao/animation-20261102.mp4",
-      "bytes": 20583703,
-      "sha256": "2a0b0d5635d665220a0c880ed691e49c81caff1e455020151ee0bd4593efd2a2",
-      "md5": "46ad1e482cc40b170fdb175d94e6c2ef",
-      "contentType": "video/mp4",
-      "objectCacheControl": "public, max-age=2592000"
-    },
-    {
-      "source": "/maanshan/media/chun-xiao/animation-poster-20261102.webp",
-      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4b14722ecfc1c3519c25/maanshan/media/chun-xiao/animation-poster-20261102.webp",
-      "bytes": 35980,
-      "sha256": "4b14722ecfc1c3519c258cbf9bb59be733649910011620b3609c9072009e38af",
-      "md5": "e2b302cffc755ebdbe944c16e3f5d43c",
-      "contentType": "image/webp",
-      "objectCacheControl": "public, max-age=31536000, immutable"
-    },
-    {
       "source": "/maanshan/media/exploration/bo-chuan-gua-zhou/model-20260919b.glb",
       "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/2ea7d5ebb933becacdb4/maanshan/media/exploration/bo-chuan-gua-zhou/model-20260919b.glb",
       "bytes": 2005312,
@@ -1484,24 +1466,6 @@
       "bytes": 104830,
       "sha256": "b29cf5681d39ae1ceaea71c3f45a1b965759778cba6af3c348386f77a3d4f289",
       "md5": "fa8171214e0989b839ac2bd9ae0ff821",
-      "contentType": "image/webp",
-      "objectCacheControl": "public, max-age=31536000, immutable"
-    },
-    {
-      "source": "/maanshan/media/min-nong/animation-20261102.mp4",
-      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/min-nong/animation-20261102.mp4",
-      "bytes": 17970252,
-      "sha256": "7eb1f67783c42001053b0a71333f592164021dc922e2cd726f8a875a7ff38a48",
-      "md5": "9d9ab345864d67d7ad0d19666c05ace0",
-      "contentType": "video/mp4",
-      "objectCacheControl": "public, max-age=2592000"
-    },
-    {
-      "source": "/maanshan/media/min-nong/animation-poster-20261102.webp",
-      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f8d36eeb19bc6b94aaec/maanshan/media/min-nong/animation-poster-20261102.webp",
-      "bytes": 52158,
-      "sha256": "f8d36eeb19bc6b94aaec38f610b2b216684fded9fa3d2c33e97dbb848e666d32",
-      "md5": "8c8566cadbf458ef4b046fb7bcab5454",
       "contentType": "image/webp",
       "objectCacheControl": "public, max-age=31536000, immutable"
     },

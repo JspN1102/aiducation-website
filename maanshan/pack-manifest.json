@@ -1,8 +1,8 @@
 {
  "schemaVersion": 1,
- "version": "3b01eb3e9c3001800e35",
+ "version": "24ccf59233b9ef87937d",
  "cache": "maanshan-pack-v1",
- "totalBytes": 601485245,
+ "totalBytes": 562843152,
  "assets": [
   {
    "path": "media/bo-chuan-gua-zhou/animation-20260917.mp4",
@@ -389,20 +389,6 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/fdeeed60385314ea5932/maanshan/media/chang-ge-xing/animation-poster-20261102.webp",
    "bytes": 39088,
    "sha256": "fdeeed60385314ea59324db5e661dde371bf942cffc85fe8eb01c9f7cd33f2ae",
-   "type": "image/webp"
-  },
-  {
-   "path": "media/chun-xiao/animation-20261102.mp4",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chun-xiao/animation-20261102.mp4",
-   "bytes": 20583703,
-   "sha256": "2a0b0d5635d665220a0c880ed691e49c81caff1e455020151ee0bd4593efd2a2",
-   "type": "video/mp4"
-  },
-  {
-   "path": "media/chun-xiao/animation-poster-20261102.webp",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4b14722ecfc1c3519c25/maanshan/media/chun-xiao/animation-poster-20261102.webp",
-   "bytes": 35980,
-   "sha256": "4b14722ecfc1c3519c258cbf9bb59be733649910011620b3609c9072009e38af",
    "type": "image/webp"
   },
   {
@@ -1688,20 +1674,6 @@
    "poems": [
     5
    ]
-  },
-  {
-   "path": "media/min-nong/animation-20261102.mp4",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/min-nong/animation-20261102.mp4",
-   "bytes": 17970252,
-   "sha256": "7eb1f67783c42001053b0a71333f592164021dc922e2cd726f8a875a7ff38a48",
-   "type": "video/mp4"
-  },
-  {
-   "path": "media/min-nong/animation-poster-20261102.webp",
-   "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f8d36eeb19bc6b94aaec/maanshan/media/min-nong/animation-poster-20261102.webp",
-   "bytes": 52158,
-   "sha256": "f8d36eeb19bc6b94aaec38f610b2b216684fded9fa3d2c33e97dbb848e666d32",
-   "type": "image/webp"
   },
   {
    "path": "media/paper-crane-flight-v3.webp",

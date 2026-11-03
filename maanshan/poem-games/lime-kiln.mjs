@@ -1,5 +1,5 @@
 // poem-games/lime-kiln.mjs：石灰吟〈石灰的一生〉。一句詩一種工具手勢，都在本詩自己的 scene-1..4 上做：
-// ① 連點錘子鑿石（千錘萬擊出深山）② 點風箱或按「鼓風」燒旺窯火，也可拉木柄（烈火焚燒若等閑）③ 按住木杵在石臼裏畫圈磨粉（粉骨碎身全不怕）
+// ① 連點錘子鑿石（千錘萬擊出深山）② 按住風箱木柄往左拉、再往右推，一拉一推鼓一下風，三下燒旺窯火（烈火焚燒若等閑）③ 按住木杵在石臼裏畫圈磨粉（粉骨碎身全不怕）
 // ④ 點灰牆或按「刷一下」把牆刷白（要留清白在人間）。詩句照常顯示，不標重點字、不出拼音、不念單字；做完一句念這一句。
 // 開局先看「怎麼玩」卡；每句開始和閒置 5 秒各示範一次手指；錯兩次就高亮工具和目標並給一句提示。
 // 每個手勢都有「點一下」和鍵盤替代，沒有選擇題，也沒有對錯，只有劇情回應。
@@ -26,7 +26,7 @@ export const LIME_KILN = Object.freeze({
   steps: Object.freeze([
     Object.freeze({tool: 'hammer', need: 3, task: '點錘子三下，把石頭鑿出來', alt: '點一下敲一錘，裂紋會越來越多。',
       story: '石灰石藏在深山裏，要千錘萬擊才出得來。', bubble: '出來了！', done: '石頭鑿出來了，離開深山了！'}),
-    Object.freeze({tool: 'bellows', need: 3, task: '點風箱三下，讓火燒旺', alt: '也可以按「鼓風」，或拉木柄。',
+    Object.freeze({tool: 'bellows', need: 3, task: '拉木柄、推回去，鼓風三下', alt: '按住木柄往左拉，再往右推回去。',
       story: '「等閑」就是平常。火再大，石頭也當作平常事。', bubble: '這點火，平常事。', done: '火燒得這麼旺，石頭還是很淡定：烈火焚燒，只當作平常事。'}),
     Object.freeze({tool: 'pestle', need: 3, task: '按住木杵在石臼裏畫三圈', alt: '也可以點一下木杵。',
       story: '石頭被磨成了粉，好像粉骨碎身。', bubble: '碎成粉，也不怕！', done: '粉骨碎身，石灰一點也不怕。'}),
@@ -51,9 +51,9 @@ const ICON = {
   drag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10m0 0-3-3m3 3-3 3" class="lk-ic-ring"/><path d="M10 9.5v6.2l-1.6-1.5a1.4 1.4 0 0 0-2 2l3.6 4.3h7.2l1.2-6.2a1.5 1.5 0 0 0-1.2-1.7l-4.2-.7V9.5a1.5 1.5 0 0 0-3 0Z"/></svg>',
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="4" class="lk-ic-ring"/><path d="M8 12h8m0 0-3-3m3 3-3 3"/></svg>'
 };
-const HOWTO = [['tap', '點一下發光的工具'], ['drag', '也可以拖着工具拉、磨、刷'], ['next', '做完按「下一句」']];
-const HELP = ['點一下發光的錘子', '點一下風箱，或按「鼓風」', '點木杵，或按住木杵畫圈', '點一下灰牆，或按「刷一下」'];
-const ACT = ['', '鼓風', '', '刷一下'];                // 舞台右下的大按鈕（第 2、4 句）
+const HOWTO = [['tap', '點一下發光的工具'], ['drag', '拖着工具拉、推、磨、刷'], ['next', '做完按「下一句」']];
+const HELP = ['點一下發光的錘子', '按住發亮的木柄，往左拉，再往右推', '點木杵，或按住木杵畫圈', '點一下灰牆，或按「刷一下」'];
+const ACT = ['', '', '', '刷一下'];                  // 舞台右下的大按鈕（第 4 句）
 const DEMO_MS = [1700, 1700, 3300, 1700];              // 每句示範手指演示多久（約兩遍動作）
 
 function inPoly(x, y, poly) {
@@ -125,7 +125,10 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
       <span class="lk-abs lk-stone" ${pos(31.4, 66, 5.4)} aria-hidden="true"><img data-lk-need="1" src="${art('block')}" alt="" draggable="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M12 12q3 2 6 0M23 12q3 2 6 0M16 19q4 2.5 8 0"/></svg></span>
       ${img('rod', 'lk-rod', 7, 78.8, 14, 1)}
       ${img('bellows', 'lk-bellows', 14, 78, 18, 1)}
-      <button type="button" class="lk-tool lk-handle" data-lk-tool="1" style="--x:19%;--y:84%;--bw:27%;--bh:24%" aria-label="鼓一下風"></button>
+      <span class="lk-knob" aria-hidden="true"></span>
+      <span class="lk-track" aria-hidden="true"><b class="lk-track-l">⟵ 拉</b><b class="lk-track-r">推 ⟶</b></span>
+      <span class="lk-fire" aria-hidden="true"><small>火力</small>${[0, 1, 2].map(i => `<i data-lk-fire="${i}"><svg viewBox="0 0 20 26"><path d="M10 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 0 3 1 4 2 5 0-5 1-9 2-12Z"/></svg></i>`).join('')}</span>
+      <button type="button" class="lk-tool lk-handle" data-lk-tool="1" style="--x:15%;--y:83%;--bw:28%;--bh:24%" aria-label="拉一下推一下木柄，鼓一下風"></button>
      </div>
      <div class="lk-layer" data-lk-layer="2">
       ${img('mortar', 'lk-mortar', 39.5, 71.5, 15, 2)}
@@ -208,6 +211,8 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     // 第 2 句：火力 0..6
     const heat = shown > 1 || (shown === 1 && stepDone) || fin ? STEPS[1].need : shown === 1 ? part : 0;
     stage.style.setProperty('--heat', String(heat / STEPS[1].need));
+    all('[data-lk-fire]').forEach((el, i) => el.classList.toggle('is-on', i < heat));
+    root.classList.toggle('is-pumpable', active(1));
     // 第 3 句：磨粉
     const g = shown > 2 || (shown === 2 && stepDone) || fin ? 1 : shown === 2 ? meterValue() : 0;
     stage.style.setProperty('--grind', g.toFixed(3));
@@ -312,7 +317,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     swing(stage, 'is-flare', 600);
     if (part >= STEPS[1].need) { finishStep(1); return; }
     render(); save();
-    tell(part < 2 ? '呼——火旺一點了！再點！' : '火越燒越旺，石頭一點也不慌。');
+    tell(part < 2 ? '呼——火旺一點了！再拉、再推！' : '火越燒越旺，石頭一點也不慌。再鼓一下！');
   }
   function grindTo(acc, how) {
     if (!active(2)) return;
@@ -449,7 +454,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     const d = drag; drag = null; if (!d) return null;
     try { d.el.releasePointerCapture(d.id); } catch {}
     d.el.classList.remove('is-dragging');
-    if (d.kind === 'pump') stage.style.setProperty('--pull', '0');
+    if (d.kind === 'pump') { stage.style.setProperty('--pull', '0'); delete root.dataset.pump; }
     if (d.kind === 'brush') placeBrush(BRUSH_REST.x, BRUSH_REST.y, true);
     return d;
   }
@@ -468,10 +473,12 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     if (!drag.moved) { drag.moved = true; drag.el.classList.add('is-dragging'); }
     const r = stageRect();
     if (drag.kind === 'pump') {
-      const out = Math.max(0, Math.min(1, Math.hypot(e.clientX - drag.x, e.clientY - drag.y) / (r.width * .055)));
+      // 往左拉出來，再往右推回去＝鼓一下風；一次按住可以來回拉推好幾下。
+      const out = Math.max(0, Math.min(1, (drag.x - e.clientX) / (r.width * .07)));
       stage.style.setProperty('--pull', out.toFixed(3));
-      if (out > .72 && !drag.armed) { drag.armed = true; noise(.35, 300, .1, .7); }
-      if (drag.armed && out < .3) { drag.armed = false; drag.did = true; pump('drag'); }
+      if (out > .75 && !drag.armed) { drag.armed = true; noise(.35, 300, .1, .7); tone(220, 0, .12, 'triangle', .05); }
+      root.dataset.pump = drag.armed ? 'push' : 'pull';
+      if (drag.armed && out < .2) { drag.armed = false; drag.did = true; pump('drag'); if (drag) root.dataset.pump = 'pull'; }
     } else if (drag.kind === 'grind') {
       const cx = r.left + MORTAR.x / 100 * r.width, cy = r.top + MORTAR.y / 100 * r.height, dx = e.clientX - cx, dy = e.clientY - cy;
       if (Math.hypot(dx, dy) < 6) return;
@@ -502,7 +509,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     render();
     if (e.type !== 'pointerup' || finished() || d.did) return;
     research.action('drop', 'miss'); miss();
-    tell(d.kind === 'pump' ? '點一下風箱就能鼓風喔。' : d.kind === 'grind' ? '繞着石臼畫一個大圈喔。' : '點一下灰牆就能刷喔。');
+    tell(d.kind === 'pump' ? (d.armed ? '要再往右推回去，才鼓到風喔。' : '按住木柄，往左拉遠一點喔。') : d.kind === 'grind' ? '繞着石臼畫一個大圈喔。' : '點一下灰牆就能刷喔。');
   }
   function tapTool(i) {
     if (!active(i)) return;

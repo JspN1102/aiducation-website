@@ -12,7 +12,10 @@ export const STEADY_STEPS = Object.freeze({
   art: Object.freeze({
     scenes: Object.freeze([1, 2, 3, 4, 5, 6].map(n => `quan-xue/scene-${n}.webp`)),
     soil: 'quan-xue/game/soil-basket.webp', bowl: 'quan-xue/game/water-bowl.webp', peaches: 'quan-xue/game/peaches.webp',
-    steedLeap: 'quan-xue/game/steed-leap.webp', steedRest: 'quan-xue/game/steed-graze.webp', cart: 'quan-xue/game/cart-horse.webp'
+    steedLeap: 'quan-xue/game/steed-leap.webp', steedRest: 'quan-xue/game/steed-graze.webp', cart: 'quan-xue/game/cart-horse.webp',
+    wood: 'quan-xue/game/firewood.webp', boySad: 'quan-xue/game/boy-sad.webp', boyHappy: 'quan-xue/game/boy-happy.webp',
+    grannyCold: 'quan-xue/game/granny-cold.webp', grannyHappy: 'quan-xue/game/granny-happy.webp', seal: 'quan-xue/game/seal-stamp.webp',
+    footL: 'quan-xue/game/foot-a.webp', footR: 'quan-xue/game/foot-b.webp', flowDry: 'quan-xue/game/flow-dry.webp', flowWet: 'quan-xue/game/flow-wet.webp'
   }),
   // Exactly poems-round3.json line.text, so playAudio({text}) plays the official recitation.
   lines: Object.freeze(['積土成山，風雨興焉；積水成淵，蛟龍生焉', '積善成德，而神明自得，聖心備焉', '故不積蹞步，無以至千里',
@@ -28,23 +31,25 @@ const steps = [
   {id: 's1', short: '堆土、積水'}, {id: 's2', short: '積善'}, {id: 's3', short: '蹞步'},
   {id: 's4', short: '小流'}, {id: 's5', short: '十駕'}, {id: 's6', short: '鍥而不舍'}
 ];
-const gifts = {water: {name: '一碗水', img: 'bowl', at: [29.5, 85, 6.5]}, peaches: {name: '兩個桃子', img: 'peaches', at: [10.5, 85, 5.6]}};
-const feet = [[49.2, 80, 4.3], [52.6, 72.5, 3.9], [55.2, 65, 3.5], [57.8, 58.5, 3.1], [61, 52.5, 2.8], [64.4, 47.5, 2.5]];
+// 積善成德: each gift goes to the one person who needs it (thirsty woodcutter, hungry boy, cold grandmother)
+const gifts = {water: {name: '一碗水', img: 'bowl', to: 'elder'}, peaches: {name: '兩個桃子', img: 'peaches', to: 'boy'}, wood: {name: '一捆柴', img: 'wood', to: 'granny'}};
+const needs = {elder: '砍柴的老人家口渴了，要喝水喔。', boy: '小弟弟肚子餓了，要吃桃子喔。', granny: '老婆婆好冷，要柴來生火喔。'};
+const giftFor = where => Object.keys(gifts).find(k => gifts[k].to === where);
+const feet = [[49.2, 80, 3.2], [52.6, 72.5, 2.9], [55.2, 65, 2.6], [57.8, 58.5, 2.3], [61, 52.5, 2.1], [64.4, 47.5, 1.9]];
 const trail = [[67.6, 43.6], [70.4, 40.6], [73, 38.2], [75.6, 36.2], [78, 34.4], [80.4, 32.8], [82.6, 31.4]];
-// streams follow the painted waterfalls of scene-4 and meet where the painted river turns toward the sea
+// 小流: a dry valley (flow-dry) and the same valley full of water (flow-wet). Each tapped spring wets its own stream bed
+// in the mask; three streams fill the river and the sea.
 const springs = {
-  a: {x: 21, y: 19, d: 'M336 196C340 256 338 300 346 332S540 460 700 482'},
-  b: {x: 32.5, y: 25, d: 'M520 250C524 300 526 330 538 352S640 420 700 482 820 620 930 650'},
-  c: {x: 66, y: 27, d: 'M1056 252C1040 310 1020 360 1012 420S1010 540 1060 590'}
+  a: {x: 19, y: 9, d: 'M265 15C300 60 350 110 400 160S490 230 560 270 640 320 700 420 760 470 830 500'},
+  b: {x: 19, y: 36, d: 'M300 320C370 335 430 360 480 375S580 400 650 425 720 455 790 475 860 500'},
+  c: {x: 14, y: 67, d: 'M210 595C250 620 280 650 320 680S420 740 480 745 560 700 620 640 700 590'}
 };
-// 江海: rows of soft wave crests (filled, not lines) drifting on the painted sea
-const waveRow = (y, amp, len) => { let d = `M760 ${y + amp * 2}L760 ${y}`; for (let x = 760; x < 1720; x += len) d += `q${len / 4} ${-amp} ${len / 2} ${-amp * .2}q${len / 4} ${amp * .55} ${len / 2} ${amp * .2}`; return `${d}L1720 ${y + amp * 2}Z`; };
-const RIVER = 'M930 650C990 640 1030 610 1060 590S1140 530 1200 470 1300 410 1360 395 1480 375 1540 368 1640 352';
+const SEA = 'M600 560C640 520 760 495 880 480S960 440 1000 330 960 230 1050 170 1100 110 1300 90 1600 80L1600 560C1500 560 1350 560 1200 600L1250 690C1100 700 900 700 700 690Z';
 const NUMS = '一二三四五六七八九十';
+const DROPS = ['mount', 'pool', 'elder', 'boy', 'granny'];
 const CUT_TOP = 584, CUT_H = 198; // 不舍 sit centred in the sunk panel on the stone face (x 1018–1132, y 568–796)
 const cartX = k => 2 + k * 7.6, STEED_LAND = 30;
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
-const footSvg = '<svg viewBox="0 0 24 36" aria-hidden="true"><path d="M12.4 11.6c4.5.2 6.7 4.5 6.2 10.4-.5 6.4-3.1 11.6-7.4 11.3-4.1-.3-6.2-5.3-5.7-11.2.5-6.3 2.6-10.7 6.9-10.5Z"/><circle cx="6.3" cy="10" r="2"/><circle cx="9.3" cy="6.6" r="2.2"/><circle cx="13.2" cy="5.1" r="2.5"/><circle cx="17.1" cy="6.3" r="2.1"/><circle cx="19.6" cy="9.6" r="1.8"/></svg>';
 const dropSvg = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1.5C7 7 2.5 12.4 2.5 18.2a7.5 7.5 0 0 0 15 0C17.5 12.4 13 7 10 1.5Z"/><path class="qx-shine" d="M6.6 17.5c0-2 .9-3.8 2-5.2"/></svg>';
 const chiselSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="qx-ch-handle" d="M40 6l10 10-14 14-10-10Z"/><path class="qx-ch-band" d="M27 19l10 10-3 3-10-10Z"/><path class="qx-ch-blade" d="M24 22l10 10L12 54c-2 2-5 2-6 0s-2-4 0-6Z"/></svg>';
 const icon = body => `<svg class="qx-how-icon" viewBox="0 0 40 40" aria-hidden="true">${body}<path class="qx-how-hand" d="M17 36V20a2.6 2.6 0 0 1 5.2 0v8l1.4-.4v-2.2a2.6 2.6 0 0 1 5.2 0v2.6l1-.1a2.5 2.5 0 0 1 4.2 1.8V36"/></svg>`;
@@ -75,7 +80,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     waiting = init.waiting === true && stepComplete();
   }
   let reported = step === TOTAL, dead = false, ready = false, solved = false, selected = null, drag = null, hold = null;
-  let loadId = 0, suppressUntil = 0, lockUntil = 0, speakGen = 0, tapUntil = 0, ctx = null, idleId = 0, keyboard = false, raf = 0, leaping = false, driving = false;
+  let stamping = false, loadId = 0, suppressUntil = 0, lockUntil = 0, speakGen = 0, tapUntil = 0, ctx = null, idleId = 0, keyboard = false, raf = 0, leaping = false, driving = false;
   // 怎麼玩 card: shown on a fresh start; play (and the demo finger) waits until 開始.
   let howto = !finishedBefore && step === 0 && count === 0 && picks.size === 0, handRaf = 0, demos = 0, misses = 0, help = false;
   const uidv = `qx${++uid}`;
@@ -107,38 +112,40 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
           <button type="button" class="qx-target" data-qx-target="pool" style="--x:64%;--y:89%;--w:22%;--h:16%"><span>水潭</span></button>
         </div>
         <div class="qx-layer" data-qx-layer="1">
-          <i class="qx-glow qx-glow-heart"></i>
-          ${Object.entries(gifts).map(([k, g]) => `<img class="qx-gift" data-qx-gift="${k}" src="${art(g.img)}" alt="" style="--x:${g.at[0]}%;--y:${g.at[1]}%;--w:${g.at[2]}%" draggable="false">`).join('')}
+          <img class="qx-gift" data-qx-gift="water" src="${art('bowl')}" alt="" style="--x:27.5%;--y:63%;--w:5%" draggable="false">
+          <b class="qx-thanks">謝謝你！</b>
+          <span class="qx-person qx-boy" data-qx-person="peaches"><img class="qx-p-sad" src="${art('boySad')}" alt="" draggable="false"><img class="qx-p-happy" src="${art('boyHappy')}" alt="" draggable="false"></span>
+          <span class="qx-person qx-granny" data-qx-person="wood"><img class="qx-p-sad" src="${art('grannyCold')}" alt="" draggable="false"><img class="qx-p-happy" src="${art('grannyHappy')}" alt="" draggable="false"></span>
           <button type="button" class="qx-target" data-qx-target="elder" style="--x:20%;--y:61%;--w:15%;--h:46%;--ly:-2%"><span>老人家</span></button>
-          <button type="button" class="qx-target" data-qx-target="book" style="--x:52%;--y:62%;--w:9%;--h:15%"><span>書</span></button>
+          <button type="button" class="qx-target" data-qx-target="boy" style="--x:8%;--y:83%;--w:11%;--h:28%;--ly:-4%"><span>小弟弟</span></button>
+          <button type="button" class="qx-target" data-qx-target="granny" style="--x:59%;--y:76%;--w:13%;--h:28%;--ly:-4%"><span>老婆婆</span></button>
+          <div class="qx-deedcard" aria-hidden="true">
+            <img class="qx-stamp" src="${art('seal')}" alt="" draggable="false">
+            <i class="qx-stampbox"><b class="qx-de">德</b></i>
+            <b class="qx-de-word">積善成德</b>
+            <span class="qx-deeds">${Object.keys(gifts).map(k => `<i data-qx-deed="${k}">善</i>`).join('')}</span>
+          </div>
+          <button type="button" class="qx-target qx-sealbtn" data-qx-target="seal" style="--x:82.5%;--y:34%;--w:13%;--h:52%;--ly:-6%" aria-label="紅色的印章，點一下蓋印"><span>點一下蓋印</span></button>
         </div>
         <div class="qx-layer" data-qx-layer="2">
-          ${feet.map(([x, y, w], i) => `<i class="qx-foot${i % 2 ? ' is-right' : ''}" data-qx-foot="${i}" style="--x:${x}%;--y:${y}%;--w:${w}%">${footSvg}</i>`).join('')}
-          ${trail.map(([x, y], i) => `<i class="qx-foot is-trail${i % 2 ? ' is-right' : ''}" style="--x:${x}%;--y:${y}%;--w:${2.2 - i * .2}%;--d:${i * 140}ms">${footSvg}</i>`).join('')}
+          ${feet.map(([x, y, w], i) => `<i class="qx-foot${i % 2 ? ' is-right' : ''}" data-qx-foot="${i}" style="--x:${x}%;--y:${y}%;--w:${w}%"><img src="${art(i % 2 ? 'footR' : 'footL')}" alt="" draggable="false"></i>`).join('')}
+          ${trail.map(([x, y], i) => `<i class="qx-foot is-trail${i % 2 ? ' is-right' : ''}" style="--x:${x}%;--y:${y}%;--w:${1.6 - i * .15}%;--d:${i * 140}ms"><img src="${art(i % 2 ? 'footR' : 'footL')}" alt="" draggable="false"></i>`).join('')}
           <span class="qx-flag" style="--x:78%;--y:28%">千里</span>
           <button type="button" class="qx-target qx-target-foot" data-qx-target="foot" style="--x:${feet[0][0]}%;--y:${feet[0][1]}%;--w:8%;--h:11%"><span>半步</span></button>
         </div>
         <div class="qx-layer" data-qx-layer="3">
-          <svg class="qx-water" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-            <defs><filter id="${uidv}-b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
-              <filter id="${uidv}-r" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
-              <linearGradient id="${uidv}-rv" gradientUnits="userSpaceOnUse" x1="930" y1="650" x2="1640" y2="352"><stop offset="0" stop-color="#6aa6b3" stop-opacity=".85"/><stop offset=".5" stop-color="#94cbd5" stop-opacity=".9"/><stop offset=".8" stop-color="#c4e6ea" stop-opacity=".75"/><stop offset="1" stop-color="#d6f1f3" stop-opacity="0"/></linearGradient>
-              <linearGradient id="${uidv}-wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#e6f6f7" stop-opacity=".95"/><stop offset=".45" stop-color="#7fb7c1" stop-opacity=".7"/><stop offset="1" stop-color="#5f9ea9" stop-opacity="0"/></linearGradient>
-              <radialGradient id="${uidv}-sm" cx=".62" cy=".45" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="${uidv}-mk" maskUnits="userSpaceOnUse" x="760" y="100" width="960" height="420"><rect x="760" y="100" width="960" height="420" fill="url(#${uidv}-sm)"/></mask></defs>
-            <g class="qx-seawash" mask="url(#${uidv}-mk)">
-              <path class="qx-sea-tint" d="M800 150C1000 140 1300 132 1600 140V430C1420 410 1240 380 1080 350 960 320 860 250 800 150Z" style="fill:#c4e6ea" filter="url(#${uidv}-r)"/>
-              ${[[196, 8, 76], [238, 10, 96], [286, 13, 120], [340, 16, 148]].map(([y, a, l], i) => `<path class="qx-wave" style="--i:${i};fill:url(#${uidv}-wv)" d="${waveRow(y, a, l)}"/>`).join('')}
-              ${[[1230, 168, 30], [1262, 190, 22], [1214, 214, 26], [1290, 232, 16], [1246, 252, 20]].map(([x, y, r], i) => `<ellipse class="qx-glint" style="--i:${i}" cx="${x}" cy="${y}" rx="${r}" ry="3" fill="#fffef4"/>`).join('')}
-            
-              
-            </g>
-            <g class="qx-sails">${[[1130, 236, 1.9], [1400, 196, 1.3]].map(([x, y, k], i) => `<g class="qx-sail" style="--i:${i}" transform="translate(${x} ${y}) scale(${k})"><path d="M-26 0h52l-8 9h-36Z" style="fill:#5d6f6c" opacity=".8"/><path d="M0 -2V-44L22 -6Z" style="fill:#f6efe0"/><path d="M-3 -4V-34L-20 -6Z" style="fill:#e8dfcc"/></g>`).join('')}</g>
-            <path class="qx-river-body" d="${RIVER}" style="fill:url(#${uidv}-rv)" filter="url(#${uidv}-r)"/>
-            <path class="qx-river-glow" d="${RIVER}" filter="url(#${uidv}-b)"/><path class="qx-river" d="${RIVER}" pathLength="1"/><path class="qx-flow qx-flow-river" d="${RIVER}" pathLength="1"/>
-            ${Object.entries(springs).map(([k, s]) => `<path class="qx-stream-glow" data-qx-stream="${k}" d="${s.d}" pathLength="1" filter="url(#${uidv}-b)"/><path class="qx-stream" data-qx-stream="${k}" d="${s.d}" pathLength="1"/><path class="qx-flow" data-qx-stream="${k}" d="${s.d}" pathLength="1"/>`).join('')}
+          <img class="qx-flowimg" data-qx-late="3" src="${art('flowDry')}" alt="" draggable="false">
+          <img class="qx-flowpre" data-qx-late="3" src="${art('flowWet')}" alt="" hidden>
+          <svg class="qx-flowart" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+            <defs><filter id="${uidv}-fb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="20"/></filter>
+              <mask id="${uidv}-wm" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><g filter="url(#${uidv}-fb)">
+                <path class="qx-wetsea" d="${SEA}"/>
+                ${Object.entries(springs).map(([k, sp]) => `<path class="qx-wetline" data-qx-stream="${k}" d="${sp.d}" pathLength="1"/>`).join('')}
+              </g></mask></defs>
+            <image href="${art('flowWet')}" x="0" y="0" width="1600" height="900" preserveAspectRatio="none" mask="url(#${uidv}-wm)"/>
+            ${Object.entries(springs).map(([k, sp]) => `<path class="qx-flow" data-qx-stream="${k}" d="${sp.d}" pathLength="1"/>`).join('')}
           </svg>
-          ${Object.entries(springs).map(([k, s]) => `<button type="button" class="qx-target qx-spring" data-qx-target="spring" data-qx-spring="${k}" style="--x:${s.x}%;--y:${s.y}%;--w:7.5%;--h:12%" aria-label="讓這條小溪流下去">${dropSvg}</button>`).join('')}
+          ${Object.entries(springs).map(([k, sp]) => `<button type="button" class="qx-target qx-spring" data-qx-target="spring" data-qx-spring="${k}" style="--x:${sp.x}%;--y:${sp.y}%;--w:7.5%;--h:12%" aria-label="讓這條小溪流下去">${dropSvg}</button>`).join('')}
         </div>
         <div class="qx-layer" data-qx-layer="4">
           <i class="qx-mist qx-mist-a"></i><i class="qx-mist qx-mist-b"></i><i class="qx-track"></i>
@@ -190,16 +197,6 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
       <p class="qx-feedback" role="status" aria-live="polite"></p>
     </div><i class="qx-hand" aria-hidden="true">${handSvg}</i></div>`;
   holder.append(root);
-  // the river grows from a stream into a wide water body as it reaches the sea
-  try {
-    const rp = root.querySelector('.qx-river-body'), len = rp.getTotalLength(), N = 40, L = [], R = [];
-    for (let i = 0; i <= N; i++) {
-      const at = len * i / N, a = rp.getPointAtLength(at), b = rp.getPointAtLength(Math.min(len, at + 2)), c = rp.getPointAtLength(Math.max(0, at - 2));
-      const dx = b.x - c.x, dy = b.y - c.y, m = Math.hypot(dx, dy) || 1, w = 7 + (i / N) ** 1.6 * 46;
-      L.push(`${(a.x - dy / m * w).toFixed(1)} ${(a.y + dx / m * w).toFixed(1)}`); R.unshift(`${(a.x + dy / m * w).toFixed(1)} ${(a.y - dx / m * w).toFixed(1)}`);
-    }
-    root.querySelector('.qx-river-body').setAttribute('d', `M${L.join('L')}L${R.join('L')}Z`);
-  } catch {}
   const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)], stage = q('.qx-stage'), cam = q('.qx-cam');
   const tell = t => { if (!dead) q('.qx-feedback').textContent = t; };
   const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
@@ -209,7 +206,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   const state = () => ({version: 1, step, count, picks: [...picks], carve: Math.round(carve * 100), releases, waiting});
   const save = () => { if (!dead && !readOnly && !solved) onState?.(state()); };
   function stepComplete() {
-    return step === 0 ? count >= 6 : step === 1 ? picks.size === 2 && count >= 1 : step === 2 ? count >= 6 : step === 3 ? picks.size === 3 : step === 4 ? count >= 1 + DRIVES : step === 5 ? carve >= 1 : true;
+    return step === 0 ? count >= 6 : step === 1 ? picks.size === 3 && count >= 1 : step === 2 ? count >= 6 : step === 3 ? picks.size === 3 : step === 4 ? count >= 1 + DRIVES : step === 5 ? carve >= 1 : true;
   }
   const verseIndex = () => Math.min(shown(), TOTAL - 1);
 
@@ -217,7 +214,6 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function camFor(n) {
     if (n === 0 && count >= 6) return [1.22, 66, 30];
     if (n === 2) return [1 + Math.min(count, 6) * .065, 60, 46];
-    if (n === 3) return picks.size === 3 ? [1, 50, 50] : [1.2, 36, 70];
     if (n >= 5) return [1.6, 85, 90];
     return [1, 50, 50];
   }
@@ -231,13 +227,16 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     cam.style.setProperty('--cs', String(cs)); cam.style.setProperty('--cx', String(cx)); cam.style.setProperty('--cy', String(cy));
     // step 1: soil 0–3 then water 0–3
     const soil = scene > 0 ? 3 : Math.min(3, count), water = scene > 0 ? 3 : Math.max(0, count - 3);
-    root.style.setProperty('--soil', String(soil / 3)); root.style.setProperty('--qx-rise', String(soil / 3)); root.style.setProperty('--water', String(water / 3));
+    root.style.setProperty('--soil', String(soil / 3)); root.style.setProperty('--qx-rise', String(soil / 3)); root.style.setProperty('--water', String(water / 3)); root.style.setProperty('--qx-wv', String(water / 3 * .92));
     root.classList.toggle('is-rain', scene === 0 && soil === 3); root.classList.toggle('is-dragon', scene === 0 && water === 3);
     root.classList.toggle('is-soil-done', soil === 3);
     // step 2
-    const given = scene > 1 ? 2 : picks.size;
+    const given = scene > 1 ? 3 : picks.size;
     qa('[data-qx-gift]').forEach(el => el.classList.toggle('is-on', scene > 1 || picks.has(el.dataset.qxGift)));
-    root.style.setProperty('--deeds', String(given / 2)); root.classList.toggle('is-wise', scene === 1 && count >= 1);
+    qa('[data-qx-person]').forEach(el => el.classList.toggle('is-happy', scene > 1 || picks.has(el.dataset.qxPerson)));
+    qa('[data-qx-deed]').forEach(el => el.classList.toggle('is-on', scene > 1 || picks.has(el.dataset.qxDeed)));
+    root.classList.toggle('is-thanked', scene === 1 && picks.has('water'));
+    root.classList.toggle('is-deeds-full', given === 3); root.classList.toggle('is-stamped', scene > 1 || scene === 1 && count >= 1);
     // step 3
     const walked = scene > 2 ? 6 : scene === 2 ? count : 0;
     qa('[data-qx-foot]').forEach((el, i) => el.classList.toggle('is-on', i < walked));
@@ -260,7 +259,8 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     root.style.setProperty('--carve', String(cut)); root.classList.toggle('is-carved', scene === 5 && cut >= 1);
     root.classList.toggle('is-holding', !!hold);
     // targets
-    const targetsOn = {mount: scene === 0 && soil < 3, pool: scene === 0 && soil === 3 && water < 3, elder: scene === 1 && picks.size < 2, book: scene === 1 && picks.size === 2 && count < 1,
+    const targetsOn = {mount: scene === 0 && soil < 3, pool: scene === 0 && soil === 3 && water < 3, elder: scene === 1 && !picks.has('water'), boy: scene === 1 && !picks.has('peaches'),
+      granny: scene === 1 && !picks.has('wood'), seal: scene === 1 && picks.size === 3 && count < 1 && !stamping,
       foot: scene === 2 && walked < 6, spring: scene === 3, steed: scene === 4, cart: scene === 4, stone: scene === 5};
     for (const el of qa('[data-qx-target]')) {
       const k = el.dataset.qxTarget; let show = !!targetsOn[k] && !done;
@@ -268,16 +268,16 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
       const usable = show && on && (k !== 'steed' || !leapt) && (k !== 'cart' || leapt && !driving);
       if (el.classList.contains('qx-runner')) { el.disabled = !usable; el.classList.toggle('is-calling', usable); continue; }
       el.hidden = !show || readOnly || solved; el.disabled = !usable;
-      el.classList.toggle('is-calling', usable && (!!selected || ['book', 'foot', 'spring', 'stone'].includes(k)));
-      if (k === 'mount' || k === 'pool' || k === 'elder') el.setAttribute('aria-label', selected ? `放到${el.textContent.trim()}` : `${el.textContent.trim()}：可以把材料拖到這裏`);
+      el.classList.toggle('is-calling', usable && (!!selected || ['seal', 'foot', 'spring', 'stone'].includes(k)));
+      if (DROPS.includes(k)) el.setAttribute('aria-label', selected ? `放到${el.textContent.trim()}` : `${el.textContent.trim()}：可以把材料拖到這裏`);
     }
     // tray
-    const trayItems = scene === 0 ? [soil < 3 ? 'soil' : 'drop'] : scene === 1 && picks.size < 2 ? Object.keys(gifts) : [];
+    const trayItems = scene === 0 ? [soil < 3 ? 'soil' : 'drop'] : scene === 1 && picks.size < 3 ? Object.keys(gifts) : [];
     for (const el of qa('[data-qx-item]')) {
       const k = el.dataset.qxItem, show = trayItems.includes(k) && !done && !readOnly && !solved && !waiting, given1 = picks.has(k);
       el.hidden = !show; el.disabled = !on || given1; el.classList.toggle('is-given', given1); el.classList.toggle('is-draggable', show && !given1);
       el.setAttribute('aria-pressed', String(selected === k));
-      el.setAttribute('aria-label', `${el.textContent.trim()}，可以拖動，也可以點一下再點${scene === 1 ? '老人家' : k === 'soil' ? '山腳' : '水潭'}`);
+      el.setAttribute('aria-label', `${el.textContent.trim()}，可以拖動，也可以點一下再點${scene === 1 ? '要它的人' : k === 'soil' ? '山腳' : '水潭'}`);
     }
     const acts = {walk: scene === 2 && walked < 6, leap: scene === 4 && !leapt, drive: scene === 4 && leapt && drives < DRIVES, hold: scene === 5 && cut < 1, next: waiting};
     for (const el of qa('[data-qx-act]')) {
@@ -288,12 +288,12 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     // instruction, progress and meter
     // one concrete, verb-first action naming what is on screen
     const instr = done ? '六句做完：一點一點積累，一直不停下來！' : waiting ? '按「下一句」接着玩' : [soil < 3 ? '把一筐土拖到山腳' : '把一滴水拖到水潭',
-      picks.size < 2 ? '把東西拖給老人家' : '點一點書生的書', '點發亮的腳印走半步', '點山上發亮的水滴', leapt ? '點駑馬，走滿十駕' : '點白色的騏驥跳一下', '按住石頭，刻滿兩個字'][scene];
+      picks.size < 3 ? '把東西送給要它的人' : '點紅色的印章，蓋個印', '點發亮的腳印走半步', '點山上發亮的水滴', leapt ? '點駑馬，走滿十駕' : '點白色的騏驥跳一下', '按住石頭，刻滿兩個字'][scene];
     q('.qx-instruction').innerHTML = instr.replace(/[，：？。！]/g, '$&|').split('|').filter(Boolean).map(t => `<span>${t}</span>`).join('');
     const pr = done ? TOTAL : step + (waiting ? 1 : 0);
     q('.qx-progress').textContent = `${pr} / ${TOTAL}`; q('.qx-progress').setAttribute('aria-label', `已完成 ${pr} 句，共 ${TOTAL} 句`);
     renderMeter(scene, done, {soil, water, given, walked, drives, cut});
-    const method = done ? '再聽一次最後一句。' : waiting ? '' : scene === 0 ? '可以拖過去，也可以先點，再點發亮的圈。' : scene === 1 ? (picks.size < 2 ? '把東西拖給老人家，或先點東西，再點老人家。' : '點一點書生手裏的書。')
+    const method = done ? '再聽一次最後一句。' : waiting ? '' : scene === 0 ? '可以拖過去，也可以先點，再點發亮的圈。' : scene === 1 ? (picks.size < 3 ? '口渴的給水，肚子餓的給桃子，冷的給柴。' : '點右邊紅色的印章。')
       : scene === 2 ? '點路上發亮的腳印，或按「邁半步」。' : scene === 3 ? '點山上發亮的水滴。' : scene === 4 ? (leapt ? '一直點駑馬，或按「駑馬走一駕」。' : '先點白色的騏驥。') : '按住石頭或「按住刻刀」，不要放手。';
     q('.qx-method').textContent = method;
     const cap = waiting || done ? C.lines[scene].split(/(?<=[，；])/) : [];
@@ -302,12 +302,12 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     root.classList.toggle('is-howto', howto); q('.qx-howto').hidden = !howto; q('[data-qx-howto]').hidden = readOnly;
     qa('.is-glow').forEach(el => el.classList.remove('is-glow'));
     if (help && live()) { const d = demoParts(); d?.to.classList.add('is-glow'); d?.from?.classList.add('is-glow'); }
-    stage.setAttribute('aria-label', ['雲霧中的高山和深潭，一位書生站在潭邊。', '背着柴的老人家，和坐在石上看書的書生。', '一條小路彎彎曲曲，伸向遠方的群山。', '山上的小溪流下來，遠處是大海。', '白色的騏驥和拉車的駑馬在路上。', '書生拿着刻刀，在青石上刻字。'][scene]);
+    stage.setAttribute('aria-label', ['雲霧中的高山和深潭，一位書生站在潭邊。', '背着柴的老人家、坐在路邊的小弟弟和老婆婆，還有看書的書生。', '一條小路彎彎曲曲，伸向遠方的群山。', '山上的小溪流下來，遠處是大海。', '白色的騏驥和拉車的駑馬在路上。', '書生拿着刻刀，在青石上刻字。'][scene]);
   }
   function renderMeter(scene, done, v) {
     const m = done ? {label: '功在不舍', pips: [], seal: '舍'} : [
       {label: v.soil < 3 ? '堆土' : '積水', pips: [0, 1, 2].map(i => i < (v.soil < 3 ? v.soil : v.water)), seal: v.soil < 3 ? '山' : '淵', lit: v.water === 3},
-      {label: '積善', pips: [0, 1].map(i => i < v.given), seal: '德', lit: count >= 1},
+      {label: '善行', pips: [0, 1, 2].map(i => i < v.given), seal: '德', lit: count >= 1},
       {label: `${v.walked} 個半步`, pips: [0, 1, 2, 3, 4, 5].map(i => i < v.walked), seal: '千里', lit: v.walked >= 6},
       {label: '小流', pips: [0, 1, 2].map(i => i < picks.size), seal: '江海', lit: picks.size === 3},
       {label: v.drives ? `第${NUMS[v.drives - 1]}駕` : '駑馬十駕', pips: Array.from({length: DRIVES}, (_, i) => i < v.drives), seal: '十駕', lit: v.drives >= DRIVES},
@@ -371,7 +371,8 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     if (waiting) { const n = q('[data-qx-act="next"]'); return visible(n) ? {to: n, kind: 'tap'} : null; }
     const to = qa('.qx-target').find(el => !el.hidden && !el.disabled) || qa('.qx-runner').find(el => !el.disabled);
     if (!to) return null;
-    const from = ['mount', 'pool', 'elder'].includes(to.dataset.qxTarget) ? qa('[data-qx-item]').find(el => !el.hidden && !el.disabled) : null;
+    const tk = to.dataset.qxTarget, gk = giftFor(tk);
+    const from = DROPS.includes(tk) ? (gk ? q(`[data-qx-item="${gk}"]`) : qa('[data-qx-item]').find(el => !el.hidden && !el.disabled)) : null;
     return {from: from || null, to, kind: from ? 'drag' : step === 5 ? 'hold' : 'tap'};
   }
   function stopIdle() {
@@ -394,8 +395,8 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
         x = fx + (x - fx) * e; y = fy + (y - fy) * e; press = t < 1900 ? 1 : 0;
       } else if (d.kind === 'hold') press = t > 300 && t < 2000 ? 1 : 0;
       else press = reducedMotion ? 0 : Math.max(0, Math.sin(t / 1000 * Math.PI * 2.4));
-      const w = hand.offsetWidth, h = hand.offsetHeight;
-      hand.style.transform = `translate(${Math.round(x - w * .44)}px,${Math.round(y - h * .08 + press * 5)}px) scale(${1 - press * .08})`;
+      const w = hand.offsetWidth, h = hand.offsetHeight, top = Math.min(y - h * .08 + press * 5, lay.clientHeight - h);
+      hand.style.transform = `translate(${Math.round(x - w * .44)}px,${Math.round(top)}px) scale(${1 - press * .08})`;
       hand.classList.add('is-on'); handRaf = view.requestAnimationFrame(frame);
     };
     handRaf = view.requestAnimationFrame(frame);
@@ -409,7 +410,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function hintFor() {
     if (waiting) return '按「下一句」，去下一幅畫。';
     return step === 0 ? (count < 3 ? '按住「一筐土」，拖到發亮的山腳上。' : '按住「一滴水」，拖到發亮的水潭上。')
-      : step === 1 ? (picks.size < 2 ? '按住桃子或水，拖到老人家身上。' : '點書生手裏發亮的書。')
+      : step === 1 ? (picks.size < 3 ? '口渴的給水，肚子餓的給桃子，冷的給柴。拖到那個人身上。' : '點右邊紅色的印章，蓋個印。')
       : step === 2 ? '點路上發亮的腳印，或按「邁半步」。' : step === 3 ? '點山上發亮的水滴，三條都要點。'
       : step === 4 ? (count < 1 ? '點白色的騏驥，或按「讓騏驥跳」。' : '點拉車的駑馬，或按「駑馬走一駕」。') : '手指按住石頭，等字刻滿了才放開。';
   }
@@ -451,7 +452,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     research.action(steps[step].id, 'next');
     step++; count = 0; picks = new Set(); waiting = false; selected = null; carve = 0; releases = 0; misses = 0; help = false;
     lockUntil = Date.now() + (reducedMotion ? 150 : 600); save(); render(); refocus(true);
-    tell(['', '老人家背着一大捆柴，走得好辛苦。', '書生要去很遠很遠的地方。', '山上有幾條小溪，水很少很少。', '白色的是騏驥，跑得最快；拉車的是駑馬，走得很慢。', '書生想在硬硬的石頭上刻字。'][step]);
+    tell(['', '砍柴的老人家、小弟弟和老婆婆，都要人幫忙。', '書生要去很遠很遠的地方。', '山上有幾條小溪，水很少很少。', '白色的是騏驥，跑得最快；拉車的是駑馬，走得很慢。', '書生想在硬硬的石頭上刻字。'][step]);
     research.present(steps[step].id, {position: step, total: TOTAL}); startDemo(900);
   }
   function addSoil() {
@@ -469,11 +470,15 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function give(key) {
     if (picks.has(key)) return;
     picks.add(key); research.answer('s2', key, true); tone('ok');
-    fxAt('qx-orb', 20, 52, '', 1500, '--tx:27cqw');
-    settle(picks.size === 2 ? '老人家笑了。好事一件一件積起來，書生的心也亮了。點一點他的書。' : `把${gifts[key].name}送給老人家，做了一件好事。`);
+    settle(picks.size === 3 ? '三件好事都做好了！點一下紅色的印章，蓋個印。'
+      : key === 'water' ? '老人家喝了水，說：「謝謝你！」' : key === 'peaches' ? '小弟弟吃到桃子，笑了！' : '老婆婆生了火，不冷了！');
   }
-  function readBook() {
-    count = 1; research.action('s2', 'book'); finishStep('積善成德：做好事成了習慣，自然越來越明白道理。');
+  // 德: a big red seal presses down on the paper (squash + thud) and leaves the 德 mark
+  function stamp() {
+    if (stamping || count >= 1 || picks.size < 3) return;
+    stamping = true; stopIdle(); research.action('s2', 'seal'); root.classList.add('is-stamping'); render();
+    later(() => tone('thud'), reducedMotion ? 0 : 380);
+    later(() => { stamping = false; root.classList.remove('is-stamping'); count = 1; finishStep('積善成德：好事一件一件做，就成了好品德。'); }, reducedMotion ? 80 : 950);
   }
   // one tap = a left and a right half step, so the six feet take three taps
   function walk() {
@@ -542,19 +547,25 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     if (!live() || waiting || busy()) return;
     if (step === 0 && where === 'mount') addSoil();
     else if (step === 0 && where === 'pool') addWater();
-    else if (step === 1 && where === 'elder') { const k = selected && gifts[selected] ? selected : Object.keys(gifts).find(g => !picks.has(g)); if (k) { selected = null; give(k); } }
+    else if (step === 1 && giftFor(where)) {
+      if (!(selected && gifts[selected])) { research.hint('s2', `ask.${where}`); tell(`${needs[where]}先拿起東西，再送過去。`); return; }
+      const k = selected; selected = null;
+      if (picks.has(k)) return;
+      if (gifts[k].to !== where) { research.answer('s2', `${k}.${where}`, false); tone('soft'); render(); tell(needs[where]); miss(); return; }
+      give(k);
+    }
   }
   function pickItem(key) {
     if (!live() || waiting) return;
     if (picks.has(key)) return;
     selected = selected === key ? null : key; render();
-    if (selected) { refocus(true); tell(`拿起了${q(`[data-qx-item="${key}"]`).textContent.trim()}，再點${step === 1 ? '老人家' : key === 'soil' ? '山腳' : '水潭'}。`); }
+    if (selected) { refocus(true); tell(`拿起了${q(`[data-qx-item="${key}"]`).textContent.trim()}，再點${step === 1 ? '要它的人' : key === 'soil' ? '山腳' : '水潭'}。`); }
   }
   function hitTarget(el) {
     if (!live() || waiting || busy()) return;
     const k = el.dataset.qxTarget;
-    if (k === 'mount' || k === 'pool' || k === 'elder') addFor(k);
-    else if (k === 'book') readBook();
+    if (DROPS.includes(k)) addFor(k);
+    else if (k === 'seal') stamp();
     else if (k === 'foot') walk();
     else if (k === 'spring') flow(el.dataset.qxSpring);
     else if (k === 'steed') leap();
@@ -579,8 +590,10 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   // ---------- pointer: drag items, hold the chisel ----------
   // forgiving drop: 44px around the glowing target, or anywhere on the picture when only one target is open
   function targetAt(x, y) {
-    const open = qa('.qx-target').filter(el => !el.hidden && !el.disabled && ['mount', 'pool', 'elder'].includes(el.dataset.qxTarget));
-    const hit = open.find(el => { const r = el.getBoundingClientRect(), pad = 44; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; });
+    const open = qa('.qx-target').filter(el => !el.hidden && !el.disabled && DROPS.includes(el.dataset.qxTarget)), pad = step === 1 ? 24 : 44;
+    const near = el => { const r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
+    const dist = el => { const r = el.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2); };
+    const hit = open.filter(near).sort((m, n) => dist(m) - dist(n))[0];
     if (hit) return hit;
     const sr = stage.getBoundingClientRect();
     return open.length === 1 && x >= sr.left && x <= sr.right && y >= sr.top && y <= sr.bottom ? open[0] : null;
@@ -627,7 +640,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     try {
       if (id > 1) for (const img of root.querySelectorAll('img')) { if (img.complete && img.naturalWidth) continue; const u = new URL(img.src); u.searchParams.set('retry', String(id)); img.src = u.href; }
       // wait for this step's painting and the small sprites; the other paintings keep loading in the background
-      const scene = Math.min(shown(), TOTAL - 1), need = [...root.querySelectorAll('img')].filter(img => !img.matches('.qx-scene') || +img.dataset.qxScene === scene);
+      const scene = Math.min(shown(), TOTAL - 1), need = [...root.querySelectorAll('img')].filter(img => img.matches('.qx-scene') ? +img.dataset.qxScene === scene : !img.dataset.qxLate || +img.dataset.qxLate === scene);
       await loadImages(need, {onTimeout: unavailable});
       if (dead || id !== loadId) return;
       ready = true; box.hidden = true; stage.setAttribute('aria-busy', 'false'); render();
@@ -668,11 +681,11 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   tell(shown() === TOTAL ? '鍥而不舍，金石可鏤。' : step || count ? '接着做下去，不要停喔。' : '荀子說：學習要一點一點積累。先來堆一座山！');
   void load();
   return {
-    showSolution() { if (dead || solved) return; endDrag(); if (hold) { hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; } stopIdle(); research.hint('game', 'reveal'); solved = true; howto = false; driving = false; help = false; selected = null; waiting = false; render(); tell('土積成山、水積成淵；半步積成千里，小流匯成江海；駑馬十駕，鍥而不舍。'); },
+    showSolution() { if (dead || solved) return; endDrag(); if (hold) { hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; } stopIdle(); research.hint('game', 'reveal'); solved = true; howto = false; driving = false; stamping = false; root.classList.remove('is-stamping'); help = false; selected = null; waiting = false; render(); tell('土積成山、水積成淵；半步積成千里，小流匯成江海；駑馬十駕，鍥而不舍。'); },
     reset() {
       if (dead || readOnly) return; endDrag(); hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; research.reset();
       timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; q('.qx-fx').replaceChildren(); stopIdle();
-      step = 0; count = 0; picks = new Set(); carve = 0; releases = 0; waiting = false; leaping = false; driving = false; solved = false; reported = false; selected = null; lockUntil = 0; speakGen++;
+      step = 0; count = 0; picks = new Set(); carve = 0; releases = 0; waiting = false; leaping = false; driving = false; stamping = false; root.classList.remove('is-stamping'); solved = false; reported = false; selected = null; lockUntil = 0; speakGen++;
       howto = true; misses = 0; help = false; demos = 0;
       render(); tell('荀子說：學習要一點一點積累。先來堆一座山！'); save(); onProgress?.({completed: 0, total: TOTAL});
       if (ready) research.present('s1', {position: 0, total: TOTAL}); else void load();

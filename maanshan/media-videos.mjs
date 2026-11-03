@@ -2,7 +2,6 @@
 export const VIDEO_ASSETS = Object.freeze({
   "/maanshan/media/bo-chuan-gua-zhou/animation-20260917.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/bo-chuan-gua-zhou/animation-20260917.mp4",
   "/maanshan/media/chang-ge-xing/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chang-ge-xing/animation-20261102.mp4",
-  "/maanshan/media/chun-xiao/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chun-xiao/animation-20261102.mp4",
   "/maanshan/media/feng-qiao-ye-bo/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/feng-qiao-ye-bo/animation-20261102.mp4",
   "/maanshan/media/gui-yuan-tian-ju/animation-20260919b.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/gui-yuan-tian-ju/animation-20260919b.mp4",
   "/maanshan/media/guide/parent-guide-20261003.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/guide/parent-guide-20261003.mp4",
@@ -10,7 +9,6 @@ export const VIDEO_ASSETS = Object.freeze({
   "/maanshan/media/jin-lv-yi/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/jin-lv-yi/animation-20261102.mp4",
   "/maanshan/media/jue-ju/animation-20261005.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/jue-ju/animation-20261005.mp4",
   "/maanshan/media/ke-zhi/animation-20261005.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/ke-zhi/animation-20261005.mp4",
-  "/maanshan/media/min-nong/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/min-nong/animation-20261102.mp4",
   "/maanshan/media/qi-bu-shi/animation-20261005.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/qi-bu-shi/animation-20261005.mp4",
   "/maanshan/media/quan-xue/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/quan-xue/animation-20261102.mp4",
   "/maanshan/media/shi-hui-yin/animation-20261102.mp4": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/shi-hui-yin/animation-20261102.mp4",

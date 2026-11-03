@@ -1,7 +1,7 @@
 import { SPEECH_AUDIO_FILES } from './media/speech/index.mjs?v=20261006-school43';
 import { ROUND2_SPEECH_AUDIO_FILES } from './media/round2-tts-20261006/index.mjs?v=20261007-school46';
-import { ROUND3_SPEECH_AUDIO_FILES } from './media/round3-tts-20261030/index.mjs?v=20261102-r3e';
-import { getRecitationTextURL } from './recitation-audio.mjs?v=20261102-r3e';
+import { ROUND3_SPEECH_AUDIO_FILES } from './media/round3-tts-20261030/index.mjs?v=20261103-r3f';
+import { getRecitationTextURL } from './recitation-audio.mjs?v=20261103-r3f';
 
 export function getSpeechAudioURL(text) {
   if (typeof text !== 'string') return null;

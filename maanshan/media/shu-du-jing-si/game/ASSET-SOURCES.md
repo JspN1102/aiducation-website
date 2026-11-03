@@ -20,3 +20,14 @@ How they were made:
 | butterfly.webp | 200×138 | 14242 | `0f4356bcd8e45879` | study-desk 第5步：蝴蝶（兩隻，一隻鏡像換色） |
 | cricket.webp | 220×131 | 10502 | `b02f7f847143ef91` | study-desk 第5步：蟋蟀 |
 
+
+
+## 2026-11-03 書、筆、硯重畫（舊 books/brush/inkstone.webp 已不用）
+
+- 生成：gpt-image-2，一張整圖三件分開放在純綠底上，提示詞 C:/tmp/r3/redo/sd-items.txt；色鍵摳圖後各自裁切，WebP。
+
+| 文件 | 尺寸 | 字節 | SHA-256 前 12 位 | 內容 |
+|---|---|---|---|---|
+| books-v2.webp | 300×281 | 18676 | 98bf4b73978d | 第1步：書冊（可拖，重新摳圖，不帶別的東西的角） |
+| brush-v2.webp | 360×28 | 5716 | fd77b440db4c | 第1步：毛筆（可拖，橫放筆尖朝左） |
+| inkstone-v2.webp | 280×218 | 12556 | b789a4d97aa8 | 第1步：硯台（可拖） |

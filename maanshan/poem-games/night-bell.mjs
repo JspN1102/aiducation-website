@@ -1,6 +1,6 @@
 // poem-games/night-bell.mjs：楓橋夜泊「夜半鐘聲」。四句詩四個動作，每一步都在本詩自己的 scene 上做：
 // ① scene-1 把夜色從黃昏拖到半夜：月亮落下、烏鴉啼叫、霜鋪滿天地；② scene-2 點亮江上的漁火；
-// ③ scene-3 提燈籠找姑蘇城，再看城外的寒山寺；④ scene-4 撞鐘七下，聲波一圈圈過江碰到客船，每下亮一個字。
+// ③ 蘇州夜景地圖：把客船從姑蘇城的水門搖出城外，穿過石橋，到寒山寺的碼頭；④ scene-4 撞鐘七下，聲波一圈圈過江碰到客船，每下亮一個字。
 // 疊層全部用 16:9 舞台的 % 座標（相對 1600×900 的 scene）。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
@@ -12,7 +12,7 @@ const freeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach
 
 export const NIGHT_BELL = freeze({
   slug: SLUG,
-  art: {moonPatch: 'moon-patch', crowGlide: 'crow-glide', crowCaw: 'crow-caw', fire: 'fire', lantern: 'lantern', bell: 'bell', striker: 'striker'},
+  art: {moonPatch: 'moon-patch', crowGlide: 'crow-glide', crowCaw: 'crow-caw', fire: 'fire', boat: 'boat', suzhouMap: 'suzhou-map', bell: 'bell', striker: 'striker'},
   // 與 poems-round3.json 的 text+punctuation 逐字相同 → 播教育局真人朗讀。
   lines: ['月落烏啼霜滿天，', '江楓漁火對愁眠。', '姑蘇城外寒山寺，', '夜半鐘聲到客船。'],
   // 每一句做動作時念的重點字；at = 字在該句的位置（亮起哪一格）。
@@ -37,10 +37,24 @@ const NIGHT_MARKS = [{at: 34, id: 'moon'}, {at: 64, id: 'crow'}, {at: 100, id: '
 // scene-2：三艘漁船（點亮漁火）、江邊楓樹、船上的詩人。
 const FIRES = [{id: 'a', x: 36.3, y: 41.5, lights: 'maple'}, {id: 'b', x: 65.5, y: 41, lights: 'river'}, {id: 'c', x: 89, y: 47, lights: 'poet'}];
 const GLOWS = {maple: {x: 16, y: 20, w: 34}, river: {x: 64, y: 58, w: 30}, poet: {x: 46, y: 62, w: 24}};
-// scene-3：姑蘇城的城牆、城外的寒山寺、燈籠起點（客船上）。
-const PLACES = [{id: 'city', x: 45, y: 33.5, w: 20, name: '姑蘇城', chipY: 25}, {id: 'temple', x: 68, y: 17, w: 16, name: '寒山寺', chipY: 29}];
-const OUT_CHIP = {x: 52, y: 11};
-const LANTERN0 = {x: 30, y: 74};
+// 第三步（game/suzhou-map）：姑蘇城的城牆和水門、城外的石橋、山上的寒山寺。
+// 客船沿河走的路（水面上船底的位置，% of 1600x900）：水門 → 出城 → 石橋下 → 寒山寺碼頭。
+const ROUTE = [[38.6, 51.5], [41.5, 56], [47, 56.5], [53.5, 58], [58.5, 60.5], [63, 60.8], [67.5, 59], [72.5, 56.5], [78.5, 52], [83.2, 48.2]];
+const ROUTE_LEN = (() => { const out = [0]; for (let i = 1; i < ROUTE.length; i++) out.push(out[i - 1] + Math.hypot((ROUTE[i][0] - ROUTE[i - 1][0]) * 16, (ROUTE[i][1] - ROUTE[i - 1][1]) * 9)); return out; })();
+const routeAt = t => { const d = Math.max(0, Math.min(1, t)) * ROUTE_LEN[ROUTE_LEN.length - 1];
+  for (let i = 1; i < ROUTE.length; i++) if (d <= ROUTE_LEN[i] || i === ROUTE.length - 1) { const f = Math.min(1, (d - ROUTE_LEN[i - 1]) / (ROUTE_LEN[i] - ROUTE_LEN[i - 1])), a = ROUTE[i - 1], b = ROUTE[i]; return {x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f}; }
+  return {x: ROUTE[0][0], y: ROUTE[0][1]}; };
+// 手指在畫上的點 → 河道上最近的位置 t（0 水門 … 1 碼頭）。
+const routeNear = (x, y) => { const total = ROUTE_LEN[ROUTE_LEN.length - 1]; let best = 0, bd = Infinity;
+  for (let i = 1; i < ROUTE.length; i++) { const a = ROUTE[i - 1], b = ROUTE[i], ax = a[0] * 16, ay = a[1] * 9, dx = b[0] * 16 - ax, dy = b[1] * 9 - ay;
+    const f = Math.max(0, Math.min(1, ((x * 16 - ax) * dx + (y * 9 - ay) * dy) / (dx * dx + dy * dy))), dd = Math.hypot(ax + dx * f - x * 16, ay + dy * f - y * 9);
+    if (dd < bd) { bd = dd; best = (ROUTE_LEN[i - 1] + (ROUTE_LEN[i] - ROUTE_LEN[i - 1]) * f) / total; } }
+  return {t: best, dist: bd / 16}; };
+const PLACES = [{id: 'city', x: 37.8, y: 47, name: '姑蘇城', chipX: 27, chipY: 30, at: .14}, {id: 'temple', x: 80.5, y: 20, name: '寒山寺', chipX: 69, chipY: 27, at: 1}];
+const OUT_CHIP = {x: 51, y: 37};
+// 石橋橋洞上面那一圈石頭（船穿過橋洞時蓋在船上面）。
+const BRIDGE = [[905, 560], [905, 455], [990, 440], [1080, 450], [1095, 470], [1095, 560], [1062, 560], [1062, 545], [1060, 520], [1050, 497], [1025, 484], [995, 484], [965, 495], [945, 515], [935, 550], [935, 560]];
+const UNDER = [59.5, 68.5];
 // scene-4：寺（聲波起點）、客船（聲波終點）、鐘樓小窗、最後鏡頭推近客船。
 const TEMPLE4 = {x: 77.5, y: 15}, BOAT4 = {x: 38, y: 70};
 // 鐘樓小窗放在右下的江面上（寬 w% 舞台、正方形 → 高 = w × 16/9 %）。
@@ -63,12 +77,12 @@ const frostDots = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 
 const STEP_TEXT = [
   {task: '把月亮往右拖到半夜', method: '拖動月亮，也可以按「夜深一點」。'},
   {task: '把漁火拖到江上的小船', method: '把漁火拖到小船上，也可以直接點小船。'},
-  {task: '把燈籠拖到遠處的城牆', method: '把燈籠拖過去，也可以直接點發光的地方。'},
+  {task: '把客船搖出姑蘇城', method: '沿着河拖客船，也可以點一下客船。'},
   {task: '往左拉木頭，撞響大鐘', method: '把撞鐘的木頭往左拉再放手，也可以點一下。'}
 ];
-const TASK_TEMPLE = '再把燈籠拖到城外的寺';
+const TASK_TEMPLE = '穿過石橋，搖到寒山寺';
 // 錯兩次後的一句準確提示（同時正確的東西和目標會發光）。
-const HELP_TEXT = ['', '把漁火放到發光的小船上，或直接點小船。', '把燈籠拖到發光的圈裏，或直接點它。', '點一下發光的木頭，就能撞鐘。'];
+const HELP_TEXT = ['', '把漁火放到發光的小船上，或直接點小船。', '沿着發光的河道拖客船，或直接點客船。', '點一下發光的木頭，就能撞鐘。'];
 // 第四步撞三下：每下亮一組字。
 const STRIKES = 3, STRIKE_LIT = [[0, 1], [2, 3], [4, 5, 6]];
 const STRIKE_TEXT = ['咚——「夜半」，半夜裏鐘響了。', '咚——「鐘聲」一圈圈傳過江面。', '咚——鐘聲「到客船」了！'];
@@ -79,8 +93,8 @@ const ICONS = {
   drag: icon('<circle cx="24" cy="9" r="5" stroke-dasharray="3 3"/><path d="M5 26 20 13m-6 0h6v6"/><circle cx="6" cy="25" r="3" fill="#f6e1ad"/>'),
   pull: icon('<path d="M27 16H7m5-5-5 5 5 5"/><rect x="21" y="9" width="7" height="14" rx="3" fill="#f6e1ad"/>')
 };
-const HOWTO = [['slide', '拖動月亮，讓天黑下來'], ['drag', '把漁火、燈籠拖到發光的圈'], ['pull', '往左拉木頭，撞響大鐘']];
-const SCENE_ALT = ['黃昏的江邊：楓樹、小船、石橋，月亮貼着遠山。', '夜裏的江面：楓樹下停着客船，江上有幾艘漁船。', '夜色裏遠遠有一道城牆，城外山上有一座寺。', '寒山寺的鐘聲傳過江面，傳到客船上。'];
+const HOWTO = [['slide', '拖動月亮，讓天黑下來'], ['drag', '把漁火拖到小船，搖客船去寒山寺'], ['pull', '往左拉木頭，撞響大鐘']];
+const SCENE_ALT = ['黃昏的江邊：楓樹、小船、石橋，月亮貼着遠山。', '夜裏的江面：楓樹下停着客船，江上有幾艘漁船。', '夜裏的蘇州：姑蘇城的城牆和水門，城外有石橋，山上有一座寺。', '寒山寺的鐘聲傳過江面，傳到客船上。'];
 
 let uid = 0;
 export function mountNightBell(holder, {initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false, onProgress} = {}) {
@@ -104,10 +118,10 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   let done = step === TOTAL, reported = done, dead = false, ready = false, solved = false, busy = false;
   let shownNight = night, marks = new Set(NIGHT_MARKS.filter(m => night >= m.at).map(m => m.id));
   let drag = null, selected = null, suppressUntil = 0, lockUntil = 0, loadGen = 0, speaking = false, speakGen = 0, audioContext = null;
-  let raf = 0, idleId = 0, nightEnd = 0, lantern = {...LANTERN0}, finale = done, wrongs = 0, demoGen = 0, demoAnim = null;
+  let raf = 0, idleId = 0, nightEnd = 0, ship = 0, sailing = 0, finale = done, wrongs = 0, demoGen = 0, demoAnim = null;
   // 新開的一局先看「怎麼玩」卡，按「開始」才開始玩、才出示範手指。
   let howto = !readOnly && !done && step === 0 && night === 0, started = !howto;
-  if (step === 2 && seen.includes('city')) lantern = {x: PLACES[0].x, y: PLACES[0].y + 6};
+  if (step === 2 && seen.includes('city')) ship = PLACES[0].at;
   const research = createProcessResearch(onResearch, {prefix: 'game.nightbell', alive: () => !dead});
 
   // 2. DOM
@@ -119,7 +133,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
    <header class="nb-head"><p class="nb-instruction"></p><button type="button" class="nb-howto-open" data-nb-howto aria-haspopup="dialog">怎麼玩？</button><span class="nb-progress"></span></header>
    <div class="nb-stage" aria-busy="true" role="group">
     <div class="nb-cam" style="--zs:${ZS};--tx:${ZOOM.tx}%;--ty:${ZOOM.ty}%">
-     ${[1, 2, 3, 4].map(n => `<img class="nb-scene" data-nb-scene="${n}" src="${scene(n)}" width="1600" height="900" alt="" draggable="false">`).join('')}
+     ${[1, 2, 3, 4].map(n => `${n === 4 ? `<img class="nb-scene nb-map" data-nb-map src="${art('suzhou-map')}" width="1280" height="720" alt="" draggable="false">` : ''}<img class="nb-scene" data-nb-scene="${n}" src="${scene(n)}" width="1600" height="900" alt="" draggable="false">`).join('')}
      <div class="nb-s1" aria-hidden="true">
       <img class="nb-moon-patch" src="${art('moon-patch')}" alt="" draggable="false" style="--l:${MOON.patch.l}%;--t:${MOON.patch.t}%;--w:${MOON.patch.w}%">
       <i class="nb-dusk"></i>
@@ -135,10 +149,11 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       ${FIRES.map(f => `<span class="nb-fire" data-nb-fire-art="${f.id}" style="${pos(f)}"><i class="nb-off"></i><i class="nb-halo"></i><i class="nb-streak"></i><img src="${art('fire')}" alt="" draggable="false"></span>`).join('')}
      </div>
      <div class="nb-s3" aria-hidden="true">
-      <i class="nb-dark" style="--lx:${lantern.x}%;--ly:${lantern.y}%"></i>
-      <svg class="nb-outside" viewBox="0 0 1600 900" preserveAspectRatio="none"><path d="M${PLACES[0].x * 16 + 90} ${PLACES[0].y * 9 - 10}Q${(PLACES[0].x + PLACES[1].x) * 8} ${Math.min(PLACES[0].y, PLACES[1].y) * 9 - 120} ${PLACES[1].x * 16 - 80} ${PLACES[1].y * 9}"/></svg>
+      <i class="nb-dark" style="--lx:${routeAt(ship).x}%;--ly:${routeAt(ship).y}%"></i>
+      <svg class="nb-route" viewBox="0 0 1600 900" preserveAspectRatio="none"><path pathLength="1" d="M${ROUTE.map(([x, y]) => `${x * 16} ${y * 9}`).join('L')}"/></svg>
+      <i class="nb-dock" style="--x:${ROUTE[ROUTE.length - 1][0]}%;--y:${ROUTE[ROUTE.length - 1][1]}%"></i>
       ${PLACES.map(p => `<i class="nb-shine" data-nb-shine="${p.id}" style="${pos(p)}"></i>`).join('')}
-      ${PLACES.map(p => `<b class="nb-chip" data-nb-chip="${p.id}" style="--x:${p.x}%;--y:${p.chipY}%">${p.name}</b>`).join('')}
+      ${PLACES.map(p => `<b class="nb-chip" data-nb-chip="${p.id}" style="--x:${p.chipX}%;--y:${p.chipY}%">${p.name}</b>`).join('')}
       <b class="nb-chip nb-chip-out" data-nb-chip="out" style="--x:${OUT_CHIP.x}%;--y:${OUT_CHIP.y}%">城外</b>
      </div>
      <div class="nb-s4" aria-hidden="true"><div class="nb-waves" style="${pos(TEMPLE4)};--d:${WAVE_D}%"></div>
@@ -146,8 +161,8 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     </div>
     <div class="nb-hot">
      ${FIRES.map(f => `<button type="button" class="nb-target nb-boat" data-nb-boat="${f.id}" style="${pos(f)}" aria-label="江上的漁船，點亮漁火"></button>`).join('')}
-     ${PLACES.map(p => `<button type="button" class="nb-target nb-place" data-nb-place="${p.id}" style="${pos(p)};--w:${p.w}%" aria-label="${p.name === '姑蘇城' ? '遠處的城牆' : '城外山上的寺'}"></button>`).join('')}
-     <button type="button" class="nb-lantern" data-nb-lantern aria-label="燈籠，可以拖動" style="--x:${lantern.x}%;--y:${lantern.y}%"><img src="${art('lantern')}" alt="" draggable="false"></button>
+     <button type="button" class="nb-ship" data-nb-ship aria-label="詩人的客船，沿着河拖，或點一下往前搖"><i class="nb-wake"></i><img src="${art('boat')}" alt="" draggable="false"></button>
+     <img class="nb-bridge" src="${art('suzhou-map')}" alt="" draggable="false" style="clip-path:polygon(${BRIDGE.map(([x, y]) => `${(x / 16).toFixed(2)}% ${(y / 9).toFixed(2)}%`).join(',')})">
     </div>
     <svg class="nb-leader" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M${BELFRY.x * 16} ${(BELFRY.y - BELFRY.w * 8 / 9) * 9}L${TEMPLE4.x * 16} ${(TEMPLE4.y + 4) * 9}"/></svg>
     <div class="nb-belfry" style="${pos(BELFRY)};--w:${BELFRY.w}%">
@@ -197,6 +212,14 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     if (n === 3) STRIKE_LIT.slice(0, strikes).flat().forEach(k => lit.add(READ[3][k].at)); };
 
   // 3. render
+  // 客船：位置、大小（越遠越小）、穿橋洞時石橋蓋在船上；黑夜裏的亮光跟着船。
+  function placeShip() {
+    const p = routeAt(ship), sh = q('[data-nb-ship]'), dk = q('.nb-dark');
+    sh.style.setProperty('--x', `${p.x.toFixed(2)}%`); sh.style.setProperty('--y', `${p.y.toFixed(2)}%`); sh.style.setProperty('--s', (1 - ship * .25).toFixed(3));
+    dk.style.setProperty('--lx', `${p.x.toFixed(2)}%`); dk.style.setProperty('--ly', `${(p.y - 3).toFixed(2)}%`);
+    root.classList.toggle('is-under', p.x > UNDER[0] && p.x < UNDER[1]);
+    q('.nb-route').style.setProperty('--done', ship.toFixed(3));
+  }
   function applyNight() {
     const v = shownNight, m = Math.min(1, v / NIGHT_MARKS[0].at), arc = Math.sin(m * Math.PI) * 3.5;
     const mx = MOON.from.x + (MOON.to.x - MOON.from.x) * m + arc * .4, my = MOON.from.y + (MOON.to.y - MOON.from.y) * m - arc;
@@ -235,16 +258,16 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       const b = q(`[data-nb-boat="${f.id}"]`); b.hidden = n !== 1 || litF; b.disabled = !on || litF; b.classList.toggle('is-cue', on && !!selected); b.classList.toggle('is-help', help && n === 1 && f.id === nextFire); });
     Object.keys(GLOWS).forEach(k => q(`[data-nb-glow="${k}"]`).classList.toggle('is-on', n > 1 || FIRES.some(f => f.lights === k && fires.has(f.id))));
     const item = q('[data-nb-item]'); item.hidden = n !== 1; item.disabled = !on || n !== 1; item.setAttribute('aria-pressed', String(selected === 'fire')); item.classList.toggle('is-help', help && n === 1);
-    // 第三步：燈籠和地方
-    q('.nb-dark').style.setProperty('--lx', `${lantern.x}%`); q('.nb-dark').style.setProperty('--ly', `${lantern.y}%`);
+    // 第三步：地圖上搖客船
+    q('[data-nb-map]').classList.toggle('is-on', n >= 2);
+    placeShip();
     root.classList.toggle('is-revealed', n > 2 || seen.includes('temple'));
-    PLACES.forEach(p => { const got = n > 2 || seen.includes(p.id), b = q(`[data-nb-place="${p.id}"]`); b.hidden = n !== 2 || got; b.disabled = !on || got; b.classList.toggle('is-help', help && n === 2 && p.id === nextPlace);
+    PLACES.forEach(p => { const got = n > 2 || seen.includes(p.id);
       q(`[data-nb-chip="${p.id}"]`).classList.toggle('is-on', got && n === 2); q(`[data-nb-shine="${p.id}"]`).classList.toggle('is-on', got && n === 2); });
+    const sh = q('[data-nb-ship]'); sh.hidden = n !== 2; sh.disabled = !on || n !== 2 || seen.includes('temple'); sh.classList.toggle('is-help', help && n === 2 && !!nextPlace);
+    root.classList.toggle('is-route-help', help && n === 2);
     q('[data-nb-chip="out"]').classList.toggle('is-on', n === 2 && seen.includes('city'));
     root.classList.toggle('is-outside', n === 2 && seen.includes('city'));
-    const lan = q('[data-nb-lantern]'); lan.hidden = n !== 2 || seen.includes('temple');   // 找到寺就收起燈籠，不擋「寒山寺」
-    lan.disabled = !on || n !== 2; lan.classList.toggle('is-help', help && n === 2);
-    lan.style.setProperty('--x', `${lantern.x}%`); lan.style.setProperty('--y', `${lantern.y}%`);
     // 第四步：鐘
     const striker = q('[data-nb-striker]'); striker.disabled = !on || n !== 3; striker.classList.toggle('is-help', help && n === 3);
     q('.nb-belfry').hidden = n !== 3; q('.nb-leader').hidden = n !== 3;
@@ -311,7 +334,8 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       return r.width ? [{x: at(night), y}, {x: at(100), y}] : null;
     }
     if (step === 1) { const f = FIRES.find(x => !fires.has(x.id)); return f ? [mid(q('[data-nb-item]')), mid(q(`[data-nb-boat="${f.id}"]`))] : null; }
-    if (step === 2) { const p = PLACES.find(x => !seen.includes(x.id)); return p ? [mid(q('[data-nb-lantern]')), mid(q(`[data-nb-place="${p.id}"]`))] : null; }
+    if (step === 2) { const a = mid(q('[data-nb-ship]')), S = stage.getBoundingClientRect(), t = routeAt(Math.min(1, ship + .3));
+      return a && S.width ? [a, {x: S.left - R.left + S.width * t.x / 100, y: S.top - R.top + S.height * t.y / 100}] : null; }
     if (step === 3) { const a = mid(q('[data-nb-striker]')); return a ? [a, {x: a.x - Math.max(44, stage.getBoundingClientRect().width * .08), y: a.y}] : null; }
     return null;
   }
@@ -320,7 +344,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     if (!live()) return;
     const path = demoPath(); if (!path || !path[0] || !path[1]) { idle(); return; }
     const [a, b] = path, h = q('.nb-hand'), w = h.offsetWidth || 46, hh = h.offsetHeight || 52, token = demoGen;
-    const tf = (p, s = 1) => `translate(${(p.x - w * .375).toFixed(1)}px,${(p.y - hh * .083).toFixed(1)}px) scale(${s})`;
+    const tf = (p, s = 1) => `translate(${(p.x - w * .375).toFixed(1)}px,${Math.min(p.y - hh * .083, root.clientHeight - hh - 2).toFixed(1)}px) scale(${s})`;
     root.classList.add('is-demo');
     const end = () => { if (token !== demoGen || dead) return; demoAnim = null; h.style.opacity = '0'; root.classList.remove('is-demo'); idle(); };
     if (reducedMotion || typeof h.animate !== 'function') {
@@ -419,18 +443,29 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
 
   function visit(id, how) {
     if (!live() || step !== 2 || seen.includes(id)) return;
-    const pl = PLACES.find(p => p.id === id);
-    lantern = {x: pl.x, y: pl.y + 6}; stopIdle();
-    if (id === 'temple' && !seen.includes('city')) {
-      research.answer('place.temple', how, false);
-      render(); miss('那邊太遠了，先找到姑蘇城的城牆吧，寺在城外喔。'); return;
-    }
+    stopIdle();
     seen.push(id); sound(id === 'temple' ? 'temple' : 'find');
     research.answer(`place.${id}`, how, true);
-    tell(id === 'city' ? '這是姑蘇城的城牆。寒山寺在城外，提着燈籠再往外走。' : '看見了！城外山上的寒山寺。');
+    tell(id === 'city' ? '客船出了姑蘇城的水門，現在到了城外。' : '到了！城外山上的寺，就是寒山寺。');
     render(); save(); progress();
     if (seen.length === PLACES.length) later(() => { if (step === 2) finishLine(); }, reducedMotion ? 400 : 1200);
-    else later(() => { if (live() && step === 2) demo(); }, reducedMotion ? 200 : 900);
+    else idle(4000);
+  }
+  // 客船往前走到 t（只能往前）；走過出城的地方、到了碼頭就算找到。
+  function sailTo(t, how) {
+    if (!live() || step !== 2) return;
+    ship = Math.max(ship, Math.min(1, t)); placeShip();
+    if (ship >= PLACES[0].at && !seen.includes('city')) visit('city', how);
+    if (ship >= .95 && !seen.includes('temple')) { ship = 1; placeShip(); endDrag(); visit('temple', how); }
+  }
+  // 點一下客船：自己搖到下一個地方。
+  function rowOn() {
+    if (!live() || step !== 2 || sailing || seen.includes('temple')) return;
+    const goal = seen.includes('city') ? 1 : PLACES[0].at, from = ship, ms = reducedMotion ? 1 : 1500 * (goal - from) / .4 + 300, t0 = Date.now(), token = ++sailing;
+    root.classList.add('is-rowing'); stopIdle();
+    const tick = () => { if (dead || token !== sailing || step !== 2) return; const f = Math.min(1, (Date.now() - t0) / ms), e = f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+      sailTo(from + (goal - from) * e, 'tap'); if (f < 1) view.requestAnimationFrame(tick); else { sailing = 0; root.classList.remove('is-rowing'); } };
+    view.requestAnimationFrame(tick);
   }
 
   function strike(how) {
@@ -458,21 +493,20 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
 
   // 6. 指標：漁火（側欄 → 小船）、燈籠（在畫上走）、撞鐘木頭（往左拉）。
   const over = (el, x, y, pad = 36) => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; };
-  const stageXY = (x, y) => { const r = stage.getBoundingClientRect(); return {x: Math.max(3, Math.min(97, (x - r.left) / r.width * 100)), y: Math.max(8, Math.min(92, (y - r.top) / r.height * 100))}; };
   function endDrag() {
     const d = drag; drag = null; if (!d) return null;
     d.ghost?.remove(); d.el.classList.remove('is-source', 'is-pulling'); d.el.style.removeProperty('--pull');
     all('.is-over').forEach(el => el.classList.remove('is-over'));
     try { d.el.releasePointerCapture(d.id); } catch {}
-    if (d.kind === 'lantern' && d.moved && !d.placed) { lantern = d.from; render(); }
+    if (d.kind === 'ship') root.classList.remove('is-rowing');
     return d;
   }
   function down(e) {
     if (drag || e.button > 0 || e.isPrimary === false || !live()) return;
-    const el = e.target.closest?.('[data-nb-item],[data-nb-lantern],[data-nb-striker]');
-    if (!el || el.disabled) return;
-    const kind = el.matches('[data-nb-item]') ? 'fire' : el.matches('[data-nb-lantern]') ? 'lantern' : 'striker';
-    drag = {id: e.pointerId, el, kind, x: e.clientX, y: e.clientY, moved: false, ghost: null, from: {...lantern}, placed: false, pull: 0};
+    const el = e.target.closest?.('[data-nb-item],[data-nb-ship],[data-nb-striker]');
+    if (!el || el.disabled || (sailing && el.matches('[data-nb-ship]'))) return;
+    const kind = el.matches('[data-nb-item]') ? 'fire' : el.matches('[data-nb-ship]') ? 'ship' : 'striker';
+    drag = {id: e.pointerId, el, kind, x: e.clientX, y: e.clientY, moved: false, ghost: null, from: ship, pull: 0};
     stopIdle();
     try { el.setPointerCapture(e.pointerId); } catch {}
   }
@@ -492,8 +526,10 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
       all('[data-nb-boat]').forEach(b => b.classList.toggle('is-over', !b.disabled && over(b, e.clientX, e.clientY)));
     } else {
-      lantern = stageXY(e.clientX, e.clientY); render();
-      all('[data-nb-place]').forEach(b => b.classList.toggle('is-over', !b.disabled && over(b, e.clientX, e.clientY)));
+      // 手指要在河道附近；一次最多往前跳一小段，不會一下子飛到碼頭。
+      const r = stage.getBoundingClientRect(), near = routeNear((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+      root.classList.add('is-rowing');
+      if (near.dist < 12 && near.t > ship && near.t - ship < .22) sailTo(near.t, 'drag');
     }
   }
   function up(e) {
@@ -509,10 +545,9 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       if (boat) lightFire(boat.dataset.nbBoat, 'drag'); else { research.action('drop', 'miss'); miss('把漁火放到江上的小船上。'); }
       return;
     }
-    const place = all('[data-nb-place]').find(b => !b.disabled && over(b, e.clientX, e.clientY));
-    d.placed = true; endDrag();
-    if (place) visit(place.dataset.nbPlace, 'drag');
-    else { research.action('drop', 'miss'); save(); miss(seen.includes('city') ? '寒山寺在城外的山上，往那邊找找。' : '看看遠處，城牆在哪裏？'); }
+    endDrag();
+    if (ship - d.from < .02) { research.action('drop', 'miss'); miss('順着河往右拖客船，跟着發光的河道走。'); }
+    else if (!seen.includes('temple')) idle(4000);
   }
 
   // 7. 圖片：第一張畫和第一步要用的圖到齊才開始；後面的畫一起等。
@@ -554,8 +589,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
     if (t.closest('[data-nb-later]')) { setNight(night + 34, 'button'); return; }
     if (t.closest('[data-nb-item]')) { if (live() && step === 1) { selected = selected ? null : 'fire'; research.action('fire', selected ? 'select' : 'deselect', 'option_selected'); render(); tell(selected ? '再點江上的一艘小船。' : ''); } return; }
     const boat = t.closest('[data-nb-boat]'); if (boat) { lightFire(boat.dataset.nbBoat, selected ? 'select' : 'tap'); return; }
-    const place = t.closest('[data-nb-place]'); if (place) { visit(place.dataset.nbPlace, 'tap'); return; }
-    if (t.closest('[data-nb-lantern]')) { if (live()) miss(seen.includes('city') ? '把燈籠拖到城外的寺，或直接點寺。' : '把燈籠拖到遠處的城牆，或直接點城牆。'); return; }
+    if (t.closest('[data-nb-ship]')) { rowOn(); return; }
     if (t.closest('[data-nb-striker]')) strike('tap');
   }, opt);
   root.addEventListener('keydown', e => {
@@ -577,7 +611,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
       endDrag(); stopIdle(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       if (raf) view.cancelAnimationFrame(raf); raf = 0;
       step = 0; night = 0; shownNight = 0; strikes = 0; fires.clear(); seen.length = 0; marks = new Set(); nightEnd = 0; wrongs = 0;
-      lantern = {...LANTERN0}; done = false; reported = false; solved = false; busy = false; finale = false; selected = null; speaking = false; speakGen++;
+      ship = 0; sailing = 0; done = false; reported = false; solved = false; busy = false; finale = false; selected = null; speaking = false; speakGen++;
       howto = true; started = false;
       q('.nb-caption').classList.remove('is-on'); render(); tell(''); onState?.(state()); progress(); void load();
     },
