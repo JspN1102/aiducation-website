@@ -8874,6 +8874,42 @@
       "md5": "11a3b2d72007486129be376d02dd37e3",
       "contentType": "font/woff2",
       "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/chun-xiao/animation-20261103.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chun-xiao/animation-20261103.mp4",
+      "bytes": 17220408,
+      "sha256": "30eaede97586d0b0aeb3fe8406a8db484e7156995789a3fc582e243d18cf344c",
+      "md5": "4661174dabeb41c04bdf8717a4033c4d",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/chun-xiao/animation-poster-20261103.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/9618a133092812c3669b/maanshan/media/chun-xiao/animation-poster-20261103.webp",
+      "bytes": 38624,
+      "sha256": "9618a133092812c3669b326897e07433464c8b4b8e5c91e1f2d7b4c0e40e14a1",
+      "md5": "3aca1ab6064470bfb716427fa422afcc",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "/maanshan/media/min-nong/animation-20261103.mp4",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/min-nong/animation-20261103.mp4",
+      "bytes": 20794387,
+      "sha256": "1fddeb3b52db7f720fa66d7366fb8995efe5c990e55762e2b5946b0cca994d01",
+      "md5": "0cd2a8cebd42a6037eae89bab4871539",
+      "contentType": "video/mp4",
+      "objectCacheControl": "public, max-age=2592000"
+    },
+    {
+      "source": "/maanshan/media/min-nong/animation-poster-20261103.webp",
+      "destination": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/67fc95bccde4a038155c/maanshan/media/min-nong/animation-poster-20261103.webp",
+      "bytes": 35650,
+      "sha256": "67fc95bccde4a038155c74b1c7d37dece5fef8213c06477a48489a0a610d9981",
+      "md5": "c3b7df3d93707586804ba71d50c0443c",
+      "contentType": "image/webp",
+      "objectCacheControl": "public, max-age=31536000, immutable"
     }
   ]
 }
