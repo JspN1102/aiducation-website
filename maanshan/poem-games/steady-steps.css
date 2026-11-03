@@ -398,3 +398,19 @@
  .poem-steady-steps .qx-deeds i{font-size:1.8cqi}
  .poem-steady-steps .qx-thanks{font-size:max(11px,2cqi)}
 }
+/* 2026-11-03 r3h iPad Safari 實際可用高度較矮（約 690–780）：收緊側欄，「聽這句」不被擠出畫面、側欄不出捲軸。 */
+@media (orientation:landscape) and (min-width:701px) and (min-height:501px) and (max-height:780px){
+ .poem-steady-steps .qx-layout{row-gap:8px}
+ .poem-steady-steps .qx-head{padding-bottom:8px}
+ .poem-steady-steps .qx-instruction{font-size:clamp(20px,2vw,24px)}
+ .poem-steady-steps .qx-side{gap:10px}
+ .poem-steady-steps .qx-meter{min-height:50px}
+ .poem-steady-steps .qx-meter-label{font-size:19px}
+ .poem-steady-steps :is(.qx-item,.qx-act){min-height:64px;font-size:20px}
+ .poem-steady-steps .qx-item img{height:48px}
+ .poem-steady-steps .qx-method,.poem-steady-steps .qx-feedback{font-size:18px;line-height:1.4}
+ .poem-steady-steps .qx-side:has(.qx-feedback:not(:empty)) .qx-method{display:none}
+ .poem-steady-steps .qx-summary b{font-size:20px}
+ .poem-steady-steps .qx-summary p{font-size:18px}
+ .poem-steady-steps .qx-audio{min-height:52px;font-size:20px}
+}

@@ -1215,6 +1215,16 @@
           "encodedDurationSeconds": 75.207,
           "bytes": 1504698,
           "sha256": "84410201e17678722ae9a2ef8223fa588a2c575110e1508e4a28cf25e53bc0b1"
+        },
+        "part1": {
+          "text": "不可牽強暗記，只是要多誦數遍，",
+          "src": "media/round3-readings-20261030/p24-part1.mp3",
+          "sourceStartSeconds": 35.26,
+          "sourceEndSeconds": 39.93,
+          "contentDurationSeconds": 4.67,
+          "encodedDurationSeconds": 4.702,
+          "bytes": 94608,
+          "sha256": "2600f8c12b3b93410ee1097ddf09922d890404a150fdbf96f75468402744e320"
         }
       }
     }

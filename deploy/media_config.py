@@ -24,7 +24,7 @@ TYPES = {'.mp4': 'video/mp4', '.glb': 'model/gltf-binary', '.webp': 'image/webp'
          '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2'}
 IMMUTABLE = 'public, max-age=31536000, immutable'
 MONTH = 'public, max-age=2592000'
-VERSION_TAG = '20261103-r3g'
+VERSION_TAG = '20261103-r3h'
 PACK_CACHE = 'maanshan-pack-v1'
 PACK_SCOPE = 'deploy/pack-scope.json'
 # Poems 7-12's character and dictation-prompt readings (maanshan/word-audio.mjs and

@@ -1,5 +1,5 @@
 // poem-games/study-desk.mjs：熟讀精思「讀書三到」。六步，每步一句，在本詩自己的畫上做朱熹說的事：
-// 擦桌擺書（整頓几案）→ 跟着亮字點（眼到）→ 點小青念錯的四處，一點就改好（口到：誤、少、多、倒）→
+// 擦桌擺書（整頓几案）→ 跟着亮字點（眼到）→ 聽小青念對一句，點亮四處看她不誤、不少、不多、不倒（口到）→
 // 多誦數遍、其義自見 → 趕走畫裏的兩隻蝴蝶和一隻蟋蟀（心到）→ 先點心，再點眼和口，三到都亮（心到最急）。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
@@ -22,8 +22,8 @@ export const STUDY_DESK = freeze({
   scenes: {1: `${SLUG}/scene-1.webp`, 2: `${SLUG}/scene-2.webp`, 3: `${SLUG}/scene-3.webp`, 4: `${SLUG}/scene-4.webp`, 5: `${SLUG}/scene-5.webp`, 7: `${SLUG}/scene-7.webp`, 8: `${SLUG}/scene-8.webp`},
   lines: LINES,
   // 遊戲中不自動念單字：只在一句做完時念整句，或孩子自己按「聽」。
-  // 小青念錯的一句：畫面顯示 show；送 TTS 的是 say（「重」換成同音的「眾」，確保念成 zhòng，不靠 phoneme）。
-  misread: {show: '不可強牽記，只是要多重數十遍', say: '不可強牽記，只是要多眾數十遍'}
+  // 口到：小青念的是正確的一句，播教育局真人朗讀切出來的 p24-part1.mp3（不念錯、不用 TTS）。
+  model: {text: '不可牽強暗記，只是要多誦數遍'}
 });
 
 const TOTAL = 6, STEPS = ['desk', 'eye', 'edit', 'recite', 'focus', 'heart'];
@@ -38,12 +38,12 @@ const EYE = [...'詳緩看字，仔細分明讀之。'], EYE_KEYS = EYE.map((c, 
 // 眼到分三組亮：詳緩看字／仔細分明／讀之，點三下就看完（不用一個字一個字點十次）。
 const EYE_ENDS = [4, 8, EYE_N], eyeEnd = e => EYE_ENDS.find(v => v > e) ?? EYE_N, eyeSnap = e => [0, ...EYE_ENDS].filter(v => v <= e).pop();
 const FIXES = ['swap', 'gap', 'wrong', 'extra'];
-// 口到：四處念錯的地方事先就標亮，點一下就改好，並說出是哪一種錯（不用自己找、不用拿字來換）。
-const FIX = {swap: {bad: '強牽', good: '牽強', rule: '不可倒一字', say: '「強牽」倒過來了，改成「牽強」。'},
-  gap: {bad: '', good: '暗', rule: '不可少一字', say: '這裏少了「暗」字，補上了。'},
-  wrong: {bad: '重', good: '誦', rule: '不可誤一字', say: '「重」念錯了，是「誦」。'},
-  extra: {bad: '十', good: '', rule: '不可多一字', say: '多了一個「十」，拿走了。'}};
-const STRIP = ['不', '可', 'swap', 'gap', '記', '，', '只', '是', '要', '多', 'wrong', '數', 'extra', '遍'];
+// 口到：小青念對了。四處事先就標亮，點一下就跳出朱熹說的那一條（不誤、不少、不多、不倒），畫面上的字全都是對的。
+const FIX = {swap: {show: '牽強', rule: '不可倒一字', say: '「牽強」兩個字，次序沒有倒。'},
+  gap: {show: '暗', rule: '不可少一字', say: '「暗」字也念到了，一個字都沒少。'},
+  wrong: {show: '誦', rule: '不可誤一字', say: '「誦」字念得清清楚楚，沒有念錯。'},
+  extra: {show: '數遍', rule: '不可多一字', say: '「數遍」念完就停，沒有多加一個字。'}};
+const STRIP = ['不', '可', 'swap', 'gap', '記', '，', '只', '是', '要', '多', 'wrong', 'extra'];
 // 心到：畫（scene-7，1600×900）裏本來就有兩隻蝴蝶，點的就是這兩隻；另加一隻蟋蟀在桌上，一共三隻，看見幾隻就趕幾隻。
 // 蝴蝶：x/y=畫上中心（%），fw/fh=飛走的那一塊大小，pw/ph=蓋住原來蝴蝶的補丁大小，dx/dy=補丁從旁邊哪塊天空取（%）。
 const CRITTERS = [
@@ -144,7 +144,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     <div class="sd-page" role="group" aria-label="書上的字">${EYE.map((c, i) => /[，。]/.test(c) ? `<span class="sd-punct" aria-hidden="true">${c}</span>${c === '，' ? '<br>' : ''}` : `<button type="button" class="sd-char" data-sd-char="${EYE_KEYS.indexOf(i)}">${c}</button>`).join('')}</div>
    </div>
    <div class="sd-layer sd-ui" data-sd-ui="2" hidden>
-    <div class="sd-bubble"><button type="button" class="sd-misread" data-sd-misread aria-label="聽小青念">${voice}<span>聽小青念</span></button><div class="sd-strip" role="group" aria-label="小青念的句子"></div></div>
+    <div class="sd-bubble"><button type="button" class="sd-model" data-sd-model aria-label="聽小青念">${voice}<span>聽小青念</span></button><div class="sd-strip" role="group" aria-label="小青念的句子"></div></div>
    </div>
    <div class="sd-layer sd-ui" data-sd-ui="3" hidden>
     <div class="sd-choices" role="group" aria-label="小青該怎樣做">
@@ -165,7 +165,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
    </div></div>
   </div>
   <div class="sd-side"><p class="sd-verse"></p>
-   <div class="sd-summary" hidden><b>讀書三到</b><p>${KNOWLEDGE}</p></div>
+   <div class="sd-summary" hidden><p>心到最急：心到了，眼和口自然也到了。</p></div>
    <div class="sd-actionline"><button type="button" class="sd-primary" data-sd-primary></button><button type="button" class="sd-listen" data-sd-listen>${voice}<span>聽這句</span></button></div>
    <p class="sd-feedback" role="status" aria-live="polite"></p>
   </div></div>`;
@@ -223,7 +223,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     all('[data-sd-critter]').forEach(el => { const id = el.dataset.sdCritter; el.classList.toggle('is-gone', shooed.has(id)); el.disabled = !live() || at !== 4 || shooed.has(id); });
     all('[data-sd-patch]').forEach(el => el.classList.toggle('is-on', shooed.has(el.dataset.sdPatch)));
     q('.sd-tally b').textContent = String(shooed.size);
-    // 第 3 步：念錯的地方
+    // 第 3 步：小青念對的四處
     all('[data-sd-fix]').forEach(el => { el.disabled = !live() || at !== 2; });
     // 第 6 步：眼、口、心
     all('[data-sd-badge]').forEach(el => {
@@ -250,7 +250,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (stepDone(at) && at < 5) return '做好了！按「下一步」';
     if (at === 0) return selected ? '再點書桌，把它放好' : wiped.size < DUST.length ? '點一點，擦掉桌上的灰塵' : '把書、筆、硯拖到書桌上';
     if (at === 1) return '點亮起來的字，慢慢看';
-    if (at === 2) return `點發亮的地方，改好念錯的 ${FIXES.length - fixed.size} 處`;
+    if (at === 2) return `點發亮的 ${FIXES.length - fixed.size} 處看看`;
     if (at === 3) return !chosen ? '點一個：小青該怎樣記？' : '點發亮的書，讓小青再讀';
     if (at === 4) return '點發亮的蝴蝶和蟋蟀，趕走牠們';
     return three.has('heart') ? '再點眼和口，三到都要亮' : '點眼、口、心：先點最要緊的';
@@ -328,14 +328,14 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     later(() => { eyeWait = false; render(); armIdle(); }, reducedMotion ? 120 : 420);
   }
 
-  // 口到：念錯的地方先標亮，點一下就改好，畫面上跳出是哪一種錯。
+  // 口到：四處先標亮，點一下就跳出朱熹說的那一條。
   function renderEdit() {
     const hint = at === 2 && misses >= 2 ? FIXES.find(f => !fixed.has(f)) : null, tiles = t => [...t].map(c => `<span class="sd-tile">${c}</span>`).join('');
     q('.sd-strip').innerHTML = STRIP.map(t => {
       if (t === '，') return '<span class="sd-punct">，</span><br>';
       const F = FIX[t]; if (!F) return `<span class="sd-tile">${t}</span>`;
-      if (fixed.has(t)) return F.good ? `<span class="sd-fix is-fixed${fresh === t ? ' is-new' : ''}">${tiles(F.good)}</span>` : fresh === t ? `<span class="sd-fix is-out" aria-hidden="true">${tiles(F.bad)}</span>` : '';
-      return `<button type="button" class="sd-fix${hint === t ? ' is-hint' : ''}" data-sd-fix="${t}" aria-label="${F.bad ? `念錯的「${F.bad}」` : '漏了字的空位'}，點一下改好">${F.bad ? tiles(F.bad) : '<span class="sd-tile is-gap"></span>'}</button>`;
+      if (fixed.has(t)) return `<span class="sd-fix is-fixed${fresh === t ? ' is-new' : ''}">${tiles(F.show)}</span>`;
+      return `<button type="button" class="sd-fix${hint === t ? ' is-hint' : ''}" data-sd-fix="${t}" aria-label="「${F.show}」，點一下看看">${tiles(F.show)}</button>`;
     }).join('');
     fresh = '';
   }
@@ -351,7 +351,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), br = q('.sd-bubble').getBoundingClientRect(), focused = el === doc.activeElement;
     fixed.add(f); fresh = f; misses = 0; research.answer(`edit.${f}`, 'tap', true); ding();
     renderEdit(); stamp(FIX[f].rule, r.left + r.width / 2 - sr.left, br.top - sr.top - 6);
-    if (stepDone(2)) { research.answer('edit', 'all', true); stepWon('四處都改好了：不誤、不少、不多、不倒，字字響亮！'); if (focused) q('[data-sd-primary]').focus({preventScroll: true}); return; }
+    if (stepDone(2)) { research.answer('edit', 'all', true); stepWon('小青念得不誤、不少、不多、不倒，字字響亮！'); if (focused) q('[data-sd-primary]').focus({preventScroll: true}); return; }
     changed(FIX[f].say);
     if (focused) q('[data-sd-fix]')?.focus({preventScroll: true});
   }
@@ -359,7 +359,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (!live() || at !== 2) return;
     misses++; research.action('edit.tap', 'plain'); soft(); renderEdit(); render();
     const f = FIXES.find(x => !fixed.has(x));
-    tell(misses >= 2 && f ? `點跳動的${FIX[f].bad ? `「${FIX[f].bad}」` : '空位'}，一下就改好。` : '這個字沒念錯喔。點發亮的地方，一下就改好。'); armIdle();
+    tell(misses >= 2 && f ? `點跳動的「${FIX[f].show}」。` : '這個字也念對了喔。點發亮的地方看看。'); armIdle();
   }
   // 多誦數遍、其義自見
   function choose(id) {
@@ -414,7 +414,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     }
     lit = true; done = true; selected = null;
     [0, .25, .5].forEach(t => tone(1047, t, .5, 'sine', .09)); tone(1568, .75, .9, 'sine', .07);
-    render(); save(); progress(); tell('心到、眼到、口到，三到都到了！心到最急，心到了，眼和口自然也到了。');
+    render(); save(); progress(); tell('心到、眼到、口到，三到都到了！');
     void speak({text: LINES[7]}, true);
     if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
   }
@@ -437,7 +437,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
       shownStep = at;
       research.present(STEPS[at], {position: at, total: TOTAL, lineIndex: STEP_LINE[at], ...(at === 3 ? {optionOrder: ['cram', 'read']} : {})});
       if (stepDone(at)) return;
-      if (at === 2) { void speak({text: S.misread.say}, true); tell('聽聽小青念的：發亮的地方都念錯了。'); }
+      if (at === 2) { void speak({text: S.model.text}, true); tell('聽小青念：一個字都沒念錯。想再聽，就按「聽小青念」。'); }
       if (at === 5) void speak({text: LINES[5]}, true);
     }
     if (stepDone(at)) return;
@@ -561,7 +561,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (t.closest('[data-sd-listen]')) { if (!speaking) { research.hint(finished() ? 'game' : STEPS[at], 'audio'); void speak({text: LINES[lineNo()]}); } return; }
     if (howto) return;
     if (t.closest('[data-sd-retry]')) { void load(true); return; }
-    if (t.closest('[data-sd-misread]')) { if (live()) { research.hint('edit', 'audio'); void speak({text: S.misread.say}); } return; }
+    if (t.closest('[data-sd-model]')) { if (live()) { research.hint('edit', 'audio'); void speak({text: S.model.text}); } return; }
     if (t.closest('[data-sd-primary]')) { primary(); return; }
     if (!keyboard && Date.now() < suppressUntil) return;
     const fx = t.closest('[data-sd-fix]'); if (fx) { fixSpot(fx.dataset.sdFix, fx); return; }

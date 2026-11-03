@@ -112,8 +112,8 @@
 /* 第三步：小青念的句子，念錯的四處先發亮，點一下就改好。 */
 .poem-study-desk .sd-bubble{position:absolute;left:3%;right:3%;bottom:3%;display:flex;align-items:center;gap:1.6cqw;padding:1cqw 1.6cqw;border-radius:18px;background:#fffaf0f5;box-shadow:0 4px 14px #2a1d1033}
 .poem-study-desk .sd-bubble::before{content:'';position:absolute;left:30%;bottom:calc(100% - 1px);width:16px;height:12px;background:inherit;clip-path:polygon(0 100%,100% 100%,30% 0)}
-.poem-study-desk .sd-misread{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:56px;padding:4px 8px;border:1px solid #d8c79f;border-radius:14px;background:#fffef7;color:#6b5132;font-size:clamp(13px,1.6cqw,16px);font-weight:600;cursor:pointer}
-.poem-study-desk .sd-misread svg,.poem-study-desk .sd-listen svg{width:22px;height:22px;flex:none;stroke-linecap:round;stroke-linejoin:round}
+.poem-study-desk .sd-model{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:56px;padding:4px 8px;border:1px solid #d8c79f;border-radius:14px;background:#fffef7;color:#6b5132;font-size:clamp(13px,1.6cqw,16px);font-weight:600;cursor:pointer}
+.poem-study-desk .sd-model svg,.poem-study-desk .sd-listen svg{width:22px;height:22px;flex:none;stroke-linecap:round;stroke-linejoin:round}
 .poem-study-desk .sd-strip{flex:1;min-width:0;text-align:center;line-height:1}
 .poem-study-desk .sd-tile{display:inline-grid;place-items:center;width:clamp(36px,6.2cqw,60px);height:clamp(40px,6.4cqw,62px);margin:2px 1px;border-radius:9px;background:#fffdf6;box-shadow:inset 0 0 0 1px #d8c79f,0 2px 0 #d8c79f;font-family:var(--serif,serif);font-size:clamp(22px,4cqw,38px);font-weight:700;vertical-align:middle;color:#3b3226}
 .poem-study-desk .sd-tile.is-gap{background:#fff8e2;box-shadow:none;outline:2px dashed #c9862e;outline-offset:-6px}
@@ -197,8 +197,8 @@
 /* 窄畫面（手機直屏）：舞台很小，字塊縮小、排成兩行。 */
 @container (max-width:560px){
  .poem-study-desk .sd-bubble{left:2%;right:2%;bottom:2%;padding:3px 5px;gap:4px;border-radius:12px}
- .poem-study-desk .sd-misread{min-width:40px;min-height:40px;padding:2px}
- .poem-study-desk .sd-misread span{display:none}
+ .poem-study-desk .sd-model{min-width:40px;min-height:40px;padding:2px}
+ .poem-study-desk .sd-model span{display:none}
  .poem-study-desk .sd-tile{width:clamp(28px,calc((100cqw - 86px) / 8.8),36px);height:38px;margin:1px 0;border-radius:6px;font-size:21px}
  .poem-study-desk .sd-fix{margin:0 1px;padding:1px;border-radius:8px}
  .poem-study-desk .sd-fix .sd-tile{margin:0}
@@ -236,7 +236,7 @@
 .poem-study-desk .sd-verse{margin:0;padding:10px 14px;border:1px solid #e6dcc4;border-radius:16px;background:#f8f3e6;color:#4a3b28;font-family:var(--serif,serif);font-size:clamp(20px,2.4vw,23px);font-weight:600;line-height:1.55;letter-spacing:.06em;text-align:left;text-wrap:pretty}
 .poem-study-desk .sd-summary{padding:12px 16px;border-radius:16px;background:#fbf3e2;border:1px solid #ecdcbc;text-align:center}
 .poem-study-desk .sd-summary b{display:block;font-size:21px;letter-spacing:.12em;color:#7b3e22}
-.poem-study-desk .sd-summary p{margin:6px 0 0;font-size:19px;line-height:1.6;color:#5a4a35;text-align:left}
+.poem-study-desk .sd-summary p{margin:0;font-size:19px;line-height:1.6;color:#5a4a35;text-align:left}
 .poem-study-desk .sd-actionline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .poem-study-desk .sd-primary{flex:1 1 150px;min-height:52px;padding:10px 20px;border:0;border-radius:16px;background:var(--sd-green);color:#fff!important;font-size:20px;font-weight:650;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 0 #344b3b;transition:background .2s,transform .1s}
 .poem-study-desk .sd-primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #344b3b}
@@ -309,7 +309,7 @@
  .poem-study-desk .sd-howbtn{min-height:44px;padding:3px 10px;font-size:15px}
  .poem-study-desk .sd-side{gap:6px}
  .poem-study-desk .sd-verse{padding:4px 8px;font-size:16px;letter-spacing:.02em;border-radius:12px}
- .poem-study-desk .sd-summary{padding:6px 10px}.poem-study-desk .sd-summary b{font-size:16px}.poem-study-desk .sd-summary p{font-size:15px;line-height:1.45;margin-top:2px}
+ .poem-study-desk .sd-summary{padding:6px 10px}.poem-study-desk .sd-summary b{font-size:16px}.poem-study-desk .sd-summary p{font-size:15px;line-height:1.45;margin-top:0}
  .poem-study-desk .sd-primary{min-height:44px;padding:5px 12px;font-size:17px;flex-basis:100px}
  .poem-study-desk .sd-listen{min-height:44px;padding:5px 12px;font-size:15px}
  .poem-study-desk .sd-feedback{font-size:15px;line-height:1.4;min-height:2.8em;text-align:left}
@@ -358,4 +358,16 @@
  .poem-study-desk .sd-sheen,.poem-study-desk .sd-cloth,.poem-study-desk .sd-puff,.poem-study-desk .sd-dirt,.poem-study-desk .sd-howto,.poem-study-desk .sd-prop,.poem-study-desk .sd-char,.poem-study-desk .sd-fix,.poem-study-desk .sd-mark,.poem-study-desk .sd-stamp,.poem-study-desk .sd-book,.poem-study-desk .sd-glow,.poem-study-desk .sd-critter img,.poem-study-desk .sd-ring,.poem-study-desk .sd-badge,.poem-study-desk .sd-choice,.poem-study-desk .sd-run span{animation:none!important}
  .poem-study-desk .sd-hand.is-on{animation:none;opacity:1;transform:translate(var(--tx),var(--ty))}
  .poem-study-desk .sd-fix.is-out,.poem-study-desk .sd-critter.is-painted.is-gone .sd-flyer{animation:none!important;display:none}
+}
+/* 2026-11-03 r3h iPad Safari 實際可用高度較矮（約 690–780）：收緊側欄，按鈕不被擠出畫面、側欄不出捲軸。 */
+@media (orientation:landscape) and (min-width:701px) and (min-height:501px) and (max-height:780px){
+ .poem-study-desk .sd-layout{row-gap:8px}
+ .poem-study-desk .sd-head{padding-bottom:8px}
+ .poem-study-desk .sd-instruction{font-size:clamp(20px,2vw,24px)}
+ .poem-study-desk .sd-side{gap:10px}
+ .poem-study-desk .sd-verse{padding:8px 14px;font-size:clamp(20px,2vw,24px)}
+ .poem-study-desk .sd-summary{padding:8px 14px}
+ .poem-study-desk .sd-summary p{font-size:18px}
+ .poem-study-desk .sd-feedback{font-size:18px;line-height:1.4}
+ .poem-study-desk .sd-primary,.poem-study-desk .sd-listen{min-height:52px;font-size:20px}
 }

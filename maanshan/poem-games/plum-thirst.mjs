@@ -238,7 +238,8 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     scenes.forEach((img, i) => img.classList.toggle('is-on', i === sc));
     // verse card：做到哪一句就亮哪一句；完成時四句都顯示。
     const vk = fin ? 'all' : `${step}:${lit()}`;
-    if (vk !== verseKey) { verseKey = vk; q('.pt-verse').innerHTML = fin ? LINES.map((_, n) => verseHTML(n, 99)).join('') : verseHTML(step, lit()); }
+    if (vk !== verseKey) { verseKey = vk; q('.pt-verse').innerHTML = fin ? '' : verseHTML(step, lit()); }
+    q('.pt-verse').hidden = fin;   // 完成畫面不再列全文，只留完成語和一句意思
     const L = live();
     // step 0
     const s0 = !fin && step === 0, s1 = !fin && step === 1, s2 = !fin && step === 2, s3 = !fin && step === 3;
@@ -341,7 +342,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
   }
   function complete() {
     step = 4; selected = null; shot(null); render(); save(); progress();
-    tell('四句都做完了！可以按「聽全文」再聽一次喔。');
+    tell('四句都做完了！想再聽，就按「聽全文」。');
     if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
   }
   function tapHot(id) {

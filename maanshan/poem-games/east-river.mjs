@@ -186,7 +186,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     <div class="er-side">
       <p class="er-verse" aria-live="off"></p>
       <div class="er-choices" role="group" aria-label="小女孩的決定" hidden>${CHOICES.map(c => `<button type="button" data-er-choice="${c.id}">${c.text}</button>`).join('')}</div>
-      <div class="er-summary" hidden><b>少壯不努力，老大徒傷悲</b><ol>${LINES.map(l => `<li>${l.text}${l.punctuation}</li>`).join('')}</ol><p>${KNOWLEDGE}</p></div>
+      <div class="er-summary" hidden><b>少壯不努力，老大徒傷悲。</b><p>時間就像百川流到海，一去不復回。</p></div>
       <div class="er-actionline"><span class="er-method"></span><button type="button" class="er-audio" data-er-audio>${ear}<span>聽這句詩</span></button></div>
       <p class="er-feedback" role="status" aria-live="polite"></p>
     </div></div>`;

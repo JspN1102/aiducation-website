@@ -280,3 +280,20 @@
  .poem-night-bell.is-done .nb-poem{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
  .poem-night-bell .nb-listen svg{width:20px;height:20px}
 }
+/* 2026-11-03 r3h iPad Safari 實際可用高度較矮（約 700–780）：收緊側欄，「聽」不被擠出畫面、側欄不出捲軸。 */
+@media (orientation:landscape) and (min-width:701px) and (min-height:501px) and (max-height:780px){
+ .poem-night-bell .nb-layout{row-gap:8px}
+ .poem-night-bell .nb-head{padding-bottom:8px}
+ .poem-night-bell .nb-instruction{font-size:clamp(20px,2vw,24px)}
+ .poem-night-bell .nb-side{gap:10px}
+ .poem-night-bell .nb-poem{padding:8px 12px;gap:4px}
+ .poem-night-bell .nb-line{font-size:clamp(23px,2.3vw,28px)}
+ .poem-night-bell .nb-line.is-past,.poem-night-bell.is-done .nb-line{font-size:clamp(18px,1.8vw,21px)}
+ .poem-night-bell .nb-later{min-height:52px;font-size:20px}
+ .poem-night-bell .nb-item{min-height:52px;font-size:19px}
+ .poem-night-bell .nb-method,.poem-night-bell .nb-feedback{font-size:18px;line-height:1.4}
+ .poem-night-bell .nb-side:has(.nb-feedback:not(:empty)) .nb-method{display:none}
+ .poem-night-bell .nb-summary b{font-size:20px}
+ .poem-night-bell .nb-summary p{font-size:18px}
+ .poem-night-bell .nb-listen{min-height:52px;font-size:20px}
+}
