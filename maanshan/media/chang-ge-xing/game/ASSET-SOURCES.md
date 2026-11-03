@@ -32,3 +32,11 @@ How they were made:
 | crown-green.webp | 510×450 | 同上區塊，HSV 色相把黃葉轉綠；遊戲裏用透明度漸漸褪去，露出原本的黃樹冠 |
 
 場景底圖沿用 ../scene-1.webp 至 ../scene-5.webp，未重畫。舊的 autumn/dew/rivers/spring/youth.webp 仍供 morning-dew.mjs 使用，未刪。
+
+
+## round3g 新增（2026-11-03，image2 生成，與本詩既有畫風一致）
+
+| 檔案 | 尺寸 | 位元組 | SHA-256 前12 | 內容 |
+|---|---|---|---|---|
+| rivers-dry.webp | 1280×720 | 100784 | 82c1d778a283 | 第4步：百川河道（未流水），1600 寬全景 |
+| rivers-wet.webp | 1280×720 | 101016 | dfefbadb3dd3 | 第4步：同構圖河水流滿入海，按拖動進度用遮罩由西往東顯出 |

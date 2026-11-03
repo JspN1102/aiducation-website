@@ -2,7 +2,7 @@
 // ① scene-1：點曹操（魏武帶隊行軍），再點士兵的水壺搖三下，一滴也沒有，口渴量表升到紅色。
 // ② 點曹操，他指向前方大喊（換 scene-2，喊話泡泡），再點梅林兩下，梅子越想越多。
 // ③ scene-3：點士兵，一個個想到酸梅、嘴裏冒口水，量表下降，精神起來。
-// ④ scene-4：按住「行軍」（或一下一下點），鏡頭從曹操一路推到水源。
+// ④ 黃昏乾山路地圖：沿着山路拖軍隊（或點軍隊走一段），走到盡頭梅林和泉水出現，口渴量表降到綠色。
 // 所有疊加物用 16:9 畫面的 % 座標；鏡頭推近只用 CSS transform。
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
@@ -29,7 +29,8 @@ export const PLUM_THIRST = Object.freeze({
   slug: SLUG,
   art: Object.freeze({
     scenes: Object.freeze(['wang-mei-zhi-ke/scene-1.webp', 'wang-mei-zhi-ke/scene-2.webp', 'wang-mei-zhi-ke/scene-3.webp', 'wang-mei-zhi-ke/scene-4.webp']),
-    gourd: 'wang-mei-zhi-ke/game/gourd.webp', plum: 'wang-mei-zhi-ke/game/plum.webp', branch: 'wang-mei-zhi-ke/game/plum-branch.webp'
+    gourd: 'wang-mei-zhi-ke/game/gourd.webp', plum: 'wang-mei-zhi-ke/game/plum.webp', branch: 'wang-mei-zhi-ke/game/plum-branch.webp',
+    map: 'wang-mei-zhi-ke/game/march-map.webp', grove: 'wang-mei-zhi-ke/game/plum-grove.webp', armyTired: 'wang-mei-zhi-ke/game/army-tired.webp', armyCheer: 'wang-mei-zhi-ke/game/army-cheer.webp'
   }),
   lines: LINES,
   fullText: LINES.map(l => l.text + l.end).join(''),
@@ -40,11 +41,25 @@ export const PLUM_THIRST = Object.freeze({
 // 每句逐段點亮的範圍（不標重點字、不顯示拼音）。
 const LIGHT = [[[0, 1], [2, 3], [4, 6], [8, 10]], [[0, 4], [5, 10], [11, 13], [14, 21]], [[0, 1], [2, 4], [5, 8]], [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5]]];
 // 畫面座標（% of 1600×900）。
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const S1 = {cao: {x: 27, y: 33, w: 16, h: 46}, troop: {x: 60, y: 41, w: 15, h: 15}, gourd: {x: 66.6, y: 68}, mouth: {x: 71, y: 56.5, w: 6, h: 9}, zoom: {zs: 2, cx: 69, cy: 61}};
 const DREAM = {x: 77, y: 18};
 const SOLDIERS = [{x: 28, y: 55, w: 16, h: 80, fx: 28.6, fy: 30.5}, {x: 48, y: 55, w: 14, h: 80, fx: 47.9, fy: 28.8}, {x: 68, y: 55, w: 15, h: 80, fx: 68.1, fy: 29.2}];
 const PLUM = {x: 88, y: 13};
-const MARCH = {from: {zs: 1.8, cx: 26, cy: 28}, to: {zs: 1.8, cx: 64, cy: 70}};
+// 第四句地圖：山路（% of 1600×900），從左下走到右上的梅林。
+const ROUTE = [[15, 88.5], [21, 80], [27, 71], [28.5, 62], [25, 54], [23.5, 48.5], [28, 45], [38, 44], [48, 43.5], [54, 40.5], [55, 35], [57.5, 31], [64, 29], [70.5, 27], [74, 23.5], [76, 19.5]];
+const ROUTE_LEN = (() => { const out = [0]; for (let i = 1; i < ROUTE.length; i++) out.push(out[i - 1] + Math.hypot((ROUTE[i][0] - ROUTE[i - 1][0]) * 16, (ROUTE[i][1] - ROUTE[i - 1][1]) * 9)); return out; })();
+const routeAt = t => { const d = clamp(t, 0, 1) * ROUTE_LEN[ROUTE_LEN.length - 1];
+  for (let i = 1; i < ROUTE.length; i++) if (d <= ROUTE_LEN[i] || i === ROUTE.length - 1) { const f = Math.min(1, (d - ROUTE_LEN[i - 1]) / (ROUTE_LEN[i] - ROUTE_LEN[i - 1])), a = ROUTE[i - 1], b = ROUTE[i]; return {x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f}; }
+  return {x: ROUTE[0][0], y: ROUTE[0][1]}; };
+// 手指在畫上的點 → 山路上最近的位置 t（0 起點 … 1 梅林）。
+const routeNear = (x, y) => { const total = ROUTE_LEN[ROUTE_LEN.length - 1]; let best = 0, bd = Infinity;
+  for (let i = 1; i < ROUTE.length; i++) { const a = ROUTE[i - 1], b = ROUTE[i], ax = a[0] * 16, ay = a[1] * 9, dx = b[0] * 16 - ax, dy = b[1] * 9 - ay;
+    const f = clamp(((x * 16 - ax) * dx + (y * 9 - ay) * dy) / (dx * dx + dy * dy), 0, 1), dd = Math.hypot(ax + dx * f - x * 16, ay + dy * f - y * 9);
+    if (dd < bd) { bd = dd; best = (ROUTE_LEN[i - 1] + (ROUTE_LEN[i] - ROUTE_LEN[i - 1]) * f) / total; } }
+  return {t: best, dist: bd / 16}; };
+const GROVE = {x: 87, y: 22};
+const WALK_STOPS = [.25, .5, .75, 1];
 const SPARKS = [[56, 46], [54, 72], [57.5, 92]];
 const METER = [50, 100, 100, 30, 8];
 // 曹操喊話：用白話說，詩句只在右邊出現。
@@ -54,20 +69,20 @@ const TASKS = [
   ['點騎馬的人，看看他是誰', '點水壺，搖三下'],
   ['點曹操，聽他喊甚麼', '點右上的梅林兩下'],
   ['點三個士兵，看他們想到甚麼'],
-  ['按住「行軍」走到水源']
+  ['拖軍隊沿着山路走到盡頭']
 ];
 const METHODS = [
   ['騎在馬上的人，在畫的左邊。', '走了很遠的路，水壺裏還有水嗎？'],
   ['大家渴得走不動了。曹操想到一個好辦法。', '大家心裏想着梅林，梅子越想越多。'],
   ['士兵聽到「梅林」，心裏會想到甚麼？'],
-  ['乘着這股勁走！也可以一下一下點。']
+  ['乘着這股勁走！也可以點一下軍隊，走一段。']
 ];
 // 同一步錯兩次：發亮提示正確的東西，再說一句準確的話。
 const HINTS = [
   ['點畫左邊騎馬的曹操。', '點士兵手上發亮的水壺。'],
   ['點畫左邊騎馬的曹操。', '點右上方發亮的梅林。'],
   ['點發亮的士兵就可以了。'],
-  ['按住下面發亮的「行軍」不放。']
+  ['按住發亮的軍隊，沿着山路往右上拖。']
 ];
 // 怎麼玩：手勢小圖示。
 const finger = '<path d="M10 21.5 5.6 16.3a1.5 1.5 0 0 1 2.2-2l1.7 1.5V8a1.5 1.5 0 0 1 3 0v5.2l4.4 1a2 2 0 0 1 1.5 2.3l-1 5Z"/>';
@@ -76,13 +91,12 @@ const GESTURE = {
   drag: `<svg viewBox="0 0 24 24" aria-hidden="true">${finger}<path d="M14.5 4.5h7m-2.4-2.4 2.4 2.4-2.4 2.4"/></svg>`,
   hold: `<svg viewBox="0 0 24 24" aria-hidden="true">${finger}<circle cx="18.6" cy="5.2" r="3.4"/><path d="M18.6 3.6v1.8l1.2.9"/></svg>`
 };
-const HOWTO = [['tap', '點發亮的人和東西'], ['hold', '按住行軍按鈕']];
+const HOWTO = [['tap', '點發亮的人和東西'], ['drag', '拖軍隊沿着山路走']];
 const DEMO_MS = 4200;
 const FAIL = '朗讀暫時未能播放，可以先看詩句，稍後再試。';
 const drop = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1.5C7 7 2.5 12.4 2.5 18.2a7.5 7.5 0 0 0 15 0C17.5 12.4 13 7 10 1.5Z"/><path class="pt-shine" d="M6.6 17.5c0-2 .9-3.8 2-5.2"/></svg>';
 const hand = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 34V12a5 5 0 0 1 10 0v16l2-1a5 5 0 0 1 8 2l1-.4a5 5 0 0 1 7 3.5 5 5 0 0 1 7 4V44c0 9-7 16-16 16h-4c-6 0-10-3-13-8L17 41a5 5 0 0 1 7-6Z"/></svg>';
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-5 4H2v6h3l5 4ZM14 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** 望梅止渴：口渴量表＋想像泡泡，四步四句。 */
 export function mountPlumThirst(holder, {initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false, onProgress} = {}) {
@@ -97,7 +111,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
   else if (raw.version === 1 && Number.isInteger(raw.step)) step = clamp(raw.step, 0, 3);
   let sub = 0, count = 0, revived = [], march = 0;
   let reported = step === 4, dead = false, ready = false, busy = false, solved = false, selected = null, drag = null;
-  let suppressUntil = 0, loadGen = 0, speakGen = 0, speaking = false, audioContext = null, idleId = 0, holding = null, pressGain = 0;
+  let suppressUntil = 0, loadGen = 0, speakGen = 0, speaking = false, audioContext = null, idleId = 0, walking = 0;
   // 怎麼玩卡：新開一局（未做過、不是唯讀）先看玩法，按「開始」才玩。
   let howto = !readOnly && step === 0, demoKey = '', misses = 0, missKey = '', handGen = 0;
   const research = createProcessResearch(onResearch, {prefix: 'game.plum', alive: () => !dead});
@@ -113,6 +127,11 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
    <div class="pt-stage" aria-busy="true">
     <div class="pt-cam">
      ${PLUM_THIRST.art.scenes.map((s, i) => `<img class="pt-scene" data-pt-scene="${i}" src="${file(s)}" width="1600" height="900" alt="" draggable="false">`).join('')}
+     <img class="pt-scene pt-map" data-pt-scene="4" src="${file(PLUM_THIRST.art.map)}" width="1280" height="720" alt="" draggable="false">
+     <svg class="pt-route" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pt-route-todo" pathLength="1" d="M${ROUTE.map(([x, y]) => `${x * 16} ${y * 9}`).join('L')}"/><path class="pt-route-done" pathLength="1" d="M${ROUTE.map(([x, y]) => `${x * 16} ${y * 9}`).join('L')}"/></svg>
+     <img class="pt-grove" src="${file(PLUM_THIRST.art.grove)}" style="--x:${GROVE.x}%;--y:${GROVE.y}%" width="440" height="364" alt="" draggable="false">
+     <i class="pt-next" aria-hidden="true"></i>
+     <button type="button" class="pt-army" data-pt-army aria-label="曹操的軍隊，沿着山路拖，或點一下往前走"><img class="pt-army-tired" src="${file(PLUM_THIRST.art.armyTired)}" width="440" height="426" alt="" draggable="false"><img class="pt-army-cheer" src="${file(PLUM_THIRST.art.armyCheer)}" width="440" height="426" alt="" draggable="false"></button>
      <i class="pt-heat" aria-hidden="true"></i>
      <button type="button" class="pt-hot" data-pt-hot="cao" ${box(S1.cao)} aria-label="騎馬的曹操"></button>
      <span class="pt-tag" data-pt-tag="cao" style="--x:39%;--y:12%">魏武＝曹操</span>
@@ -146,7 +165,6 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
    </div>
    <div class="pt-side">
     <div class="pt-verse" aria-live="polite"></div>
-    <button type="button" class="pt-march" data-pt-march hidden><span class="pt-march-fill"></span><span class="pt-march-label">按住行軍</span></button>
     <p class="pt-method"></p>
     <div class="pt-summary" hidden><b>完成啦！</b><p>${KNOWLEDGE}</p></div>
     <button type="button" class="pt-listen" data-pt-listen>${ear}<span>聽這句詩</span></button>
@@ -155,7 +173,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
    <span class="pt-hand" aria-hidden="true">${hand}</span>`;
   holder.append(root);
   const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)];
-  const stage = q('.pt-stage'), cam = q('.pt-cam'), gourd = q('[data-pt-gourd]'), marchBtn = q('[data-pt-march]');
+  const stage = q('.pt-stage'), cam = q('.pt-cam'), gourd = q('[data-pt-gourd]'), army = q('[data-pt-army]');
   const scenes = all('[data-pt-scene]');
   const later = (fn, ms) => { const id = view.setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms); timers.add(id); return id; };
   const tell = text => { if (!dead) q('.pt-feedback').textContent = text; };
@@ -175,8 +193,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     cam.style.transform = zs === 1 ? '' : `translate(${(-zl * zs).toFixed(3)}%,${(-zt * zs).toFixed(3)}%) scale(${zs.toFixed(3)})`;
     root.style.setProperty('--zs', zs.toFixed(3));
   }
-  const marchShot = p => ({zs: MARCH.from.zs, cx: MARCH.from.cx + (MARCH.to.cx - MARCH.from.cx) * p, cy: MARCH.from.cy + (MARCH.to.cy - MARCH.from.cy) * p});
-  const sceneOf = () => step >= 4 ? 3 : step === 1 ? (sub >= 1 ? 1 : 0) : step;
+  const sceneOf = () => step >= 4 ? 3 : step === 3 ? 4 : step === 1 ? (sub >= 1 ? 1 : 0) : step;
   const meterValue = () => {
     if (finished()) return METER[4];
     if (step === 0) return sub < 1 ? 50 : [50, 70, 85, 100][clamp(count, 0, 3)];
@@ -254,11 +271,12 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     all('[data-pt-think]').forEach(h => { h.classList.toggle('is-on', s2 && revived.includes(+h.dataset.ptThink)); });
     all('[data-pt-spit]').forEach(h => { h.classList.toggle('is-on', s2 && revived.includes(+h.dataset.ptSpit)); });
     // step 3
-    marchBtn.hidden = !s3; marchBtn.disabled = !L;
-    marchBtn.style.setProperty('--p', String(march));
-    q('.pt-march-label').textContent = march > 0 && march < 1 ? '繼續按住行軍' : '按住行軍';
-    root.style.setProperty('--dust', String(s3 ? 1 - march : 0));
-    root.classList.toggle('is-water', fin || s3 && march >= 1);
+    army.hidden = !s3; army.disabled = !L || march >= 1;
+    army.classList.toggle('is-cue', L && march < 1);
+    placeArmy();
+    root.classList.toggle('is-grove', s3 && march >= 1);
+    root.style.setProperty('--dust', String(s3 ? (1 - march) * .55 : 0));
+    root.classList.toggle('is-water', fin);
     // meter
     const m = meterValue();
     root.style.setProperty('--thirst', String(m / 100));
@@ -305,7 +323,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
   function enter(n) {
     step = n; sub = 0; count = 0; revived = []; march = 0; selected = null;
     if (step >= 4) { shot(null); render(); return; }
-    shot(step === 3 ? MARCH.from : null, true);
+    shot(null, true);
     render(); save(); progress();
     void ensureScene().then(ok => { if (ok && !dead) { present(); idle(); } });
   }
@@ -387,43 +405,42 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     render();
     finishLine(msgs[2]);
   }
-  // 行軍：按住前進（約 2.5 秒走完）；快點一下前進三分之一，點三下也能走到。
-  function stepMarch(delta) {
-    if (step !== 3 || busy || dead || finished()) return;
+  // 行軍：軍隊沿着山路走（越走越遠、越小），只能往前；走到盡頭梅林和泉水出現。
+  function placeArmy() {
+    const p = routeAt(march), n = routeAt(Math.min(1, march + .25));
+    army.style.setProperty('--x', `${p.x.toFixed(2)}%`); army.style.setProperty('--y', `${p.y.toFixed(2)}%`);
+    army.style.setProperty('--s', (1 - march * .45).toFixed(3));
+    const nx = q('.pt-next'); nx.style.setProperty('--x', `${n.x.toFixed(2)}%`); nx.style.setProperty('--y', `${n.y.toFixed(2)}%`);
+    q('.pt-route').style.setProperty('--done', march.toFixed(3));
+  }
+  const WALK_SAY = ['乘着這股勁，大家往前走！', '想着梅子，腳步也輕了。', '快到了，前面山坡上綠綠的！'];
+  function walkTo(t, how) {
+    if (step !== 3 || busy || dead || finished() || t <= march) return;
     const before = march;
-    march = clamp(march + delta, 0, 1);
-    if (before < .5 && march >= .5) tone(523, 0, .2, .06);
-    shot(marchShot(march), !!holding);
+    march = clamp(t, 0, 1);
+    const stop = WALK_STOPS.findIndex(v => before < v && march >= v);
+    if (stop >= 0 && stop < 3) { tone(523 + stop * 90, 0, .2, .06); research.action('march', `${how}.${stop + 1}`); tell(WALK_SAY[stop]); save(); }
     render();
     if (march >= 1) {
-      endHold(true);
+      walking = 0; endDrag(); root.classList.remove('is-walking');
       research.answer('march', 'source', true);
       tone(784); tone(1047, .1); tone(1319, .2);
-      later(() => shot(null), T(500));
-      finishLine('到了！前面真的有水源，大家喝個痛快。');
+      finishLine('得及前源：走到了！前面真的有梅林和泉水，大家喝個痛快。');
     }
   }
-  function startHold(e) {
-    if (!live() || step !== 3 || holding) return;
-    pressGain = 0;
-    holding = {id: e.pointerId, last: e.timeStamp || view.performance.now()};
-    try { marchBtn.setPointerCapture(e.pointerId); } catch {}
-    marchBtn.classList.add('is-holding');
-    research.action('march', 'hold');
-    const frame = now => {
-      if (!holding || dead) return;
-      const dt = Math.min(80, Math.max(0, now - holding.last)); holding.last = now;
-      const d = dt / T(2500); pressGain += d; stepMarch(d);
-      if (holding) holding.raf = view.requestAnimationFrame(frame);
+  // 點一下軍隊：自己走到下一段。
+  function walkOn() {
+    if (!live() || step !== 3 || walking || march >= 1) return;
+    const goal = WALK_STOPS.find(v => v > march + .01) ?? 1, from = march, ms = reducedMotion ? 1 : 1400, t0 = Date.now(), token = ++walking;
+    root.classList.add('is-walking'); hideHand();
+    const tick = () => {
+      if (dead || token !== walking || step !== 3) return;
+      const f = Math.min(1, (Date.now() - t0) / ms), e = f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+      walkTo(from + (goal - from) * e, 'tap');
+      if (f < 1 && march < 1) view.requestAnimationFrame(tick);
+      else if (token === walking) { walking = 0; root.classList.remove('is-walking'); idle(); }
     };
-    holding.raf = view.requestAnimationFrame(frame);
-  }
-  function endHold(silent = false) {
-    const h = holding; holding = null; if (!h) return;
-    view.cancelAnimationFrame(h.raf);
-    marchBtn.classList.remove('is-holding');
-    try { marchBtn.releasePointerCapture(h.id); } catch {}
-    if (!silent && !dead && march < 1 && pressGain > .04) { save(); tell('再按住，繼續走！'); idle(); }
+    view.requestAnimationFrame(tick);
   }
 
   // 示範手：每一步一開始示範一次，之後 5 秒沒動作再示範；起點、終點都量真正的按鈕位置。
@@ -432,7 +449,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     if (step === 0) return sub === 0 ? [cao] : [gourd];
     if (step === 1) return sub === 0 ? [cao] : [q('[data-pt-dream]')];
     if (step === 2) { const b = all('[data-pt-soldier]').find(el => !revived.includes(+el.dataset.ptSoldier)); return b ? [b] : null; }
-    return [marchBtn];
+    return [army, q('.pt-next')];
   }
   function hideHand() { handGen++; q('.pt-hand').className = 'pt-hand'; }
   function playDemo(repeat) {
@@ -468,7 +485,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
   }
   function openHowto() {
     if (dead || readOnly || finished()) return;
-    endDrag(); endHold(true); hideHand(); view.clearTimeout(idleId); timers.delete(idleId);
+    endDrag(); hideHand(); view.clearTimeout(idleId); timers.delete(idleId);
     howto = true; selected = null; render();
     q('[data-pt-howto-go]').focus({preventScroll: true});
   }
@@ -480,18 +497,37 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     idle();
   }
 
-  // 6. 只剩「行軍」按住：沒有拖放。
-  const endDrag = () => null;
+  // 6. 拖軍隊：手指要在山路附近，一次最多往前一小段，不會一下子飛到梅林。
+  function endDrag() {
+    const d = drag; drag = null; if (!d) return null;
+    try { army.releasePointerCapture(d.id); } catch {}
+    if (!walking) root.classList.remove('is-walking');
+    return d;
+  }
   function down(e) {
-    if (e.button > 0 || e.isPrimary === false) return;
-    if (e.target.closest?.('[data-pt-march]') && !marchBtn.disabled) startHold(e);
+    if (drag || e.button > 0 || e.isPrimary === false || !live()) return;
+    if (!e.target.closest?.('[data-pt-army]') || army.disabled || walking) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false};
+    hideHand();
+    try { army.setPointerCapture(e.pointerId); } catch {}
+  }
+  function move(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    if (e.cancelable) e.preventDefault();
+    if (!drag.moved) { drag.moved = true; research.action('march', 'drag'); }
+    root.classList.add('is-walking');
+    const r = stage.getBoundingClientRect(), near = routeNear((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+    if (near.dist < 12 && near.t > march && near.t - march < .22) walkTo(near.t, 'drag');
   }
   function up(e) {
-    if (holding && e.pointerId === holding.id) endHold();
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = endDrag();
+    if (d.moved) { suppressUntil = Date.now() + 600; if (march < 1 && !dead) { save(); idle(); } }
   }
 
   // 7. 圖片：等目前這張畫和小道具圖；12 秒未到顯示「再試一次」。
-  const cutouts = () => all('.pt-gourd img,.pt-dream img,.pt-think img');
+  const cutouts = () => step === 3 ? all('.pt-army img,.pt-grove') : all('.pt-gourd img,.pt-dream img,.pt-think img');
   async function ensureScene(retry = false) {
     const loader = q('.pt-loading'), token = ++loadGen, ok = img => img.complete && img.naturalWidth > 0;
     const images = [scenes[sceneOf()], ...cutouts()];
@@ -513,11 +549,12 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
   }
 
   // 8. 事件
-  root.addEventListener('pointerdown', e => { down(e); idle(); }, opt);
+  root.addEventListener('pointerdown', e => { down(e); if (!drag) idle(); }, opt);
+  root.addEventListener('pointermove', move, opt);
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, up, opt);
-  for (const type of ['contextmenu', 'selectstart', 'dragstart']) root.addEventListener(type, e => { if (e.target.closest?.('.pt-stage,.pt-march') && e.cancelable) e.preventDefault(); }, opt);
-  doc.addEventListener('visibilitychange', () => { if (doc.hidden) { endDrag(); endHold(); } }, opt);
-  view.addEventListener('blur', () => { endDrag(); endHold(); }, opt);
+  for (const type of ['contextmenu', 'selectstart', 'dragstart']) root.addEventListener(type, e => { if (e.target.closest?.('.pt-stage') && e.cancelable) e.preventDefault(); }, opt);
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden) endDrag(); }, opt);
+  view.addEventListener('blur', () => { endDrag(); }, opt);
   root.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-pt-howto-go]')) { closeHowto(); return; }
@@ -528,12 +565,8 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
       research.hint(finished() ? 'game' : `line.${step + 1}`, 'audio');
       void speak({text: finished() ? PLUM_THIRST.fullText : LINES[step].text}, false); return;
     }
-    if (t.closest('[data-pt-march]')) {
-      // 鍵盤或快點：前進一段；真的按住過就不再加。
-      if (live() && (e.detail === 0 || pressGain < .04)) { if (march === 0) research.action('march', 'tap'); stepMarch(.34); if (march < 1) save(); }
-      pressGain = 0; return;
-    }
     if (e.detail !== 0 && Date.now() < suppressUntil) return;
+    if (t.closest('[data-pt-army]')) { walkOn(); return; }
     const hot = t.closest('[data-pt-hot]'); if (hot) { tapHot(hot.dataset.ptHot); return; }
     if (t.closest('[data-pt-gourd]')) { shake(); return; }
     const sol = t.closest('[data-pt-soldier]'); if (sol) { revive(+sol.dataset.ptSoldier); return; }
@@ -546,7 +579,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     if (howto) { e.preventDefault(); closeHowto(); return; }
   }, opt);
 
-  if (step < 4) shot(step === 3 ? MARCH.from : null, true);
+  if (step < 4) shot(null, true);
   render();
   tell('');
   void ensureScene().then(ok => { if (ok && !dead) { present(); idle(); } });
@@ -555,19 +588,19 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
   return {
     showSolution() {
       if (dead || solved) return;
-      endDrag(); endHold(true); hideHand(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; howto = false;
+      walking = 0; endDrag(); hideHand(); research.hint('game', 'reveal'); solved = true; selected = null; busy = false; howto = false;
       shot(null); render(); tell(`看看答案：${KNOWLEDGE}`);
     },
     reset() {
       if (dead || readOnly) return;
-      endDrag(); endHold(true); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
+      walking = 0; endDrag(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear();
       reported = false; solved = false; busy = false; speaking = false; speakGen++; verseKey = '';
       howto = true; demoKey = ''; misses = 0; missKey = ''; hideHand();
       tell(''); enter(0);
     },
     destroy() {
       if (dead) return;
-      endDrag(); endHold(true); dead = true; loadGen++; speakGen++; abort.abort();
+      walking = 0; endDrag(); dead = true; loadGen++; speakGen++; abort.abort();
       timers.forEach(id => view.clearTimeout(id)); timers.clear();
       try { void audioContext?.close().catch(() => {}); } catch {}
       root.remove();

@@ -1,4 +1,4 @@
-import {EXPLORATION_CONTENT} from './exploration-data.mjs?v=20261103-r3f';
+import {EXPLORATION_CONTENT} from './exploration-data.mjs?v=20261103-r3g';
 import {createProcessResearch} from './poem-games/research.mjs?v=20260920a';
 import {modelPixelRatio} from './model-quality.mjs?v=20261006-school43';
 import {fetchModel, loadBudget, MODEL_LOAD_TIMEOUT_MS} from './model-source.mjs?v=20261006-school43';

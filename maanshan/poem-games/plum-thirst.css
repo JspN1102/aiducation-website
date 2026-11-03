@@ -275,3 +275,24 @@
  .poem-plum-thirst .pt-say::after{left:6px;bottom:-11px;width:12px;height:10px;border-width:2px}
  .poem-plum-thirst .pt-summary p{margin:0;font-size:13px;line-height:1.25}
 }
+
+/* 2026-11-03 r3g 第四句：黃昏乾山路地圖，沿路拖軍隊，走到盡頭梅林和泉水出現。 */
+.poem-plum-thirst .pt-route{position:absolute;inset:0;z-index:1;width:100%;height:100%;fill:none;pointer-events:none;stroke-linecap:round;stroke-linejoin:round}
+.poem-plum-thirst .pt-route-todo{stroke:#fff6d2;stroke-width:6;stroke-dasharray:.01 .016;opacity:.8}
+.poem-plum-thirst .pt-route-done{stroke:#d9892e;stroke-width:8;stroke-dasharray:var(--done,0) 2;opacity:.75}
+.poem-plum-thirst .pt-grove{position:absolute;left:var(--x);top:var(--y);z-index:2;width:19%;height:auto;pointer-events:none;transform:translate(-50%,-92%) scale(.5);transform-origin:50% 92%;opacity:0;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 0 .8cqi #fff4b0)}
+.poem-plum-thirst.is-grove .pt-grove{opacity:1;transform:translate(-50%,-92%) scale(1)}
+.poem-plum-thirst:not([data-step="3"]) :is(.pt-route,.pt-grove,.pt-army){display:none}
+.poem-plum-thirst .pt-next{position:absolute;left:var(--x);top:var(--y);width:1px;height:1px;pointer-events:none}
+.poem-plum-thirst .pt-army{position:absolute;left:var(--x);top:var(--y);z-index:3;width:17%;aspect-ratio:440/426;padding:0;border:0;background:transparent;transform:translate(-50%,-92%) scale(var(--s,1));transform-origin:50% 92%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.poem-plum-thirst .pt-army[hidden]{display:none}
+.poem-plum-thirst .pt-army:disabled{cursor:default}
+.poem-plum-thirst .pt-army img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 .3cqi .4cqi #3b2f2288);transition:opacity .5s}
+.poem-plum-thirst .pt-army-cheer{opacity:0}
+.poem-plum-thirst.is-grove .pt-army-tired{opacity:0}
+.poem-plum-thirst.is-grove .pt-army-cheer{opacity:1}
+.poem-plum-thirst .pt-army.is-cue img{filter:drop-shadow(0 0 .5cqi #ffe08a) drop-shadow(0 .3cqi .4cqi #3b2f2288)}
+.poem-plum-thirst.is-help .pt-army img{filter:drop-shadow(0 0 .6cqi #ffd24a) drop-shadow(0 0 1.2cqi #ffc83a)}
+.poem-plum-thirst.is-walking .pt-army img{animation:pt-bob .45s ease-in-out infinite alternate}
+@keyframes pt-bob{to{translate:0 -3%}}
+.poem-plum-thirst.is-reduced .pt-army img{animation:none}

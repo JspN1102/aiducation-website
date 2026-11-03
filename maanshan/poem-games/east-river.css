@@ -76,46 +76,10 @@
 @keyframes er-fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:1}55%{transform:translate(var(--fx),calc(var(--fy) * 2.2)) rotate(calc(var(--fr) * .5))}90%{opacity:1}100%{opacity:0;transform:translate(calc(var(--fx) * -.4),calc(var(--fy) * 4)) rotate(var(--fr))}}
 
 /* 第 4 步：河水東流 */
-.poem-east-river .er-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.poem-east-river .er-flow path{fill:none;stroke:#fffaf0;stroke-width:9;stroke-linecap:round;stroke-dasharray:14 42;opacity:.85;animation:er-flow 1.4s linear infinite;filter:drop-shadow(0 0 2px #2c5a6a88)}
-@keyframes er-flow{to{stroke-dashoffset:-56}}
 .poem-east-river.is-busy .er-tag,.poem-east-river[data-zoom="sea"] .er-tag{opacity:0}
 .poem-east-river .er-tag{transition:opacity .5s}
 .poem-east-river .er-tag{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:2px 10px;border-radius:12px;background:#fffaf0d9;font-family:var(--serif,serif);font-size:max(19px,2.2cqi);font-weight:700;color:#36556a;white-space:nowrap;pointer-events:none}
-.poem-east-river .er-leaf{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(60px,7.5%);aspect-ratio:1;transform:translate(-50%,-62%);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#fff8dc66 0 35%,#fff0 68%);touch-action:none;cursor:grab;transition:left .35s ease-out,top .35s ease-out}
-.poem-east-river .er-leaf img{width:80%;height:auto;filter:drop-shadow(0 3px 2px #1d3a4a55);animation:er-bob 2.2s ease-in-out infinite}
-.poem-east-river .er-leaf.is-held{cursor:grabbing;transition:none}
-.poem-east-river .er-leaf.is-held img{animation:none;transform:rotate(-12deg) scale(1.08)}
-.poem-east-river .er-leaf.is-pulled{transition:left .8s ease-out,top .8s ease-out}
-.poem-east-river .er-leaf.is-flowing{transition:left 1.4s cubic-bezier(.5,0,.3,1),top 1.4s cubic-bezier(.5,0,.3,1)}
-.poem-east-river .er-leaf.is-flowing img{animation:er-spin-leaf 1.4s ease-in-out}
-.poem-east-river .er-leaf:disabled{cursor:default}
-@keyframes er-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6%) rotate(5deg)}}
-@keyframes er-spin-leaf{to{transform:rotate(300deg)}}
-/* 拖葉子：金色箭頭指向西邊的大圓圈；點了葉子後葉子發亮 */
-.poem-east-river .er-pull{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity .4s}
-.poem-east-river .er-pull path{fill:none;stroke:#ffd96a;stroke-width:8;stroke-linecap:round;stroke-dasharray:4 20;filter:drop-shadow(0 0 3px #5a3a0a99);animation:er-pull 1.2s linear infinite}
-@keyframes er-pull{to{stroke-dashoffset:24}}
-.poem-east-river.is-busy .er-pull{opacity:0}
-.poem-east-river .er-goal-west{width:max(64px,10%)}
 /* 百川：三條小河，點起點，河水沿河道流向東邊大海 */
-.poem-east-river .er-streams{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.poem-east-river .er-stream-bed{fill:none;stroke:#fffaf0;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 14;opacity:0;transition:opacity .4s}
-.poem-east-river.is-streams .er-stream-bed{opacity:.75}
-.poem-east-river .er-stream{fill:none;stroke:#7fd3f0;stroke-width:16;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;opacity:.9;filter:drop-shadow(0 0 4px #e6fbff)}
-.poem-east-river .er-stream.is-on{stroke-dashoffset:0;transition:stroke-dashoffset 1.3s cubic-bezier(.4,0,.3,1)}
-.poem-east-river:not(.is-streams) .er-stream{opacity:.45;transition:opacity .6s}
-.poem-east-river .er-src{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(48px,5.5%);aspect-ratio:1;padding:0;border:3px solid #fffaf0;border-radius:50%;background:radial-gradient(circle,#bff0ff 0 30%,#7fd3f0aa 50%,#7fd3f000 72%);box-shadow:0 0 14px #bff0ff;transform:translate(-50%,-50%);cursor:pointer;animation:er-src 1.6s ease-in-out infinite}
-.poem-east-river .er-src:disabled{cursor:default}
-@keyframes er-src{50%{transform:translate(-50%,-50%) scale(1.15)}}
-.poem-east-river .er-chuan{position:absolute;left:2.5%;top:4%;z-index:4;display:none;align-items:center;gap:.5cqi;padding:.4cqi 1.3cqi;border-radius:999px;background:#fffaf0e8;color:#2f5c74;font-family:var(--serif,serif);font-size:max(15px,2.4cqi);font-weight:700;box-shadow:0 2px 6px #1d3a4a33;pointer-events:none}
-.poem-east-river.is-streams .er-chuan{display:inline-flex}
-.poem-east-river .er-chuan i{width:max(14px,2.2cqi);aspect-ratio:1;border-radius:50%;border:2px solid #7fb9d0;background:#fffaf0}
-.poem-east-river .er-chuan i.is-on{background:#4fb3dc;border-color:#2f8fb8}
-.poem-east-river.is-streams :is(.er-pull,.er-goal-west,.er-tag-west){opacity:0;visibility:hidden}
-.poem-east-river.is-hint .er-src{box-shadow:0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
-.poem-east-river.is-picked .er-leaf{box-shadow:0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
-.poem-east-river.is-picked .er-goal-west{border-style:solid;border-color:#ffe58a}
 
 /* 第 5 步：讀書／老人 */
 .poem-east-river .er-glow{position:absolute;left:var(--x);top:var(--y);width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffeeb0a6 0,#ffe08a40 40%,#ffe08a00 70%);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity 1s ease}
@@ -228,12 +192,12 @@
 .poem-east-river.is-sunpick .er-sun{box-shadow:0 0 0 5px #ffd96acc,0 0 26px #ffd96a}
 @keyframes er-goal{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
 .poem-east-river.is-hint .er-goal{border-style:solid;border-color:#ffe58a;box-shadow:0 0 0 4px #ffd96a88,0 0 22px #ffd96a}
-.poem-east-river.is-hint .er-drop:not(.is-dry),.poem-east-river.is-hint .er-sun,.poem-east-river.is-hint .er-leaf{box-shadow:0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
+.poem-east-river.is-hint .er-drop:not(.is-dry),.poem-east-river.is-hint .er-sun,.poem-east-river.is-hint .er-wave{box-shadow:0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
 .poem-east-river.is-hint .er-tree{box-shadow:inset 0 0 0 4px #ffd96acc,0 0 22px #ffd96a}
 .poem-east-river.is-hint [data-er-choice="study"]{border-color:#e7a63c;box-shadow:0 0 0 4px #ffd96acc,0 0 16px #ffd96a}
 
 /* 「怎麼玩」卡：蓋在畫面上，按「開始」才玩 */
-.poem-east-river.is-guide .er-cam button,.poem-east-river.is-guide .er-fx,.poem-east-river.is-guide .er-caption,.poem-east-river.is-guide .er-tag,.poem-east-river.is-guide .er-hand,.poem-east-river.is-guide .er-goal,.poem-east-river.is-guide .er-pull,.poem-east-river.is-guide .er-chuan,.poem-east-river.is-guide .er-streams{visibility:hidden}
+.poem-east-river.is-guide .er-cam button,.poem-east-river.is-guide .er-fx,.poem-east-river.is-guide .er-caption,.poem-east-river.is-guide .er-tag,.poem-east-river.is-guide .er-hand,.poem-east-river.is-guide .er-goal,.poem-east-river.is-guide .er-flow{visibility:hidden}
 .poem-east-river .er-guide{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:clamp(6px,2.5cqi,24px);background:#22382c66}
 .poem-east-river .er-guide-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "list go";align-items:center;gap:clamp(4px,1.4cqi,14px) clamp(8px,2.4cqi,24px);max-width:100%;max-height:100%;padding:clamp(8px,2cqi,22px) clamp(10px,3cqi,30px);border-radius:18px;background:#fffaf0;box-shadow:0 8px 30px #1a2a1f55;animation:er-guide-in .4s ease both}
 @keyframes er-guide-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -252,3 +216,17 @@
  .poem-east-river .er-guide-list{gap:2px}
  .poem-east-river .er-guide-go{min-width:84px;min-height:48px;padding:4px 14px}
 }
+
+/* 第 4 步：按住水波往東拖 → 河道一路變濕，流進大海（兩張預畫好的河，用遮罩露出濕的那張） */
+.poem-east-river .er-rivers{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.poem-east-river .er-rivers-wet{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--fx,0%) - 2%),#0000 calc(var(--fx,0%) + 6%));mask-image:linear-gradient(90deg,#000 calc(var(--fx,0%) - 2%),#0000 calc(var(--fx,0%) + 6%))}
+.poem-east-river .er-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;clip-path:inset(0 0 0 calc(var(--fx,0%) + 4%))}
+.poem-east-river .er-flow path{fill:none;stroke:#fffaf0;stroke-width:6;stroke-linecap:round;stroke-dasharray:.008 .022;opacity:.9;animation:er-flow 1.6s linear infinite;filter:drop-shadow(0 0 2px #1d3a4a99)}
+@keyframes er-flow{to{stroke-dashoffset:-.03}}
+.poem-east-river.is-busy .er-flow{opacity:0;transition:opacity .4s}
+.poem-east-river .er-wave{position:absolute;left:var(--x);top:var(--y);z-index:4;width:max(60px,7.5%);aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:3px solid #fffaf0;border-radius:50%;background:radial-gradient(circle,#e6fbff 0 32%,#6cc2e4d9 58%,#6cc2e400 74%);box-shadow:0 0 16px #bff0ff;touch-action:none;cursor:grab;animation:er-breathe 2s ease-in-out infinite}
+.poem-east-river .er-wave svg{width:60%;height:auto;fill:none;stroke:#1f5f86;stroke-width:3.2;stroke-linecap:round}
+.poem-east-river .er-wave.is-held{cursor:grabbing;animation:none}
+.poem-east-river .er-wave.is-no{animation:er-no .5s ease}
+.poem-east-river .er-wave:disabled{cursor:default}
+@keyframes er-no{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-64%,-50%)}50%{transform:translate(-40%,-50%)}75%{transform:translate(-56%,-50%)}}

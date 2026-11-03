@@ -63,12 +63,14 @@
 /* s2 積善成德 */
 .poem-steady-steps .qx-gift{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 3px 3px #3b2a1a40);-webkit-user-drag:none}
 .poem-steady-steps .qx-gift.is-on{opacity:1;transform:translate(-50%,-50%)}
-.poem-steady-steps .qx-thanks{position:absolute;left:30%;top:34%;z-index:3;padding:.5cqi 1.4cqi;border:2px solid #8c7a5c;border-radius:1.6cqi;background:#fffaf0f2;color:var(--qx-ink);font-size:max(14px,2cqi);white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.poem-steady-steps .qx-thanks{position:absolute;left:63%;top:44%;z-index:3;padding:.5cqi 1.4cqi;border:2px solid #8c7a5c;border-radius:1.6cqi;background:#fffaf0f2;color:var(--qx-ink);font-size:max(14px,2cqi);white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.5,.5,1)}
 .poem-steady-steps .qx-thanks::after{content:"";position:absolute;left:18%;bottom:-1.1cqi;border:.6cqi solid transparent;border-top:.8cqi solid #8c7a5c}
 .poem-steady-steps.is-thanked .qx-thanks{opacity:1;transform:translate(-50%,-50%)}
-.poem-steady-steps .qx-person{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:none}
-.poem-steady-steps .qx-boy{left:8%;top:97%;height:27%;aspect-ratio:311/420}
-.poem-steady-steps .qx-granny{left:59%;top:90%;height:26%;aspect-ratio:342/420}
+.poem-steady-steps .qx-person{position:absolute;left:58%;top:96%;z-index:2;transform:translate(-30%,-100%);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .7s ease}
+.poem-steady-steps .qx-person.is-here{opacity:1;transform:translate(-50%,-100%)}
+.poem-steady-steps .qx-elder{height:44%;aspect-ratio:300/700}
+.poem-steady-steps .qx-boy{height:34%;aspect-ratio:311/420}
+.poem-steady-steps .qx-granny{height:38%;aspect-ratio:342/420}
 .poem-steady-steps .qx-person img{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #3b2a1a40);transition:opacity .5s ease}
 .poem-steady-steps .qx-person .qx-p-happy,.poem-steady-steps .qx-person.is-happy .qx-p-sad{opacity:0}
 .poem-steady-steps .qx-person.is-happy .qx-p-happy{opacity:1;animation:qx-glad .6s ease both}
@@ -102,17 +104,23 @@
 .poem-steady-steps .qx-flag{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:3px 12px;border:2px solid #8c7a5c;border-radius:8px;background:#fffaf0ee;color:var(--qx-ink);font-size:clamp(17px,2.4cqw,26px);font-weight:700;opacity:0;transition:opacity .6s ease 1s}
 .poem-steady-steps.is-far .qx-flag{opacity:1}
 .poem-steady-steps .qx-target-foot{border-radius:44%;transition:left .4s ease,top .4s ease}
+.poem-steady-steps .qx-walker{position:absolute;left:var(--x);top:var(--y);height:var(--h);aspect-ratio:250/428;transform:translate(-50%,-100%);transition:left .55s ease-out,top .55s ease-out,height .55s ease-out;filter:drop-shadow(0 .4cqi .3cqi #3a302033)}
+.poem-steady-steps .qx-walker img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.poem-steady-steps .qx-walker img.is-on{opacity:1}
+.poem-steady-steps.is-far .qx-walker{opacity:.9}
 
 /* s4 小流 → 江海 */
 .poem-steady-steps .qx-flowimg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
-.poem-steady-steps .qx-flowart{position:absolute;inset:0;width:100%;height:100%}
-.poem-steady-steps .qx-wetline{fill:none;stroke:#fff;stroke-width:120px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease}
-.poem-steady-steps .qx-wetline.is-on{stroke-dashoffset:0}
-.poem-steady-steps .qx-wetsea{fill:#fff;opacity:calc(var(--streams,0) / 3 * .3);transition:opacity 1.6s ease .8s}
-.poem-steady-steps.is-sea .qx-wetsea,.poem-steady-steps:not([data-step="3"]) .qx-wetsea{opacity:1}
-.poem-steady-steps .qx-flow{fill:none;stroke:#f7fdfd;stroke-width:3px;stroke-linecap:round;stroke-dasharray:.012 .04;opacity:0;transition:opacity .8s ease 1.4s}
-.poem-steady-steps .qx-flow.is-on{opacity:.6;animation:qx-flow 2.6s linear infinite}
-@keyframes qx-flow{to{stroke-dashoffset:-.104}}
+.poem-steady-steps .qx-wetimg,.poem-steady-steps .qx-wetall,.poem-steady-steps .qx-seaimg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.poem-steady-steps .qx-wetimg{opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path 2s ease-out,opacity .5s ease}
+.poem-steady-steps .qx-wetimg.is-on{opacity:1;clip-path:inset(0 0 0 0)}
+.poem-steady-steps .qx-wetall{opacity:0;transition:opacity 2s ease 1s}
+.poem-steady-steps .qx-seaimg{opacity:0;clip-path:inset(0 0 0 38%);transform-origin:40% 60%;transform:scale(.96);transition:opacity 1.6s ease .6s,clip-path 2.4s ease-out .6s,transform 2.4s ease-out .6s}
+.poem-steady-steps.is-sea .qx-wetall,.poem-steady-steps:not([data-step="3"]) .qx-wetall{opacity:1}
+.poem-steady-steps.is-sea .qx-seaimg,.poem-steady-steps:not([data-step="3"]) .qx-seaimg{opacity:1;clip-path:inset(0 0 0 0);transform:none}
+.poem-steady-steps .qx-seaglint{position:absolute;left:62%;top:8%;width:30%;height:44%;pointer-events:none;opacity:0;background:radial-gradient(ellipse 30% 60% at 50% 30%,#fffdf0aa,#fffdf000 70%);transition:opacity 1.5s ease 2.2s}
+.poem-steady-steps.is-sea .qx-seaglint{opacity:1;animation:qx-glint 4s ease-in-out 3.7s infinite}
+@keyframes qx-glint{50%{opacity:.45}}
 .poem-steady-steps .qx-spring{border-radius:50%;display:grid;place-items:center}
 .poem-steady-steps .qx-spring svg{width:46%;height:auto;fill:#d8eef4;stroke:#4f86a0;stroke-width:1.5;filter:drop-shadow(0 2px 3px #24403566)}
 .poem-steady-steps .qx-spring::before{background:radial-gradient(closest-side,#e9f7fb88,transparent)}
@@ -377,10 +385,10 @@
 }
 
 /* reduced motion: no camera travel, no loops, instant states */
-.poem-steady-steps.is-reduced .qx-cam,.poem-steady-steps.is-reduced .qx-fog,.poem-steady-steps.is-reduced .qx-runner,.poem-steady-steps.is-reduced .qx-layer,.poem-steady-steps.is-reduced .qx-scene,.poem-steady-steps.is-reduced .qx-wetline,.poem-steady-steps.is-reduced .qx-stamp{transition:none!important}
+.poem-steady-steps.is-reduced .qx-cam,.poem-steady-steps.is-reduced .qx-fog,.poem-steady-steps.is-reduced .qx-runner,.poem-steady-steps.is-reduced .qx-layer,.poem-steady-steps.is-reduced .qx-scene,.poem-steady-steps.is-reduced .qx-wetimg,.poem-steady-steps.is-reduced .qx-wetall,.poem-steady-steps.is-reduced .qx-seaimg,.poem-steady-steps.is-reduced .qx-seaglint,.poem-steady-steps.is-reduced .qx-stamp{transition:none!important}
 .poem-steady-steps.is-reduced *,.poem-steady-steps.is-reduced *::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){
- .poem-steady-steps .qx-cam,.poem-steady-steps .qx-fog,.poem-steady-steps .qx-runner,.poem-steady-steps .qx-layer,.poem-steady-steps .qx-scene,.poem-steady-steps .qx-wetline{transition:none!important}
+ .poem-steady-steps .qx-cam,.poem-steady-steps .qx-fog,.poem-steady-steps .qx-runner,.poem-steady-steps .qx-layer,.poem-steady-steps .qx-scene,.poem-steady-steps .qx-wetimg,.poem-steady-steps .qx-wetall,.poem-steady-steps .qx-seaimg,.poem-steady-steps .qx-seaglint{transition:none!important;animation:none!important}
  .poem-steady-steps *,.poem-steady-steps *::before{animation:none!important}
 }
 @media (orientation:landscape) and (max-height:500px){

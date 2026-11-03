@@ -8,3 +8,13 @@
 
 遊戲同時沿用本詩既有素材：`../scene-1.webp`–`../scene-4.webp`（四句四幕背景）、本目錄原有的 `plum.webp`、`plum-branch.webp`（想像泡泡裏的梅林、梅子道具）。本目錄的 `backdrop.webp`、`soldier-point.webp`、`soldier-thirsty.webp` 只給舊版 plum-march 用，新遊戲不用。
 其餘效果（口渴量表、口水水滴、灰霧、閃光、示範手）都是 CSS/SVG 代碼繪製，沒有另外的圖片。
+
+
+## round3g 新增（2026-11-03，image2 生成，與本詩既有畫風一致）
+
+| 檔案 | 尺寸 | 位元組 | SHA-256 前12 | 內容 |
+|---|---|---|---|---|
+| march-map.webp | 1280×720 | 114316 | 5ec2d7bff88f | 第4步：行軍路線圖底圖（山路蜿蜒到前方梅林） |
+| plum-grove.webp | 440×364 | 91128 | b79f62ef233c | 第4步：路線終點的梅林 |
+| army-tired.webp | 440×426 | 47286 | a50bdea02991 | 第4步：口渴疲憊的行軍隊伍 |
+| army-cheer.webp | 440×426 | 52154 | cf6aff824f65 | 第4步：望見梅林後振奮的隊伍 |
