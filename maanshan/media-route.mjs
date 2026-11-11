@@ -5,7 +5,7 @@
 // COS download will work too, and the same holds for the deployed copy. Until
 // a route has proven itself, the session image probe decides the order.
 // Nothing about the pupil is sent or stored.
-import {preferPublicImages} from './image-policy.mjs?v=20261103-r3h';
+import {preferPublicImages} from './image-policy.mjs?v=20261111-r3i';
 
 const STORAGE_KEY = 'maanshan:media-route';
 

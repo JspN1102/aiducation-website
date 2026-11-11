@@ -1,6 +1,6 @@
 import { WORD_AUDIO_FILES } from './media/words/index.mjs?v=20261006-school43';
 import { ROUND2_WORD_AUDIO_FILES } from './media/round2-tts-20261006/index.mjs?v=20261007-school46';
-import { ROUND3_WORD_AUDIO_FILES } from './media/round3-tts-20261030/index.mjs?v=20261103-r3h';
+import { ROUND3_WORD_AUDIO_FILES } from './media/round3-tts-20261030/index.mjs?v=20261111-r3i';
 
 export function getWordAudioURL(char, pinyin) {
   if (typeof char !== 'string' || typeof pinyin !== 'string') return null;

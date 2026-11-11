@@ -23,11 +23,11 @@ export function loadPreviewCurriculum() {
     .then(([data, scenePreviews]) => ({...data, scenePreviews}));
 }
 // Round 3 (poems 13-24) is open only to accounts the server marks with round3Poems,
-// and only on the test entrance (aiducation.asia/school/), not on mandarin.aiducation.asia.
+// on the test entrance (aiducation.asia/school/) and on mandarin.aiducation.asia, not on the hk.cn showcase.
 export function round3Site(host = location.hostname) {
-  return ['aiducation.asia', 'www.aiducation.asia', 'localhost', '127.0.0.1'].includes(host) || /^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host);
+  return ['aiducation.asia', 'www.aiducation.asia', 'mandarin.aiducation.asia', 'localhost', '127.0.0.1'].includes(host) || /^aiducation-(?:website|mandarin-temporary)(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host);
 }
 export function loadRound3Curriculum() {
-  return Promise.all([loadJSON('./poems-round3.json?v=20261103-r3h'), loadJSON('./scene-previews-round3.json?v=20261103-r3h')])
+  return Promise.all([loadJSON('./poems-round3.json?v=20261111-r3i'), loadJSON('./scene-previews-round3.json?v=20261111-r3i')])
     .then(([data, scenePreviews]) => ({...data, scenePreviews}));
 }

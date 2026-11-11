@@ -99,7 +99,7 @@ async function enterDashboard(){
  if(state.legacy){try{state.poems=(await requestJSON('./poems.json')).poems||[];}catch{state.poems=[];}renderFilters();await loadData();return;}
  const generation=++state.rosterGeneration,epoch=sessionEpoch;
  const current=()=>generation===state.rosterGeneration&&epoch===sessionEpoch;
- try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261103-r3h').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems)]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
+ try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261111-r3i').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems)]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
  catch(error){if(!current())return;if(error.status===401||error.status===403){clearPrivate();renderLogin('登入已失效，請重新登入。');return;}state.rosterError=true;state.roster=null;}
  if(!current())return;renderFilters();await loadData();
 }
@@ -385,7 +385,7 @@ const monitor={timer:null,controller:null,generation:0,data:null,link:'',failed:
 function siteAdmin(){return !DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.siteAdmin===true;}
 // Round three (13-24) is offered only to the teachers the server marks round3Poems (jasper, molly since 2026-10-30),
 // and only on the test entrance (aiducation.asia), not on mandarin.aiducation.asia.
-const ROUND3_SITE=['aiducation.asia','www.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
+const ROUND3_SITE=['aiducation.asia','www.aiducation.asia','mandarin.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-(?:website|mandarin-temporary)(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
 function round3Allowed(){return ROUND3_SITE&&!DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.round3Poems===true;}
 function monitorOpen(){return !!document.querySelector('#site-monitor');}
 function stopMonitor(){monitor.generation++;clearTimeout(monitor.timer);monitor.timer=null;monitor.controller?.abort();monitor.controller=null;}

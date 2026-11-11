@@ -265,6 +265,9 @@ body{background:radial-gradient(ellipse at 6% 0%,#fff9e7 0,transparent 48%),radi
 .poem-card-title{min-height:37px;padding-right:52px}.poem-card-title h2{font-size:26px;letter-spacing:.6px;color:#2e5549}.poem-card-title h2 small{font-size:11px;margin-left:5px;color:#7d897b}
 .poem-emblem{position:absolute;right:6px;top:5px;width:48px;height:48px;transform:rotate(7deg);pointer-events:none;transition:transform .28s}
 .poem-entry:hover .poem-emblem{transform:rotate(-3deg) translateY(-2px)}
+/* Completion seal: every line read once and the practice done once (app.js poemSealHTML). */
+.poem-seal{position:absolute;right:42px;bottom:7px;width:32px;height:32px;display:grid;place-items:center;border:2px solid #b8322a;border-radius:5px;background:#fff8f1;box-shadow:inset 0 0 0 2px #fff8f1,inset 0 0 0 3px #b8322a99;color:#b8322a;font-family:var(--serif);font-size:19px;font-weight:700;line-height:1;transform:rotate(-9deg);opacity:.9;pointer-events:none;z-index:1}
+.poem-seal>span{transform:translateY(-1px)}
 .poem-author{font-size:11px;margin:0 0 8px;color:#708171}.poem-open{color:var(--poem-color);font-size:12px;min-height:39px;border-top:1px solid color-mix(in srgb,var(--poem-color) 14%,transparent);font-weight:500}
 .poem-open>svg:last-child{width:27px;height:27px;padding:6px;border-radius:50%;background:var(--poem-soft);transition:transform .2s,background .2s}.poem-entry:hover .poem-open>svg:last-child{transform:translateX(2px);background:var(--poem-color);color:white}
 .library-footer{color:#7b8b78;font-size:10px;letter-spacing:.5px}
@@ -1321,6 +1324,7 @@ dialog h2{font-size:26px;line-height:1.4}
  .workspace.view-explore .explore-title-row h3{font-size:22px;line-height:1.3}
  .workspace.view-explore .explore-title-row .explore-clue{min-height:44px;font-size:16px!important;padding:8px 9px}
 }
+@media(max-width:700px){.poem-seal{right:46px;bottom:4px;width:24px;height:24px;font-size:14px;border-width:1.5px;border-radius:4px}}
 
 /* compact-activities.css */
 /* Large labels with less repeated instruction in each exercise state. */

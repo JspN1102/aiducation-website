@@ -1,6 +1,6 @@
 import {createProcessResearch} from './research.mjs?v=20260920a';
-import {createPracticeFrame, SPEAKER, esc, count} from './practice-common.mjs?v=20261103-r3h';
-import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261103-r3h';
+import {createPracticeFrame, SPEAKER, esc, count} from './practice-common.mjs?v=20261111-r3i';
+import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261111-r3i';
 
 /** 讀音小偵探: the pupil finds a sound rule by listening, then uses it.
  * pick (grades 1-2): hear two readings of a word, choose the right one; the rule is shown at the end.

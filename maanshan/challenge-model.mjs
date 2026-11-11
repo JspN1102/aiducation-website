@@ -1,4 +1,4 @@
-import {createViewer, disposeObject} from './exploration.mjs?v=20261103-r3h';
+import {createViewer, disposeObject} from './exploration.mjs?v=20261111-r3i';
 import {fetchModel, loadBudget} from './model-source.mjs?v=20261006-school43';
 
 // Assessment viewer: no verse, vocabulary, answer caption or exploration hints.
