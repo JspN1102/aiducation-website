@@ -148,3 +148,31 @@ test('student text is Traditional Chinese and says 喔, not 哦',async()=>{
   }
  }
 });
+
+// 2026-11-16: 小老師找錯 and 讀音小偵探 are practice items only for poems 13-24. Poems 1-12 keep them for
+// 每日溫故; their rounds are five, game first, and saved rounds of seven still open as they were.
+test('rounds: poems 13-24 hold both listening games, poems 1-12 hold neither',async()=>{
+ const [,data,state]=await modules;
+ const round3=new Set(poems.map(p=>p.slug)),listening=id=>/-(spot|rule)-20261029$/.test(id);
+ for(const [slug,set] of Object.entries(data.CHALLENGE_SETS))for(const mode of ['standard','advanced']){
+  const attempt=state.newAttempt(set,{mode,seed:`${slug}-${mode}-rounds`});
+  if(round3.has(slug)){
+   assert.equal(attempt.schedule,'seven-20261029',slug);assert.equal(attempt.itemIds.length,7,slug);
+   assert.equal(attempt.itemIds.filter(listening).length,2,`${slug} ${mode}`);
+  }else{
+   assert.equal(attempt.schedule,'game-first-20260919',slug);assert.equal(attempt.itemIds.length,5,slug);
+   assert.equal(attempt.itemIds.filter(listening).length,0,`${slug} ${mode}`);
+   assert(set.bank.some(i=>listening(i.id)),`${slug} keeps the games in its bank for saved rounds`);
+  }
+  assert.equal(state.readAttempt(structuredClone(attempt),set)?.attemptId,attempt.attemptId,slug);
+ }
+ const set=data.CHALLENGE_SETS['zao-chun'],old=state.newAttempt({...set,listeningInRound:true},{seed:'old-seven'});
+ assert.equal(old.itemIds.filter(listening).length,2);
+ assert.equal(state.readAttempt(structuredClone(old),set)?.itemIds.length,7,'a saved round of seven still reads');
+ assert.equal(state.prepareAttempt(set,old).itemIds.length,5,'an untouched round of seven is replaced by a round of five');
+ const begun=structuredClone(old);begun.answers=[];
+ const game=state.attemptItems(begun,set)[0];
+ assert(state.recordAnswer(begun,set,0,{status:'correct',...game.type==='microgame'?{response:{gameCompleted:true}}:{}}));
+ assert.equal(state.prepareAttempt(set,begun).attemptId,begun.attemptId,'an answered round of seven is kept');
+ assert.equal(state.challengeSummary(null,set).total,5);
+});

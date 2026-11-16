@@ -1,7 +1,7 @@
-import {CHALLENGE_VERSION} from './challenge-data.mjs?v=20261111-r3i';
+import {CHALLENGE_VERSION} from './challenge-data.mjs?v=20261116-r3j';
 
 // A pupil has done a poem's practice once five items are answered (rounds of five
-// before school74); a round now holds up to seven.
+// before school74); round 3 poems hold up to seven.
 const TOTAL = 5, MAX = 7;
 const LEGACY_PLAN = ['sound', 'dictation', 'sound', 'dictation', 'other'];
 const TYPES = ['sound', 'dictation', 'other', 'spot', 'rule'];
@@ -33,12 +33,16 @@ export const challengePlan = (set, _variant = 'hands', mode = 'standard') => set
   : mode === 'advanced' ? ['other', 'dictation', 'spot', 'sound', 'rule', 'dictation', 'dictation']
   : set.grade === 4 ? ['other', 'sound', 'spot', 'dictation', 'rule', 'sound', 'sound']
   : ['other', 'sound', 'spot', 'dictation', 'rule', 'sound', 'dictation'];
-// Rounds of five, game first (2026-09-19 to school73).
+// Rounds of five, game first (2026-09-19 to school73, and poems 1-12 again from 2026-11-16).
 const gameFirstPlan = (set, mode = 'standard') => set.grade <= 3
   ? ['other', 'sound', 'sound', 'sound', 'sound']
   : mode === 'advanced' ? ['other', 'dictation', 'sound', 'dictation', 'dictation']
   : set.grade === 4 ? ['other', 'sound', 'dictation', 'sound', 'sound']
   : ['other', 'sound', 'dictation', 'sound', 'dictation'];
+
+// Poems 1-12 keep 小老師找錯 and 讀音小偵探 for 每日溫故, so their rounds are five, game first.
+const roundSchedule = set => set.listeningInRound ? CHALLENGE_SCHEDULE : GAME_FIRST;
+export const roundPlan = (set, variant = 'hands', mode = 'standard') => set.listeningInRound ? challengePlan(set, variant, mode) : gameFirstPlan(set, mode);
 
 export function shuffled(values, random = Math.random) {
   const result = [...values];
@@ -169,7 +173,7 @@ export function newAttempt(set, {previous = null, seed = crypto.randomUUID(), mo
   mode = mode === 'advanced' ? 'advanced' : 'standard';
   const legacyArchive = previous?.legacyArchive || (previous?.selection === 'legacy-v1' ? previous : previous?.sourceAttempt?.selection === 'legacy-v1' ? previous.sourceAttempt : null);
   const variant = mode === 'advanced' ? 'writing' : 'hands';
-  const bank = bankOf(set), random = seededRandom(seed), history = {}, picked = {}, plan = challengePlan(set, variant, mode);
+  const bank = bankOf(set), random = seededRandom(seed), history = {}, picked = {}, plan = roundPlan(set, variant, mode);
   for (const type of TYPES) {
     const pool = bank.filter(item => group(item) === type && (type !== 'other' || opener(set, item)) && (type !== 'sound' || (item.difficulty || 1) === (mode === 'advanced' ? 2 : 1))), count = plan.filter(part => part === type).length;
     if (!count) {history[type] = validHistory(previous?.history?.[type], bank, type);picked[type] = [];continue;}
@@ -184,7 +188,7 @@ export function newAttempt(set, {previous = null, seed = crypto.randomUUID(), mo
   const offsets = Object.fromEntries(TYPES.map(type => [type, 0]));
   const items = plan.map(type => picked[type][offsets[type]++]);
   return {version: CHALLENGE_VERSION, attemptId: crypto.randomUUID(), seed: String(seed), startedAt: Date.now(),
-    selection: 'grade-bank', schedule: CHALLENGE_SCHEDULE, mode, variant, cursor: 0, itemIds: items.map(item => item.id), history, answers: [], gameDrafts: {},
+    selection: 'grade-bank', schedule: roundSchedule(set), mode, variant, cursor: 0, itemIds: items.map(item => item.id), history, answers: [], gameDrafts: {},
     freePlayDrafts: gameDrafts(previous?.freePlayDrafts, set),
     itemRecords:mergeItemRecords(set,previous),
     resultArchive: [...(previous?.resultArchive || []), archivedResult(previous?.mode === 'review' ? previous.sourceAttempt : previous)].filter(Boolean).slice(-24),
@@ -196,7 +200,7 @@ export function newAttempt(set, {previous = null, seed = crypto.randomUUID(), mo
 // exactly; a never-answered old round can safely start with its poem's game.
 export function prepareAttempt(set, saved, options = {}) {
   const previous = readAttempt(saved, set);
-  if (previous && (previous.answers.length || previous.mode === 'review' || previous.schedule === CHALLENGE_SCHEDULE)) return previous;
+  if (previous && (previous.answers.length || previous.mode === 'review' || previous.schedule === roundSchedule(set))) return previous;
   const attempt = newAttempt(set, {...options, previous, mode: previous?.mode || 'standard'});
   if (previous) {
     const game = attemptItems(attempt, set)[0];
@@ -308,7 +312,7 @@ export function recordAnswer(attempt, set, index, result) {
 
 export function challengeSummary(saved, set) {
   const attempt = readAttempt(saved, set);
-  if (!attempt) return {version: CHALLENGE_VERSION, completed: false, answered: 0, total: challengePlan(set).length, correct: 0};
+  if (!attempt) return {version: CHALLENGE_VERSION, completed: false, answered: 0, total: roundPlan(set).length, correct: 0};
   const items = attemptItems(attempt, set);
   return {version: CHALLENGE_VERSION, attemptId: attempt.attemptId, mode: attempt.mode, completed: attempt.answers.length === items.length,
     answered: attempt.answers.length, total: items.length, correct: attempt.answers.filter(a => a.correct&&a.flow!=='trace-dictation-v1').length,

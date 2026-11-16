@@ -15,8 +15,8 @@ import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20260921-school9';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
 import {mountLessonMap} from './lesson-map.mjs?v=20261111-r3i';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261111-r3i';
-import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261111-r3i';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3j';
+import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261116-r3j';
 import {compactLearningSnapshot,mergeWarmup,mergeStudy} from './learning-snapshot.mjs?v=20261029-school74';
 import {noteAttempt,noteScore,demoArm,demoWaits,pinyinArm} from './study-design.mjs?v=20261029-school74';
 import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261111-r3i';
@@ -612,8 +612,9 @@ function renderLesson(){
   offerWarmup(poem);
   lessonMap=mountLessonMap($('#view'),{poem,progress:{readingCompleted,readingTotal:poem.lines.length,explorationCompleted:s.exploration?.completed===true,challengeCompleted:assessment.completed,challengeAnswered:assessment.answered,challengeTotal:assessment.total,challengeMode:assessment.mode},resume,onNavigate:next=>{if(next==='record')currentLine=Math.max(0,state(poem).reading.findIndex(r=>!r));location.hash=link(next);}});
 }
-// 每日溫故 (school74): a pupil who has read every line of a poem and done its practice is offered its
-// two sound games once, the next time the poem opens. Only the round 3 poems (13-24) offer it.
+// 每日溫故 (school74; 2026-11-16 rules): a pupil who has read every line of one of poems 1-12 and done its
+// practice is offered its two sound games once, the next time the poem opens. These two games are not in
+// the practice rounds of poems 1-12; round 3 poems (13-24) have no 溫故.
 // The offer is remembered (and synced), whether taken or skipped.
 // Jasper (site admin) gets the offer every time such a poem is opened from the library, to try it out.
 let warmupDialog=null,warmupGames=null,warmupTried=null;
@@ -621,10 +622,9 @@ const warmupTester=school.enabled&&school.user?.siteAdmin===true;
 const practiceArt=name=>imageAsset('media/poem-games/practice/'+name);
 function warmupDue(p){
   const s=state(p);
-  if(p.id<13||!PRACTICE_GAMES[p.slug]||!poemStudied(p))return false;
+  if(p.id>12||!PRACTICE_GAMES[p.slug]||!poemStudied(p))return false;
   if(warmupTester)return warmupTried!==p.id;
-  if(s.warmup?.offeredAt)return false;
-  return !Object.keys(s.challenge?.itemRecords||{}).some(id=>id.endsWith('-spot-20261029')||id.endsWith('-rule-20261029'));
+  return !s.warmup?.offeredAt;
 }
 function offerWarmup(p){
   if(sessionLocked||warmupDialog?.open||!warmupDue(p))return;
@@ -650,7 +650,7 @@ function offerWarmup(p){
 async function renderWarmup(){
   warmupGames?.destroy();warmupGames=null;
   const p=poem,version=routeVersion;
-  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261111-r3i'));
+  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261116-r3j'));
   if(!module||version!==routeVersion||poem!==p)return;
   const holder=$('#view'),attemptId=crypto.randomUUID(),order=['spot','rule'],titles={spot:'小老師找錯',rule:'讀音小偵探'};
   // 溫故 is short: two items of each game, the first two so their recorded audio still matches.
@@ -1386,7 +1386,7 @@ function preloadActivityModules(activity,slug) {
 async function renderQuiz() {
   challenge?.destroy();challenge=null;stopMedia();
   preloadActivityModules('quiz',poem?.slug);
-  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261111-r3i'));
+  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261116-r3j'));
   if(!module)return;
   const p=poem;
   challenge=module.mountChallenge($('#view'),{poem:p,saved:state(p).challenge,
@@ -1592,7 +1592,7 @@ function route() {
   if(parts[1]==='write'){parts[1]='quiz';history.replaceState(null,'','#'+next.slug+'/quiz');}
   if(parts[1]==='read'){parts[1]='record';history.replaceState(null,'','#'+next.slug+'/record');}
   if(parts[1]==='explore'&&!hasExplore(next)){parts[1]='lesson';history.replaceState(null,'','#'+next.slug+'/lesson');}
-  const changed=poem?.id!==next.id;poem=next;view=NAV.some(n=>n[0]===parts[1])||parts[1]==='warmup'&&PRACTICE_GAMES[next.slug]?parts[1]:'lesson';
+  const changed=poem?.id!==next.id;poem=next;view=NAV.some(n=>n[0]===parts[1])||parts[1]==='warmup'&&PRACTICE_GAMES[next.slug]&&next.id<=12?parts[1]:'lesson';
   if(warmupDialog?.open&&(warmupDialog.dataset.poem!==String(next.id)||view!=='lesson'))warmupDialog.close();
   presentedReadingItem=null;
   research.begin(({record:'read',animation:'animation',quiz:'challenge',warmup:'challenge',explore:'explore',chat:'chat'})[view]||'navigation',poem.id);

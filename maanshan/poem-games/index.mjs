@@ -26,7 +26,7 @@ const loaders={
  'shi-hui-yin':()=>import('./lime-kiln.mjs?v=20261111-r3i').then(m=>m.mountLimeKiln),
  'chang-ge-xing':()=>import('./east-river.mjs?v=20261111-r3i').then(m=>m.mountEastRiver),
  'quan-xue':()=>import('./steady-steps.mjs?v=20261111-r3i').then(m=>m.mountSteadySteps),
- 'shu-du-jing-si':()=>import('./study-desk.mjs?v=20261111-r3i').then(m=>m.mountStudyDesk)
+ 'shu-du-jing-si':()=>import('./study-desk.mjs?v=20261116-r3j').then(m=>m.mountStudyDesk)
 };
 // 小老師找錯 and 讀音小偵探 are the same two games for every poem, with each poem's words.
 const practice={

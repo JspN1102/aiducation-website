@@ -1,6 +1,6 @@
 import {imageAsset} from './media-images.mjs?v=20261007-school46';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261111-r3i';
-import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261111-r3i';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3j';
+import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261116-r3j';
 import {mountChallengeWriting} from './challenge-writing.mjs?v=20261015-school66';
 import {mountChallengeModel} from './challenge-model.mjs?v=20261111-r3i';
 import {mountLivingField} from './living-field.mjs?v=20261007-school46';
@@ -189,7 +189,7 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
     const locked = !!answer;
     const active = () => !dead && epoch === gameEpoch && generation === renderGeneration;
     try {
-      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261111-r3i');
+      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261116-r3j');
       if (!active()) return;
       let completionReceived = false;
       const mounted = mountPoemGame(holder, {slug: poem.slug, game: item.game, initialState: state, readOnly: locked,
