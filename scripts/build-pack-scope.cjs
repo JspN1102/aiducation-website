@@ -39,10 +39,11 @@ const load = file => import(pathToFileURL(path.join(root, 'maanshan', file)).hre
 
 // One entry per poem: its grade, every text the app may read aloud for it, the
 // files and models its challenges name, and whether it grows the living field.
-// With {preview: true} the preview poems (two teacher accounts only) join.
+// With {preview: true} the later poems (round two, 7-12, and round three, 13-24)
+// join; each pupil sees only their own grade's, so their files go by poem id.
 async function loadCatalogue({preview = false} = {}) {
   const read = file => JSON.parse(fs.readFileSync(path.join(root, 'maanshan', file), 'utf8')).poems;
-  const poems = [...read('poems.json'), ...(preview ? read('poems-preview.json').map(poem => ({...poem, preview: true})) : [])];
+  const poems = [...read('poems.json'), ...(preview ? [...read('poems-preview.json'), ...read('poems-round3.json')].map(poem => ({...poem, preview: true})) : [])];
   const {CHALLENGE_SETS} = await load('challenge-data.mjs');
   return poems.map(poem => {
     const set = CHALLENGE_SETS[poem.slug] || {};

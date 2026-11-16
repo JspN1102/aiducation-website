@@ -1,15 +1,15 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
-const research=require('../api/_lib/research-store.cjs'),{poems}=require('../api/_lib/all-poems.cjs');
+const research=require('../api/_lib/research-store.cjs'),{poems,ROUND3_OPEN_IDS}=require('../api/_lib/all-poems.cjs');
 const filters={from:'2026-09-20',to:'2026-09-20',attempt:'latest'};
 function row({student='r_test_alpha',grade=1,cls='A',line=0,words=[],at=0,source='server_verified',mode='standard',version='v1',qualityFlags=[],total=90}={}){
  return {researchId:student,grade,cls,source,qualityFlags,serverReceivedAt:new Date(Date.parse('2026-09-20T08:00:00Z')+at).toISOString(),event:{eventId:randomUUID(),sessionId:randomUUID(),seq:0,activeMs:0,poemId:grade,activity:'read',type:source==='server_verified'?'provider_result':'feedback_shown',operation:'reading',attemptId:randomUUID(),itemId:`p${grade}.l${line}`,contentVersion:version,context:{mode},result:{score:total,status:total===null?'unmeasured':'completed'},wordScores:words}};
 }
 const words=(...scores)=>scores.map((score,index)=>({index,char:'鵝',score}));
 const analysis=(rows,extra={})=>research.aggregateEvents(rows,{...filters,...extra}).readingCharacterAnalysis;
-test('whole poem preserves repeated positions, zero, null, and averages only verified character samples; a grade lists both its poems',()=>{
+test('whole poem preserves repeated positions, zero, null, and averages only verified character samples; a grade lists its three open poems',()=>{
  const data=analysis([row({words:words(0,79,80)}),row({student:'r_test_beta',words:words(100,81)})],{grade:1,cls:'A'});
- assert.deepEqual(data.poems.map(p=>p.poemId),[1,7]);assert.equal(data.poems[0].lines.length,4);const line=data.poems[0].lines[0];
+ assert.deepEqual(data.poems.map(p=>p.poemId),[1,7,13]);assert.equal(data.poems[0].lines.length,4);const line=data.poems[0].lines[0];
  assert.deepEqual(line.words.map(word=>word.meanScore),[50,80,80]);assert.deepEqual(line.words.map(word=>word.count),[2,2,1]);assert.equal(line.punctuation,'，');assert.deepEqual(line.words.map(word=>word.pinyin),['é','é','é']);
  assert(data.poems[0].lines[1].words.every(word=>word.meanScore===null&&word.count===0));
 });
@@ -33,8 +33,8 @@ test('best chooses the highest scored recording per learner and line; unmeasured
 test('long poem excludes punctuation from SOE indices and retains punctuation in the reference',()=>{
  const data=analysis([row({grade:5,words:[{index:5,char:'草',score:78},{index:6,char:'盛',score:84},{index:7,char:'錯',score:99},{index:99,char:'豆',score:100}]})],{grade:5});
  const line=data.poems[0].lines[0];assert.equal(line.words.length,10);assert.equal(line.text,'種豆南山下，草盛豆苗稀');assert.equal(line.words[5].char,'草');assert.equal(line.words[5].meanScore,78);assert.equal(line.words[6].pinyin,'shèng');assert.equal(line.words[7].meanScore,null);
- // Unfiltered lists 1-12; round three (13-24) appears only as a selected poem.
- const all=analysis([]);assert.equal(all.poems.length,12);assert.equal(all.poems.flatMap(poem=>poem.lines.flatMap(line=>line.words)).length,poems.filter(poem=>poem.round!==3).flatMap(poem=>poem.lines.flatMap(line=>[...line.text].filter(char=>/\p{Script=Han}/u.test(char)))).length);
+ // Unfiltered lists 1-18; 19-24 appear only as a selected poem.
+ const all=analysis([]);assert.equal(all.poems.length,18);assert.equal(all.poems.flatMap(poem=>poem.lines.flatMap(line=>line.words)).length,poems.filter(poem=>poem.round!==3||ROUND3_OPEN_IDS.includes(poem.id)).flatMap(poem=>poem.lines.flatMap(line=>[...line.text].filter(char=>/\p{Script=Han}/u.test(char)))).length);
 });
 test('character averages retain the true value around 80 rather than rounding across the colour boundary',()=>{
  const data=analysis([row({words:words(79.99,80,100)}),row({student:'r_test_beta',words:words(80,80,0)})],{grade:1});

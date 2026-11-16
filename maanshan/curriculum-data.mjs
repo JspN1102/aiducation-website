@@ -22,12 +22,19 @@ export function loadPreviewCurriculum() {
   return Promise.all([loadJSON('./poems-preview.json?v=20261016-school69d'), loadJSON('./scene-previews-preview.json?v=20261005-school40')])
     .then(([data, scenePreviews]) => ({...data, scenePreviews}));
 }
-// Round 3 (poems 13-24) is open only to accounts the server marks with round3Poems,
-// on the test entrance (aiducation.asia/school/) and on mandarin.aiducation.asia, not on the hk.cn showcase.
+// Round 3 (poems 13-24) loads on the test entrance (aiducation.asia/school/) and on
+// mandarin.aiducation.asia, not on the hk.cn showcase, and only the poems the server
+// lets the account open: round3PoemIds since 2026-11-16 (13-18 for every teacher and
+// pupil, all twelve for the preview teachers); an older server sends only round3Poems.
+export function round3PoemIds(user) {
+  if (Array.isArray(user?.round3PoemIds)) return user.round3PoemIds.filter(id => Number.isInteger(id) && id >= 13 && id <= 24);
+  return user?.round3Poems === true ? Array.from({length: 12}, (_, index) => 13 + index) : [];
+}
 export function round3Site(host = location.hostname) {
   return ['aiducation.asia', 'www.aiducation.asia', 'mandarin.aiducation.asia', 'localhost', '127.0.0.1'].includes(host) || /^aiducation-(?:website|mandarin-temporary)(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host);
 }
-export function loadRound3Curriculum() {
+export function loadRound3Curriculum(ids) {
+  const open = new Set(ids);
   return Promise.all([loadJSON('./poems-round3.json?v=20261111-r3i'), loadJSON('./scene-previews-round3.json?v=20261111-r3i')])
-    .then(([data, scenePreviews]) => ({...data, scenePreviews}));
+    .then(([data, scenePreviews]) => ({...data, poems: data.poems.filter(poem => open.has(poem.id)), scenePreviews}));
 }

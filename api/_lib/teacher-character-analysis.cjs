@@ -1,5 +1,5 @@
 'use strict';
-const {poems}=require('./all-poems.cjs');
+const {poems,ROUND3_OPEN_IDS}=require('./all-poems.cjs');
 const han=value=>[...value].filter(char=>/\p{Script=Han}/u.test(char));
 const measured=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100;
 
@@ -9,8 +9,8 @@ const measured=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&
 // recording; best keeps the highest scored recording (later wins a tie).
 const lineScore=row=>measured(row.event.result?.score)?row.event.result.score:-1;
 function buildCharacterAnalysis(outcomes,filters={}){
-  // Round three (13-24) appears only when it is the selected poem (preview teachers only).
-  const catalog=poems.filter(poem=>(poem.round!==3||filters.poemId!==undefined)&&(filters.grade===undefined||Number(filters.grade)===poem.grade)&&(filters.poemId===undefined||Number(filters.poemId)===poem.id));
+  // Round three appears unselected only for its open poems (13-18); 19-24 only when selected (preview teachers only).
+  const catalog=poems.filter(poem=>(poem.round!==3||ROUND3_OPEN_IDS.includes(poem.id)||filters.poemId!==undefined)&&(filters.grade===undefined||Number(filters.grade)===poem.grade)&&(filters.poemId===undefined||Number(filters.poemId)===poem.id));
   const selected=new Map();
   for(const row of outcomes){
     const event=row.event,poem=catalog.find(item=>item.id===event.poemId);

@@ -5,7 +5,7 @@ const { poems: publicPoems } = require('../../maanshan/poems.json');
 // Preview poems are listed separately so dashboards, exports and resource packs
 // keep using poems.json alone; school-auth decides who may open them.
 const { poems: previewPoems } = require('../../maanshan/poems-preview.json');
-// Round three (13-24) is marked round 3 so school-auth can keep it to the preview teachers.
+// Round three (13-24) is marked round 3 so school-auth can decide who opens which of it.
 const { poems: round3Poems } = require('../../maanshan/poems-round3.json');
 const poems = [...publicPoems, ...previewPoems.map(poem => ({ ...poem, preview: true })),
   ...round3Poems.map(poem => ({ ...poem, preview: true, round: 3 }))];

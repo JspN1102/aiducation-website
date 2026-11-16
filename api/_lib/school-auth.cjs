@@ -71,7 +71,7 @@ function validateDirectory(data) {
 function publicActor(account) {
   return {...Object.fromEntries(['id', 'researchId', 'role', 'login', 'displayName', 'grade', 'cls', 'classNo'].map(key => [key, account[key]])),
     isTest: account.isTest === true, learningScope: allGrades(account) ? 'all-grades' : 'own-grade', researchEnabled: researchEligible(account),
-    previewPoems: previewPoems(account), round3Poems: round3Poems(account), siteAdmin: siteAdmin(account), readingLog: readingLog(account)};
+    previewPoems: previewPoems(account), round3Poems: round3Poems(account), round3PoemIds: round3PoemIds(account), siteAdmin: siteAdmin(account), readingLog: readingLog(account)};
 }
 function allGrades(actor) { return actor?.role === 'teacher' || actor?.role === 'student' && actor.isTest === true && actor.learningScope === 'all-grades'; }
 function researchEligible(actor) { return actor?.role === 'student' && actor.isTest !== true; }
@@ -79,10 +79,15 @@ function researchEligible(actor) { return actor?.role === 'student' && actor.isT
 // teacher and pupil on 2026-10-13; pupils still see only their own grade's poems.
 function previewPoems(actor) { return actor?.role === 'teacher' || actor?.role === 'student'; }
 // The third set (poems-round3.json, 13-24, round 3) went in on 2026-10-30 for the
-// preview teachers to check first; other teachers and every pupil see none of it yet.
+// preview teachers to check first. On 2026-11-16 its first six (13-18) opened like
+// round two: every teacher, and each pupil their own grade's poem. round3Poems
+// still marks the preview teachers (all twelve); round3PoemIds lists the ids an
+// account may open, so pages read it instead of assuming all or none.
 const ROUND3_LOGINS = new Set(['jasper', 'molly']);
 function round3Poems(actor) { return actor?.role === 'teacher' && ROUND3_LOGINS.has(actor.login); }
-function poemReleased(actor, poem) { return (!poem.preview || previewPoems(actor)) && (poem.round !== 3 || round3Poems(actor)); }
+function round3Open(actor, poem) { return ['teacher', 'student'].includes(actor?.role) && require('./all-poems.cjs').ROUND3_OPEN_IDS.includes(poem.id); }
+function poemReleased(actor, poem) { return (!poem.preview || previewPoems(actor)) && (poem.round !== 3 || round3Poems(actor) || round3Open(actor, poem)); }
+function round3PoemIds(actor) { return require('./all-poems.cjs').poems.filter(poem => poem.round === 3 && poemReleased(actor, poem)).map(poem => poem.id); }
 // Only this teacher sees the site monitor (server, relay and error aggregates).
 const SITE_ADMIN_LOGINS = new Set(['jasper']);
 function siteAdmin(actor) { return actor?.role === 'teacher' && SITE_ADMIN_LOGINS.has(actor.login); }
@@ -441,5 +446,5 @@ function sendError(res, error) {
 }
 const singleton = createAuth();
 module.exports = { NAMESPACE, COOKIE, SESSION_MS, TERMS_VERSION, FORMAT, SCHEMA, AuthError, Conflict, MAX_OBJECT,
-  hashPassword, verifyPassword, normalizeLogin, validateDirectory, directoryHash, validAccount, publicActor, allGrades, researchEligible, previewPoems, round3Poems, poemReleased, siteAdmin, readingLog, allowedPoemIds, assertPoemAccess,
+  hashPassword, verifyPassword, normalizeLogin, validateDirectory, directoryHash, validAccount, publicActor, allGrades, researchEligible, previewPoems, round3Poems, round3PoemIds, poemReleased, siteAdmin, readingLog, allowedPoemIds, assertPoemAccess,
   createBlobStore, createPostgresStore, getStore, createAuth, sendError, ...singleton };

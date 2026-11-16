@@ -92,8 +92,11 @@ test('by poem id, preview poems take their own media and published poems keep th
   const catalogue = await scope.loadCatalogue({preview: true});
   const classify = scope.classifier(catalogue, await scope.loadIndexes(), poem => poem.id);
   const id = slug => catalogue.find(poem => poem.slug === slug).id;
-  assert.equal(catalogue.length, 12);
-  assert.equal(catalogue.filter(poem => poem.preview).length, 6);
+  assert.equal(catalogue.length, 24);
+  assert.equal(catalogue.filter(poem => poem.preview).length, 18);
+  // Round three's animations and AR models (about 236 MB) go to their own poem's pack only.
+  assert.deepEqual(classify('media/chun-xiao/animation-20261103.mp4'), [13]);
+  assert.deepEqual(classify('media/exploration/quan-xue/model-20261030.glb'), [18]);
   assert.deepEqual(classify('media/yong-e/cover.webp'), [id('yong-e')]);
   assert.deepEqual(classify('media/exploration/jue-ju/model-20261005.glb'), [id('jue-ju')]);
   assert.deepEqual(classify('media/recitations/edb-20260921/grade3-poem.mp3'), [catalogue.find(poem => !poem.preview && poem.grade === 3).id]);

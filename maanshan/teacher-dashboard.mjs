@@ -99,7 +99,7 @@ async function enterDashboard(){
  if(state.legacy){try{state.poems=(await requestJSON('./poems.json')).poems||[];}catch{state.poems=[];}renderFilters();await loadData();return;}
  const generation=++state.rosterGeneration,epoch=sessionEpoch;
  const current=()=>generation===state.rosterGeneration&&epoch===sessionEpoch;
- try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261111-r3i').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems)]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
+ try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261111-r3i').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems).filter(poem=>round3Ids().includes(poem.id))]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
  catch(error){if(!current())return;if(error.status===401||error.status===403){clearPrivate();renderLogin('登入已失效，請重新登入。');return;}state.rosterError=true;state.roster=null;}
  if(!current())return;renderFilters();await loadData();
 }
@@ -383,10 +383,12 @@ const SITE_STATUS='/api/teacher-tools?tool=site-status',LEVELS={ok:'正常',warn
 const STATUS_TEXT={413:'文字太長',500:'程式錯誤',502:'中轉失敗',503:'暫停服務',504:'超時',408:'上傳超時'};
 const monitor={timer:null,controller:null,generation:0,data:null,link:'',failed:'',failures:0,spans:{latency:60,errors:60,services:60},clientDays:1};
 function siteAdmin(){return !DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.siteAdmin===true;}
-// Round three (13-24) is offered only to the teachers the server marks round3Poems (jasper, molly since 2026-10-30),
-// and only on the test entrance (aiducation.asia), not on mandarin.aiducation.asia.
+// Round three (13-24) is offered on the test entrance and mandarin.aiducation.asia (not hk.cn), and only the
+// poems the server lists in round3PoemIds: 13-18 for every teacher since 2026-11-16, all twelve for jasper and
+// molly. A server before that sent only round3Poems (the preview teachers, all twelve).
 const ROUND3_SITE=['aiducation.asia','www.aiducation.asia','mandarin.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-(?:website|mandarin-temporary)(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
-function round3Allowed(){return ROUND3_SITE&&!DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.round3Poems===true;}
+function round3Ids(){const user=state.auth?.user;if(!ROUND3_SITE||DEMO||state.legacy||user?.role!=='teacher')return [];return Array.isArray(user.round3PoemIds)?user.round3PoemIds.filter(id=>Number.isInteger(id)&&id>=13&&id<=24):user.round3Poems===true?Array.from({length:12},(_,index)=>13+index):[];}
+function round3Allowed(){return round3Ids().length>0;}
 function monitorOpen(){return !!document.querySelector('#site-monitor');}
 function stopMonitor(){monitor.generation++;clearTimeout(monitor.timer);monitor.timer=null;monitor.controller?.abort();monitor.controller=null;}
 function resetMonitor(){stopMonitor();Object.assign(monitor,{data:null,link:'',failed:'',failures:0});}
@@ -508,9 +510,10 @@ const TEACHER_COUNTS=[['login','登入'],['open','打開後台'],['view','查看
 const USAGE_RANGES=[[1,'今日'],[7,'近 7 日'],[30,'近 30 日'],[400,'全部']];
 const USAGE_POEMS=['詠鵝','贈汪倫','題西林壁','泊船瓜洲','歸園田居','初春小雨','詠雪','畫雞','七步詩','絕句','鄭人買履','客至'];
 const USAGE_POEMS_ROUND3=['春曉','小池','金縷衣','楓橋夜泊','石灰吟','勸學','憫農','遊子吟','贈劉景文','望梅止渴','長歌行','熟讀精思'];
-const usagePoemTitles=()=>round3Allowed()?[...USAGE_POEMS,...USAGE_POEMS_ROUND3]:USAGE_POEMS;
+// Indexed by poem id - 1; a round-three poem this teacher may not open stays an empty title.
+const usagePoemTitles=()=>{const open=round3Ids();return [...USAGE_POEMS,...USAGE_POEMS_ROUND3.map((title,index)=>open.includes(13+index)?title:'')];};
 // Poem n (1–24) belongs to grade ((n-1)%6)+1: each grade has one poem of each round.
-const usagePoemsOf=grade=>usagePoemTitles().map((t,i)=>[i+1,t]).filter(([id])=>!grade||(id-1)%6+1===Number(grade));
+const usagePoemsOf=grade=>usagePoemTitles().map((t,i)=>[i+1,t]).filter(([id,t])=>t&&(!grade||(id-1)%6+1===Number(grade)));
 function usageLogShell(){
  const options=(list,label)=>`<option value="">${label}</option>`+list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
  return `<section class="usage-log" aria-labelledby="usage-log-title"><div class="monitor-top"><h2 id="usage-log-title">使用紀錄</h2><div class="usage-days" role="group" aria-label="時間範圍">${USAGE_RANGES.map(([d,label])=>`<button type="button" class="button small quiet" data-usage-days="${d}">${label}</button>`).join('')}</div></div>

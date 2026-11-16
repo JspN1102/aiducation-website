@@ -1693,6 +1693,18 @@
   "media/challenges/zao-chun-near.webp": [
    6
   ],
+  "media/chang-ge-xing/animation-20261102.mp4": [
+   23
+  ],
+  "media/chang-ge-xing/animation-poster-20261102.webp": [
+   23
+  ],
+  "media/chun-xiao/animation-20261103.mp4": [
+   13
+  ],
+  "media/chun-xiao/animation-poster-20261103.webp": [
+   13
+  ],
   "media/exploration/bo-chuan-gua-zhou/model-20260919b.glb": [
    4
   ],
@@ -1701,6 +1713,12 @@
   ],
   "media/exploration/bo-chuan-gua-zhou/scene.webp": [
    4
+  ],
+  "media/exploration/chang-ge-xing/model-20261030.glb": [
+   23
+  ],
+  "media/exploration/feng-qiao-ye-bo/model-20261030.glb": [
+   16
   ],
   "media/exploration/gui-yuan-tian-ju/model-20260920a.glb": [
    5
@@ -1729,8 +1747,20 @@
   "media/exploration/ke-zhi/scene.webp": [
    12
   ],
+  "media/exploration/quan-xue/model-20261030.glb": [
+   18
+  ],
+  "media/exploration/shi-hui-yin/model-20261030.glb": [
+   17
+  ],
+  "media/exploration/shu-du-jing-si/model-20261030.glb": [
+   24
+  ],
   "media/exploration/ti-xi-lin-bi/model.glb": [
    3
+  ],
+  "media/exploration/wang-mei-zhi-ke/model-20261030.glb": [
+   22
   ],
   "media/exploration/zao-chun/model-20260919b.glb": [
    6
@@ -1746,6 +1776,12 @@
   ],
   "media/exploration/zheng-ren-mai-lu/scene.webp": [
    11
+  ],
+  "media/feng-qiao-ye-bo/animation-20261102.mp4": [
+   16
+  ],
+  "media/feng-qiao-ye-bo/animation-poster-20261102.webp": [
+   16
   ],
   "media/gui-yuan-tian-ju/animation-20260919b.mp4": [
    5
@@ -1851,6 +1887,12 @@
   ],
   "media/hua-ji/scene-4.webp": [
    8
+  ],
+  "media/jin-lv-yi/animation-20261102.mp4": [
+   15
+  ],
+  "media/jin-lv-yi/animation-poster-20261102.webp": [
+   15
   ],
   "media/jue-ju/animation-20261005.mp4": [
    10
@@ -2032,6 +2074,12 @@
   "media/living-scenes/grass-v1.webp": [
    5
   ],
+  "media/min-nong/animation-20261103.mp4": [
+   19
+  ],
+  "media/min-nong/animation-poster-20261103.webp": [
+   19
+  ],
   "media/poem-games/farewell/libai-boat-20260919.webp": [
    2
   ],
@@ -2142,6 +2190,12 @@
   ],
   "media/qi-bu-shi/scene-3.webp": [
    9
+  ],
+  "media/quan-xue/animation-20261102.mp4": [
+   18
+  ],
+  "media/quan-xue/animation-poster-20261102.webp": [
+   18
   ],
   "media/recitations/edb-20260921/grade1-author.mp3": [
    1
@@ -2458,9 +2512,24 @@
   "media/recitations/round2-20261005/p9-verse6.mp3": [
    9
   ],
+  "media/shi-hui-yin/animation-20261102.mp4": [
+   17
+  ],
+  "media/shi-hui-yin/animation-poster-20261102.webp": [
+   17
+  ],
+  "media/shu-du-jing-si/animation-20261102.mp4": [
+   24
+  ],
+  "media/shu-du-jing-si/animation-poster-20261102.webp": [
+   24
+  ],
   "media/speech/026ddbea59930743ae38-f403001-20260921natural1.mp3": [
    4,
-   10
+   10,
+   13,
+   20,
+   23
   ],
   "media/speech/02c5c084581e408738fc-f403001-20260921natural1.mp3": [
    4
@@ -2524,7 +2593,11 @@
    3,
    4,
    9,
-   10
+   10,
+   15,
+   16,
+   21,
+   22
   ],
   "media/speech/356b8dc2e60b89bc6d4d-f403001-20260921natural1.mp3": [
    2
@@ -2550,7 +2623,10 @@
   "media/speech/4042986eb5c34e636064-f403001-20260921natural1.mp3": [
    1,
    6,
-   7
+   7,
+   13,
+   19,
+   21
   ],
   "media/speech/449d68dab5992547bc7e-f403001-20260921natural1.mp3": [
    2
@@ -2583,7 +2659,8 @@
    2
   ],
   "media/speech/5b97e536191088dfc141-f403001-20260921natural1.mp3": [
-   5
+   5,
+   23
   ],
   "media/speech/5d74fcb181dd170231c5-f403001-20260921natural1.mp3": [
    1,
@@ -2597,7 +2674,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/speech/5e0c43dde7f29e99735e-f403001-20260921natural1.mp3": [
    5
@@ -2615,7 +2704,9 @@
    1
   ],
   "media/speech/7167c0cb44a1077f03e3-f403001-20260921natural1.mp3": [
-   5
+   5,
+   14,
+   21
   ],
   "media/speech/7260a0c5ce9591433d79-f403001-20260921natural1.mp3": [
    6,
@@ -2652,7 +2743,8 @@
    1
   ],
   "media/speech/a359474d101eb01d6725-f403001-20260921natural1.mp3": [
-   6
+   6,
+   14
   ],
   "media/speech/a386b9d82cb2141b43ef-f403001-20260921natural1.mp3": [
    4
@@ -2704,7 +2796,8 @@
   ],
   "media/speech/c95b7eee199760548877-f403001-20260921natural1.mp3": [
    1,
-   4
+   4,
+   21
   ],
   "media/speech/cb6a3c308d27c744cc26-f403001-20260921natural1.mp3": [
    6
@@ -2832,10 +2925,17 @@
   "media/ti-xi-lin-bi/scene-4.webp": [
    3
   ],
+  "media/wang-mei-zhi-ke/animation-20261102.mp4": [
+   22
+  ],
+  "media/wang-mei-zhi-ke/animation-poster-20261102.webp": [
+   22
+  ],
   "media/words/008daafd1eaef8909f28-f403001-20260921natural1.mp3": [
    2,
    4,
-   6
+   6,
+   18
   ],
   "media/words/01c31e9483055049ae87-f403001-20260921natural1.mp3": [
    6
@@ -2843,7 +2943,9 @@
   "media/words/021b1a14d9308f2ee097-f403001-20260921natural1.mp3": [
    1,
    3,
-   7
+   7,
+   13,
+   19
   ],
   "media/words/03255ce8773bd8aaee03-f403001-20260921natural1.mp3": [
    4,
@@ -2851,7 +2953,13 @@
    6,
    7,
    11,
-   12
+   12,
+   14,
+   15,
+   18,
+   19,
+   21,
+   23
   ],
   "media/words/0473ba2720fb7b6f480d-f403001-20260921natural1.mp3": [
    2,
@@ -2865,7 +2973,12 @@
    2,
    6,
    10,
-   12
+   12,
+   18,
+   20,
+   22,
+   23,
+   24
   ],
   "media/words/0b231264656c246f0ea3-f403001-20260921natural1.mp3": [
    3,
@@ -2876,7 +2989,17 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   23,
+   24
   ],
   "media/words/0b3e3fe7d82c248ff6ce-f403001-20260921natural1.mp3": [
    6,
@@ -2895,13 +3018,30 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/10ff2dd245adfdb41693-f403001-20260921natural1.mp3": [
    2,
    6,
    10,
-   12
+   12,
+   18,
+   20,
+   22,
+   23,
+   24
   ],
   "media/words/114873d6528dc7041e72-f403001-20260921natural1.mp3": [
    3,
@@ -2910,7 +3050,14 @@
   "media/words/12753106a1d40426300d-f403001-20260921natural1.mp3": [
    6,
    9,
-   10
+   10,
+   13,
+   14,
+   15,
+   16,
+   21,
+   22,
+   23
   ],
   "media/words/175561c0cdeeb5e2edfc-f403001-20260921natural1.mp3": [
    3,
@@ -2919,7 +3066,8 @@
   ],
   "media/words/1b7c4c98af507427e039-f403001-20260921natural1.mp3": [
    2,
-   8
+   8,
+   24
   ],
   "media/words/1d5caffae796183f5ea0-f403001-20260921natural1.mp3": [
    1,
@@ -2932,12 +3080,23 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24
   ],
   "media/words/1e87aab717d25a81acd0-f403001-20260921natural1.mp3": [
    3,
    5,
-   11
+   11,
+   17
   ],
   "media/words/1e9644cc60415b438a6c-f403001-20260921natural1.mp3": [
    1,
@@ -2951,7 +3110,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/204ea6d567e0db41956d-f403001-20260921natural1.mp3": [
    1,
@@ -2965,7 +3136,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/20cb341cda4057dd3138-f403001-20260921natural1.mp3": [
    1,
@@ -2978,7 +3161,12 @@
    9,
    10,
    11,
-   12
+   12,
+   15,
+   17,
+   18,
+   19,
+   24
   ],
   "media/words/2249d6cf2ba17a1527e1-f403001-20260921natural1.mp3": [
    2
@@ -2992,10 +3180,15 @@
    4,
    8,
    10,
-   11
+   11,
+   16,
+   21,
+   22,
+   24
   ],
   "media/words/2bb8249b126911af4061-f403001-20260921natural1.mp3": [
-   4
+   4,
+   16
   ],
   "media/words/2d913ce97149621f9a83-f403001-20260921natural1.mp3": [
    1,
@@ -3009,24 +3202,47 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/2dd1bce08d51fd964361-f403001-20260921natural1.mp3": [
    3,
    4,
    5,
-   11
+   11,
+   17,
+   22,
+   23,
+   24
   ],
   "media/words/2f63766c78ef94f60fbe-f403001-20260921natural1.mp3": [
    5,
    9,
-   11
+   11,
+   18
   ],
   "media/words/2fdab0f90e77a86363e8-f403001-20260921natural1.mp3": [
    3,
    5,
    6,
-   11
+   11,
+   13,
+   17,
+   18,
+   19,
+   22,
+   23
   ],
   "media/words/2fdd744e4a20ef6158b3-f403001-20260921natural1.mp3": [
    2
@@ -3036,25 +3252,38 @@
    4,
    7,
    9,
-   10
+   10,
+   13,
+   15,
+   24
   ],
   "media/words/30a14a927a77f9f1a008-f403001-20260921natural1.mp3": [
    2,
    3,
    4,
    5,
-   11
+   11,
+   15,
+   18,
+   19,
+   23
   ],
   "media/words/312d6a5f235e0f08e4b0-f403001-20260921natural1.mp3": [
    2,
    4,
    5,
-   11
+   11,
+   20,
+   23
   ],
   "media/words/312e3537508200128b21-f403001-20260921natural1.mp3": [
    3,
    8,
-   11
+   11,
+   17,
+   20,
+   22,
+   24
   ],
   "media/words/31971bfc5e04b0017894-f403001-20260921natural1.mp3": [
    6
@@ -3068,10 +3297,14 @@
    4,
    7,
    9,
-   10
+   10,
+   13,
+   15,
+   24
   ],
   "media/words/389028326edcc1d7f51f-f403001-20260921natural1.mp3": [
-   1
+   1,
+   23
   ],
   "media/words/3d7d3b0c760d7da1aed0-f403001-20260921natural1.mp3": [
    2,
@@ -3083,7 +3316,11 @@
    7,
    8,
    9,
-   10
+   10,
+   13,
+   15,
+   19,
+   23
   ],
   "media/words/3f5f448508f9ff0de4e4-f403001-20260921natural1.mp3": [
    1,
@@ -3091,35 +3328,55 @@
    6,
    7,
    8,
-   10
+   10,
+   13,
+   14,
+   15,
+   16,
+   18,
+   20,
+   21,
+   22,
+   23
   ],
   "media/words/41df48f4418f7c70310f-f403001-20260921natural1.mp3": [
    5,
    10,
-   12
+   12,
+   15
   ],
   "media/words/43ce970f8d4d8cead9cf-f403001-20260921natural1.mp3": [
    6
   ],
   "media/words/44dab315c0ad008c5503-f403001-20260921natural1.mp3": [
    3,
-   10
+   10,
+   23
   ],
   "media/words/47b16e70e6d10193f9cf-f403001-20260921natural1.mp3": [
-   2
+   2,
+   18
   ],
   "media/words/48336fdc8f7c44f48466-f403001-20260921natural1.mp3": [
    5
   ],
   "media/words/494d713f5c51487a19a5-f403001-20260921natural1.mp3": [
-   2
+   2,
+   14,
+   15,
+   20
   ],
   "media/words/49583f22c82794f7b488-f403001-20260921natural1.mp3": [
    1,
    4,
    7,
    8,
-   10
+   10,
+   13,
+   16,
+   17,
+   19,
+   23
   ],
   "media/words/49a51924404207f10598-f403001-20260921natural1.mp3": [
    6,
@@ -3128,7 +3385,8 @@
   "media/words/4c44920f12eda3be1c1d-f403001-20260921natural1.mp3": [
    6,
    7,
-   8
+   8,
+   16
   ],
   "media/words/4d048b7e345fd46b2e0a-f403001-20260921natural1.mp3": [
    1,
@@ -3142,7 +3400,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/4f1c82893744787d69a7-f403001-20260921natural1.mp3": [
    1,
@@ -3150,7 +3420,12 @@
    5,
    7,
    8,
-   10
+   10,
+   13,
+   14,
+   17,
+   19,
+   23
   ],
   "media/words/50fc7a98f74cf215d408-f403001-20260921natural1.mp3": [
    1,
@@ -3164,7 +3439,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/510dd1d15e1551cf980d-f403001-20260921natural1.mp3": [
    1,
@@ -3178,30 +3465,54 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/5316354d00c3c9dac3a5-f403001-20260921natural1.mp3": [
    1,
    3,
    7,
    9,
-   10
+   10,
+   13,
+   15,
+   18,
+   19,
+   20
   ],
   "media/words/53b4d70d767ca1da0066-f403001-20260921natural1.mp3": [
-   5
+   5,
+   14,
+   21
   ],
   "media/words/5506898e707f43f002d5-f403001-20260921natural1.mp3": [
    3
   ],
   "media/words/5534725912ec455b3cce-f403001-20260921natural1.mp3": [
-   5
+   5,
+   18
   ],
   "media/words/5616d57e8116946e2d45-f403001-20260921natural1.mp3": [
    4,
    5,
    6,
    10,
-   12
+   12,
+   14,
+   19,
+   20,
+   21
   ],
   "media/words/563f7d1b7026904c9f27-f403001-20260921natural1.mp3": [
    1,
@@ -3215,12 +3526,25 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/5646ad9ad52134f2e9d0-f403001-20260921natural1.mp3": [
    5,
    10,
-   12
+   12,
+   15
   ],
   "media/words/57eaa0a9e12fe986c95c-f403001-20260921natural1.mp3": [
    2
@@ -3231,29 +3555,47 @@
    10
   ],
   "media/words/5a1f4e7a5d477b8d918c-f403001-20260921natural1.mp3": [
-   6
+   6,
+   14,
+   15,
+   17,
+   18,
+   20,
+   22,
+   23,
+   24
   ],
   "media/words/5c5fb6a5332fd9d52ca6-f403001-20260921natural1.mp3": [
    1,
    2,
-   6
+   6,
+   23
   ],
   "media/words/5cba594620a7efbbb3f4-f403001-20260921natural1.mp3": [
    4,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   19,
+   21
   ],
   "media/words/5cf5f5260ade2fbc0968-f403001-20260921natural1.mp3": [
    1,
    4,
    6,
    9,
-   10
+   10,
+   21
   ],
   "media/words/5d005fc60155bbfe1580-f403001-20260921natural1.mp3": [
    5
   ],
   "media/words/5d0b41b29f9bc6dfafff-f403001-20260921natural1.mp3": [
-   3
+   3,
+   22,
+   24
   ],
   "media/words/5fed690eea2327e688c5-f403001-20260921natural1.mp3": [
    1,
@@ -3261,7 +3603,11 @@
    6,
    7,
    10,
-   12
+   12,
+   14,
+   15,
+   16,
+   21
   ],
   "media/words/61189ebe39b3fd72113b-f403001-20260921natural1.mp3": [
    2,
@@ -3269,21 +3615,33 @@
    4,
    5,
    8,
-   10
+   10,
+   13,
+   16,
+   17,
+   18,
+   23
   ],
   "media/words/61580015906351d19d21-f403001-20260921natural1.mp3": [
-   5
+   5,
+   17
   ],
   "media/words/6529fd735911be7ec671-f403001-20260921complete1.mp3": [
    4,
    5,
-   7
+   7,
+   14,
+   18,
+   21,
+   22
   ],
   "media/words/674aeb3ff51e471f1bcb-f403001-20260921natural1.mp3": [
-   3
+   3,
+   23
   ],
   "media/words/69b67f73ff7b3082712e-f403001-20260921natural1.mp3": [
-   5
+   5,
+   19
   ],
   "media/words/6b27c7f673ca1badbab5-f403001-20260921natural1.mp3": [
    5
@@ -3296,7 +3654,16 @@
    5,
    7,
    9,
-   11
+   11,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23
   ],
   "media/words/6e7698dc8af8a05a2ab5-f403001-20260921natural1.mp3": [
    1,
@@ -3310,17 +3677,32 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/6eb3aa3e90119a6439e7-f403001-20260921natural1.mp3": [
    6,
    7,
    11,
-   12
+   12,
+   23,
+   24
   ],
   "media/words/6ee62637ec17fc896161-f403001-20260921natural1.mp3": [
    2,
-   8
+   8,
+   24
   ],
   "media/words/6efa06e8fd43410463b9-f403001-20260921natural1.mp3": [
    4
@@ -3337,7 +3719,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/739ddfd9490c1e212fb2-f403001-20260921natural1.mp3": [
    5,
@@ -3347,13 +3741,19 @@
    4,
    6,
    10,
-   12
+   12,
+   13,
+   20,
+   23
   ],
   "media/words/74c9ea1d5dc998aab70e-f403001-20260921natural1.mp3": [
    1,
    6,
    7,
-   9
+   9,
+   13,
+   15,
+   19
   ],
   "media/words/759725e994265fece1df-f403001-20260921natural1.mp3": [
    1,
@@ -3366,15 +3766,32 @@
    8,
    9,
    10,
-   11
+   11,
+   13,
+   14,
+   15,
+   16,
+   17,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/75c0f23471df7813153c-f403001-20260921natural1.mp3": [
    3,
    4,
-   9
+   9,
+   15,
+   16,
+   17,
+   21,
+   23
   ],
   "media/words/76fa2f5e5787d0fddf84-f403001-20260921natural1.mp3": [
-   3
+   3,
+   21
   ],
   "media/words/777a2228440bac2e985e-f403001-20260921natural1.mp3": [
    1,
@@ -3387,25 +3804,46 @@
    8,
    9,
    10,
-   11
+   11,
+   14,
+   16,
+   17,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/7a9ece5aa96885fdb62c-f403001-20260921natural1.mp3": [
    5,
-   8
+   8,
+   13,
+   14,
+   23
   ],
   "media/words/7acff04573e965633a0f-f403001-20260921natural1.mp3": [
-   2
+   2,
+   13,
+   22
   ],
   "media/words/7b15123311dc0c6b4446-f403001-20260921natural1.mp3": [
    4,
    5,
-   11
+   11,
+   17,
+   22
   ],
   "media/words/7b7dbd278744bacc5cda-f403001-20260921natural1.mp3": [
    3,
    6,
    7,
-   8
+   8,
+   13,
+   17,
+   21,
+   22,
+   24
   ],
   "media/words/805893a8e4948a9dac0a-f403001-20260921natural1.mp3": [
    2,
@@ -3416,18 +3854,28 @@
    2
   ],
   "media/words/8a0233397f80a9d9655a-f403001-20260921natural1.mp3": [
-   5
+   5,
+   15,
+   20
   ],
   "media/words/8aa9743e58ae6ca9bc36-f403001-20260921natural1.mp3": [
    4,
-   11
+   11,
+   13,
+   17,
+   20,
+   22
   ],
   "media/words/8ac712d5d048039d81c5-f403001-20260921natural1.mp3": [
    2,
-   4
+   4,
+   16,
+   17,
+   18
   ],
   "media/words/8adb877e4ca4f58961d1-f403001-20260921natural1.mp3": [
-   1
+   1,
+   23
   ],
   "media/words/8b2b2087ff33d58e8e2f-f403001-20260921natural1.mp3": [
    6
@@ -3436,7 +3884,11 @@
    2,
    7,
    8,
-   10
+   10,
+   14,
+   17,
+   18,
+   24
   ],
   "media/words/8cf82c291af3f6220564-f403001-20260921natural1.mp3": [
    1,
@@ -3450,7 +3902,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/8ee53186f388cc8a41dc-f403001-20260921natural1.mp3": [
    4
@@ -3461,21 +3925,36 @@
    7,
    8,
    10,
-   12
+   12,
+   13,
+   14,
+   15,
+   21,
+   23
   ],
   "media/words/939a2f1141bd9e9f93b0-f403001-20260921natural1.mp3": [
    2,
    5,
-   11
+   11,
+   15,
+   17,
+   22,
+   23
   ],
   "media/words/94c91f1e8db8900ea368-f403001-20260921natural1.mp3": [
    4,
-   5
+   5,
+   16
   ],
   "media/words/951e421575854b42bc75-f403001-20260921natural1.mp3": [
    4,
    5,
-   12
+   12,
+   13,
+   14,
+   15,
+   22,
+   24
   ],
   "media/words/9654b72a9198f3ef06e5-f403001-20260921natural1.mp3": [
    1,
@@ -3488,12 +3967,26 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   23,
+   24
   ],
   "media/words/966a27d607c3e751b087-f403001-20260921natural1.mp3": [
    5,
    6,
-   8
+   8,
+   13,
+   14,
+   15,
+   20,
+   23
   ],
   "media/words/96fdcfa452b8c1746d6d-f403001-20260921natural1.mp3": [
    5,
@@ -3510,7 +4003,17 @@
    9,
    10,
    11,
-   12
+   12,
+   14,
+   15,
+   16,
+   17,
+   18,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/988fe9bdab2bb0e4aa63-f403001-20260921natural1.mp3": [
    1,
@@ -3524,26 +4027,42 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/98d74ba08710686c697b-f403001-20260921complete1.mp3": [
    3,
    4,
    9,
-   11
+   11,
+   14,
+   23
   ],
   "media/words/996b26c3c2ac098a17e3-f403001-20260921natural1.mp3": [
    1,
    3,
    7,
-   10
+   10,
+   13,
+   19
   ],
   "media/words/9a0d5fadaf425dfacbe1-f403001-20260921natural1.mp3": [
    4,
    5
   ],
   "media/words/9cf0cf3d37014ce805c5-f403001-20260921natural1.mp3": [
-   5
+   5,
+   19
   ],
   "media/words/9d70f237efa34551480f-f403001-20260921natural1.mp3": [
    5,
@@ -3562,7 +4081,18 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/9fcc91b0dd49d8d7283c-f403001-20260921natural1.mp3": [
    5
@@ -3571,11 +4101,15 @@
    3,
    6,
    10,
-   12
+   12,
+   18,
+   20,
+   24
   ],
   "media/words/a2f7be34c7b16fc0bc23-f403001-20260921natural1.mp3": [
    3,
-   7
+   7,
+   14
   ],
   "media/words/a2f9e04f5fdfe7998bc9-f403001-20260921natural1.mp3": [
    1,
@@ -3589,7 +4123,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/a3fd14f332c20642cd3e-f403001-20260921natural1.mp3": [
    2,
@@ -3600,7 +4146,14 @@
    7,
    8,
    11,
-   12
+   12,
+   13,
+   18,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/a5fec6a0154c68f965f6-f403001-20260921natural1.mp3": [
    2,
@@ -3613,21 +4166,43 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/a8bd8d4d2256e290d283-f403001-20260921natural1.mp3": [
    1,
    5,
-   10
+   10,
+   19,
+   22
   ],
   "media/words/aa17f7c04f7c35b4c9b7-f403001-20260921natural1.mp3": [
-   4
+   4,
+   15,
+   16,
+   17,
+   18,
+   24
   ],
   "media/words/aa5ec75353f66af1945b-f403001-20260921natural1.mp3": [
    2
   ],
   "media/words/abb89379ec15358f42ba-f403001-20260921natural1.mp3": [
-   2
+   2,
+   13,
+   18,
+   19
   ],
   "media/words/aedb76a1b3740949d338-f403001-20260921natural1.mp3": [
    1,
@@ -3641,16 +4216,33 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/af62337bbc5055d36172-f403001-20260921natural1.mp3": [
    3,
    6,
-   12
+   12,
+   16,
+   18,
+   20
   ],
   "media/words/b0c958f399f52ef31cd4-f403001-20260921natural1.mp3": [
    4,
-   5
+   5,
+   14,
+   23
   ],
   "media/words/b343cea9f512dc4fdd78-f403001-20260921natural1.mp3": [
    1,
@@ -3659,11 +4251,21 @@
    6,
    9,
    10,
-   12
+   12,
+   15,
+   16,
+   18,
+   21,
+   22
   ],
   "media/words/b4e33477da9143f6cedc-f403001-20260921natural1.mp3": [
    5,
-   6
+   6,
+   13,
+   14,
+   15,
+   19,
+   23
   ],
   "media/words/b5acaad3de9f702e81db-f403001-20260921natural1.mp3": [
    6
@@ -3677,31 +4279,62 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/b90fde0d90acdb71e52b-f403001-20260921natural1.mp3": [
    3,
    5
   ],
   "media/words/ba2d89757ebe4225ad49-f403001-20260921natural1.mp3": [
-   5
+   5,
+   14,
+   21
   ],
   "media/words/bb862a3d922607c8ccec-f403001-20260921natural1.mp3": [
    1,
    4,
    5,
-   10
+   10,
+   15,
+   16,
+   17,
+   18,
+   19,
+   22,
+   24
   ],
   "media/words/bfc24f55e280704f5ab5-f403001-20260921natural1.mp3": [
    4,
-   11
+   11,
+   13,
+   15,
+   16,
+   19
   ],
   "media/words/c304f3ea0468b76b800b-f403001-20260921complete1.mp3": [
    5,
    6,
    7,
    8,
-   10
+   10,
+   13,
+   17,
+   18,
+   19,
+   22,
+   23,
+   24
   ],
   "media/words/c323924ca4c5dbce39f6-f403001-20260921natural1.mp3": [
    1,
@@ -3715,7 +4348,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/c35ee9220b1a96f233b9-f403001-20260921natural1.mp3": [
    2
@@ -3732,7 +4377,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/c533894dfa4c03e4972d-f403001-20260921natural1.mp3": [
    2,
@@ -3742,12 +4399,25 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/c656f89221245a73c48a-f403001-20260921natural1.mp3": [
    3,
    4,
-   12
+   12,
+   17,
+   21
   ],
   "media/words/c711c8ac251ec1df5dbd-f403001-20260921natural1.mp3": [
    1
@@ -3764,11 +4434,28 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/c7e5e5a5d6703f6a0e2d-f403001-20260921natural1.mp3": [
    4,
-   10
+   10,
+   13,
+   15,
+   16,
+   17,
+   18
   ],
   "media/words/c85099e21e5c4003bf36-f403001-20260921natural1.mp3": [
    1,
@@ -3782,7 +4469,19 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/c8f33a0b4e8fec04103c-f403001-20260921natural1.mp3": [
    2,
@@ -3806,25 +4505,45 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/ca8aac3ef3045cf0568e-f403001-20260921natural1.mp3": [
    1,
    6,
    7,
-   9
+   9,
+   13,
+   15,
+   19
   ],
   "media/words/cac9a7aa057fb746f65c-f403001-20260921natural1.mp3": [
    2,
    5,
-   11
+   11,
+   18,
+   23,
+   24
   ],
   "media/words/ccb8139d9f339bada6cb-f403001-20260921natural1.mp3": [
-   2
+   2,
+   22
   ],
   "media/words/ccd5d2bdaf334d9a7fc0-f403001-20260921natural1.mp3": [
    1,
-   8
+   8,
+   15
   ],
   "media/words/ce2b8f4abebfaf301676-f403001-20260921natural1.mp3": [
    1,
@@ -3835,13 +4554,22 @@
    8,
    9,
    10,
-   12
+   12,
+   13,
+   14,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23
   ],
   "media/words/cf0ff888db259f771191-f403001-20260921natural1.mp3": [
    2
   ],
   "media/words/cf40bc8404b5fdc1db56-f403001-20260921natural1.mp3": [
-   5
+   5,
+   23
   ],
   "media/words/d0d4b2f76793095a8df9-f403001-20260921natural1.mp3": [
    2,
@@ -3852,7 +4580,12 @@
   "media/words/d2f85ee17923acb69bea-f403001-20260921natural1.mp3": [
    3,
    4,
-   9
+   9,
+   15,
+   16,
+   17,
+   21,
+   23
   ],
   "media/words/d4ca42ba514c51d8048f-f403001-20260921natural1.mp3": [
    2,
@@ -3862,15 +4595,29 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/dcfc7e390095dd98734e-f403001-20260921natural1.mp3": [
    2,
-   10
+   10,
+   17,
+   23
   ],
   "media/words/e082fba70456bf4076f9-f403001-20260921natural1.mp3": [
    5,
-   10
+   10,
+   22
   ],
   "media/words/e102db273637e662a5b4-f403001-20260921natural1.mp3": [
    1
@@ -3894,19 +4641,44 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/e4afa40977e6010c6e25-f403001-20260921natural1.mp3": [
    4,
-   6
+   6,
+   15,
+   17
   ],
   "media/words/e95b6101f8753f32f70f-f403001-20260921natural1.mp3": [
    4,
-   6
+   6,
+   13,
+   14,
+   17,
+   18,
+   21
   ],
   "media/words/ea8dad7bb9963f076afc-f403001-20260921natural1.mp3": [
    4,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   19,
+   21
   ],
   "media/words/eb52ebfdf221cc699a94-f403001-20260921natural1.mp3": [
    5
@@ -3914,18 +4686,24 @@
   "media/words/ebe95198650bd0811fbc-f403001-20260921natural1.mp3": [
    1,
    3,
-   7
+   7,
+   13,
+   19
   ],
   "media/words/ec78c76bc798e8c2c42f-f403001-20260921natural1.mp3": [
-   5
+   5,
+   18
   ],
   "media/words/f3aeb2dfd636701483b4-f403001-20260921natural1.mp3": [
    2,
-   4
+   4,
+   19
   ],
   "media/words/f4709d861173ffdff818-f403001-20260921natural1.mp3": [
    2,
-   9
+   9,
+   20,
+   21
   ],
   "media/words/f698af82019e60b1a5a3-f403001-20260921natural1.mp3": [
    1,
@@ -3939,15 +4717,32 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/f80d0f20c651db68a6e8-f403001-20260921natural1.mp3": [
    4,
-   5
+   5,
+   14,
+   23
   ],
   "media/words/f857947c979ca1252610-f403001-20260921natural1.mp3": [
    3,
-   9
+   9,
+   15,
+   19,
+   21
   ],
   "media/words/f8886fe785da56673c75-f403001-20260921natural1.mp3": [
    1,
@@ -3956,7 +4751,18 @@
    5,
    7,
    9,
-   10
+   10,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   22,
+   23,
+   24
   ],
   "media/words/f8f64bec546e1a50346d-f403001-20260921natural1.mp3": [
    3,
@@ -3964,7 +4770,11 @@
    7,
    8,
    9,
-   10
+   10,
+   13,
+   15,
+   19,
+   23
   ],
   "media/words/fcbe7c53007594c9ba77-f403001-20260921natural1.mp3": [
    1,
@@ -3978,11 +4788,34 @@
    9,
    10,
    11,
-   12
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
   ],
   "media/words/ff9bb06fe904bbe6edc6-f403001-20260921natural1.mp3": [
    6,
-   8
+   8,
+   13,
+   16,
+   18,
+   21,
+   23
+  ],
+  "media/xiao-chi/animation-20261102.mp4": [
+   14
+  ],
+  "media/xiao-chi/animation-poster-20261102.webp": [
+   14
   ],
   "media/yong-e/animation-20260918c.mp4": [
    1
@@ -4068,6 +4901,12 @@
   "media/yong-xue/scene-4.webp": [
    7
   ],
+  "media/you-zi-yin/animation-20261102.mp4": [
+   20
+  ],
+  "media/you-zi-yin/animation-poster-20261102.webp": [
+   20
+  ],
   "media/zao-chun/animation-20260917.mp4": [
    6
   ],
@@ -4109,6 +4948,27 @@
   ],
   "media/zao-chun/scene-4.webp": [
    6
+  ],
+  "media/zeng-liu-jing-wen/animation-20261102.mp4": [
+   21
+  ],
+  "media/zeng-liu-jing-wen/animation-poster-20261102.webp": [
+   21
+  ],
+  "media/zeng-liu-jing-wen/game/season-spring-friends.webp": [
+   21
+  ],
+  "media/zeng-liu-jing-wen/game/season-spring.webp": [
+   21
+  ],
+  "media/zeng-liu-jing-wen/game/season-summer-friends.webp": [
+   21
+  ],
+  "media/zeng-liu-jing-wen/game/season-summer-pond.webp": [
+   21
+  ],
+  "media/zeng-liu-jing-wen/game/season-winter-empty.webp": [
+   21
   ],
   "media/zeng-wang-lun/animation-20260917.mp4": [
    2

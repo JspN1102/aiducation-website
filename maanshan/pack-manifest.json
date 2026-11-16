@@ -382,28 +382,40 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chang-ge-xing/animation-20261102.mp4",
    "bytes": 17874139,
    "sha256": "f9516585369e1a6e0f91a7eb502dec4b0a79b3650ee61c47633bafa6c9f5f6a2",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    23
+   ]
   },
   {
    "path": "media/chang-ge-xing/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/fdeeed60385314ea5932/maanshan/media/chang-ge-xing/animation-poster-20261102.webp",
    "bytes": 39088,
    "sha256": "fdeeed60385314ea59324db5e661dde371bf942cffc85fe8eb01c9f7cd33f2ae",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    23
+   ]
   },
   {
    "path": "media/chun-xiao/animation-20261103.mp4",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/chun-xiao/animation-20261103.mp4",
    "bytes": 17220408,
    "sha256": "30eaede97586d0b0aeb3fe8406a8db484e7156995789a3fc582e243d18cf344c",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    13
+   ]
   },
   {
    "path": "media/chun-xiao/animation-poster-20261103.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/9618a133092812c3669b/maanshan/media/chun-xiao/animation-poster-20261103.webp",
    "bytes": 38624,
    "sha256": "9618a133092812c3669b326897e07433464c8b4b8e5c91e1f2d7b4c0e40e14a1",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    13
+   ]
   },
   {
    "path": "media/exploration/bo-chuan-gua-zhou/model-20260919b.glb",
@@ -449,14 +461,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/a87daab2ab7e3fd54607/maanshan/media/exploration/chang-ge-xing/model-20261030.glb",
    "bytes": 3437000,
    "sha256": "a87daab2ab7e3fd54607a01af6bad4c554f69ce9184ab9269638475b9f0993ad",
-   "type": "model/gltf-binary"
+   "type": "model/gltf-binary",
+   "poems": [
+    23
+   ]
   },
   {
    "path": "media/exploration/feng-qiao-ye-bo/model-20261030.glb",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/577ae758809d9d890132/maanshan/media/exploration/feng-qiao-ye-bo/model-20261030.glb",
    "bytes": 3346668,
    "sha256": "577ae758809d9d8901329cd0d148cb3c4e7332e75df8e105b9c2311237a01faa",
-   "type": "model/gltf-binary"
+   "type": "model/gltf-binary",
+   "poems": [
+    16
+   ]
   },
   {
    "path": "media/exploration/gui-yuan-tian-ju/model-20260920a.glb",
@@ -562,21 +580,30 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/a0fffab86a0ea9085867/maanshan/media/exploration/quan-xue/model-20261030.glb",
    "bytes": 3251880,
    "sha256": "a0fffab86a0ea9085867f0a84e4495dc8fd5b34718513454b7920e60376dde70",
-   "type": "model/gltf-binary"
+   "type": "model/gltf-binary",
+   "poems": [
+    18
+   ]
   },
   {
    "path": "media/exploration/shi-hui-yin/model-20261030.glb",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/d0cd63fb51172f804f9f/maanshan/media/exploration/shi-hui-yin/model-20261030.glb",
    "bytes": 3135936,
    "sha256": "d0cd63fb51172f804f9fe01d5f064fcec50fbb6704ae29ae4a89fa1f3cd39c34",
-   "type": "model/gltf-binary"
+   "type": "model/gltf-binary",
+   "poems": [
+    17
+   ]
   },
   {
    "path": "media/exploration/shu-du-jing-si/model-20261030.glb",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/bf13d11c16a1cff1e41f/maanshan/media/exploration/shu-du-jing-si/model-20261030.glb",
    "bytes": 2759096,
    "sha256": "bf13d11c16a1cff1e41f992c7f3646096da6ce41bc001c590c43dd7fd2ba2510",
-   "type": "model/gltf-binary"
+   "type": "model/gltf-binary",
+   "poems": [
+    24
+   ]
   },
   {
    "path": "media/exploration/ti-xi-lin-bi/model.glb",
@@ -596,7 +623,10 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f79a6d34da7184f952a2/maanshan/media/exploration/wang-mei-zhi-ke/model-20261030.glb",
    "bytes": 3385700,
    "sha256": "f79a6d34da7184f952a2aa88efeea43c3218f044c026b1ab30251664000bedf8",
-   "type": "model/gltf-binary"
+   "type": "model/gltf-binary",
+   "poems": [
+    22
+   ]
   },
   {
    "path": "media/exploration/zao-chun/model-20260919b.glb",
@@ -662,14 +692,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/feng-qiao-ye-bo/animation-20261102.mp4",
    "bytes": 16576259,
    "sha256": "f8f7efe7467ac8440f329b49702e15c98bb5ce5c8ab0e11972546b7b0b1c2273",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    16
+   ]
   },
   {
    "path": "media/feng-qiao-ye-bo/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/b96c644b5f8fd8b4a007/maanshan/media/feng-qiao-ye-bo/animation-poster-20261102.webp",
    "bytes": 32274,
    "sha256": "b96c644b5f8fd8b4a007ba19dea22b4f5c0cae1d11b8e1293301a6a6da7e3eb4",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    16
+   ]
   },
   {
    "path": "media/gui-yuan-tian-ju/animation-20260919b.mp4",
@@ -1068,14 +1104,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/jin-lv-yi/animation-20261102.mp4",
    "bytes": 20634766,
    "sha256": "1c0fbf24ffb6d02974d2e1149ca138d045c0b27b5c6e2c7aff46b16edb770635",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    15
+   ]
   },
   {
    "path": "media/jin-lv-yi/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/1d4b7fe7bf099f0eb332/maanshan/media/jin-lv-yi/animation-poster-20261102.webp",
    "bytes": 33526,
    "sha256": "1d4b7fe7bf099f0eb332778d41e6f1daca9c635c2b8af530b326036947205f4f",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    15
+   ]
   },
   {
    "path": "media/jue-ju/animation-20261005.mp4",
@@ -1694,14 +1736,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/min-nong/animation-20261103.mp4",
    "bytes": 20794387,
    "sha256": "1fddeb3b52db7f720fa66d7366fb8995efe5c990e55762e2b5946b0cca994d01",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    19
+   ]
   },
   {
    "path": "media/min-nong/animation-poster-20261103.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/67fc95bccde4a038155c/maanshan/media/min-nong/animation-poster-20261103.webp",
    "bytes": 35650,
    "sha256": "67fc95bccde4a038155c74b1c7d37dece5fef8213c06477a48489a0a610d9981",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    19
+   ]
   },
   {
    "path": "media/paper-crane-flight-v3.webp",
@@ -2153,14 +2201,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/quan-xue/animation-20261102.mp4",
    "bytes": 17560655,
    "sha256": "22f864cbb7a468890f1da21bb42a0c580cb9f43c52bf607f54cfcf9bad3d4525",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    18
+   ]
   },
   {
    "path": "media/quan-xue/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/e85beb876d17025172bf/maanshan/media/quan-xue/animation-poster-20261102.webp",
    "bytes": 36050,
    "sha256": "e85beb876d17025172bf66c137968b30c9e344916977a15cda224b616ec6154b",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    18
+   ]
   },
   {
    "path": "media/recitations/edb-20260921/grade1-author.mp3",
@@ -3367,14 +3421,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/shi-hui-yin/animation-20261102.mp4",
    "bytes": 18968094,
    "sha256": "a8f24e8fc9b10bb3f5490ce3562e2a21200d5808bfb2cdb83e12088ed9fd1d9e",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    17
+   ]
   },
   {
    "path": "media/shi-hui-yin/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/16b9bcf7d3b9ab34560d/maanshan/media/shi-hui-yin/animation-poster-20261102.webp",
    "bytes": 35658,
    "sha256": "16b9bcf7d3b9ab34560d46a3f1d15f7fb7184c389734ad708f469f451fcacaab",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    17
+   ]
   },
   {
    "path": "media/shishi-guide.webp",
@@ -3437,14 +3497,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/shu-du-jing-si/animation-20261102.mp4",
    "bytes": 16259910,
    "sha256": "a75be27558890c50adf9d265e334642efe376c3ba63ea4bd471c8dc669711558",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    24
+   ]
   },
   {
    "path": "media/shu-du-jing-si/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/6cdc569f917c97bd21e6/maanshan/media/shu-du-jing-si/animation-poster-20261102.webp",
    "bytes": 39518,
    "sha256": "6cdc569f917c97bd21e646a427776ca6e37aa70c7a56ff13e9ff2050b8770b8e",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    24
+   ]
   },
   {
    "path": "media/speech/00d8ecb1a80eaf238a95-f403001-20260921natural1.mp3",
@@ -3471,7 +3537,10 @@
    ],
    "poems": [
     4,
-    10
+    10,
+    13,
+    20,
+    23
    ]
   },
   {
@@ -3933,7 +4002,11 @@
     3,
     4,
     9,
-    10
+    10,
+    15,
+    16,
+    21,
+    22
    ]
   },
   {
@@ -4110,7 +4183,10 @@
    "poems": [
     1,
     6,
-    7
+    7,
+    13,
+    19,
+    21
    ]
   },
   {
@@ -4330,7 +4406,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    23
    ]
   },
   {
@@ -4366,7 +4443,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -4493,7 +4582,9 @@
     5
    ],
    "poems": [
-    5
+    5,
+    14,
+    21
    ]
   },
   {
@@ -4797,7 +4888,8 @@
     6
    ],
    "poems": [
-    6
+    6,
+    14
    ]
   },
   {
@@ -5125,7 +5217,8 @@
    ],
    "poems": [
     1,
-    4
+    4,
+    21
    ]
   },
   {
@@ -5910,14 +6003,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/wang-mei-zhi-ke/animation-20261102.mp4",
    "bytes": 20189456,
    "sha256": "93cb911d31ef153937ddaff75f14cf7eb9bfc4629b6727d55014852b546d87d7",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    22
+   ]
   },
   {
    "path": "media/wang-mei-zhi-ke/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/7058338038f067bf77c4/maanshan/media/wang-mei-zhi-ke/animation-poster-20261102.webp",
    "bytes": 32018,
    "sha256": "7058338038f067bf77c49abd62b2869a9a6d7abf90a149dfac1dc4a1ad8a2707",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    22
+   ]
   },
   {
    "path": "media/words/008daafd1eaef8909f28-f403001-20260921natural1.mp3",
@@ -5933,7 +6032,8 @@
    "poems": [
     2,
     4,
-    6
+    6,
+    18
    ]
   },
   {
@@ -5962,7 +6062,9 @@
    "poems": [
     1,
     3,
-    7
+    7,
+    13,
+    19
    ]
   },
   {
@@ -5982,7 +6084,13 @@
     6,
     7,
     11,
-    12
+    12,
+    14,
+    15,
+    18,
+    19,
+    21,
+    23
    ]
   },
   {
@@ -6027,7 +6135,12 @@
     2,
     6,
     10,
-    12
+    12,
+    18,
+    20,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6050,7 +6163,17 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    23,
+    24
    ]
   },
   {
@@ -6094,7 +6217,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6111,7 +6246,12 @@
     2,
     6,
     10,
-    12
+    12,
+    18,
+    20,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6140,7 +6280,14 @@
    "poems": [
     6,
     9,
-    10
+    10,
+    13,
+    14,
+    15,
+    16,
+    21,
+    22,
+    23
    ]
   },
   {
@@ -6184,7 +6331,8 @@
    ],
    "poems": [
     2,
-    8
+    8,
+    24
    ]
   },
   {
@@ -6211,7 +6359,17 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    18,
+    19,
+    20,
+    21,
+    23,
+    24
    ]
   },
   {
@@ -6227,7 +6385,8 @@
    "poems": [
     3,
     5,
-    11
+    11,
+    17
    ]
   },
   {
@@ -6256,7 +6415,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6292,7 +6463,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6319,7 +6502,12 @@
     9,
     10,
     11,
-    12
+    12,
+    15,
+    17,
+    18,
+    19,
+    24
    ]
   },
   {
@@ -6364,7 +6552,11 @@
     4,
     8,
     10,
-    11
+    11,
+    16,
+    21,
+    22,
+    24
    ]
   },
   {
@@ -6384,7 +6576,8 @@
     4
    ],
    "poems": [
-    4
+    4,
+    16
    ]
   },
   {
@@ -6413,7 +6606,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6431,7 +6636,11 @@
     3,
     4,
     5,
-    11
+    11,
+    17,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6453,7 +6662,8 @@
    "poems": [
     5,
     9,
-    11
+    11,
+    18
    ]
   },
   {
@@ -6471,7 +6681,13 @@
     3,
     5,
     6,
-    11
+    11,
+    13,
+    17,
+    18,
+    19,
+    22,
+    23
    ]
   },
   {
@@ -6502,7 +6718,10 @@
     4,
     7,
     9,
-    10
+    10,
+    13,
+    15,
+    24
    ]
   },
   {
@@ -6522,7 +6741,11 @@
     3,
     4,
     5,
-    11
+    11,
+    15,
+    18,
+    19,
+    23
    ]
   },
   {
@@ -6540,7 +6763,9 @@
     2,
     4,
     5,
-    11
+    11,
+    20,
+    23
    ]
   },
   {
@@ -6555,7 +6780,11 @@
    "poems": [
     3,
     8,
-    11
+    11,
+    17,
+    20,
+    22,
+    24
    ]
   },
   {
@@ -6607,7 +6836,10 @@
     4,
     7,
     9,
-    10
+    10,
+    13,
+    15,
+    24
    ]
   },
   {
@@ -6620,7 +6852,8 @@
     1
    ],
    "poems": [
-    1
+    1,
+    23
    ]
   },
   {
@@ -6654,7 +6887,11 @@
     7,
     8,
     9,
-    10
+    10,
+    13,
+    15,
+    19,
+    23
    ]
   },
   {
@@ -6674,7 +6911,16 @@
     6,
     7,
     8,
-    10
+    10,
+    13,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    22,
+    23
    ]
   },
   {
@@ -6689,7 +6935,8 @@
    "poems": [
     5,
     10,
-    12
+    12,
+    15
    ]
   },
   {
@@ -6716,7 +6963,8 @@
    ],
    "poems": [
     3,
-    10
+    10,
+    23
    ]
   },
   {
@@ -6729,7 +6977,8 @@
     2
    ],
    "poems": [
-    2
+    2,
+    18
    ]
   },
   {
@@ -6755,7 +7004,10 @@
     2
    ],
    "poems": [
-    2
+    2,
+    14,
+    15,
+    20
    ]
   },
   {
@@ -6773,7 +7025,12 @@
     4,
     7,
     8,
-    10
+    10,
+    13,
+    16,
+    17,
+    19,
+    23
    ]
   },
   {
@@ -6802,7 +7059,8 @@
    "poems": [
     6,
     7,
-    8
+    8,
+    16
    ]
   },
   {
@@ -6831,7 +7089,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6851,7 +7121,12 @@
     5,
     7,
     8,
-    10
+    10,
+    13,
+    14,
+    17,
+    19,
+    23
    ]
   },
   {
@@ -6880,7 +7155,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6909,7 +7196,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -6927,7 +7226,12 @@
     3,
     7,
     9,
-    10
+    10,
+    13,
+    15,
+    18,
+    19,
+    20
    ]
   },
   {
@@ -6940,7 +7244,9 @@
     5
    ],
    "poems": [
-    5
+    5,
+    14,
+    21
    ]
   },
   {
@@ -6966,7 +7272,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    18
    ]
   },
   {
@@ -6985,7 +7292,11 @@
     5,
     6,
     10,
-    12
+    12,
+    14,
+    19,
+    20,
+    21
    ]
   },
   {
@@ -7014,7 +7325,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7029,7 +7352,8 @@
    "poems": [
     5,
     10,
-    12
+    12,
+    15
    ]
   },
   {
@@ -7078,7 +7402,15 @@
     6
    ],
    "poems": [
-    6
+    6,
+    14,
+    15,
+    17,
+    18,
+    20,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7095,7 +7427,8 @@
    "poems": [
     1,
     2,
-    6
+    6,
+    23
    ]
   },
   {
@@ -7109,7 +7442,13 @@
    ],
    "poems": [
     4,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    19,
+    21
    ]
   },
   {
@@ -7128,7 +7467,8 @@
     4,
     6,
     9,
-    10
+    10,
+    21
    ]
   },
   {
@@ -7154,7 +7494,9 @@
     3
    ],
    "poems": [
-    3
+    3,
+    22,
+    24
    ]
   },
   {
@@ -7181,7 +7523,11 @@
     6,
     7,
     10,
-    12
+    12,
+    14,
+    15,
+    16,
+    21
    ]
   },
   {
@@ -7202,7 +7548,12 @@
     4,
     5,
     8,
-    10
+    10,
+    13,
+    16,
+    17,
+    18,
+    23
    ]
   },
   {
@@ -7215,7 +7566,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    17
    ]
   },
   {
@@ -7231,7 +7583,11 @@
    "poems": [
     4,
     5,
-    7
+    7,
+    14,
+    18,
+    21,
+    22
    ]
   },
   {
@@ -7244,7 +7600,8 @@
     3
    ],
    "poems": [
-    3
+    3,
+    23
    ]
   },
   {
@@ -7257,7 +7614,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    19
    ]
   },
   {
@@ -7294,7 +7652,16 @@
     5,
     7,
     9,
-    11
+    11,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23
    ]
   },
   {
@@ -7323,7 +7690,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7339,7 +7718,9 @@
     6,
     7,
     11,
-    12
+    12,
+    23,
+    24
    ]
   },
   {
@@ -7353,7 +7734,8 @@
    ],
    "poems": [
     2,
-    8
+    8,
+    24
    ]
   },
   {
@@ -7395,7 +7777,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7433,7 +7827,10 @@
     4,
     6,
     10,
-    12
+    12,
+    13,
+    20,
+    23
    ]
   },
   {
@@ -7450,7 +7847,10 @@
     1,
     6,
     7,
-    9
+    9,
+    13,
+    15,
+    19
    ]
   },
   {
@@ -7478,7 +7878,18 @@
     8,
     9,
     10,
-    11
+    11,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7494,7 +7905,12 @@
    "poems": [
     3,
     4,
-    9
+    9,
+    15,
+    16,
+    17,
+    21,
+    23
    ]
   },
   {
@@ -7514,7 +7930,8 @@
     3
    ],
    "poems": [
-    3
+    3,
+    21
    ]
   },
   {
@@ -7542,7 +7959,16 @@
     8,
     9,
     10,
-    11
+    11,
+    14,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7556,7 +7982,10 @@
    ],
    "poems": [
     5,
-    8
+    8,
+    13,
+    14,
+    23
    ]
   },
   {
@@ -7569,7 +7998,9 @@
     2
    ],
    "poems": [
-    2
+    2,
+    13,
+    22
    ]
   },
   {
@@ -7585,7 +8016,9 @@
    "poems": [
     4,
     5,
-    11
+    11,
+    17,
+    22
    ]
   },
   {
@@ -7602,7 +8035,12 @@
     3,
     6,
     7,
-    8
+    8,
+    13,
+    17,
+    21,
+    22,
+    24
    ]
   },
   {
@@ -7644,7 +8082,9 @@
     5
    ],
    "poems": [
-    5
+    5,
+    15,
+    20
    ]
   },
   {
@@ -7658,7 +8098,11 @@
    ],
    "poems": [
     4,
-    11
+    11,
+    13,
+    17,
+    20,
+    22
    ]
   },
   {
@@ -7673,7 +8117,10 @@
    ],
    "poems": [
     2,
-    4
+    4,
+    16,
+    17,
+    18
    ]
   },
   {
@@ -7686,7 +8133,8 @@
     1
    ],
    "poems": [
-    1
+    1,
+    23
    ]
   },
   {
@@ -7715,7 +8163,11 @@
     2,
     7,
     8,
-    10
+    10,
+    14,
+    17,
+    18,
+    24
    ]
   },
   {
@@ -7744,7 +8196,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7776,7 +8240,12 @@
     7,
     8,
     10,
-    12
+    12,
+    13,
+    14,
+    15,
+    21,
+    23
    ]
   },
   {
@@ -7792,7 +8261,11 @@
    "poems": [
     2,
     5,
-    11
+    11,
+    15,
+    17,
+    22,
+    23
    ]
   },
   {
@@ -7807,7 +8280,8 @@
    ],
    "poems": [
     4,
-    5
+    5,
+    16
    ]
   },
   {
@@ -7823,7 +8297,12 @@
    "poems": [
     4,
     5,
-    12
+    12,
+    13,
+    14,
+    15,
+    22,
+    24
    ]
   },
   {
@@ -7851,7 +8330,16 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    23,
+    24
    ]
   },
   {
@@ -7867,7 +8355,12 @@
    "poems": [
     5,
     6,
-    8
+    8,
+    13,
+    14,
+    15,
+    20,
+    23
    ]
   },
   {
@@ -7909,7 +8402,17 @@
     9,
     10,
     11,
-    12
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7945,7 +8448,18 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -7962,7 +8476,9 @@
     3,
     4,
     9,
-    11
+    11,
+    14,
+    23
    ]
   },
   {
@@ -7979,7 +8495,9 @@
     1,
     3,
     7,
-    10
+    10,
+    13,
+    19
    ]
   },
   {
@@ -8007,7 +8525,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    19
    ]
   },
   {
@@ -8061,7 +8580,18 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8091,7 +8621,10 @@
     3,
     6,
     10,
-    12
+    12,
+    18,
+    20,
+    24
    ]
   },
   {
@@ -8105,7 +8638,8 @@
    ],
    "poems": [
     3,
-    7
+    7,
+    14
    ]
   },
   {
@@ -8134,7 +8668,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8159,7 +8705,14 @@
     7,
     8,
     11,
-    12
+    12,
+    13,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8186,7 +8739,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8202,7 +8767,9 @@
    "poems": [
     1,
     5,
-    10
+    10,
+    19,
+    22
    ]
   },
   {
@@ -8222,7 +8789,12 @@
     4
    ],
    "poems": [
-    4
+    4,
+    15,
+    16,
+    17,
+    18,
+    24
    ]
   },
   {
@@ -8248,7 +8820,10 @@
     2
    ],
    "poems": [
-    2
+    2,
+    13,
+    18,
+    19
    ]
   },
   {
@@ -8291,7 +8866,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8307,7 +8894,10 @@
    "poems": [
     3,
     6,
-    12
+    12,
+    16,
+    18,
+    20
    ]
   },
   {
@@ -8322,7 +8912,9 @@
    ],
    "poems": [
     4,
-    5
+    5,
+    14,
+    23
    ]
   },
   {
@@ -8344,7 +8936,12 @@
     6,
     9,
     10,
-    12
+    12,
+    15,
+    16,
+    18,
+    21,
+    22
    ]
   },
   {
@@ -8359,7 +8956,12 @@
    ],
    "poems": [
     5,
-    6
+    6,
+    13,
+    14,
+    15,
+    19,
+    23
    ]
   },
   {
@@ -8402,7 +9004,18 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8430,7 +9043,9 @@
     5
    ],
    "poems": [
-    5
+    5,
+    14,
+    21
    ]
   },
   {
@@ -8455,7 +9070,14 @@
     1,
     4,
     5,
-    10
+    10,
+    15,
+    16,
+    17,
+    18,
+    19,
+    22,
+    24
    ]
   },
   {
@@ -8469,7 +9091,11 @@
    ],
    "poems": [
     4,
-    11
+    11,
+    13,
+    15,
+    16,
+    19
    ]
   },
   {
@@ -8487,7 +9113,14 @@
     6,
     7,
     8,
-    10
+    10,
+    13,
+    17,
+    18,
+    19,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8516,7 +9149,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8558,7 +9203,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8579,7 +9236,18 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8602,7 +9270,9 @@
    "poems": [
     3,
     4,
-    12
+    12,
+    17,
+    21
    ]
   },
   {
@@ -8644,7 +9314,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8658,7 +9340,12 @@
    ],
    "poems": [
     4,
-    10
+    10,
+    13,
+    15,
+    16,
+    17,
+    18
    ]
   },
   {
@@ -8687,7 +9374,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8748,7 +9447,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8765,7 +9476,10 @@
     1,
     6,
     7,
-    9
+    9,
+    13,
+    15,
+    19
    ]
   },
   {
@@ -8781,7 +9495,10 @@
    "poems": [
     2,
     5,
-    11
+    11,
+    18,
+    23,
+    24
    ]
   },
   {
@@ -8794,7 +9511,8 @@
     2
    ],
    "poems": [
-    2
+    2,
+    22
    ]
   },
   {
@@ -8808,7 +9526,8 @@
    ],
    "poems": [
     1,
-    8
+    8,
+    15
    ]
   },
   {
@@ -8833,7 +9552,15 @@
     8,
     9,
     10,
-    12
+    12,
+    13,
+    14,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23
    ]
   },
   {
@@ -8859,7 +9586,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    23
    ]
   },
   {
@@ -8892,7 +9620,12 @@
    "poems": [
     3,
     4,
-    9
+    9,
+    15,
+    16,
+    17,
+    21,
+    23
    ]
   },
   {
@@ -8913,7 +9646,18 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -8927,7 +9671,9 @@
    ],
    "poems": [
     2,
-    10
+    10,
+    17,
+    23
    ]
   },
   {
@@ -8941,7 +9687,8 @@
    ],
    "poems": [
     5,
-    10
+    10,
+    22
    ]
   },
   {
@@ -9010,7 +9757,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -9025,7 +9784,9 @@
    ],
    "poems": [
     4,
-    6
+    6,
+    15,
+    17
    ]
   },
   {
@@ -9047,7 +9808,12 @@
    ],
    "poems": [
     4,
-    6
+    6,
+    13,
+    14,
+    17,
+    18,
+    21
    ]
   },
   {
@@ -9061,7 +9827,13 @@
    ],
    "poems": [
     4,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    19,
+    21
    ]
   },
   {
@@ -9090,7 +9862,9 @@
    "poems": [
     1,
     3,
-    7
+    7,
+    13,
+    19
    ]
   },
   {
@@ -9103,7 +9877,8 @@
     5
    ],
    "poems": [
-    5
+    5,
+    18
    ]
   },
   {
@@ -9125,7 +9900,8 @@
    ],
    "poems": [
     2,
-    4
+    4,
+    19
    ]
   },
   {
@@ -9139,7 +9915,9 @@
    ],
    "poems": [
     2,
-    9
+    9,
+    20,
+    21
    ]
   },
   {
@@ -9168,7 +9946,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -9183,7 +9973,9 @@
    ],
    "poems": [
     4,
-    5
+    5,
+    14,
+    23
    ]
   },
   {
@@ -9197,7 +9989,10 @@
    ],
    "poems": [
     3,
-    9
+    9,
+    15,
+    19,
+    21
    ]
   },
   {
@@ -9219,7 +10014,18 @@
     5,
     7,
     9,
-    10
+    10,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -9238,7 +10044,11 @@
     7,
     8,
     9,
-    10
+    10,
+    13,
+    15,
+    19,
+    23
    ]
   },
   {
@@ -9267,7 +10077,19 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
    ]
   },
   {
@@ -9281,7 +10103,12 @@
    ],
    "poems": [
     6,
-    8
+    8,
+    13,
+    16,
+    18,
+    21,
+    23
    ]
   },
   {
@@ -9289,14 +10116,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/xiao-chi/animation-20261102.mp4",
    "bytes": 20119732,
    "sha256": "6ab4787458695bf6d3194582141647c04d14c46400e9b7b3fa9779d5a9044559",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    14
+   ]
   },
   {
    "path": "media/xiao-chi/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4fcd61a68081664651b3/maanshan/media/xiao-chi/animation-poster-20261102.webp",
    "bytes": 1002,
    "sha256": "4fcd61a68081664651b37a92efd4dddeaca3716308e7a61375d4bd864085af1c",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    14
+   ]
   },
   {
    "path": "media/yong-e/animation-20260918c.mp4",
@@ -9625,14 +10458,20 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/you-zi-yin/animation-20261102.mp4",
    "bytes": 19728397,
    "sha256": "d7ffff3bb0128376f927d1f9bc59543fac656c908f076498f42100b413a0a700",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    20
+   ]
   },
   {
    "path": "media/you-zi-yin/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/488755b65fe9617a7285/maanshan/media/you-zi-yin/animation-poster-20261102.webp",
    "bytes": 33318,
    "sha256": "488755b65fe9617a72854509a4971f38e131d9f235c9628dde80b469608e573f",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    20
+   ]
   },
   {
    "path": "media/zao-chun/animation-20260917.mp4",
@@ -9821,49 +10660,70 @@
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/maanshan/media/zeng-liu-jing-wen/animation-20261102.mp4",
    "bytes": 20871870,
    "sha256": "0f73e8dfcb96cee4c57b57d2cb80fe5decd7aae81063c0e83f09463c47a768cb",
-   "type": "video/mp4"
+   "type": "video/mp4",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-liu-jing-wen/animation-poster-20261102.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/63a02ad14cbfecc40caf/maanshan/media/zeng-liu-jing-wen/animation-poster-20261102.webp",
    "bytes": 35140,
    "sha256": "63a02ad14cbfecc40caf93a36f7b0a861b6c0dae82f930d3a312469a10796a6d",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-liu-jing-wen/game/season-spring-friends.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/b3146376ef055649ea77/maanshan/media/zeng-liu-jing-wen/game/season-spring-friends.webp",
    "bytes": 115534,
    "sha256": "b3146376ef055649ea77cfc95a2c4bb15f340f5998c7f3f9260d30d2f80cd98d",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-liu-jing-wen/game/season-spring.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/59cc638b8c8678a08bd4/maanshan/media/zeng-liu-jing-wen/game/season-spring.webp",
    "bytes": 118610,
    "sha256": "59cc638b8c8678a08bd44eab0bc57862da03903a0801de2cf14768ee63d88543",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-liu-jing-wen/game/season-summer-friends.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/284818ca7ace72fce933/maanshan/media/zeng-liu-jing-wen/game/season-summer-friends.webp",
    "bytes": 115758,
    "sha256": "284818ca7ace72fce9337b0913e351e4af6e5e6d1a4ae74c3e86d01929effba5",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-liu-jing-wen/game/season-summer-pond.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/f5ad061b570162d033ca/maanshan/media/zeng-liu-jing-wen/game/season-summer-pond.webp",
    "bytes": 114332,
    "sha256": "f5ad061b570162d033ca071ce0173b96fd779818017564b5720a98e385e2c6d5",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-liu-jing-wen/game/season-winter-empty.webp",
    "remote": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/67e82656b84440466de8/maanshan/media/zeng-liu-jing-wen/game/season-winter-empty.webp",
    "bytes": 118798,
    "sha256": "67e82656b84440466de8e00b2ed7c2873fe1ed03fec10fed8d58b356e52be754",
-   "type": "image/webp"
+   "type": "image/webp",
+   "poems": [
+    21
+   ]
   },
   {
    "path": "media/zeng-wang-lun/animation-20260917.mp4",

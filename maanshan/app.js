@@ -21,13 +21,13 @@ import {compactLearningSnapshot,mergeWarmup,mergeStudy} from './learning-snapsho
 import {noteAttempt,noteScore,demoArm,demoWaits,pinyinArm} from './study-design.mjs?v=20261029-school74';
 import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261111-r3i';
 import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261016-school69e';
-import {createRecordingLibrary} from './recording-library.mjs?v=20261005-school40';
+import {createRecordingLibrary} from './recording-library.mjs?v=20261116-r3k';
 import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
 import {schoolState, schoolFetch, logoutSchoolSession, loadSchoolProgress, onSchoolSessionInvalid, onSchoolLearningReset, invalidateSchoolSession} from './school-session.mjs?v=20261016-school69e';
 import {schoolSession} from './bootstrap.mjs?v=20261018-school70e';
 import {createResearchTracker, attachResearchLifecycle, researchErrorCode, researchErrorContext, AUDIO_TRIGGERS} from './research-client.mjs?v=20261029-school74';
-import {createAnswerOutbox} from './answer-outbox.mjs?v=20261013-school60';
-import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3Site} from './curriculum-data.mjs?v=20261111-r3i';
+import {createAnswerOutbox} from './answer-outbox.mjs?v=20261116-r3k';
+import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds,round3Site} from './curriculum-data.mjs?v=20261116-r3k';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
 import {audioCandidates} from './audio-source.mjs?v=20261005-school40';
 import {rememberRoute,orderRoutes} from './media-route.mjs?v=20260923-school23';
@@ -1777,7 +1777,8 @@ window.addEventListener('pagehide',()=>{if(sessionLocked)return;stopMedia();canc
 onSchoolSessionInvalid(()=>{sessionLocked=true;routeVersion++;activityLoad++;reportGeneration++;stopMedia();cancelRecording();requests.forEach(controller=>controller.abort());scoringRequests.forEach((_,controller)=>controller.abort());libraryShishi?.destroy();libraryShishi=null;teacherReset?.destroy();teacherReset=null;challenge?.destroy();challenge=null;exploration?.destroy();exploration=null;disposeAnimation?.();disposeAnimation=null;research.stop();});
 async function init(){
   try{
-    const [[data,pronunciation],preview2,round3]=await Promise.all([loadCurriculum(),school.enabled&&school.user?.previewPoems===true?loadPreviewCurriculum().catch(()=>null):null,school.enabled&&school.user?.round3Poems===true&&round3Site()?loadRound3Curriculum().catch(()=>null):null]);
+    const round3Ids=school.enabled?round3PoemIds(school.user):[];
+    const [[data,pronunciation],preview2,round3]=await Promise.all([loadCurriculum(),school.enabled&&school.user?.previewPoems===true?loadPreviewCurriculum().catch(()=>null):null,round3Ids.length&&round3Site()?loadRound3Curriculum(round3Ids).catch(()=>null):null]);
     const previewSets=[preview2,round3].filter(set=>Array.isArray(set?.poems));
     const preview=previewSets.length?{poems:previewSets.flatMap(set=>set.poems)}:null;
     if(sessionLocked)return;

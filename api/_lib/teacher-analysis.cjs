@@ -1,7 +1,7 @@
 'use strict';
 const crypto=require('node:crypto'),blob=require('@vercel/blob');
 const research=require('./research-store.cjs');
-const {MAX_POEM_ID}=require('./all-poems.cjs');
+const {MAX_POEM_ID,ROUND3_OPEN_IDS}=require('./all-poems.cjs');
 const NS='maanshan-teacher-analysis-v1',PROMPT_VERSION='teacher-analysis-v20-paired-observations';
 const MAX_RECORD_BYTES=12*1024*1024,MAX_PROVIDER_BYTES=160*1024,MAX_RESPONSE_BYTES=128*1024;
 const LEASE_MS=120000,PROVIDER_TIMEOUT_MS=42000;
@@ -145,9 +145,9 @@ function aggregateEvidence(dataset){
  }
  if(facts.length>2000)fail('NARROW_DATE_OR_CLASS_FILTER',413,false);
  const syncStatus=['current','catching_up','attention','direct','published','unavailable'].includes(analytics.sync?.status)?analytics.sync.status:'unavailable';
- // Round three (13-24) is listed only when that poem is the selected scope, which
- // requireTeacherScope allows for the preview teachers alone.
- const curriculum=require('./all-poems.cjs').poems.filter(poem=>(poem.round!==3||poem.id===Number(dataset.filters.poemId))&&(!dataset.filters.grade||poem.grade===dataset.filters.grade&&(!dataset.filters.poemId||poem.id===Number(dataset.filters.poemId)))).map(poem=>({grade:poem.grade,title:poem.title,lines:poem.lines.map(line=>({text:line.text,pinyin:line.pinyin})),dictation:poem.dictation.slice(0,poem.grade<=2?1:poem.grade<=4?2:3).map(item=>({char:item.char,pinyin:item.pinyin,word:item.word}))}));
+ // Round three's open poems (13-18) are listed like the others; 19-24 only when that
+ // poem is the selected scope, which requireTeacherScope allows for the preview teachers alone.
+ const curriculum=require('./all-poems.cjs').poems.filter(poem=>(poem.round!==3||ROUND3_OPEN_IDS.includes(poem.id)||poem.id===Number(dataset.filters.poemId))&&(!dataset.filters.grade||poem.grade===dataset.filters.grade&&(!dataset.filters.poemId||poem.id===Number(dataset.filters.poemId)))).map(poem=>({grade:poem.grade,title:poem.title,lines:poem.lines.map(line=>({text:line.text,pinyin:line.pinyin})),dictation:poem.dictation.slice(0,poem.grade<=2?1:poem.grade<=4?2:3).map(item=>({char:item.char,pinyin:item.pinyin,word:item.word}))}));
  const teachingConstraints=curriculum.map(poem=>({grade:poem.grade,poem:poem.title,writing:poem.grade<=2?{maxCharactersAcrossWholeReport:1,allowedCharacters:poem.dictation.slice(0,1).map(item=>item.char),instruction:'整份報告最多安排一個字，只選allowedCharacters；其餘全用聽選、短句跟讀。下次複查也沿用同一字，不能默寫詞語或字表。'}:{maxCharactersAcrossWholeReport:poem.grade<=4?2:3,allowedCharacters:poem.dictation.slice(0,poem.grade<=4?2:3).map(item=>item.char)}}));
  // These are lesson choices, not additional measurements. Keep every proposed
  // target in its source line so follow-up never assesses an unpractised word.
