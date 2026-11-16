@@ -300,13 +300,13 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (!live() || at !== 0 || wiped.has(k)) return;
     wiped.add(k); research.action('desk.wipe', `dust.${k}`); tone(1800, 0, .2, 'triangle', .04, 900);
     const dEl = q(`[data-sd-dust="${k}"]`); if (dEl && !reducedMotion) { dEl.classList.add('is-wiping'); later(() => dEl.classList.remove('is-wiping'), 950); }
-    if (stepDone(0)) { research.answer('desk', 'tidy', true); stepWon('書桌潔淨端正，書、筆、硯也擺得整整齊齊！'); return; }
+    if (stepDone(0)) { research.answer('desk', 'tidy', true); stepWon('書桌乾乾淨淨，書、筆、硯也擺得整整齊齊！'); return; }
     changed(wiped.size === DUST.length ? '灰塵擦乾淨了！「令潔淨」就是讓書桌乾乾淨淨。' : `擦掉了！還有 ${DUST.length - wiped.size} 團灰塵。`);
   }
   function place(id) {
     if (!live() || at !== 0 || placed.has(id)) return;
     placed.add(id); selected = null; misses = 0; research.answer('desk.place', `prop.${id}`, true); ding();
-    if (stepDone(0)) { research.answer('desk', 'tidy', true); stepWon('書桌潔淨端正，書、筆、硯也擺得整整齊齊！'); return; }
+    if (stepDone(0)) { research.answer('desk', 'tidy', true); stepWon('書桌乾乾淨淨，書、筆、硯也擺得整整齊齊！'); return; }
     const left = PROPS.length - placed.size;
     changed(placed.size === 1 ? '擺好了！「几案」就是書桌。' : left ? `還有 ${left} 件。` : wiped.size < DUST.length ? '東西都擺好了，再把灰塵擦掉。' : '');
   }
@@ -323,7 +323,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   function tapEye(k) {
     if (!live() || at !== 1 || k < eye || k >= eyeEnd(eye) || eyeWait) return;
     eye = eyeEnd(eye); research.action('eye.char', `char.${k}`); tick(eye / 2);
-    if (eye === EYE_N) { research.answer('eye', 'read', true); stepWon('一個字一個字看清楚了，這就是「詳緩看字」。'); return; }
+    if (eye === EYE_N) { research.answer('eye', 'read', true); stepWon('一個字一個字都看清楚了！'); return; }
     eyeWait = true; changed(eye === 4 ? '「詳緩看字」：慢慢地看字。' : '「仔細分明」：每個字都看清楚。');
     later(() => { eyeWait = false; render(); armIdle(); }, reducedMotion ? 120 : 420);
   }
@@ -367,9 +367,9 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     research.answer('recite.choice', id, id === 'read');
     if (id === 'cram') {
       soft(); const b = q('[data-sd-choice="cram"]'); b.classList.remove('is-shake'); void b.offsetWidth; if (!reducedMotion) { b.classList.add('is-shake'); later(() => b.classList.remove('is-shake'), 500); }
-      misses++; render(); tell(misses >= 2 ? '點發亮的「打開書本，多讀幾遍」。' : '硬背很辛苦，背了也容易忘。這就是「牽強暗記」，朱熹說不可以喔。'); armIdle(); return;
+      misses++; render(); tell(misses >= 2 ? '點發亮的「打開書本，多讀幾遍」。' : '硬背很辛苦，背了也容易忘，朱熹說不可以喔。'); armIdle(); return;
     }
-    chosen = true; ding(); changed('對！只是要多誦數遍。點小青的書，讓她讀一遍。'); void speak({text: LINES[3]}, true);
+    chosen = true; ding(); changed('對！點小青的書，讓她讀一遍。'); void speak({text: LINES[3]}, true);
   }
   function floatWords() {
     // 每讀一遍，書裏的字一個個飛出來；字飛完之前不能再讀
@@ -387,7 +387,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     if (reads === 1) { changed('讀了一遍！「誦」就是讀出聲音來。'); return; }
     if (reads === 2) { changed('再讀一遍！書裏的意思慢慢出來了。'); return; }
     meaning = true; research.present('recite.meaning', {position: 3, total: TOTAL, lineIndex: 4}); research.answer('recite.meaning', 'read', true);
-    chime(); changed('讀熟了，不用人解說，意思自己就出來了！這就是「其義自見」。');
+    chime(); changed('讀熟了，不用人解說，意思自己就出來了！');
     speakGen++; void speak({text: LINES[4]}, true);
   }
   // 心到
@@ -415,8 +415,8 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
     lit = true; done = true; selected = null;
     [0, .25, .5].forEach(t => tone(1047, t, .5, 'sine', .09)); tone(1568, .75, .9, 'sine', .07);
     render(); save(); progress(); tell('心到、眼到、口到，三到都到了！');
-    void speak({text: LINES[7]}, true);
     if (!reported) { reported = true; research.complete(); onComplete?.({correct: true, response: state(), knowledge: KNOWLEDGE}); }
+    void speak({text: LINES[7]}, true);
   }
   function next() {
     if (!live() || at >= 5 || !stepDone(at)) return;

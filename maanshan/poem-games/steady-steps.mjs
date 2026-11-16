@@ -23,7 +23,7 @@ export const STEADY_STEPS = Object.freeze({
   // Exactly poems-round3.json line.text, so playAudio({text}) plays the official recitation.
   lines: Object.freeze(['積土成山，風雨興焉；積水成淵，蛟龍生焉', '積善成德，而神明自得，聖心備焉', '故不積蹞步，無以至千里',
     '不積小流，無以成江海', '騏驥一躍，不能十步；駑馬十駕，功在不舍', '鍥而舍之，朽木不折；鍥而不舍，金石可鏤']),
-  knowledge: '功在不舍：一直不停下來，比天生跑得快更重要。'
+  knowledge: '一直不停下來，比天生跑得快更重要。'
 });
 const C = STEADY_STEPS, TOTAL = 6, KNOWLEDGE = C.knowledge;
 const HOLD_MS = 3200;           // a full carve with the finger held down the whole time
@@ -192,7 +192,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
         <button type="button" class="qx-act" data-qx-act="drive">駑馬走一駕</button>
         <button type="button" class="qx-act qx-hold" data-qx-act="hold">${chiselSvg}<span>按住刻刀</span></button>
         <button type="button" class="qx-act qx-next" data-qx-act="next">下一句</button>
-        <div class="qx-summary" hidden><b>鍥而不舍，金石可鏤</b><p>${KNOWLEDGE}</p></div>
+        <div class="qx-summary" hidden><p>${KNOWLEDGE}</p></div>
       </div>
       <div class="qx-actionline"><span class="qx-method"></span><button type="button" class="qx-audio" data-qx-listen>${ear}<span>聽這句詩</span></button></div>
       <p class="qx-feedback" role="status" aria-live="polite"></p>
@@ -290,7 +290,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     q('.qx-summary').hidden = !done;
     // instruction, progress and meter
     // one concrete, verb-first action naming what is on screen
-    const instr = done ? '六句做完：一點一點積累，一直不停下來！' : waiting ? '按「下一句」接着玩' : [soil < 3 ? '把一筐土拖到山腳' : '把一滴水拖到水潭',
+    const instr = done ? '六句都做完了！' : waiting ? '按「下一句」接着玩' : [soil < 3 ? '把一筐土拖到山腳' : '把一滴水拖到水潭',
       picks.size < 3 ? (linger ? '做了一件好事！' : (guest ? `把${gifts[guest].name}送給${who[guest]}` : "")) : '三件好事，蓋上「德」印', '點書生前面發亮的地方，走半步', '點山上發亮的水滴', leapt ? '點駑馬，走滿十駕' : '點白色的騏驥跳一下', '按住石頭，刻滿兩個字'][scene];
     q('.qx-instruction').innerHTML = instr.replace(/[，：？。！]/g, '$&|').split('|').filter(Boolean).map(t => `<span>${t}</span>`).join('');
     const pr = done ? TOTAL : step + (waiting ? 1 : 0);
@@ -441,11 +441,12 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function settle(message, lock = 380) { lockUntil = Date.now() + (reducedMotion ? Math.min(lock, 120) : lock); render(); save(); if (message) tell(message); waitIdle(); }
   function finishStep(message) {
     waiting = true; selected = null; stopIdle(); render(); save(); tone('ok'); tell(message);
-    play([line(step)], true); // the whole verse once; no single characters
     help = false; misses = 0; demos = 0;
     onProgress?.({completed: step + 1, total: TOTAL});
+    const verse = line(step);
     if (step === TOTAL - 1) finishGame();
-    else { later(() => { if (live() && waiting) refocus(true); }, 50); waitIdle(7000); }
+    play([verse], true); // the whole verse once; no single characters
+    if (step < TOTAL) { later(() => { if (live() && waiting) refocus(true); }, 50); waitIdle(7000); }
   }
   function finishGame() {
     step = TOTAL; waiting = false; save(); render(); refocus();
@@ -487,7 +488,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     if (stamping || count >= 1 || picks.size < 3) return;
     stamping = true; stopIdle(); research.action('s2', 'seal'); root.classList.add('is-stamping'); render();
     later(() => tone('thud'), reducedMotion ? 0 : 380);
-    later(() => { stamping = false; root.classList.remove('is-stamping'); count = 1; finishStep('積善成德：好事一件一件做，就成了好品德。'); }, reducedMotion ? 80 : 950);
+    later(() => { stamping = false; root.classList.remove('is-stamping'); count = 1; finishStep('好事一件一件做，就成了好品德。'); }, reducedMotion ? 80 : 950);
   }
   // one tap = one half step: the walker shows the next frame, moves on, and leaves a footprint behind
   function walk() {
@@ -505,7 +506,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   function leap() {
     if (count >= 1 || leaping) return;
     research.action('s5', 'leap'); leaping = true; stopIdle(); tone('hoof'); render();
-    later(() => { leaping = false; count = 1; settle('騏驥一躍，跳得好遠！可是牠只跳一下，就停下來吃草了。輪到駑馬了。', 0); }, reducedMotion ? 50 : 900);
+    later(() => { leaping = false; count = 1; settle('騏驥跳得好遠！可是牠只跳一下，就停下來吃草了。輪到駑馬了。', 0); }, reducedMotion ? 50 : 900);
   }
   // one tap: the cart keeps walking, 駕 by 駕, for up to four 駕
   function drive() {
@@ -516,7 +517,7 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
       if (dead || !driving || step !== 4 || solved) { driving = false; return; }
       count++; const k = count - 1; research.action('s5', `drive.${k}`); tone('hoof');
       fxAt('qx-dust', cartX(k) + 3, 92, '<i></i><i></i><i></i>', 900);
-      if (k >= DRIVES) { driving = false; finishStep('駑馬走了十駕，比只跳一下的騏驥遠得多。功在不舍！'); return; }
+      if (k >= DRIVES) { driving = false; finishStep('駑馬一直走，比只跳一下的騏驥遠得多！'); return; }
       if (count < goal) { render(); save(); later(one, reducedMotion ? 120 : 420); return; }
       driving = false;
       settle(cartX(k) > STEED_LAND && cartX(start) <= STEED_LAND ? '駑馬追過騏驥了！不要停，再點一下。' : `走到第${NUMS[k - 1]}駕了，再點一下，繼續走。`, 220);
@@ -549,9 +550,9 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
     const h = hold; hold = null; if (raf) { view.cancelAnimationFrame(raf); raf = 0; }
     if (dead) return;
     if (!full && carve < 1 && performance.now() - h.t0 < 350) { carve = Math.min(1, carve + TAP_CUT); tone('scrape'); chip(); paintCarve(); }
-    if (carve >= 1) { carve = 1; research.answer('s6', 'carved', true); finishStep('鍥而不舍，金石可鏤：一直刻下去，連金石也能刻出花紋！'); return; }
+    if (carve >= 1) { carve = 1; research.answer('s6', 'carved', true); finishStep('一直刻下去，連金石也能刻出花紋！'); return; }
     releases++; research.action('s6', `release.${Math.min(releases, 9)}`);
-    settle('鍥而舍之，朽木不折——刻一下就停，連爛木頭也刻不斷。刻痕還在，再按住試試！');
+    settle('刻一下就停，連爛木頭也刻不斷。刻痕還在，再按住試試！');
   }
   function addFor(where) {
     if (!live() || waiting || busy()) return;
@@ -689,10 +690,10 @@ export function mountSteadySteps(holder, {initialState, readOnly = false, playAu
   root.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && hold?.source === 'key') { e.preventDefault(); holdEnd(false); } }, opt);
   root.addEventListener('pointerdown', () => { keyboard = false; if (live() && !driving && !leaping) waitIdle(); }, {...opt, capture: true});
   render();
-  tell(shown() === TOTAL ? '鍥而不舍，金石可鏤。' : step || count ? '接着做下去，不要停喔。' : '荀子說：學習要一點一點積累。先來堆一座山！');
+  tell(shown() === TOTAL ? '' : step || count ? '接着做下去，不要停喔。' : '荀子說：學習要一點一點積累。先來堆一座山！');
   void load();
   return {
-    showSolution() { if (dead || solved) return; endDrag(); if (hold) { hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; } stopIdle(); research.hint('game', 'reveal'); solved = true; howto = false; driving = false; stamping = false; root.classList.remove('is-stamping'); help = false; selected = null; waiting = false; render(); tell('土積成山、水積成淵；半步積成千里，小流匯成江海；駑馬十駕，鍥而不舍。'); },
+    showSolution() { if (dead || solved) return; endDrag(); if (hold) { hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; } stopIdle(); research.hint('game', 'reveal'); solved = true; howto = false; driving = false; stamping = false; root.classList.remove('is-stamping'); help = false; selected = null; waiting = false; render(); tell('一點一點積累，一直不停下來，就能做成大事。'); },
     reset() {
       if (dead || readOnly) return; endDrag(); hold = null; if (raf) view.cancelAnimationFrame(raf); raf = 0; research.reset();
       timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; q('.qx-fx').replaceChildren(); stopIdle();

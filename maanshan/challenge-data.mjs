@@ -4,7 +4,7 @@
 import {DICTATION_BANK} from './challenge-dictation-bank.mjs?v=20260918c';
 import {PREVIEW_SETS} from './challenge-preview-sets.mjs?v=20261005-school40';
 import {ROUND3_SETS} from './challenge-round3-sets.mjs?v=20261111-r3i';
-import {PRACTICE_GAMES} from './practice-games-data.mjs?v=20261111-r3i';
+import {PRACTICE_GAMES} from './practice-games-data.mjs?v=20261116-r3l';
 export const CHALLENGE_VERSION = 2;
 
 const toneOptions = () => [
@@ -228,9 +228,11 @@ export const CHALLENGE_SETS = Object.freeze(Object.fromEntries(Object.entries({.
   }));
   // school74: every poem's two listening games, 小老師找錯 and 讀音小偵探. Only round 3 poems (13-24) play them in a
   // round of seven; poems 1-12 keep them for 每日溫故 (2026-11-16), and the items stay in the bank for saved rounds.
+  // The result page names what each game practised: the misread characters, then the two baskets.
+  const misread = PRACTICE_GAMES[slug]?.spot.rounds.filter(round => Number.isInteger(round.wrong)).map(round => Array.from(round.text.replace(/[^\p{Script=Han}]/gu, ''))[round.wrong]);
   const practice = PRACTICE_GAMES[slug] ? [
-    {id: `${idPrefix}-spot-20261029`, type: 'microgame', game: 'spot', slug, title: '小老師找錯', prompt: '小墨讀詩，請你當小老師，找出讀錯的地方。', explanation: '每個字的聲母、韻母和聲調都聽清楚，才找得到讀錯的地方。'},
-    {id: `${idPrefix}-rule-20261029`, type: 'microgame', game: 'rule', slug, title: '讀音小偵探', prompt: '聽一聽，找出讀音的規律。', explanation: PRACTICE_GAMES[slug].rule.rule}
+    {id: `${idPrefix}-spot-20261029`, type: 'microgame', game: 'spot', slug, title: '小老師找錯', detail: `讀錯的字：${misread.join('・')}`, prompt: '小墨讀詩，請你當小老師，找出讀錯的地方。', explanation: '每個字的聲母、韻母和聲調都聽清楚，才找得到讀錯的地方。'},
+    {id: `${idPrefix}-rule-20261029`, type: 'microgame', game: 'rule', slug, title: '讀音小偵探', detail: (PRACTICE_GAMES[slug].rule.baskets || PRACTICE_GAMES[slug].rule.rounds).map(part => part.label || part.text).join('・'), prompt: '聽一聽，找出讀音的規律。', explanation: PRACTICE_GAMES[slug].rule.rule}
   ] : [];
   const bank = [...set.items, ...moreSounds, ...variedSounds, ...additions, ...(POEM_GAME_ITEMS[slug] ? [POEM_GAME_ITEMS[slug]] : []), ...practice].map(item => ({difficulty: 1, ...item}));
   const {sampled, notSampled, ...curriculum} = set.curriculum;

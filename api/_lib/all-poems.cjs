@@ -6,7 +6,7 @@
 const poems=[...require('../../maanshan/poems.json').poems,...require('../../maanshan/poems-preview.json').poems,
   ...require('../../maanshan/poems-round3.json').poems.map(poem=>({...poem,preview:true,round:3}))];
 const MAX_POEM_ID=Math.max(...poems.map(poem=>poem.id));
-// Round three's first six poems (13-18, one per grade) opened to every teacher and
-// to each grade's pupils on 2026-11-16; 19-24 stay with the preview teachers.
-const ROUND3_OPEN_IDS=Object.freeze([13,14,15,16,17,18]);
+// Round three opened to every teacher and to each grade's pupils on 2026-11-16:
+// 13-18 first (r3k), 19-24 that night (r3l).
+const ROUND3_OPEN_IDS=Object.freeze([13,14,15,16,17,18,19,20,21,22,23,24]);
 module.exports={poems,MAX_POEM_ID,ROUND3_OPEN_IDS};

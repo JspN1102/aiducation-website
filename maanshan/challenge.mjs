@@ -1,6 +1,6 @@
 import {imageAsset} from './media-images.mjs?v=20261007-school46';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3j';
-import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261116-r3j';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
+import {newAttempt, newReviewAttempt, prepareAttempt, recordAnswer, challengeSummary, attemptItems, safeGameState} from './challenge-state.mjs?v=20261116-r3l';
 import {mountChallengeWriting} from './challenge-writing.mjs?v=20261015-school66';
 import {mountChallengeModel} from './challenge-model.mjs?v=20261111-r3i';
 import {mountLivingField} from './living-field.mjs?v=20261007-school46';
@@ -189,7 +189,7 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
     const locked = !!answer;
     const active = () => !dead && epoch === gameEpoch && generation === renderGeneration;
     try {
-      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261116-r3j');
+      const {mountPoemGame} = await import('./poem-games/index.mjs?v=20261116-r3l');
       if (!active()) return;
       let completionReceived = false;
       const mounted = mountPoemGame(holder, {slug: poem.slug, game: item.game, initialState: state, readOnly: locked,
@@ -386,7 +386,8 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
     audit('answer_submitted',{result:{status:items[screen].type==='microgame'&&result.status==='correct'?'completed':result.status,score:measured?(result.status==='correct'?100:0):null,correct:measured?result.status==='correct':null},metrics:{elapsedMs:Math.min(21600000,Math.round(performance.now()-itemPresentedAt)),...(['sound','match','sequence','scene-builder'].includes(items[screen].type)?{selectionChanges:Math.min(1000,selectionChanges)}:{})},...(response?{response}:{})});
     onAnswer({...researchContext(),status:result.status,...(response?{response}:{})});
     save();if(attempt.answers.length===items.length)onComplete?.(challengeSummary(attempt,set));
-    audioGeneration++;stopAudio?.();playing=false;
+    // A finished game may still be reading its last line; that audio stops with 下一題, not here.
+    audioGeneration++;if(items[screen].type!=='microgame'||result.status!=='correct')stopAudio?.();playing=false;
     container.querySelectorAll('.is-playing').forEach(button=>{button.classList.remove('is-playing');button.removeAttribute('aria-busy');});
     const type=items[screen].type;
     if(type==='sound')updateSound();else if(type==='scene-builder')updateField();else if(type==='microgame'){if(result.status==='skipped')loadGame();}else if(type!=='dictation')updatePlacements();
@@ -416,14 +417,14 @@ export function mountChallenge(container, {poem, saved, onChange, onComplete, pl
       const answer=attempt.answers[i], number=attempt.mode==='review'?attempt.sourceAttempt.itemIds.indexOf(item.id)+1:i+1;
       const guided=answer.flow==='trace-dictation-v1',done=guided&&(answer.dictationCompleted||attempt.writingCorrections?.[item.id]?.status==='corrected');
       const focus=item.type==='dictation'?`${guided?'描紅與聽寫':'聽寫'}「${item.target.char}」`:item.type==='sound'?`${poem.grade===1?'聲調':poem.grade===2||poem.grade===4?'韻母':'聲母'}・${item.focus}`:item.type==='microgame'?item.title:KIND[item.type];
-      const detail=item.type==='dictation'?item.target.pinyin:item.type==='sound'?`${item.audio.char} ${item.audio.pinyin}`:{'yong-e':'白毛・紅掌・綠水','zeng-wang-lun':'乘舟・踏歌・送別','ti-xi-lin-bi':'橫看成嶺，側看成峯','bo-chuan-gua-zhou':'江水・春意・思鄉','gui-yuan-tian-ju':'草盛豆苗稀','zao-chun':'小・酥・色・是・勝｜x、s、sh','yong-xue':'一片・千片・梅花','hua-ji':'紅冠・雪白・一叫','qi-bu-shi':'煮豆・燃萁・同根','jue-ju':'近景・中景・遠景','zheng-ren-mai-lu':'度足・忘度・試足','ke-zhi':'迎客・待客・呼鄰','chun-xiao':'睡醒・鳥啼・花落','xiao-chi':'泉眼・小荷・蜻蜓','you-zi-yin':'針線・密縫・報春暉','feng-qiao-ye-bo':'看到・聽到・感到','shi-hui-yin':'千錘・烈火・清白','quan-xue':'積土・駑馬・鍥而不舍','min-nong':'鋤禾・汗滴・粒粒辛苦','wang-mei-zhi-ke':'口渴・梅林・前源','zeng-liu-jing-wen':'荷盡・菊殘・橙黃橘綠','jin-lv-yi':'莫惜・惜取・堪折','chang-ge-xing':'朝露・秋葉・努力','shu-du-jing-si':'心到・眼到・口到'}[poem.slug];
+      const detail=item.detail||(item.type==='dictation'?item.target.pinyin:item.type==='sound'?`${item.audio.char} ${item.audio.pinyin}`:{'yong-e':'白毛・紅掌・綠水','zeng-wang-lun':'乘舟・踏歌・送別','ti-xi-lin-bi':'橫看成嶺，側看成峯','bo-chuan-gua-zhou':'江水・春意・思鄉','gui-yuan-tian-ju':'草盛豆苗稀','zao-chun':'小・酥・色・是・勝｜x、s、sh','yong-xue':'一片・千片・梅花','hua-ji':'紅冠・雪白・一叫','qi-bu-shi':'煮豆・燃萁・同根','jue-ju':'近景・中景・遠景','zheng-ren-mai-lu':'度足・忘度・試足','ke-zhi':'迎客・待客・呼鄰','chun-xiao':'睡醒・鳥啼・花落','xiao-chi':'泉眼・小荷・蜻蜓','you-zi-yin':'針線・密縫・報春暉','feng-qiao-ye-bo':'看到・聽到・感到','shi-hui-yin':'千錘・烈火・清白','quan-xue':'積土・駑馬・鍥而不舍','min-nong':'鋤禾・汗滴・粒粒辛苦','wang-mei-zhi-ke':'口渴・梅林・前源','zeng-liu-jing-wen':'荷盡・菊殘・橙黃橘綠','jin-lv-yi':'莫惜・惜取・堪折','chang-ge-xing':'朝露・秋葉・努力','shu-du-jing-si':'心到・眼到・口到'}[poem.slug]);
       return `<div class="challenge-result-row"><span class="challenge-result-number" aria-label="原第 ${number} 題">${number}</span><span class="challenge-result-knowledge">${esc(focus)}<small>${esc(detail)}</small></span><em class="${(guided?done:answer.correct)?'is-correct':'needs-practice'}">${guided?done?'已完成':'未完成':answer.correct?'答對':answer.status==='skipped'?'未作答':'答錯'}</em></div>`;
     }).join('');
     const guidedDone=answer=>answer.dictationCompleted||attempt.writingCorrections?.[answer.itemId]?.status==='corrected';
     const hasGuided=attempt.answers.some(answer=>answer.flow==='trace-dictation-v1');
     const allCorrect=attempt.answers.every(answer=>answer.flow==='trace-dictation-v1'?guidedDone(answer):answer.correct), pending=attempt.reviewPending?.length || 0;
     const completedN=attempt.answers.filter(answer=>answer.flow==='trace-dictation-v1'?guidedDone(answer):answer.status!=='skipped').length;
-    startPage(`<section class="challenge-shell challenge-results"><header class="challenge-results-heading"><img src="media/poetry-motifs/${POEM_MOTIFS[poem.id-1]||'moon'}.svg" alt="" width="72" height="72"><div><p class="challenge-eyebrow">${attempt.mode==='review'?'錯題複習成果':'小遊戲練習成果'}</p><h2>${hasGuided?'這一輪練習結束了！':allCorrect?pending?'這一組答對了！':'全部答對了！':'把小發現帶走。'}</h2><p class="challenge-result-detail">${hasGuided?`已完成 ${completedN} / ${items.length} 題。`:pending?`還有 ${pending} 道錯題，下次接着練。`:allCorrect?'每一題都完成得很好。':`答對 ${result.correct} / ${result.total} 題，再看看這些知識點。`}</p></div></header><div class="challenge-result-list" aria-label="每題結果與知識點">${entries}</div><div class="challenge-results-actions"><button class="challenge-primary" data-ch="new-round">再練一輪 <span aria-hidden="true">→</span></button>${!allCorrect||pending?'<button class="challenge-secondary" data-ch="redo-wrong">錯題重做</button>':''}</div></section>`);
+    startPage(`<section class="challenge-shell challenge-results"><header class="challenge-results-heading"><img src="media/poetry-motifs/${POEM_MOTIFS[poem.id-1]||'moon'}.svg" alt="" width="72" height="72"><div><p class="challenge-eyebrow">${attempt.mode==='review'?'錯題複習成果':'小遊戲練習成果'}</p><h2>${hasGuided?'這一輪練習結束了！':allCorrect?pending?'這一組答對了！':'全部答對了！':'把小發現帶走。'}</h2><p class="challenge-result-detail">${hasGuided?`已完成 ${completedN} / ${items.length} 題`:pending?`還有 ${pending} 道錯題，下次接着練`:allCorrect?'每一題都完成得很好':`答對 ${result.correct} / ${result.total} 題，再看看這些知識點`}</p></div></header><div class="challenge-result-list" aria-label="每題結果與知識點">${entries}</div><div class="challenge-results-actions"><button class="challenge-primary" data-ch="new-round">再練一輪 <span aria-hidden="true">→</span></button>${!allCorrect||pending?'<button class="challenge-secondary" data-ch="redo-wrong">錯題重做</button>':''}</div></section>`);
   }
   function restart(mode='standard') {flushDraft();attempt=newAttempt(set,{previous:attempt,mode});items=attemptItems(attempt,set);screen=0;audit('attempt_started',{metrics:{itemCount:items.length}});save();showQuestion();}
   function click(event) {

@@ -3,9 +3,9 @@ import {manageAnimationSource} from './animation-source.mjs?v=20261005-school41'
 import {escapeHTML as esc, clamp, mapAssessment, mergeAssessments, migrateReadingState, createSyncQueue} from './core.mjs?v=20261016-school69e';
 import {mountStage, getScenePreview, preloadScene, addScenePreviews} from './scene-stage.mjs?v=20261007-school46';
 import {configurePronunciation, getPronunciationPractice, syllableParts, toneName} from './pronunciation.mjs?v=20260929-parts1';
-import {getWordAudioURL} from './word-audio.mjs?v=20261111-r3i';
-import {ROUND3_PRACTICE_CLIP_FILES} from './media/round3-tts-20261030/index.mjs?v=20261111-r3i';
-import {getSpeechAudioURL, speechChunks} from './speech-audio.mjs?v=20261111-r3i';
+import {getWordAudioURL} from './word-audio.mjs?v=20261116-r3l';
+import {ROUND3_PRACTICE_CLIP_FILES} from './media/round3-tts-20261030/index.mjs?v=20261116-r3l';
+import {getSpeechAudioURL, speechChunks} from './speech-audio.mjs?v=20261116-r3l';
 import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mjs?v=20261111-r3i';
 import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-school29';
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
@@ -15,11 +15,11 @@ import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20260921-school9';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
 import {mountLessonMap} from './lesson-map.mjs?v=20261111-r3i';
-import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3j';
-import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261116-r3j';
+import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
+import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261116-r3l';
 import {compactLearningSnapshot,mergeWarmup,mergeStudy} from './learning-snapshot.mjs?v=20261029-school74';
 import {noteAttempt,noteScore,demoArm,demoWaits,pinyinArm} from './study-design.mjs?v=20261029-school74';
-import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261111-r3i';
+import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261116-r3l';
 import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261016-school69e';
 import {createRecordingLibrary} from './recording-library.mjs?v=20261116-r3k';
 import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
@@ -650,7 +650,7 @@ function offerWarmup(p){
 async function renderWarmup(){
   warmupGames?.destroy();warmupGames=null;
   const p=poem,version=routeVersion;
-  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261116-r3j'));
+  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261116-r3l'));
   if(!module||version!==routeVersion||poem!==p)return;
   const holder=$('#view'),attemptId=crypto.randomUUID(),order=['spot','rule'],titles={spot:'小老師找錯',rule:'讀音小偵探'};
   // 溫故 is short: two items of each game, the first two so their recorded audio still matches.
@@ -1386,7 +1386,7 @@ function preloadActivityModules(activity,slug) {
 async function renderQuiz() {
   challenge?.destroy();challenge=null;stopMedia();
   preloadActivityModules('quiz',poem?.slug);
-  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261116-r3j'));
+  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261116-r3l'));
   if(!module)return;
   const p=poem;
   challenge=module.mountChallenge($('#view'),{poem:p,saved:state(p).challenge,

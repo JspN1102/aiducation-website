@@ -252,17 +252,17 @@ const RULE = {
     {text: '報得', right: s('bào dé'), other: s('bào de'), rightFirst: true}
   ]},
   // Grades 3-6 sort; the first two cards go to different baskets (每日溫故 shows only those).
-  'zeng-liu-jing-wen': {mode: 'sort', rule: ZCS_RULE + '殘 cán、最 zuì 是平舌音；枝 zhī、時 shí 是翹舌音。', baskets: ZCS_BASKETS, ...ZCS, cards: [
-    {text: '殘', right: s('cán'), basket: 'flat'},
-    {text: '枝', right: s('zhī'), basket: 'curl'},
-    {text: '最', right: s('zuì'), basket: 'flat'},
-    {text: '時', right: s('shí'), basket: 'curl'}
+  'zeng-liu-jing-wen': {mode: 'sort', rule: ZCS_RULE + '殘 cán、最 zuì 是平舌音；枝 zhī、橙 chéng 是翹舌音。', baskets: ZCS_BASKETS, ...ZCS, cards: [
+    {text: '菊殘', right: s('jú cán'), basket: 'flat'},
+    {text: '霜枝', right: s('shuāng zhī'), basket: 'curl'},
+    {text: '最好', right: s('zuì hǎo'), basket: 'flat'},
+    {text: '橙黃', right: s('chéng huáng'), basket: 'curl'}
   ], transfer: {text: '霜', right: s('shuāng'), prompt: '「霜」是平舌音，還是翹舌音？', options: ['平舌音', '翹舌音'], answer: 1}},
-  'feng-qiao-ye-bo': {mode: 'sort', rule: '拼音最後是 n 的是前鼻音，舌尖頂住上牙牀；最後是 ng 的是後鼻音，舌根往後縮。天 tiān、眠 mián 是前鼻音；霜 shuāng、鐘 zhōng 是後鼻音。', baskets: NASAL_BASKETS, ...NASAL, cards: [
-    {text: '天', right: s('tiān'), basket: 'n'},
-    {text: '霜', right: s('shuāng'), basket: 'ng'},
-    {text: '眠', right: s('mián'), basket: 'n'},
-    {text: '鐘', right: s('zhōng'), basket: 'ng'}
+  'feng-qiao-ye-bo': {mode: 'sort', rule: '拼音最後是 n 的是前鼻音，舌尖頂住上牙牀；最後是 ng 的是後鼻音，舌根往後縮。天 tiān、眠 mián 是前鼻音；鐘 zhōng、楓 fēng 是後鼻音。', baskets: NASAL_BASKETS, ...NASAL, cards: [
+    {text: '滿天', right: s('mǎn tiān'), basket: 'n'},
+    {text: '鐘聲', right: s('zhōng shēng'), basket: 'ng'},
+    {text: '愁眠', right: s('chóu mián'), basket: 'n'},
+    {text: '江楓', right: s('jiāng fēng'), basket: 'ng'}
   ], transfer: {text: '船', right: s('chuán'), prompt: '「船」的拼音最後是哪個？', options: ['n', 'ng'], answer: 0}},
   'wang-mei-zhi-ke': {mode: 'sort', rule: '「行」解作走路、出門做事，讀 xíng，例如行役、步行；解作排成的行列，讀 háng，例如行列、銀行。', baskets: [{id: 'xing', label: 'xíng'}, {id: 'hang', label: 'háng'}],
     question: '讀 xíng 的「行」，多數和甚麼有關？', options: ['排成一行', '走路、做事', '開店做買賣'], answer: 1, cards: [
@@ -279,10 +279,10 @@ const RULE = {
       {text: '很少', right: s('hěn shǎo'), basket: 'shao3'}
     ], transfer: {text: '少壯', right: s('shào zhuàng'), options: ['shǎo', 'shào'], answer: 1}},
   'shi-hui-yin': {mode: 'sort', rule: 'en 和 eng、in 和 ing 最容易讀混。拼音最後是 n 的是前鼻音，例如深 shēn、焚 fén；最後是 ng 的是後鼻音，例如等 děng、清 qīng。', baskets: NASAL_BASKETS, ...NASAL, cards: [
-    {text: '深', right: s('shēn'), basket: 'n'},
-    {text: '等', right: s('děng'), basket: 'ng'},
-    {text: '焚', right: s('fén'), basket: 'n'},
-    {text: '清', right: s('qīng'), basket: 'ng'}
+    {text: '深山', right: s('shēn shān'), basket: 'n'},
+    {text: '相等', right: s('xiāng děng'), basket: 'ng'},
+    {text: '焚燒', right: s('fén shāo'), basket: 'n'},
+    {text: '清白', right: s('qīng bái'), basket: 'ng'}
   ], transfer: {text: '人', right: s('rén'), prompt: '「人」的拼音最後是哪個？', options: ['n', 'ng'], answer: 0}},
   'chang-ge-xing': {mode: 'sort', rule: '「朝」解作早晨，讀 zhāo，例如朝露、朝陽；解作朝代、面向，讀 cháo，例如朝代、朝向。', baskets: [{id: 'zhao', label: 'zhāo'}, {id: 'chao', label: 'cháo'}],
     question: '讀 zhāo 的「朝」，是甚麼意思？', options: ['朝代', '早晨', '面向'], answer: 1, cards: [

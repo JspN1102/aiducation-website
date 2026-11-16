@@ -42,7 +42,7 @@ const GOAL = {0: 2, 2: 3};   // 第一步要找「秋」，第三步要找「冬
 const STEPS = [
   {id: 's1', task: '點一點四季，找到荷葉沒了的季節', method: '夏天荷葉像雨傘。不用轉盤，點一點盤上的四季，看看每一季的畫，找到了就按「確認」。', help: '點盤上發亮的「秋」，再按「確認」。'},
   {id: 's2', task: '把霜拖到菊枝上，壓三次', method: '寒霜落下來了。可以把霜拖過去，也可以先點霜，再點菊枝。', help: '先點發亮的霜，再點發亮的菊枝。'},
-  {id: 's3', task: '點一點四季，找到橙黃橘綠的季節', method: '蘇軾對朋友說：一年裏的好景，你要記住喔。點一點盤上的四季，找到了就按「確認」。', help: '點盤上發亮的「冬」，再按「確認」。'},
+  {id: 's3', task: '點一點四季，找到橙子黃、橘子綠的季節', method: '蘇軾對朋友說：一年裏的好景，你要記住喔。點一點盤上的四季，找到了就按「確認」。', help: '點盤上發亮的「冬」，再按「確認」。'},
   {id: 's4', task: '點樹上的橙和橘，共四個', method: '初冬清早，果子還藏在霜霧裏。點黃色的橙和綠色的橘。', help: '點樹上有虛線圈的果子。'}
 ];
 // 「怎麼玩」卡：三步，每步配一個手勢小圖。
@@ -59,7 +59,7 @@ const GESTURE = {
 const WRONG = [
   {0: '春天處處新綠。荷花謝了、菊花還開着，是秋天喔。', 1: '夏天荷葉還撐着雨傘呢。荷葉沒了，是秋天喔。', 3: '冬天的果園很美。荷花剛謝、菊花還開，是秋天喔。'},
   {},
-  {0: '春天花開很美。不過蘇軾說最好的是橙黃橘綠，在初冬喔。', 1: '夏天荷葉滿塘。不過橙黃橘綠的好景，在初冬喔。', 2: '這是荷盡菊殘的秋天。橙黃橘綠，還要再過一季，在初冬喔。'}
+  {0: '春天花開很美。不過蘇軾說最好的是初冬喔。', 1: '夏天荷葉滿塘。不過橙子黃、橘子綠，要到初冬喔。', 2: '這是荷花謝了的秋天。還要再過一季，到了初冬喔。'}
 ];
 // 畫面座標（% of 16:9）。
 const BRANCH = {l: 63.2, t: 42, w: 13.54, h: 58};
@@ -349,9 +349,9 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     tone(ok ? 'chime' : 'click');
     if (!ok) { miss(WRONG[step][s] || ''); return; }
     if (step === 0) {
-      succeed('荷葉都枯了。「荷盡已無擎雨蓋」：荷花謝了，像雨傘一樣的荷葉也沒有了。', [lineOf(0)]);
+      succeed('荷葉都枯了：荷花謝了，像雨傘一樣的荷葉也沒有了。', [lineOf(0)]);
     } else {
-      succeed('初冬到了！樹上掛滿了果子。「一年好景君須記」：一年裏最好的景色，你一定要記住。', [lineOf(2)]);
+      succeed('初冬到了！樹上掛滿了果子。一年裏最好的景色，你一定要記住。', [lineOf(2)]);
     }
   }
   function turnTo(next, how) {
@@ -398,7 +398,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
       br.classList.remove('is-press'); br.classList.add('is-spring'); tone('spring');
       sparkle(BRANCH.l + BRANCH.w / 2, BRANCH.t + 6);
       later(() => br.classList.remove('is-spring'), 1200);
-      if (n >= PRESSES) succeed('怎樣壓都挺着！菊花殘了，枝還頂着寒霜，這就是「傲霜枝」。', [lineOf(1)]);
+      if (n >= PRESSES) succeed('怎樣壓都挺着！菊花殘了，枝還頂着寒霜。', [lineOf(1)]);
       else waitIdle();
     }, reducedMotion ? 200 : 650);
   }
@@ -425,7 +425,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
       waitIdle();
       return;
     }
-    succeed('霜霧散了，橙黃橘綠，滿樹好景！「最是橙黃橘綠時」：最好的，就是橙子金黃、橘子青綠的時候。', [lineOf(3)]);
+    succeed('霜霧散了，滿樹好景！最好的，就是橙子金黃、橘子青綠的時候。', [lineOf(3)]);
   }
 
   // 6. 指標：季節盤只用點，不用轉（iPad 上轉不動）；霜可拖到菊枝上。移動超過 8px 才算拖，之前都當點擊。

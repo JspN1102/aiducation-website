@@ -113,7 +113,7 @@ test('poems 7-12 reach providers and challenge grading for every teacher and for
 });
 
 // Round three (13-24) went to the preview teachers jasper and molly first on 2026-10-30.
-test('poems 13-18 reach providers for every teacher and the pupils of their grade (research for pupils); 19-24 only for jasper and molly',async t=>{
+test('poems 13-24 reach providers for every teacher and the pupils of their grade (research for pupils)',async t=>{
  t.mock.method(auth,'enabled',()=>true);let learner;const recorded=[];
  t.mock.method(auth,'requireActor',async()=>learner);t.mock.method(research,'recordVerifiedOutcome',async req=>{recorded.push(req.body.researchContext.poemId);return {recorded:true};});
  const {CHALLENGE_SETS}=await loader.load(),teacher={id:'t_'+'c'.repeat(24),role:'teacher',login:'molly',grade:null,cls:null};
@@ -123,7 +123,7 @@ test('poems 13-18 reach providers for every teacher and the pupils of their grad
  for(let poemId=13;poemId<=24;poemId++){
   const poem=getPoem(poemId),last=poem.lines.length-1,set=CHALLENGE_SETS[poem.slug],item=(set?.bank||set?.items||[]).find(i=>i.type==='sound');
   assert.equal(poem.round,3);
-  const open=poemId<=18,ownPupil={...actor,grade:poem.grade},otherPupil={...actor,grade:poem.grade%6+1};
+  const open=poemId<=24,ownPupil={...actor,grade:poem.grade},otherPupil={...actor,grade:poem.grade%6+1};
   const requests=[['chat',{poemId,grade:poem.grade}],['reading',{poemId,refText:poem.lines[last].simplified}]];
   const ctx=(person,operation)=>person.role==='student'&&!person.isTest?{researchContext:{actorId:person.id,poemId,...(operation==='reading'?{itemId:'p'+poemId+'.l'+last}:{})}}:{};
   for(const person of open?[...preview,...others,ownPupil]:preview){learner=person;
@@ -135,9 +135,9 @@ test('poems 13-18 reach providers for every teacher and the pupils of their grad
    if(item){const res=response();await challenge({method:'POST',body:{poemId,itemId:item.id,status:'correct',response:{choiceId:item.answerId},researchContext:{actorId:person.id,poemId,itemId:item.id}}},res);assert.equal(res.statusCode,422);}
   }
  }
- assert.equal(calls,12*2*2+6*3*2);
- // Only the pupils of poems 13-18 are research; teachers, test pupils and 19-24 never are.
- assert.equal(recorded.length,6*3);assert(recorded.every(id=>id>=13&&id<=18));
+ assert.equal(calls,12*5*2);
+ // Only the pupils are research; teachers and test pupils never are.
+ assert.equal(recorded.length,12*3);assert(recorded.every(id=>id>=13&&id<=24));
 });
 test('provider response awaits durable recording, enforces school grade and binds actor',async t=>{
  t.mock.method(auth,'enabled',()=>true);t.mock.method(auth,'requireActor',async()=>actor);

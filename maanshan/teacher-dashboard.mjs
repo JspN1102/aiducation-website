@@ -384,8 +384,7 @@ const STATUS_TEXT={413:'文字太長',500:'程式錯誤',502:'中轉失敗',503:
 const monitor={timer:null,controller:null,generation:0,data:null,link:'',failed:'',failures:0,spans:{latency:60,errors:60,services:60},clientDays:1};
 function siteAdmin(){return !DEMO&&!state.legacy&&state.auth?.user?.role==='teacher'&&state.auth.user.siteAdmin===true;}
 // Round three (13-24) is offered on the test entrance and mandarin.aiducation.asia (not hk.cn), and only the
-// poems the server lists in round3PoemIds: 13-18 for every teacher since 2026-11-16, all twelve for jasper and
-// molly. A server before that sent only round3Poems (the preview teachers, all twelve).
+// poems the server lists in round3PoemIds: all twelve for every teacher since 2026-11-16. A server before that sent only round3Poems (the preview teachers, all twelve).
 const ROUND3_SITE=['aiducation.asia','www.aiducation.asia','mandarin.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-(?:website|mandarin-temporary)(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
 function round3Ids(){const user=state.auth?.user;if(!ROUND3_SITE||DEMO||state.legacy||user?.role!=='teacher')return [];return Array.isArray(user.round3PoemIds)?user.round3PoemIds.filter(id=>Number.isInteger(id)&&id>=13&&id<=24):user.round3Poems===true?Array.from({length:12},(_,index)=>13+index):[];}
 function round3Allowed(){return round3Ids().length>0;}

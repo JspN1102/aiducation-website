@@ -63,18 +63,18 @@ const SUN_GOAL = {x: 13, y: 76};   // 春光要拖到的圓圈：一定要放進
 const GOAL_R = 8, GOAL_D0 = Math.hypot(SUN.x - SUN_GOAL.x, (SUN.y - SUN_GOAL.y) * .5625);
 const nearGoal = (x, y) => Number.isFinite(x) && Math.hypot(x - SUN_GOAL.x, (y - SUN_GOAL.y) * .5625) <= GOAL_R;
 const SHINES = [[63.5, 72.5], [45, 77], [45, 92], [63.8, 80], [57.5, 46], [13, 58], [6.9, 65.5], [6.9, 77.8], [13, 87], [83.8, 86], [95.6, 73], [71.5, 6], [78, 11.5]];
-const LIGHT_SAY = ['陽光把溫暖散佈到每一處，這就是「布德澤」。', '花草都亮起來了！這就是「萬物生光輝」。'];
+const LIGHT_SAY = ['陽光把溫暖散佈到每一處。', '花草都亮起來了！'];
 const SHAKE_SAY = [
   '起風了，樹葉開始枯黃。',
   '花也謝了。「華」在這裏就是「花」。',
-  '葉子和花都衰落了。這就是「焜黃華葉衰」。'
+  '葉子和花都衰落了。'
 ];
 const GREEN = [1, .6, .28, 0];
 // 「百川東到海」：河道折線（1600×900 的 %），由西邊山裏一直流到東邊大海。
 const RIVER = [[8, 31], [15, 34.5], [22, 37], [29, 39], [36, 41], [43, 43], [49, 45.5], [54, 48.5], [60, 50.5], [67, 50], [74, 47.5], [81, 45], [88, 42.5], [94, 40]];
 const FLOW_SAY = [[.35, '河水向東流……'], [.7, '一條條小河匯成大河，快到海了！']];
 const WEST_SAY = '河水只會向東流，拉不回西邊喔。';
-const SEA_SAY = '「何時復西歸」：河水流進大海，再也不會流回西邊。';
+const SEA_SAY = '河水流進大海，再也不會流回西邊。';
 const CHOICES = [
   {id: 'study', text: '趁着年少，好好學習'},
   {id: 'later', text: '先玩吧，等長大再說'}
@@ -186,7 +186,7 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     <div class="er-side">
       <p class="er-verse" aria-live="off"></p>
       <div class="er-choices" role="group" aria-label="小女孩的決定" hidden>${CHOICES.map(c => `<button type="button" data-er-choice="${c.id}">${c.text}</button>`).join('')}</div>
-      <div class="er-summary" hidden><b>少壯不努力，老大徒傷悲。</b><p>時間就像百川流到海，一去不復回。</p></div>
+      <div class="er-summary" hidden><p>時間就像河水流到海，一去不復回。</p></div>
       <div class="er-actionline"><span class="er-method"></span><button type="button" class="er-audio" data-er-audio>${ear}<span>聽這句詩</span></button></div>
       <p class="er-feedback" role="status" aria-live="polite"></p>
     </div></div>`;
@@ -248,7 +248,8 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
     // 側欄詩句：只顯示整句，不標重點字。
     const v = q('.er-verse'), vn = fin ? 4 : n;
     if (v.dataset.n !== String(vn)) { v.dataset.n = String(vn); v.innerHTML = verseHTML(vn); }
-    v.hidden = fin;
+    // the stage caption already shows the finished line; keep the side line's room but not its text
+    v.hidden = fin; v.style.visibility = q('.er-caption').hidden ? '' : 'hidden';
     q('.er-method').textContent = fin ? '再聽一次最後一句。' : busy ? '' : txt(n).method;
     const audio = q('[data-er-audio]');
     audio.disabled = dead;
@@ -561,13 +562,14 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
   }, opt);
   root.addEventListener('keydown', e => { keyboard = true; if (e.key === 'Escape') { endDrag(); if (guide && ready) { e.preventDefault(); closeGuide(); } } }, opt);
 
+  if (shown() === TOTAL) showCaption(4);   // the last line shows once, on the picture
   render();
   tell(shown() === TOTAL ? '這首詩已經學完了，可以再聽最後一句。' : step ? '接着走下去。' : SAY_START);
   void load();
 
   // 9. 返回
   return {
-    showSolution() { if (dead || solved) return; endDrag(); stopIdle(); flowGen++; research.hint('game', 'reveal'); solved = true; busy = false; guide = false; zoom = ''; q('.er-caption').hidden = true; render(); tell('看看答案：少年時要好好努力。'); },
+    showSolution() { if (dead || solved) return; endDrag(); stopIdle(); flowGen++; research.hint('game', 'reveal'); solved = true; busy = false; guide = false; zoom = ''; showCaption(4); render(); tell('看看答案：少年時要好好努力。'); },
     reset() {
       if (dead || readOnly) return;
       endDrag(); stopIdle(); research.reset(); timers.forEach(id => view.clearTimeout(id)); timers.clear(); idleId = 0; flowGen++; speakGen++;

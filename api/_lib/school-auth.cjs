@@ -79,9 +79,9 @@ function researchEligible(actor) { return actor?.role === 'student' && actor.isT
 // teacher and pupil on 2026-10-13; pupils still see only their own grade's poems.
 function previewPoems(actor) { return actor?.role === 'teacher' || actor?.role === 'student'; }
 // The third set (poems-round3.json, 13-24, round 3) went in on 2026-10-30 for the
-// preview teachers to check first. On 2026-11-16 its first six (13-18) opened like
-// round two: every teacher, and each pupil their own grade's poem. round3Poems
-// still marks the preview teachers (all twelve); round3PoemIds lists the ids an
+// preview teachers to check first. On 2026-11-16 it opened like round two (13-18,
+// then 19-24 that night): every teacher, and each pupil their own grade's poems. round3Poems
+// still marks the preview teachers; round3PoemIds lists the ids an
 // account may open, so pages read it instead of assuming all or none.
 const ROUND3_LOGINS = new Set(['jasper', 'molly']);
 function round3Poems(actor) { return actor?.role === 'teacher' && ROUND3_LOGINS.has(actor.login); }

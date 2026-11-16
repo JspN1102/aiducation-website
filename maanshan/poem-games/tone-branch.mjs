@@ -64,7 +64,7 @@ export const TONE_BRANCH = Object.freeze({
     tryAgain: '再聽一次喔。',
     praise: ['答對了！', '真棒！', '聽得真準！'],
     night: '小鳥都回家了。天黑了，下起雨來。',
-    done: '真棒！小鳥都回家了，處處聞啼鳥。'
+    done: '真棒！小鳥都回家了，到處都聽得到鳥叫。'
   },
   warmNote: '第一聲平平，第二聲往上，第三聲先降後升，第四聲往下。',
   rule: '第一聲平平，第二聲往上，第三聲先降後升，第四聲往下。',
@@ -72,7 +72,7 @@ export const TONE_BRANCH = Object.freeze({
   // The verse shown in the side strip when the game is done (處處聞啼鳥).
   endVerse: 1,
   endLine: '小鳥的歌聲裏也有四個聲調喔！',
-  knowledge: '處處聞啼鳥：小鳥的歌聲裏也有四個聲調喔。第一聲平（春 風）、第二聲揚（眠 啼）、第三聲先降後升（鳥 雨）、第四聲降（處 夜）。'
+  knowledge: '小鳥的歌聲裏也有四個聲調喔。第一聲平（春 風）、第二聲揚（眠 啼）、第三聲先降後升（鳥 雨）、第四聲降（處 夜）。'
 });
 
 const G = TONE_BRANCH;

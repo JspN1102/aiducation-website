@@ -24,8 +24,8 @@ export function loadPreviewCurriculum() {
 }
 // Round 3 (poems 13-24) loads on the test entrance (aiducation.asia/school/) and on
 // mandarin.aiducation.asia, not on the hk.cn showcase, and only the poems the server
-// lets the account open: round3PoemIds since 2026-11-16 (13-18 for every teacher and
-// pupil, all twelve for the preview teachers); an older server sends only round3Poems.
+// lets the account open: round3PoemIds since 2026-11-16 (all twelve for every teacher and
+// pupil of the grade); an older server sends only round3Poems.
 export function round3PoemIds(user) {
   if (Array.isArray(user?.round3PoemIds)) return user.round3PoemIds.filter(id => Number.isInteger(id) && id >= 13 && id <= 24);
   return user?.round3Poems === true ? Array.from({length: 12}, (_, index) => 13 + index) : [];

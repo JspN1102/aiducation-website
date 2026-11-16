@@ -85,7 +85,7 @@ const TASK_TEMPLE = '穿過石橋，搖到寒山寺';
 const HELP_TEXT = ['', '把漁火放到發光的小船上，或直接點小船。', '沿着發光的河道拖客船，或直接點客船。', '點一下發光的木頭，就能撞鐘。'];
 // 第四步撞三下：每下亮一組字。
 const STRIKES = 3, STRIKE_LIT = [[0, 1], [2, 3], [4, 5, 6]];
-const STRIKE_TEXT = ['咚——「夜半」，半夜裏鐘響了。', '咚——「鐘聲」一圈圈傳過江面。', '咚——鐘聲「到客船」了！'];
+const STRIKE_TEXT = ['咚——半夜裏，鐘響了。', '咚——鐘聲一圈圈傳過江面。', '咚——鐘聲傳到船上了！'];
 // 「怎麼玩」卡：每步一個手勢小圖。
 const icon = body => `<svg class="nb-icon" viewBox="0 0 32 32" aria-hidden="true">${body}</svg>`;
 const ICONS = {

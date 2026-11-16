@@ -1,4 +1,4 @@
-import {CHALLENGE_VERSION} from './challenge-data.mjs?v=20261116-r3j';
+import {CHALLENGE_VERSION} from './challenge-data.mjs?v=20261116-r3l';
 
 // A pupil has done a poem's practice once five items are answered (rounds of five
 // before school74); round 3 poems hold up to seven.

@@ -28,19 +28,19 @@ test('teacher analytics rejects missing and cross-grade poem scope before readin
 });
 
 // Round three (13-24, 2026-10-30) was scoped for the preview teachers jasper and molly;
-// 13-18 opened to every teacher on 2026-11-16.
-test('round-three poems 13-18 are teacher scope for every teacher, 19-24 only for jasper and molly; 1-12 unchanged',async()=>{
+// all twelve opened to every teacher on 2026-11-16.
+test('round-three poems 13-24 are teacher scope for every teacher; 1-12 unchanged',async()=>{
  const scope=(grade,poemId,who)=>data.requireTeacherScope(data.normalizeFilters({grade:String(grade),poemId:String(poemId)}),who);
  const molly={...actor,login:'molly'},jasper={...actor,login:'jasper'},other={...actor,login:'teacher2'};
  for(let poemId=13;poemId<=24;poemId++){const grade=((poemId-1)%6)+1;
-  for(const who of poemId<=18?[molly,jasper,other,actor]:[molly,jasper])assert.equal(scope(grade,poemId,who).poemId,poemId);
-  if(poemId>18)for(const who of [other,actor,{...molly,role:'student'}])assert.throws(()=>scope(grade,poemId,who),e=>e.code==='POEM_GRADE_MISMATCH'&&e.status===400);}
+  for(const who of [molly,jasper,other,actor])assert.equal(scope(grade,poemId,who).poemId,poemId);}
  for(let poemId=1;poemId<=12;poemId++)for(const who of [molly,other])assert.equal(scope(((poemId-1)%6)+1,poemId,who).poemId,poemId);
  assert.throws(()=>scope(3,20,molly),e=>e.code==='POEM_GRADE_MISMATCH');
  let reads=0;const handlerFor=who=>analyticsHandler({'./_lib/school-auth.cjs':{...auth,requireActor:async()=>who},'./_lib/research-store.cjs':{...research,analytics:async filters=>{reads++;return {studentDetails:{},filters};}}});
- let res=response();await handlerFor(other)({method:'GET',query:{grade:'2',poemId:'20'}},res);assert.equal(res.statusCode,400);assert.equal(reads,0);
- res=response();await handlerFor(molly)({method:'GET',query:{grade:'2',poemId:'20'}},res);assert.equal(res.statusCode,200);assert.equal(reads,1);
- res=response();await handlerFor(other)({method:'GET',query:{grade:'2',poemId:'14'}},res);assert.equal(res.statusCode,200);assert.equal(reads,2);
+ let res=response();await handlerFor(other)({method:'GET',query:{grade:'3',poemId:'20'}},res);assert.equal(res.statusCode,400);assert.equal(reads,0);
+ res=response();await handlerFor(other)({method:'GET',query:{grade:'2',poemId:'20'}},res);assert.equal(res.statusCode,200);assert.equal(reads,1);
+ res=response();await handlerFor(molly)({method:'GET',query:{grade:'2',poemId:'20'}},res);assert.equal(res.statusCode,200);assert.equal(reads,2);
+ res=response();await handlerFor(other)({method:'GET',query:{grade:'2',poemId:'14'}},res);assert.equal(res.statusCode,200);assert.equal(reads,3);
 });
 
 test('Excel and Word generation require a single grade and its poem before reading or paid requests',async()=>{

@@ -1,11 +1,21 @@
 import {createProcessResearch} from './research.mjs?v=20260920a';
-import {createPracticeFrame, esc, hanOf, count} from './practice-common.mjs?v=20261111-r3i';
-import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261111-r3i';
+import {createPracticeFrame, esc, hanOf, count} from './practice-common.mjs?v=20261116-r3l';
+import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261116-r3l';
 
 /** 小老師找錯: 書童小墨 reads, the pupil is the teacher.
  * judge (grades 1-2): one word at a time, 讀對了 or 讀錯了.
  * find (grades 3-6): one line with one misread character; tap it, then pick its reading.
  * A wrong choice is logged and tried again, so every pupil ends having found each mistake. */
+function lineSplit(text, total) {
+  if (total <= 7) return -1;
+  let best = -1, gap = total, han = 0;
+  Array.from(text).forEach((char, i) => {
+    if (/\p{Script=Han}/u.test(char)) han++;
+    else if (char === '，' && Math.abs(total / 2 - han) < gap) {gap = Math.abs(total / 2 - han);best = i;}
+  });
+  return best;
+}
+
 export function mountTeacherSpot(holder, {content, slug, researchPrefix, initialState, readOnly = false, playAudio, onState, onComplete, onResearch, reducedMotion = false} = {}) {
   content ??= PRACTICE_GAMES[slug]?.spot;
   if (!content) throw new TypeError('Unknown practice game');
@@ -38,11 +48,14 @@ export function mountTeacherSpot(holder, {content, slug, researchPrefix, initial
     const value = item(), chars = hanOf(value.text);
     if (judge) return `<div class="pg-phrase" data-pg-phrase>${chars.map((char, i) => `<span class="pg-char${cleared && isWrong(value) && i === value.wrong ? ' is-caught' : ''}">${esc(char)}${cleared ? `<small>${esc(value.right[i])}</small>` : ''}</span>`).join('')}</div>
       <div class="pg-verdicts"><button type="button" class="pg-verdict is-right" data-pg-verdict="right"><span aria-hidden="true">✓</span>讀對了</button><button type="button" class="pg-verdict is-wrong" data-pg-verdict="wrong"><span aria-hidden="true">✗</span>讀錯了</button></div>`;
+    // A long line breaks after the comma nearest its middle; tiles size to the longer half.
+    const total = chars.length, split = lineSplit(value.text, total);
     let at = -1;
-    const line = Array.from(value.text).map(char => /\p{Script=Han}/u.test(char)
+    const line = Array.from(value.text).map((char, i) => (/\p{Script=Han}/u.test(char)
       ? (at++, `<button type="button" class="pg-tile${found && at === value.wrong ? ' is-caught' : ''}" data-pg-tile="${at}">${esc(char)}${cleared && at === value.wrong ? `<small>${esc(fixed(value))}</small>` : ''}</button>`)
-      : `<span class="pg-punct">${esc(char)}</span>`).join('');
-    return `<div class="pg-line">${line}</div>${found && !cleared ? `<div class="pg-options" aria-label="「${esc(wrongChar(value))}」應該怎樣讀？">${value.options.map((option, i) => `<button type="button" class="pg-option" data-pg-option="${i}">${esc(option)}</button>`).join('')}</div>` : ''}`;
+      : `<span class="pg-punct">${esc(char)}</span>`) + (i === split ? '<span class="pg-break" aria-hidden="true"></span>' : '')).join('');
+    const row = split < 0 ? total : Math.max(hanOf(value.text.slice(0, split + 1)).length, total - hanOf(value.text.slice(0, split + 1)).length);
+    return `<div class="pg-line" style="--pg-n:${Math.max(row, 4)}">${line}</div>${found && !cleared ? `<div class="pg-options" aria-label="「${esc(wrongChar(value))}」應該怎樣讀？">${value.options.map((option, i) => `<button type="button" class="pg-option" data-pg-option="${i}">${esc(option)}</button>`).join('')}</div>` : ''}`;
   }
   function update() {
     present();
@@ -50,8 +63,8 @@ export function mountTeacherSpot(holder, {content, slug, researchPrefix, initial
     q('h3').textContent = done || solved ? '謝謝小老師！' : judge ? '小墨讀得對不對？' : found ? '應該怎樣讀？' : '小墨哪個字讀錯了？';
     q('.pg-progress').textContent = `${round + 1} / ${rounds.length}`;
     q('.pg-task').textContent = done || solved ? '每個讀錯的字，你都找到了。'
-      : !heard ? '先聽小墨讀一讀。' : judge ? '小墨讀得對，按「讀對了」；有一個字讀錯，按「讀錯了」。'
-      : found ? `「${wrongChar(item())}」小墨讀成了 ${item().said}。正確的讀音是哪個？` : '點一下讀錯的那個字。';
+      : !heard ? '先聽小墨讀一讀。' : judge ? '有一個字讀錯，就按「讀錯了」。'
+      : found ? `小墨把「${wrongChar(item())}」讀成了 ${item().said}。` : '點一下讀錯的那個字。';
     const workEl = q('.pg-work');workEl.innerHTML = work();workEl.hidden = !heard && !done && !solved;
     root.querySelectorAll('[data-pg-verdict],[data-pg-tile],[data-pg-option]').forEach(el => {el.disabled = !available() || cleared || !heard;});
     const listen = q('[data-pg-listen]');listen.disabled = !ready || busy || solved;listen.setAttribute('aria-busy', String(busy));
@@ -70,11 +83,11 @@ export function mountTeacherSpot(holder, {content, slug, researchPrefix, initial
     if (!heard && !readOnly && !done) {heard = true;save();}
     update();
     if (ok === false) frame.tell('朗讀暫時未能播放，可以再按一次。');
-    else if (!cleared && !done) frame.tell(judge ? '你聽到了甚麼？讀對了還是讀錯了？' : found ? '選出正確的讀音。' : '哪個字聽起來不對？點一下它。');
+    else if (!cleared && !done) frame.tell('');
   }
   function clearRound(message) {
     cleared = true;
-    if (round === last) {done = true;update();save();frame.tell(message + ' 全部找完了，謝謝小老師！');
+    if (round === last) {done = true;update();save();frame.tell(message);
       if (!reported) {reported = true;research.complete();onComplete?.({correct: true, response: state()});}
       return;}
     update();save();frame.tell(message);
@@ -95,7 +108,7 @@ export function mountTeacherSpot(holder, {content, slug, researchPrefix, initial
     const correct = index === item().wrong;
     research.answer(step(), `c${index}`, correct);
     if (!correct) {research.hint(step());frame.tell(`「${hanOf(item().text)[index]}」讀得沒錯。再聽一次，找找別的字。`);return;}
-    found = true;update();save();frame.tell(`對，就是「${wrongChar(item())}」！小墨讀成了 ${item().said}。`);
+    found = true;update();save();frame.tell(`對，就是「${wrongChar(item())}」！`);
   }
   function option(index) {
     if (!available() || judge || !found || cleared) return;
@@ -119,7 +132,7 @@ export function mountTeacherSpot(holder, {content, slug, researchPrefix, initial
     const optionEl = target.closest('[data-pg-option]');if (optionEl) option(+optionEl.dataset.pgOption);
   }, {signal: frame.signal});
   function start() {ready = true;update();}
-  update();frame.tell(done ? '每個讀錯的字，你都找到了。' : '');void frame.load(research, start);
+  update();void frame.load(research, start);
   return {
     showSolution() {if (frame.dead || solved) return;research.hint('game', 'reveal');solved = true;busy = false;update();
       frame.tell(rounds.filter(isWrong).map(value => `「${wrongChar(value)}」讀 ${fixed(value)}`).join('；') + '。');},

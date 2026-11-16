@@ -25,11 +25,11 @@ export const LIME_KILN = Object.freeze({
   lines: Object.freeze(['千錘萬擊出深山，', '烈火焚燒若等閑。', '粉骨碎身全不怕，', '要留清白在人間。']),
   steps: Object.freeze([
     Object.freeze({tool: 'hammer', need: 3, task: '點錘子三下，把石頭鑿出來', alt: '點一下敲一錘，裂紋會越來越多。',
-      story: '石灰石藏在深山裏，要千錘萬擊才出得來。', bubble: '出來了！', done: '石頭鑿出來了，離開深山了！'}),
+      story: '石灰石藏在深山裏，要敲很多很多下才出得來。', bubble: '出來了！', done: '石頭鑿出來了，離開深山了！'}),
     Object.freeze({tool: 'bellows', need: 3, task: '拉木柄、推回去，鼓風三下', alt: '按住木柄往左拉，再往右推回去。',
-      story: '「等閑」就是平常。火再大，石頭也當作平常事。', bubble: '這點火，平常事。', done: '火燒得這麼旺，石頭還是很淡定：烈火焚燒，只當作平常事。'}),
+      story: '「等閑」就是平常。火再大，石頭也當作平常事。', bubble: '這點火，平常事。', done: '火燒得這麼旺，石頭還是很淡定，只當作平常事。'}),
     Object.freeze({tool: 'pestle', need: 3, task: '按住木杵在石臼裏畫三圈', alt: '也可以點一下木杵。',
-      story: '石頭被磨成了粉，好像粉骨碎身。', bubble: '碎成粉，也不怕！', done: '粉骨碎身，石灰一點也不怕。'}),
+      story: '石頭被磨成了細細的粉。', bubble: '碎成粉，也不怕！', done: '磨成了粉，石灰一點也不怕。'}),
     Object.freeze({tool: 'brush', need: 3, task: '點灰牆，把牆一條條刷白', alt: '也可以按「刷一下」。',
       story: '「清白」就是純潔，沒有污點。', bubble: '', done: '牆白了！石灰把清白留在人間。'})
   ])

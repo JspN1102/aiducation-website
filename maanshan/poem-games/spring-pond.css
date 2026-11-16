@@ -265,3 +265,14 @@
  .poem-spring-pond .sp-listen{min-height:36px;padding:2px 10px;font-size:16px}
  .poem-spring-pond .sp-listen svg{width:20px;height:20px}
 }
+/* 2026-11-16 r3l iPad Safari landscape is often only 650–720 tall: tighten the side panel so 「聽這句詩」 stays on screen. */
+@media (orientation:landscape) and (min-width:701px) and (min-height:501px) and (max-height:780px){
+ .poem-spring-pond .sp-layout{row-gap:8px}
+ .poem-spring-pond .sp-head{padding-bottom:8px}
+ .poem-spring-pond .sp-instruction{font-size:clamp(20px,2vw,24px)}
+ .poem-spring-pond .sp-side{gap:10px}
+ .poem-spring-pond .sp-poem{padding:8px 12px;gap:3px}
+ .poem-spring-pond .sp-poem li{font-size:clamp(22px,2.2vw,26px);line-height:1.25}
+ .poem-spring-pond .sp-feedback,.poem-spring-pond .sp-summary p{font-size:18px;line-height:1.4}
+ .poem-spring-pond .sp-listen{min-height:52px;font-size:20px}
+}

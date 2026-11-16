@@ -203,8 +203,9 @@
  .poem-season-dial .sd-feedback{min-height:2.8em;font-size:15px;line-height:1.4;text-align:left}
 }
 @media (max-width:420px){
- .poem-season-dial .sd-feedback{font-size:19px;text-align:left}
- .poem-season-dial .sd-dialbox{--d:164px;gap:10px 12px}
+ .poem-season-dial .sd-layout{gap:10px}
+ .poem-season-dial .sd-feedback{font-size:17px;line-height:1.45;text-align:left}
+ .poem-season-dial .sd-dialbox{--d:148px;gap:8px 12px}
  .poem-season-dial .sd-verserow{gap:4px}
  .poem-season-dial .sd-verserow .sd-listen{width:44px;height:44px}
  .poem-season-dial .sd-verse{padding:6px 3px;font-size:20px;letter-spacing:0}

@@ -385,7 +385,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     tone(523 + count * 130, 0, .3, .09); tone(784 + count * 130, .08, .3, .07);
     if (count < 2) { render(); save(); idle(); tell('饒子——梅子結得滿滿的！再點一下梅林。'); return; }
     render();
-    finishLine('甘酸可以解渴——又甜又酸，想着就不渴了！');
+    finishLine('梅子又甜又酸，想着就不渴了！');
   }
   function revive(i) {
     if (!live() || step !== 2 || revived.includes(i)) return;
@@ -394,7 +394,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     tone(330, .35, .12, .05, 'square');
     tone(659, 0, .25, .08); tone(988, .1, .3, .07);
     const s = SOLDIERS[i];
-    const msgs = ['士卒聞之——他聽到「梅林」，想起酸酸的梅子，嘴裏冒出口水！', '他也想到酸梅，口水也出來了，不那麼渴了。', '口皆出水——三個人都精神起來了！'];
+    const msgs = ['他聽到有梅林，想起酸酸的梅子，嘴裏冒出口水！', '他也想到酸梅，口水也出來了，不那麼渴了。', '三個人嘴裏都有口水，精神起來了！'];
     if (revived.length === 1) {
       // 第一個士兵：鏡頭推近他的臉，看清楚嘴邊的口水。
       busy = true; render(); save(); shot({zs: 2, cx: s.fx + 3, cy: s.fy});
@@ -426,7 +426,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
       walking = 0; endDrag(); root.classList.remove('is-walking');
       research.answer('march', 'source', true);
       tone(784); tone(1047, .1); tone(1319, .2);
-      finishLine('得及前源：走到了！前面真的有梅林和泉水，大家喝個痛快。');
+      finishLine('走到了！前面真的有梅林和泉水，大家喝個痛快。');
     }
   }
   // 點一下軍隊：自己走到下一段。
