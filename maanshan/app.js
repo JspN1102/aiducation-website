@@ -11,6 +11,7 @@ import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-sc
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
 import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
+import {mountPetGarden} from './pet-garden.mjs?v=20261117-pet1';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20260921-school9';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
@@ -130,7 +131,7 @@ let sceneStage=null, exploration=null, activeSpeechButton=null, finishTransient=
 const sharedAudio=new Audio(),SILENT_CLIP='data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 let audioUnlocked=false;
 function unlockAudio(event){
-  if(audioUnlocked||transientAudio||stream||recordBusy||event.target?.closest?.('[data-action="record-start"],[data-action="chat-voice"]'))return;
+  if(audioUnlocked||transientAudio||stream||recordBusy||event.target?.closest?.('[data-action="record-start"],[data-action="chat-voice"],[data-pet-voice]'))return;
   sharedAudio.src=SILENT_CLIP;
   sharedAudio.play().then(()=>{audioUnlocked=true;if(!transientAudio&&sharedAudio.src===SILENT_CLIP)sharedAudio.pause();}).catch(()=>{});
 }
@@ -184,6 +185,10 @@ if(isTeacher){$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry()
 if(school.enabled)mountWeeklyReport({anchor:$('#profile-open'),userId:school.user.id,studentName:school.user.displayName||'同學',load:()=>schoolFetch('/api/school-auth/?action=weekly-report').then(r=>r.ok?r.json():null).then(d=>d?.reports),
   // 下週挑戰句 opens that line in 朗讀 (route() picks challengeTarget up).
   onChallenge:({slug,lineIndex})=>{if(!poems.some(p=>p.slug===slug))return;challengeTarget={slug,lineIndex};const hash='#'+slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
+// Poetry pets: the egg after the school name, for now only on the test entrance (pet-garden.mjs).
+const petSite=['aiducation.asia','www.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
+if(school.enabled&&petSite)mountPetGarden({anchor:$('.school-title'),fetch:schoolFetch,onOpen:()=>{stopMedia();cancelRecording();},
+  openPoem:id=>{const p=poems.find(item=>item.id===id);if(!p)return;const hash='#'+p.slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
 const poemMotif=(p=poem)=>'media/poetry-motifs/'+['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup','petals','dragonfly','flower','bell','hammer','footprints','rice','needle','orange','plum','dew','book'][p.id-1]+'.svg';
 // Only poems with prepared AR scenes offer the exploration activity.
 const hasExplore=(p=poem)=>p.grade>=4&&p.explore!==false;

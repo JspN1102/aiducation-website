@@ -1,0 +1,190 @@
+'use strict';
+// 古詩靈寵 (pet1). A pupil or teacher picks one of four pets or the mystery egg;
+// reading after the pick hatches it. Progress is worked out from the saved
+// reading rows on every request, so it always agrees with what was read.
+// The owner is the learning namespace (teacher-learning-reset), so a teacher's
+// 重置進度 starts a new pick. pet_state is a new table; nothing else changes.
+const crypto=require('node:crypto');
+const auth=require('./school-auth.cjs');
+const teacherLearning=require('./teacher-learning-reset.cjs');
+const {poems}=require('./all-poems.cjs');
+
+const PETS=['deer','crane','peacock','rabbit'];
+const CHOICES=[...PETS,'mystery'];
+const NEED_DAYS={pet:3,mystery:5};
+// The mystery egg grants the wish (sent to Jasper) this often; otherwise it
+// hatches one of the four pets.
+const WISH_PERCENT=30;
+const HK=8*3600000;
+const SCHEMA=`CREATE TABLE IF NOT EXISTS pet_state (
+  owner_id varchar(64) PRIMARY KEY,
+  actor_id varchar(128) NOT NULL,
+  role varchar(16) NOT NULL,
+  grade smallint,
+  choice varchar(16) NOT NULL CHECK (choice IN ('deer','crane','peacock','rabbit','mystery')),
+  wish varchar(60),
+  looks varchar(120),
+  input_mode varchar(8),
+  chosen_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  test_complete boolean NOT NULL DEFAULT false,
+  hatched_at timestamptz,
+  result varchar(16) CHECK (result IN ('deer','crane','peacock','rabbit','wish')),
+  review varchar(8) CHECK (review IN ('accept','decline')),
+  reviewed_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+)`;
+const ready=new WeakMap();
+function schema(pool){
+  if(!ready.has(pool))ready.set(pool,pool.query(SCHEMA).catch(error=>{ready.delete(pool);throw error;}));
+  return ready.get(pool);
+}
+const fail=(status,code)=>{throw new auth.AuthError(status,code);};
+const LINES=new Map(poems.map(p=>[p.id,p.lines.length]));
+const TITLES=new Map(poems.map(p=>[p.id,p.title]));
+// Teachers have no grade of their own; their tasks use 一年級's four poems.
+const gradeOf=actor=>Number.isInteger(actor.grade)&&actor.grade>=1&&actor.grade<=6?actor.grade:1;
+const gradePoems=grade=>poems.filter(p=>p.grade===grade).map(p=>p.id).sort((a,b)=>a-b);
+const hkDate=t=>new Date(t+HK).toISOString().slice(0,10);
+const iso=v=>v?new Date(v).toISOString():null;
+
+// A poem is read once every line has a score after the pick (any day); a day
+// counts when every line of one poem was scored that Hong Kong day.
+function tally(rows,poemIds){
+  const all=new Map(),byDay=new Map();
+  const add=(map,key,line)=>{if(!map.has(key))map.set(key,new Set());map.get(key).add(line);};
+  for(const r of rows){
+    const n=LINES.get(Number(r.poem_id)),line=Number(r.li);
+    if(!n||!Number.isInteger(line)||line<0||line>=n||typeof r.d!=='string')continue;
+    add(all,Number(r.poem_id),line);add(byDay,r.d+'|'+r.poem_id,line);
+  }
+  const days=new Set();
+  for(const [key,lines] of byDay){const [d,id]=key.split('|');if(lines.size>=LINES.get(Number(id)))days.add(d);}
+  return {poems:poemIds.map(id=>{const read=all.get(id)?.size||0,lines=LINES.get(id);return {id,title:TITLES.get(id),read,lines,done:read>=lines};}),
+    days:[...days].sort()};
+}
+
+function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope(actor),now=Date.now,randomInt=crypto.randomInt}={}){
+  async function context(req,options){
+    const actor=await auth.requireActor(req,{roles:['student','teacher'],...options});
+    if(!actor)fail(403,'AUTH_DISABLED');
+    const pool=store().pool;
+    if(!pool)return {actor,pool:null};
+    await schema(pool);
+    const {studentId}=await scope(actor);
+    return {actor,pool,ownerId:studentId,who:[studentId,auth.allGrades(actor)?null:actor.grade,actor.cls||'T']};
+  }
+  async function load(pool,ownerId){
+    return (await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[ownerId])).rows[0]||null;
+  }
+  async function progress(pool,who,actor,row){
+    const grade=gradeOf(actor),ids=gradePoems(grade);
+    const base={grade,poems:ids.map(id=>({id,title:TITLES.get(id),read:0,lines:LINES.get(id),done:false})),days:[]};
+    if(!row)return base;
+    const allowed=auth.allowedPoemIds(actor);
+    const rows=(await pool.query(`SELECT DISTINCT poem_id,payload->>'lineIdx' AS li,
+      to_char(updated_at AT TIME ZONE 'Asia/Hong_Kong','YYYY-MM-DD') AS d
+      FROM student_data WHERE student_id=$1 AND ($2::int IS NULL OR grade=$2) AND cls=$3 AND section='reading'
+      AND poem_id=ANY($4::int[]) AND updated_at>=$5::timestamptz
+      AND payload->>'lineIdx' ~ '^[0-9]{1,2}$' AND payload->>'lineScore' ~ '^-?[0-9]'`,
+    [...who,allowed,iso(row.chosen_at)])).rows;
+    // Every poem the reader can open counts for the daily reading.
+    const t=tally(rows,ids);
+    return {grade,poems:t.poems,days:t.days};
+  }
+  function view(actor,row,p){
+    const need=row?NEED_DAYS[row.choice==='mystery'?'mystery':'pet']:NEED_DAYS.pet;
+    const today=hkDate(now());
+    const complete=!!row&&(row.test_complete||(p.poems.every(x=>x.done)&&p.days.length>=need));
+    return {enabled:true,teacher:actor.role==='teacher',grade:p.grade,needDays:NEED_DAYS,
+      pet:row?{choice:row.choice,wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
+        result:row.result||null,review:row.review||null,testComplete:row.test_complete===true}:null,
+      tasks:{poems:p.poems,days:p.days.length,needDays:need,today:p.days.includes(today),complete,
+        canHatch:!!row&&!row.hatched_at&&complete}};
+  }
+  async function state(req){
+    const c=await context(req);
+    if(!c.pool)return {enabled:false};
+    const row=await load(c.pool,c.ownerId);
+    return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
+  }
+  const text=(value,max)=>{
+    if(value===undefined||value===null)return null;
+    if(typeof value!=='string')fail(400,'INVALID_REQUEST');
+    const clean=value.normalize('NFC').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').replace(/\s+/g,' ').trim();
+    if([...clean].length>max)fail(400,'PET_TEXT_TOO_LONG');
+    return clean||null;
+  };
+  async function choose(req){
+    const body=req.body;
+    if(Object.keys(body).some(k=>!['action','choice','wish','looks','inputMode','learningEpoch'].includes(k))||!CHOICES.includes(body.choice))fail(400,'INVALID_REQUEST');
+    const wish=body.choice==='mystery'?text(body.wish,60):null,looks=body.choice==='mystery'?text(body.looks,120):null;
+    if(body.choice==='mystery'&&!wish)fail(400,'PET_WISH_REQUIRED');
+    const mode=body.choice==='mystery'?(body.inputMode==='voice'?'voice':'text'):null;
+    const c=await context(req);
+    if(!c.pool)fail(503,'PET_UNAVAILABLE');
+    const added=(await c.pool.query(`INSERT INTO pet_state(owner_id,actor_id,role,grade,choice,wish,looks,input_mode)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (owner_id) DO NOTHING RETURNING owner_id`,
+    [c.ownerId,c.actor.id,c.actor.role,Number.isInteger(c.actor.grade)?c.actor.grade:null,body.choice,wish,looks,mode])).rows.length;
+    if(!added)fail(409,'PET_ALREADY_CHOSEN');
+    const row=await load(c.pool,c.ownerId);
+    return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
+  }
+  // 一鍵領取全部獎勵 (test:true) is for teachers: it marks the tasks done and hatches.
+  async function hatch(req){
+    const body=req.body;
+    if(Object.keys(body).some(k=>!['action','test','learningEpoch'].includes(k))||(body.test!==undefined&&body.test!==true))fail(400,'INVALID_REQUEST');
+    const c=await context(req);
+    if(!c.pool)fail(503,'PET_UNAVAILABLE');
+    if(body.test&&c.actor.role!=='teacher')fail(403,'ROLE_FORBIDDEN');
+    let row=await load(c.pool,c.ownerId);
+    if(!row)fail(409,'PET_NOT_CHOSEN');
+    if(!row.hatched_at){
+      const p=await progress(c.pool,c.who,c.actor,row);
+      if(!body.test&&!view(c.actor,row,p).tasks.canHatch)fail(409,'PET_NOT_READY');
+      const result=row.choice!=='mystery'?row.choice:randomInt(100)<WISH_PERCENT?'wish':PETS[randomInt(PETS.length)];
+      await c.pool.query(`UPDATE pet_state SET hatched_at=CURRENT_TIMESTAMP,result=$2,test_complete=test_complete OR $3,updated_at=CURRENT_TIMESTAMP
+        WHERE owner_id=$1 AND hatched_at IS NULL`,[c.ownerId,result,body.test===true]);
+      row=await load(c.pool,c.ownerId);
+    }
+    return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
+  }
+  return {state,choose,hatch};
+}
+
+// 網站後台 → 神秘蛋願望 (Jasper): every mystery pick with its wish; a granted
+// wish waits for 答應 (Jasper will draw it) or 婉拒 (a random pet hatches).
+function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),randomInt=crypto.randomInt}={}){
+  return async function handler(req,res){
+    res.setHeader('Cache-Control','private, no-store');res.setHeader('Vary','Cookie');
+    if(req.method!=='GET'&&req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({ok:false,code:'METHOD_NOT_ALLOWED',error:'不支援這個操作。'});}
+    try{
+      const actor=await auth.requireActor(req,{roles:['teacher']});
+      if(!actor)return res.status(503).json({ok:false,code:'AUTH_DISABLED',error:'需要學校帳戶服務。'});
+      if(!auth.siteAdmin(actor))return res.status(403).json({ok:false,code:'SITE_ADMIN_ONLY',error:'只有網站管理員可以查看。'});
+      const pool=store().pool;
+      if(!pool)return res.status(200).json({ok:true,available:false,items:[]});
+      await schema(pool);
+      if(req.method==='POST'){
+        const b=req.body&&typeof req.body==='object'?req.body:{};
+        if(typeof b.owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(b.owner)||!['accept','decline'].includes(b.action))return res.status(400).json({ok:false,code:'INVALID_REVIEW',error:'操作不正確。'});
+        const result=b.action==='accept'?'wish':PETS[randomInt(PETS.length)];
+        const done=(await pool.query(`UPDATE pet_state SET review=$2,result=$3,reviewed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP
+          WHERE owner_id=$1 AND result='wish' AND review IS NULL RETURNING owner_id`,[b.owner,b.action,result])).rows.length;
+        if(!done)return res.status(404).json({ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已處理。'});
+        return res.status(200).json({ok:true});
+      }
+      const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,wish,looks,input_mode,chosen_at,hatched_at,result,review,reviewed_at
+        FROM pet_state WHERE choice='mystery' ORDER BY (result='wish' AND review IS NULL) DESC,chosen_at DESC LIMIT 500`)).rows;
+      const accounts=new Map(((await directory())?.accounts||[]).map(a=>[a.id,a]));
+      const items=rows.map(r=>{
+        const a=accounts.get(r.actor_id);
+        return {owner:r.owner_id,name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
+          isTest:a?.isTest===true,wish:r.wish,looks:r.looks,inputMode:r.input_mode,chosenAt:iso(r.chosen_at),hatchedAt:iso(r.hatched_at),
+          result:r.result,review:r.review,reviewedAt:iso(r.reviewed_at),waiting:r.result==='wish'&&!r.review};
+      });
+      return res.status(200).json({ok:true,available:true,items,waiting:items.filter(i=>i.waiting).length});
+    }catch(error){return auth.sendError(res,error);}
+  };
+}
+
+module.exports={SCHEMA,PETS,CHOICES,NEED_DAYS,WISH_PERCENT,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

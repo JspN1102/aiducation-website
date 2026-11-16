@@ -4,6 +4,7 @@ import teacherActivity from './_lib/teacher-activity.cjs';
 import studentStore from './_lib/student-store.js';
 import practiceProgress from './_lib/practice-progress.cjs';
 import weeklyReport from './_lib/weekly-report.cjs';
+import pet from './_lib/pet.cjs';
 import { get as getBlob } from '@vercel/blob';
 
 async function progress(req) {
@@ -58,6 +59,7 @@ export default async function handler(req, res) {
       if (req.query?.action === 'roster') return res.status(200).json(await auth.roster(req));
       if (req.query?.action === 'progress') return res.status(200).json(await progress(req));
       if (req.query?.action === 'weekly-report') return res.status(200).json(await weeklyReport.handle(req));
+      if (req.query?.action === 'pet') return res.status(200).json(await pet.state(req));
       return res.status(200).json(await teacherLearning.withState(await auth.state(req)));
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -72,6 +74,8 @@ export default async function handler(req, res) {
     if (req.body.action === 'change_password') return res.status(200).json(await auth.changePassword(req, res));
     if (req.body.action === 'reset_student_password') return res.status(200).json(await auth.resetStudentPassword(req));
     if (req.body.action === 'reset_my_progress') return res.status(200).json(await teacherLearning.reset(req));
+    if (req.body.action === 'pet_choose') return res.status(200).json(await pet.choose(req));
+    if (req.body.action === 'pet_hatch') return res.status(200).json(await pet.hatch(req));
     throw new auth.AuthError(400, 'INVALID_REQUEST');
   } catch (error) { return auth.sendError(res, error); }
 }
