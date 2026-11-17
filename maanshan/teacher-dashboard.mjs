@@ -541,7 +541,7 @@ function renderPetWishes(){
  if(!d.available){host.innerHTML='<p class="monitor-note">未能讀取資料庫。</p>';return;}
  const list=rows(d.items),now=Date.now(),pet=k=>petWishes.names?.[k]||k,waiting=number(d.waiting)||0,undecided=Math.max(0,(number(d.undecided)||0)-waiting);
  const who=w=>(w.role==='teacher'?esc(w.name||w.login||'老師')+' · 老師':esc(pupilName(w))+' · '+esc(pupilClass(w)))+(w.isTest?' · 測試帳戶':'');
- const answer=w=>w.review==='accept'?'已同意，會畫這隻':w.review==='decline'?'不同意，出來的是'+pet(w.result):'還沒決定';
+ const answer=w=>w.review==='accept'?'已同意，會畫這隻':w.review==='decline'?'不同意，出來的是'+pet(w.result):w.result?'舊版隨機出來的是'+pet(w.result):'還沒決定';
  const status=w=>{const off=petWishes.busy?' disabled':'',busy=petWishes.busy===w.owner,owner=esc(w.owner),at=w.reviewedAt?'（'+esc(when(Date.parse(w.reviewedAt),now))+'）':'';
   if(w.seen)return `<p class="chat-share-buttons"><span class="chat-shared">${esc(answer(w))}${at} · 學生已看到</span></p>`;
   const where=w.waiting?'已打開，學生正在等你決定':`還在讀詩，已完成 ${number(w.claimed)||0}/${number(w.steps)||6} 步 · ${answer(w)}${w.review?at+' · 打開時才告訴學生':''}`;

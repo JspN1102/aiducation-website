@@ -54,6 +54,9 @@ const iso=v=>v?new Date(v).toISOString():null;
 // What the pupil may see: nothing before the pouch is opened, then Jasper's
 // answer. A pet from the pet2/pet3 random draw stays; a wish that draw granted
 // waits for him like any other.
+// A pet from that old draw, which the pupil has already seen.
+const drawn=row=>!!row.hatched_at&&!row.review&&PETS.includes(row.result);
+const DRAWN=`(hatched_at IS NOT NULL AND review IS NULL AND COALESCE(result,'') IN (${PETS.map(p=>`'${p}'`).join(',')}))`;
 function outcome(row){
   if(!row?.hatched_at)return null;
   if(row.choice!=='mystery')return row.result||row.choice;
@@ -210,27 +213,27 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
         const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[b.owner])).rows[0];
         if(row?.choice!=='mystery')return res.status(404).json({ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已重置。'});
         const seen={ok:false,code:'WISH_SEEN',error:'學生已經看到結果，不能再改。'};
-        if(row.hatched_at&&row.review)return res.status(409).json(seen);
+        if(row.hatched_at&&row.review||drawn(row))return res.status(409).json(seen);
         // Saying 不同意 again keeps the pet already drawn.
         const result=b.action==='accept'?'wish':PETS.includes(row.result)?row.result:PETS[randomInt(PETS.length)];
         const done=(await pool.query(`UPDATE pet_state SET review=$2,result=$3,reviewed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP
-          WHERE owner_id=$1 AND choice='mystery' AND (hatched_at IS NULL OR review IS NULL) RETURNING owner_id`,[b.owner,b.action,result])).rows.length;
+          WHERE owner_id=$1 AND choice='mystery' AND (hatched_at IS NULL OR review IS NULL) AND NOT ${DRAWN} RETURNING owner_id`,[b.owner,b.action,result])).rows.length;
         if(!done)return res.status(409).json(seen);
         return res.status(200).json({ok:true});
       }
       const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,wish,looks,input_mode,chosen_at,claimed,hatched_at,result,review,reviewed_at
-        FROM pet_state WHERE choice='mystery' ORDER BY (hatched_at IS NOT NULL AND review IS NULL) DESC,(review IS NULL) DESC,chosen_at DESC LIMIT 500`)).rows;
+        FROM pet_state WHERE choice='mystery' ORDER BY (hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC LIMIT 500`)).rows;
       const steps=NEED_DAYS.mystery+1;
       const accounts=new Map(((await directory())?.accounts||[]).map(a=>[a.id,a]));
       const items=rows.map(r=>{
-        const a=accounts.get(r.actor_id);
+        const a=accounts.get(r.actor_id),old=drawn(r);
         return {owner:r.owner_id,name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
           isTest:a?.isTest===true,wish:r.wish,looks:r.looks,inputMode:r.input_mode,chosenAt:iso(r.chosen_at),
           claimed:Math.min(Number(r.claimed)||0,steps),steps,hatchedAt:iso(r.hatched_at),
-          result:r.review?r.result:null,review:r.review||null,reviewedAt:r.review?iso(r.reviewed_at):null,
-          waiting:!!r.hatched_at&&!r.review,seen:!!r.hatched_at&&!!r.review};
+          result:r.review||old?r.result:null,review:r.review||null,reviewedAt:r.review?iso(r.reviewed_at):null,
+          waiting:!!r.hatched_at&&!r.review&&!old,seen:!!r.hatched_at&&!!r.review||old};
       });
-      return res.status(200).json({ok:true,available:true,items,waiting:items.filter(i=>i.waiting).length,undecided:items.filter(i=>!i.review).length});
+      return res.status(200).json({ok:true,available:true,items,waiting:items.filter(i=>i.waiting).length,undecided:items.filter(i=>!i.review&&!i.seen).length});
     }catch(error){return auth.sendError(res,error);}
   };
 }

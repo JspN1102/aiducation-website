@@ -30,7 +30,7 @@ function fakePool(reading=[]){
       r.claimed++;return {rows:[{owner_id:params[0]}]};
     }
     if(/^UPDATE pet_state SET review/.test(sql)){
-      const r=pets.get(params[0]);if(!r||r.choice!=='mystery'||r.hatched_at&&r.review)return {rows:[]};
+      const r=pets.get(params[0]);if(!r||r.choice!=='mystery'||r.hatched_at&&(r.review||['deer','crane','peacock','rabbit'].includes(r.result)))return {rows:[]};
       Object.assign(r,{review:params[1],result:params[2],reviewed_at:new Date(this.clock)});return {rows:[{owner_id:params[0]}]};
     }
     if(/FROM pet_state WHERE choice='mystery'/.test(sql))return {rows:[...pets.values()].filter(r=>r.choice==='mystery')};
@@ -170,8 +170,10 @@ test('a pouch opened before Jasper answers waits; his answer reaches the pupil; 
   assert.equal((await api.state({method:'GET'})).pet.result,null,'a wish granted by the old draw waits for him');
   Object.assign(row,{result:'crane'});
   assert.equal((await api.state({method:'GET'})).pet.result,'crane','a pet from the old draw stays');
-  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,200);
-  assert.equal(row.result,'crane','不同意 keeps the pet already drawn');
+  list=await call(wishes,{method:'GET',actor:jasper});
+  assert.deepEqual([list.body.items[0].seen,list.body.items[0].waiting,list.body.items[0].result,list.body.waiting,list.body.undecided],[true,false,'crane',0,0],'the pupil has seen it');
+  for(const action of ['accept','decline'])assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action}})).code,409);
+  assert.equal(row.result,'crane');
   const reset={...jasper,scopeId:'v_'+'d'.repeat(28)};
   const fresh=await api.state({method:'GET',actor:reset});
   assert.equal(fresh.pet,null);
