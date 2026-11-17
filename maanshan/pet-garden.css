@@ -277,6 +277,20 @@
 .pet-note .pet-spin{border-color:#e6dac0;border-top-color:#2f6f55}
 @keyframes pet-spin{to{transform:rotate(1turn)}}
 
+/* pet5: the short card outside the opening hours; Jasper's read-only strip. */
+.pet-dialog.small{width:min(440px,calc(100vw - 32px))}
+.pet-rest-card{justify-items:center;gap:12px;padding:20px 24px 24px;text-align:center}
+.pet-rest-card .pet-title{min-height:44px;display:grid;place-items:center}
+.pet-rest-heads{display:flex;justify-content:center;gap:4px}
+.pet-rest-heads .pet-tab-pop{width:56px}
+.pet-rest-heads .pet-tab-pop:only-child{width:96px}
+.pet-rest-heads .pet-tab-pop img{filter:none;opacity:1}
+.pet-rest-title{margin:0;font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.2em;padding-left:.2em;color:#24493e}
+.pet-rest-hours{margin:0;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #efe3c9;font-size:17px;line-height:1.7;color:#33413a;white-space:pre-line}.pet-rest-hours::first-line{font-size:14px;letter-spacing:.2em;color:#8a6a3a}
+.pet-rest-card .pet-hint{margin:0}
+.pet-watch{margin:0;padding:8px 14px;border-radius:14px;background:#eef1fb;color:#3c4a8a;font-size:15px;line-height:1.6;text-align:center;box-shadow:inset 0 0 0 1.5px #d4dcf5}
+.pet-watch.off{background:#fdf1e4;color:#9a5a1c;box-shadow:inset 0 0 0 1.5px #f1d2ad}
+
 @media (min-width:981px) and (orientation:landscape) and (max-height:800px){
   .pet-card{padding-top:8px;gap:6px}
   .pet-tab{width:74px}

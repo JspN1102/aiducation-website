@@ -46,9 +46,32 @@ test('corrupt reset metadata fails closed rather than restoring old progress',as
  const f=fixture();f.rows.set('learning/'+teacher.id,{version:'1',value:{epoch:'garbage'}});
  await assert.rejects(f.learning.scope(teacher),/Invalid learning generation/);
 });
-test('Blob key boundary accepts only teacher learning metadata',async()=>{
+test('Blob key boundary accepts only teacher and demo pupil learning metadata',async()=>{
  const requested=[];const store=auth.createBlobStore({get:async key=>{requested.push(key);return null;}});
- await store.get('learning/'+teacher.id);assert.equal(requested.length,1);
- for(const key of ['learning/'+student.id,'learning/../directory/current','learning/'+teacher.id+'/student'])await assert.rejects(store.get(key),/Invalid auth key/);
- assert.equal(requested.length,1);
+ await store.get('learning/'+teacher.id);await store.get('learning/'+student.id);assert.equal(requested.length,2);
+ for(const key of ['learning/../directory/current','learning/'+teacher.id+'/student','learning/s_'+'b'.repeat(23),'learning/v_'+'b'.repeat(24)])await assert.rejects(store.get(key),/Invalid auth key/);
+ assert.equal(requested.length,2);
+});
+test('a demo pupil resets only its own progress; a later cohort reset replaces it',async()=>{
+ const f=fixture(),demo={id:'s_'+'d'.repeat(24),role:'student',isTest:true},req=overrides=>request({actor:demo,...overrides});
+ assert.deepEqual(await f.learning.scope(demo),{studentId:demo.id});
+ const first=await f.learning.reset(req());assert.equal(first.userId,demo.id);assert.match(first.learningEpoch,/^[a-f0-9]{32}$/);
+ const after=await f.learning.scope(demo);assert.match(after.studentId,/^v_[a-f0-9]{28}$/);assert.equal(after.learningEpoch,first.learningEpoch);
+ assert.equal(f.rows.get('learning/'+demo.id).value.cohortEpoch,null);
+ assert.deepEqual(await f.learning.scope(student),{studentId:student.id},'other pupils keep their namespace');
+ assert.equal('learningEpoch' in await f.learning.withState({authenticated:true,user:student}),false);
+ assert.equal((await f.learning.withState({authenticated:true,user:demo})).learningEpoch,first.learningEpoch);
+ await rejects(f.learning.scope(demo,{forSave:true}),409,'LEARNING_RESET');
+ assert.equal((await f.learning.scope(demo,{forSave:true,learningEpoch:first.learningEpoch})).studentId,after.studentId);
+ await rejects(f.learning.reset(req()),409,'LEARNING_RESET');
+ const again=req();again.body.learningEpoch=first.learningEpoch;const second=await f.learning.reset(again);
+ assert.notEqual(second.learningEpoch,first.learningEpoch);assert.deepEqual(await f.learning.reset(again),second,'a retry is idempotent');
+ const cohort={version:1,role:'student',epoch:'e'.repeat(32),previousEpoch:null,resetAt:'2026-11-18T00:00:00.000Z'};
+ f.rows.set('learning/student-cohort',{value:cohort,version:'99'});
+ assert.deepEqual(await f.learning.scope(demo),{studentId:require('../api/_lib/student-learning-reset.cjs').storageId(demo,cohort),learningEpoch:cohort.epoch},'the cohort reset wins');
+ const third=req();third.body.learningEpoch=cohort.epoch;const own=await f.learning.reset(third);
+ assert.equal(f.rows.get('learning/'+demo.id).value.cohortEpoch,cohort.epoch);assert.equal((await f.learning.scope(demo)).learningEpoch,own.learningEpoch);
+ await rejects(f.learning.reset(request({actor:{...demo,isTest:false}})),403,'ROLE_FORBIDDEN');
+ f.rows.set('learning/'+demo.id,{version:'7',value:{epoch:'garbage'}});
+ await assert.rejects(f.learning.scope(demo),/Invalid learning generation/);
 });

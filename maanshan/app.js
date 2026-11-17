@@ -11,9 +11,9 @@ import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-sc
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
 import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
-import {mountPetGarden} from './pet-garden.mjs?v=20261120-pet4';
+import {mountPetGarden} from './pet-garden.mjs?v=20261121-pet5';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
-import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20260921-school9';
+import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20261121-pet5';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
 import {mountLessonMap} from './lesson-map.mjs?v=20261111-r3i';
 import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
@@ -185,9 +185,10 @@ if(isTeacher){$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry()
 if(school.enabled)mountWeeklyReport({anchor:$('#profile-open'),userId:school.user.id,studentName:school.user.displayName||'同學',load:()=>schoolFetch('/api/school-auth/?action=weekly-report').then(r=>r.ok?r.json():null).then(d=>d?.reports),
   // 下週挑戰句 opens that line in 朗讀 (route() picks challengeTarget up).
   onChallenge:({slug,lineIndex})=>{if(!poems.some(p=>p.slug===slug))return;challengeTarget={slug,lineIndex};const hash='#'+slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
-// Poetry pets: the egg after the school name, for now only on the test entrance (pet-garden.mjs).
-const petSite=['aiducation.asia','www.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
-if(school.enabled&&petSite)mountPetGarden({anchor:$('.school-title'),fetch:schoolFetch,onOpen:()=>{stopMedia();cancelRecording();},
+// Poetry pets: the head button after the school name (pet-garden.mjs). ?pet-view=<owner> is 網站後台's
+// 看學生畫面: Jasper watches that reader's pet page, read only.
+const petView=school.user?.siteAdmin===true?new URLSearchParams(location.search).get('pet-view')||'':'';
+if(school.enabled)mountPetGarden({anchor:$('.school-title'),fetch:schoolFetch,onOpen:()=>{stopMedia();cancelRecording();},spectate:petView,
   openPoem:id=>{const p=poems.find(item=>item.id===id);if(!p)return;const hash='#'+p.slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
 const poemMotif=(p=poem)=>'media/poetry-motifs/'+['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup','petals','dragonfly','flower','bell','hammer','footprints','rice','needle','orange','plum','dew','book'][p.id-1]+'.svg';
 // Only poems with prepared AR scenes offer the exploration activity.
@@ -1738,8 +1739,10 @@ function reloadLearning(epoch){
   history.replaceState(null,'',location.pathname+location.search);location.reload();
 }
 onSchoolLearningReset(()=>reloadLearning());
-if(isTeacher){
-  teacherReset=mountTeacherLearningReset({accountDialog:$('#account-dialog'),fetch:schoolFetch,actorId:school.user.id,learningEpoch,
+// Teachers and the demo pupils (示範帳號) may start their own progress again.
+if(isTeacher||school.user?.isTest===true){
+  teacherReset=mountTeacherLearningReset({accountDialog:$('#account-dialog'),fetch:schoolFetch,actorId:school.user.id,learningEpoch:learningEpoch||'initial',
+    ...(isTeacher?{}:{title:'重新體驗古詩？',text:'將清空這個示範帳戶的學習進度，從頭開始。其他帳戶和研究資料不受影響。'}),
     onOpen:()=>{stopMedia();cancelRecording();challenge?.pause();},onReset:reloadLearning,onEpochChanged:()=>reloadLearning()});
 }
 if(school.enabled)window.addEventListener('storage',event=>{if(event.key===LEARNING_EPOCH&&readStorage(LEARNING_EPOCH,'initial')!==(learningEpoch||'initial'))reloadLearning();});

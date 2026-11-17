@@ -2,12 +2,21 @@
 const crypto = require('node:crypto');
 const KEY = 'learning/student-cohort';
 const validEpoch = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
+// Demo pupils (示範帳號, isTest) may reset their own progress like a teacher
+// (teacher-learning-reset.cjs). Their generation lives at learning/<id> and
+// holds only while the cohort is the one it was made under.
+const demo = actor => actor?.role === 'student' && actor.isTest === true && /^s_[a-f0-9]{24}$/.test(actor.id);
 
 // Callers reading a whole roster resolve its generation once, then map identities
 // without another database read for every student.
 function storageId(actor, cohort) {
   if (actor?.role !== 'student' || !cohort) return actor?.id;
   return 'v_' + crypto.createHash('sha256').update(actor.id + ':' + cohort.epoch).digest('hex').slice(0,28);
+}
+function validDemo(value, actor) {
+  return !!value && value.version === 1 && value.actorId === actor.id && validEpoch(value.epoch) &&
+    (value.previousEpoch === 'initial' || validEpoch(value.previousEpoch)) && (value.cohortEpoch === null || validEpoch(value.cohortEpoch)) &&
+    typeof value.requestId === 'string' && /^[a-f0-9-]{36}$/.test(value.requestId) && Number.isFinite(Date.parse(value.resetAt));
 }
 
 // The current pointer selects a fresh namespace. Historical progress, audio and
@@ -28,12 +37,20 @@ function createStudentLearning({store, enabled} = {}) {
     }
     return value;
   }
+  async function own(actor, cohort) {
+    if (!demo(actor)) return null;
+    const value = (await storage().get('learning/' + actor.id))?.value;
+    if (!value) return null;
+    if (!validDemo(value, actor)) throw new Error('Invalid learning generation');
+    return value.cohortEpoch === (cohort?.epoch ?? null) ? value : null;
+  }
   async function scope(actor, options = {}) {
     if (actor?.role !== 'student') return {studentId: actor?.id};
     const cohort = await current();
-    if (!cohort) return {studentId: actor.id};
-    if (options.forSave && options.learningEpoch !== cohort.epoch) throw new (auth().AuthError)(409, 'LEARNING_RESET');
-    return {studentId:storageId(actor, cohort), learningEpoch:cohort.epoch};
+    const generation = await own(actor, cohort) || cohort;
+    if (!generation) return {studentId: actor.id};
+    if (options.forSave && options.learningEpoch !== generation.epoch) throw new (auth().AuthError)(409, 'LEARNING_RESET');
+    return {studentId:storageId(actor, generation), learningEpoch:generation.epoch};
   }
   async function requireEpoch(req, actor) {
     if (actor?.role !== 'student' || ['GET','HEAD','OPTIONS'].includes(req.method)) return;
@@ -46,4 +63,4 @@ function createStudentLearning({store, enabled} = {}) {
   }
   return {current, scope, requireEpoch};
 }
-module.exports = {KEY, validEpoch, storageId, createStudentLearning, ...createStudentLearning()};
+module.exports = {KEY, validEpoch, demo, storageId, createStudentLearning, ...createStudentLearning()};

@@ -1,10 +1,12 @@
-// Only mounted for an authenticated teacher. No student ID can be supplied.
-export function mountTeacherLearningReset({accountDialog,fetch:request,actorId,learningEpoch,onReset,onEpochChanged,onOpen=()=>{}}){
+// Only mounted for an authenticated teacher or a demo pupil (示範帳號, pet5). No student ID can be supplied.
+export function mountTeacherLearningReset({accountDialog,fetch:request,actorId,learningEpoch,onReset,onEpochChanged,onOpen=()=>{},
+  title='重新體驗六首古詩？',text='將清空你本人的試用進度，從頭開始。學生、班級及研究資料不受影響。'}){
   const button=document.createElement('button');button.type='button';button.id='account-reset-progress';button.className='button teacher-reset-open';button.textContent='重設我的學習進度';
   accountDialog.append(button);
   const dialog=document.createElement('dialog');dialog.className='teacher-reset-dialog';dialog.id='teacher-reset-dialog';
   dialog.setAttribute('aria-labelledby','teacher-reset-title');dialog.setAttribute('aria-describedby','teacher-reset-description');
-  dialog.innerHTML='<h2 id="teacher-reset-title">重新體驗六首古詩？</h2><p id="teacher-reset-description">將清空你本人的試用進度，從頭開始。學生、班級及研究資料不受影響。</p><div class="teacher-reset-actions"><button type="button" class="button" data-reset-cancel>先不重設</button><button type="button" class="button primary" data-reset-confirm>確認重設</button></div><p role="alert" hidden></p>';
+  dialog.innerHTML='<h2 id="teacher-reset-title"></h2><p id="teacher-reset-description"></p><div class="teacher-reset-actions"><button type="button" class="button" data-reset-cancel>先不重設</button><button type="button" class="button primary" data-reset-confirm>確認重設</button></div><p role="alert" hidden></p>';
+  dialog.querySelector('h2').textContent=title;dialog.querySelector('#teacher-reset-description').textContent=text;
   document.body.append(dialog);
   const confirm=dialog.querySelector('[data-reset-confirm]'),cancel=dialog.querySelector('[data-reset-cancel]'),error=dialog.querySelector('[role=alert]');
   const events=new AbortController();let busy=false,dead=false,requestId='';

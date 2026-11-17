@@ -33,20 +33,25 @@ function fakePool(reading=[]){
       const r=pets.get(params[0]);if(!r||r.choice!=='mystery'||r.hatched_at&&(r.review||['deer','crane','peacock','rabbit'].includes(r.result)))return {rows:[]};
       Object.assign(r,{review:params[1],result:params[2],reviewed_at:new Date(this.clock)});return {rows:[{owner_id:params[0]}]};
     }
+    if(/^DELETE FROM pet_state WHERE owner_id=\$1 AND choice='mystery'/.test(sql)){
+      if(pets.get(params[0])?.choice!=='mystery')return {rows:[]};
+      pets.delete(params[0]);return {rows:[{owner_id:params[0]}]};
+    }
     if(/FROM pet_state WHERE choice='mystery'/.test(sql))return {rows:[...pets.values()].filter(r=>r.choice==='mystery')};
     if(/FROM student_data/.test(sql)){
-      const [studentId,,,allowed,since]=params,seen=new Set();
-      return {rows:reading.filter(r=>r.student===studentId&&allowed.includes(r.poem)&&r.t>=Date.parse(since)).map(r=>({poem_id:r.poem,li:String(r.line),d:new Date(r.t+8*3600000).toISOString().slice(0,10)}))
+      assert.equal(params.length,4,'every reading counts, whenever it was');
+      const [studentId,,,allowed]=params,seen=new Set();
+      return {rows:reading.filter(r=>r.student===studentId&&allowed.includes(r.poem)).map(r=>({poem_id:r.poem,li:String(r.line),d:new Date(r.t+8*3600000).toISOString().slice(0,10)}))
         .filter(r=>{const k=r.poem_id+'|'+r.li+'|'+r.d;if(seen.has(k))return false;seen.add(k);return true;})};
     }
     throw new Error('unexpected '+sql);
-  },clock:HK('2026-11-17','08:00')};
+  },clock:HK('2026-11-17','17:00')};
 }
 function setup({reading=[],actor=pupil}={}){
   const pool=fakePool(reading);
   auth.requireActor=async(req,{roles})=>{const a=req.actor||actor;if(!roles.includes(a.role))throw new auth.AuthError(403,'ROLE_FORBIDDEN');return a;};
   const api=pet.createPet({store:()=>({pool}),scope:async a=>({studentId:a.scopeId||a.id}),now:()=>pool.clock});
-  const wishes=pet.createWishes({store:()=>({pool}),directory:async()=>({accounts:[{...pupil,displayName:'測試',isTest:true},{...jasper,displayName:'Jasper'}]}),randomInt:n=>n-1});
+  const wishes=pet.createWishes({store:()=>({pool}),directory:async()=>({accounts:[{...pupil,displayName:'測試',isTest:true},{...jasper,displayName:'Jasper'}]}),randomInt:n=>n-1,now:()=>pool.clock});
   return {pool,api,wishes};
 }
 const read=(student,poem,lines,t)=>Array.from({length:lines},(_,line)=>({student,poem,line,t}));
@@ -68,18 +73,20 @@ test('a poem is read once every line has a score; after the four, one line read 
   assert.deepEqual([t.doneOn,t.days],['2026-11-18',[]],'the day the poems are finished is not one of the days');
   t=pet.tally([...rows,{poem_id:2,li:'3',d:'2026-11-20'},{poem_id:20,li:'0',d:'2026-11-22'},{poem_id:8,li:'1',d:'2026-11-22'}],[2,8]);
   assert.deepEqual([t.doneOn,t.days],['2026-11-18',['2026-11-20','2026-11-22']],'one line of any poem is a day');
+  t=pet.tally([...rows,{poem_id:2,li:'3',d:'2026-11-20'},{poem_id:20,li:'0',d:'2026-11-22'}],[2,8],'2026-11-21');
+  assert.deepEqual([t.doneOn,t.days],['2026-11-18',['2026-11-22']],'days count from the pick day');
   assert.deepEqual(pet.gradePoems(2),[2,8,14,20]);
   assert.deepEqual(pet.gradePoems(6),[6,12,18,24]);
 });
 
-test('a pupil picks once; reading only after the pick counts; each reward is claimed by hand before the pet comes',async()=>{
+test('a pupil picks once; poems read before the pick count; each reward is claimed by hand before the pet comes',async()=>{
   const old=read(pupil.id,2,4,HK('2026-11-16'));
   const {pool,api}=setup({reading:old});
   const before=await api.state({method:'GET'});
   assert.equal(before.pet,null);assert.deepEqual(before.tasks.poems.map(p=>p.id),[2,8,14,20],'the four poems of the pupil\'s own grade');
   await assert.rejects(api.claim(post({action:'pet_claim'})),{code:'PET_NOT_CHOSEN'});
   const chosen=await api.choose(post({action:'pet_choose',choice:'rabbit'}));
-  assert.equal(chosen.pet.choice,'rabbit');assert.equal(chosen.tasks.poems[0].done,false,'reading before the pick does not count');
+  assert.equal(chosen.pet.choice,'rabbit');assert.equal(chosen.tasks.poems[0].done,true,'a poem read before the pick counts');
   assert.deepEqual([chosen.tasks.available,chosen.tasks.claimed],[0,0]);
   await assert.rejects(api.choose(post({action:'pet_choose',choice:'deer'})),{code:'PET_ALREADY_CHOSEN'});
   await assert.rejects(api.claim(post({action:'pet_claim'})),{code:'PET_NOTHING_TO_CLAIM'});
@@ -179,6 +186,69 @@ test('a pouch opened before Jasper answers waits; his answer reaches the pupil; 
   assert.equal(fresh.pet,null);
   const again=await api.choose(post({action:'pet_choose',choice:'deer'},reset));
   assert.deepEqual([again.pet.choice,again.tasks.claimed,again.tasks.available],['deer',0,4]);
+});
+
+test('pet5: the four finished last week count; days count from the pick day; pupils come in on weekdays 16:00–24:00 and all weekend',async()=>{
+  const reading=[...read(pupil.id,2,4,HK('2026-11-10')),...read(pupil.id,8,4,HK('2026-11-10')),...read(pupil.id,14,4,HK('2026-11-11')),
+    ...read(pupil.id,20,3,HK('2026-11-12')),{student:pupil.id,poem:2,line:0,t:HK('2026-11-13')}];
+  const {pool,api}=setup({reading});
+  pool.clock=HK('2026-11-17','15:59');
+  let s=await api.state({method:'GET'});
+  assert.equal(s.open,false,'Tuesday before 16:00');
+  await assert.rejects(api.choose(post({action:'pet_choose',choice:'deer'})),{code:'PET_CLOSED'});
+  pool.clock=HK('2026-11-17','16:00');
+  s=await api.choose(post({action:'pet_choose',choice:'deer'}));
+  assert.deepEqual([s.open,s.tasks.poemsDone,s.tasks.poemsDoneOn,s.tasks.days,s.tasks.readDays,s.tasks.available],[true,true,'2026-11-12',0,0,1],
+    'reading before the pick finishes the poems but is not a day');
+  pool.reading.push({student:pupil.id,poem:8,line:0,t:HK('2026-11-17','16:30')});
+  s=await api.claim(post({action:'pet_claim'}));
+  assert.deepEqual([s.tasks.days,s.tasks.today,s.tasks.available,s.tasks.claimed],[1,true,2,1],'one line on the pick day is the first day');
+  pool.clock=HK('2026-11-18','23:59');
+  assert.equal((await api.state({method:'GET'})).open,true);
+  pool.clock=HK('2026-11-19','00:00');
+  s=await api.state({method:'GET'});
+  assert.deepEqual([s.open,s.tasks.available,s.tasks.claimed],[false,2,1],'closed at midnight; the page state is still there');
+  await assert.rejects(api.claim(post({action:'pet_claim'})),{code:'PET_CLOSED'});
+  await assert.rejects(api.hatch(post({action:'pet_hatch'})),{code:'PET_CLOSED'});
+  pool.clock=HK('2026-11-21','09:00');
+  assert.equal((await api.claim(post({action:'pet_claim'}))).tasks.claimed,2,'Saturday is open all day');
+  pool.clock=HK('2026-11-22','03:00');
+  assert.equal((await api.state({method:'GET'})).open,true,'and Sunday');
+  pool.clock=HK('2026-11-23','12:00');
+  assert.equal((await api.state({method:'GET'})).open,false,'Monday noon');
+  assert.deepEqual([0,1,2,3,4,5,6].map(d=>pet.openNow(HK('2026-11-'+String(22+d).padStart(2,'0'),'10:00'))),[true,false,false,false,false,false,true]);
+  const t=setup({actor:jasper});
+  t.pool.clock=HK('2026-11-23','08:00');
+  const teacher=await t.api.choose(post({action:'pet_choose',choice:'crane'}));
+  assert.equal(teacher.open,true,'teachers may always come in');
+});
+
+test("pet5: Jasper watches a reader's page and can delete a mystery record so the reader picks again",async()=>{
+  const {pool,api,wishes}=setup({reading:read(pupil.id,2,4,HK('2026-11-01'))});
+  pool.clock=HK('2026-11-21','10:00');
+  await api.choose(post({action:'pet_choose',choice:'mystery',wish:'小龍',looks:'藍色'}));
+  const look=view=>call(wishes,{method:'GET',actor:jasper,query:{view}});
+  let v=await look(pupil.id);
+  assert.equal(v.code,200);
+  assert.deepEqual([v.body.ok,v.body.pet.choice,v.body.pet.wish,v.body.teacher,v.body.grade,v.body.tasks.poems.map(p=>p.done),v.body.tasks.claimed,v.body.viewing.name,v.body.viewing.open],
+    [true,'mystery','小龍',false,2,[true,false,false,false],0,'測試',true],"the reader's own page");
+  assert.equal((await call(wishes,{method:'GET',actor:molly,query:{view:pupil.id}})).code,403);
+  assert.equal((await look('../x')).code,400);
+  assert.equal((await look('s_nobody')).code,404);
+  pool.clock=HK('2026-11-23','10:00');
+  v=await look(pupil.id);
+  assert.deepEqual([v.code,v.body.viewing.open,v.body.pet.choice],[200,false,'mystery'],'shown in school hours too');
+  assert.equal((await call(wishes,{method:'POST',actor:molly,body:{owner:pupil.id,action:'delete'}})).code,403);
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'delete'}})).code,200);
+  assert.equal(pool.pets.has(pupil.id),false);
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'delete'}})).code,404);
+  assert.equal((await look(pupil.id)).code,404);
+  pool.clock=HK('2026-11-23','17:00');
+  assert.equal((await api.state({method:'GET'})).pet,null,'the reader picks again');
+  await api.choose(post({action:'pet_choose',choice:'deer'}));
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'delete'}})).code,404,'only mystery records');
+  assert.equal((await look(pupil.id)).code,404);
+  assert.equal(pool.pets.get(pupil.id).choice,'deer');
 });
 
 test('without a database the pet is switched off',async()=>{

@@ -6,11 +6,14 @@ const validEpoch = value => value === INITIAL || typeof value === 'string' && /^
 
 // A reset changes only this teacher's private practice namespace. Historical
 // generations remain intact; late writes to them cannot resurrect new progress.
+// Demo pupils (isTest) reset the same way; their generation is read by
+// student-learning-reset.cjs and records the cohort it was made under.
 function createTeacherLearning({ service = auth, store = () => service.getStore(), now = Date.now } = {}) {
-  const studentLearning = require('./student-learning-reset.cjs').createStudentLearning({store,enabled:()=>typeof service.enabled==='function'?service.enabled():true});
+  const students = require('./student-learning-reset.cjs');
+  const studentLearning = students.createStudentLearning({store,enabled:()=>typeof service.enabled==='function'?service.enabled():true});
   const fail = (status, code) => { throw new auth.AuthError(status, code); };
   function key(actor) {
-    if (actor?.role !== 'teacher' || !/^t_[a-f0-9]{24}$/.test(actor.id)) fail(403, 'ROLE_FORBIDDEN');
+    if (!(actor?.role === 'teacher' && /^t_[a-f0-9]{24}$/.test(actor.id)) && !students.demo(actor)) fail(403, 'ROLE_FORBIDDEN');
     return 'learning/' + actor.id;
   }
   async function read(actor) {
@@ -36,7 +39,7 @@ function createTeacherLearning({ service = auth, store = () => service.getStore(
     return learningEpoch ? { ...state, learningEpoch } : state;
   }
   async function reset(req) {
-    const actor = await service.requireActor(req, { roles: ['teacher'], csrf: true });
+    const actor = await service.requireActor(req, { roles: ['teacher', 'student'], csrf: true });
     key(actor);
     const body = req.body;
     if (!body || Array.isArray(body) || body.action !== 'reset_my_progress' || body.confirm !== true ||
@@ -45,11 +48,14 @@ function createTeacherLearning({ service = auth, store = () => service.getStore(
       Object.keys(body).some(field => !['action', 'confirm', 'learningEpoch', 'requestId'].includes(field))) fail(400, 'INVALID_REQUEST');
     const receipt = value => ({ ok: true, userId: actor.id, learningEpoch: value.epoch, resetAt: value.resetAt });
     for (let attempt = 0; attempt < 3; attempt++) {
-      const row = await read(actor), previousEpoch = row?.value.epoch || INITIAL;
-      if (row?.value.requestId === body.requestId && row.value.previousEpoch === body.learningEpoch) return receipt(row.value);
+      const pupil = actor.role === 'student', cohort = pupil ? await studentLearning.current() : null;
+      const row = pupil ? await store().get(key(actor)) : await read(actor);
+      const previousEpoch = pupil ? (await studentLearning.scope(actor)).learningEpoch || INITIAL : row?.value.epoch || INITIAL;
+      if (row?.value.requestId === body.requestId && row.value.previousEpoch === body.learningEpoch &&
+        (!pupil || row.value.cohortEpoch === (cohort?.epoch ?? null))) return receipt(row.value);
       if (previousEpoch !== body.learningEpoch) fail(409, 'LEARNING_RESET');
       const value = { version: 1, actorId: actor.id, epoch: crypto.randomBytes(16).toString('hex'), previousEpoch,
-        requestId: body.requestId, resetAt: new Date(now()).toISOString() };
+        requestId: body.requestId, resetAt: new Date(now()).toISOString(), ...(pupil ? { cohortEpoch: cohort?.epoch ?? null } : {}) };
       try { await store().cas(key(actor), value, row?.version); return receipt(value); }
       catch (error) { if (!(error instanceof auth.Conflict)) throw error; }
     }

@@ -1,7 +1,6 @@
 'use strict';
-// 古詩靈寵 (pet1–pet4). A pupil or teacher picks one of four pets or the mystery egg;
-// reading after the pick earns rewards, each claimed by hand, and the last claim
-// lets it hatch. Progress is worked out from the saved
+// 古詩靈寵 (pet1–pet5). A pupil or teacher picks one of four pets or the mystery egg;
+// reading earns rewards, each claimed by hand, and the last claim lets it hatch. Progress is worked out from the saved
 // reading rows on every request, so it always agrees with what was read.
 // The owner is the learning namespace (teacher-learning-reset), so a teacher's
 // 重置進度 starts a new pick. pet_state is a new table; nothing else changes.
@@ -18,6 +17,10 @@ const NEED_DAYS={pet:3,mystery:5};
 // his answer until the pupil has opened the pouch and seen it; a pouch opened
 // first waits for him, and the pupil's page picks the answer up.
 const HK=8*3600000;
+// pet5: pupils may play Monday to Friday from 16:00 to midnight and all weekend
+// (Hong Kong time). Teachers may always come in; outside the hours a pupil
+// still sees the page state but cannot pick, claim or open.
+function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||d.getUTCHours()>=16;}
 const SCHEMA=`CREATE TABLE IF NOT EXISTS pet_state (
   owner_id varchar(64) PRIMARY KEY,
   actor_id varchar(128) NOT NULL,
@@ -63,10 +66,11 @@ function outcome(row){
   return row.review||PETS.includes(row.result)?row.result:null;
 }
 
-// A poem is read once every line has a score after the pick (any day). The
-// four are done on the day the last of their lines was first scored; after
-// that, a Hong Kong day counts when at least one line was scored that day.
-function tally(rows,poemIds){
+// A poem is read once every line has a score, before or after the pick (pet5).
+// The four are done on the day the last of their lines was first scored; after
+// that, a Hong Kong day from the pick day on counts when at least one line was
+// scored that day.
+function tally(rows,poemIds,from=null){
   const first=new Map(),byDay=new Map();
   for(const r of rows){
     const id=Number(r.poem_id),n=LINES.get(id),line=Number(r.li);
@@ -78,7 +82,7 @@ function tally(rows,poemIds){
   const list=poemIds.map(id=>{const read=first.get(id)?.size||0,lines=LINES.get(id);return {id,title:TITLES.get(id),read,lines,done:read>=lines};});
   const doneOn=list.every(p=>p.done)?list.map(p=>[...first.get(p.id).values()].sort().pop()).sort().pop():null;
   const days=new Set();
-  if(doneOn)for(const key of byDay.keys()){const d=key.split('|')[0];if(d>doneOn)days.add(d);}
+  if(doneOn)for(const key of byDay.keys()){const d=key.split('|')[0];if(d>doneOn&&(!from||d>=from))days.add(d);}
   return {poems:list,doneOn,days:[...days].sort()};
 }
 
@@ -86,6 +90,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   async function context(req,options){
     const actor=await auth.requireActor(req,{roles:['student','teacher'],...options});
     if(!actor)fail(403,'AUTH_DISABLED');
+    if(req.method==='POST'&&actor.role==='student'&&!openNow(now()))fail(403,'PET_CLOSED');
     const pool=store().pool;
     if(!pool)return {actor,pool:null};
     await schema(pool);
@@ -103,11 +108,11 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const rows=(await pool.query(`SELECT DISTINCT poem_id,payload->>'lineIdx' AS li,
       to_char(updated_at AT TIME ZONE 'Asia/Hong_Kong','YYYY-MM-DD') AS d
       FROM student_data WHERE student_id=$1 AND ($2::int IS NULL OR grade=$2) AND cls=$3 AND section='reading'
-      AND poem_id=ANY($4::int[]) AND updated_at>=$5::timestamptz
+      AND poem_id=ANY($4::int[])
       AND payload->>'lineIdx' ~ '^[0-9]{1,2}$' AND payload->>'lineScore' ~ '^-?[0-9]'`,
-    [...who,allowed,iso(row.chosen_at)])).rows;
+    [...who,allowed])).rows;
     // Every poem the reader can open counts for the daily reading.
-    const t=tally(rows,ids);
+    const t=tally(rows,ids,hkDate(Date.parse(iso(row.chosen_at))));
     return {grade,poems:t.poems,doneOn:t.doneOn,days:t.days};
   }
   // Rewards: one for the four poems, then one per reading day. Each is claimed
@@ -121,7 +126,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const poemList=full?p.poems.map(x=>({...x,read:x.lines,done:true})):p.poems;
     const available=row?(poemsDone?1+days:0):0,claimed=row?Math.min(Number(row.claimed)||0,need+1):0;
     const complete=available>=need+1;
-    return {enabled:true,teacher:actor.role==='teacher',grade:p.grade,needDays:NEED_DAYS,
+    return {enabled:true,teacher:actor.role==='teacher',open:actor.role==='teacher'||openNow(now()),grade:p.grade,needDays:NEED_DAYS,
       pet:row?{choice:row.choice,wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
         result:outcome(row),review:row.hatched_at&&row.review||null,reviewedAt:row.hatched_at&&row.review?iso(row.reviewed_at):null,testComplete:row.test_complete===true}:null,
       tasks:{poems:poemList,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days,readDays:p.days.length,needDays:need,
@@ -190,13 +195,20 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     }
     return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
   }
-  return {state,choose,claim,hatch};
+  // 網站後台 → 神秘願望 → 看學生畫面: the page exactly as this reader gets it.
+  async function inspect(pool,row,actor){
+    const who=[row.owner_id,auth.allGrades(actor)?null:actor.grade,actor.cls||'T'];
+    return view(actor,row,await progress(pool,who,actor,row));
+  }
+  return {state,choose,claim,hatch,inspect};
 }
 
 // 網站後台 → 神秘願望 (Jasper): every mystery pick with its wish and progress.
 // 同意 (Jasper will draw it) or 不同意 (one of the four) any time until the
-// pupil has seen the answer.
-function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),randomInt=crypto.randomInt}={}){
+// pupil has seen the answer. pet5: × deletes the record, so the reader picks
+// again; ?view=<owner> returns that reader's page for watching it live.
+function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),randomInt=crypto.randomInt,now=Date.now}={}){
+  const pets=createPet({store,now});
   return async function handler(req,res){
     res.setHeader('Cache-Control','private, no-store');res.setHeader('Vary','Cookie');
     if(req.method!=='GET'&&req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({ok:false,code:'METHOD_NOT_ALLOWED',error:'不支援這個操作。'});}
@@ -209,9 +221,14 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
       await schema(pool);
       if(req.method==='POST'){
         const b=req.body&&typeof req.body==='object'?req.body:{};
-        if(typeof b.owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(b.owner)||!['accept','decline'].includes(b.action))return res.status(400).json({ok:false,code:'INVALID_REVIEW',error:'操作不正確。'});
+        if(typeof b.owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(b.owner)||!['accept','decline','delete'].includes(b.action))return res.status(400).json({ok:false,code:'INVALID_REVIEW',error:'操作不正確。'});
+        const missing={ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已重置。'};
+        if(b.action==='delete'){
+          const gone=(await pool.query(`DELETE FROM pet_state WHERE owner_id=$1 AND choice='mystery' RETURNING owner_id`,[b.owner])).rows.length;
+          return gone?res.status(200).json({ok:true}):res.status(404).json(missing);
+        }
         const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[b.owner])).rows[0];
-        if(row?.choice!=='mystery')return res.status(404).json({ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已重置。'});
+        if(row?.choice!=='mystery')return res.status(404).json(missing);
         const seen={ok:false,code:'WISH_SEEN',error:'學生已經看到結果，不能再改。'};
         if(row.hatched_at&&row.review||drawn(row))return res.status(409).json(seen);
         // Saying 不同意 again keeps the pet already drawn.
@@ -220,6 +237,17 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
           WHERE owner_id=$1 AND choice='mystery' AND (hatched_at IS NULL OR review IS NULL) AND NOT ${DRAWN} RETURNING owner_id`,[b.owner,b.action,result])).rows.length;
         if(!done)return res.status(409).json(seen);
         return res.status(200).json({ok:true});
+      }
+      const owner=req.query?.view;
+      if(owner!==undefined){
+        const missing={ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已刪除或重置。'};
+        if(typeof owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(owner))return res.status(400).json({ok:false,code:'INVALID_REQUEST',error:'操作不正確。'});
+        const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[owner])).rows[0];
+        const account=row?.choice==='mystery'&&((await directory())?.accounts||[]).find(a=>a.id===row.actor_id&&a.role===row.role);
+        if(!account)return res.status(404).json(missing);
+        const reader=auth.publicActor(account);
+        return res.status(200).json({ok:true,...await pets.inspect(pool,row,reader),
+          viewing:{name:account.displayName||'',role:account.role,grade:account.grade??null,cls:account.cls||null,classNo:account.classNo??null,open:reader.role==='teacher'||openNow(now())}});
       }
       const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,wish,looks,input_mode,chosen_at,claimed,hatched_at,result,review,reviewed_at
         FROM pet_state WHERE choice='mystery' ORDER BY (hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC LIMIT 500`)).rows;
@@ -238,4 +266,4 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
   };
 }
 
-module.exports={SCHEMA,MIGRATE,PETS,CHOICES,NEED_DAYS,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};
+module.exports={SCHEMA,MIGRATE,PETS,CHOICES,NEED_DAYS,openNow,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

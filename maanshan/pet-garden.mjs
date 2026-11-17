@@ -1,4 +1,4 @@
-// Poetry pets (pet2, pet3): the button beside the school name opens the garden.
+// Poetry pets (pet2-pet5): the button beside the school name opens the garden.
 // Before a pick, five screens - the deer, the crane, the peacock, the rabbit and
 // the mystery pouch - show each baby in its painted scene, switched by the heads
 // on top, the arrows, a swipe or the arrow keys. A reader picks one for good;
@@ -16,9 +16,13 @@
 // way can be tried from the first claim. The server counts the reading and the
 // claims (api/_lib/pet.cjs). Names, verses and the lines whose characters only
 // the on-demand font slices hold are in media/pets/text.
+// pet5: pupils come in on weekdays from 16:00 to midnight and all weekend (the
+// server decides); outside those hours the button opens a short card with the
+// hours, and the reading still counts. With spectate, Jasper watches one
+// reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261120';
+const V = '20261118', PET1 = '20261117', TEXT = '20261121';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 const M = 'media/pets/';
@@ -125,8 +129,8 @@ function chime() {
   setTimeout(() => ctx.close().catch(() => {}), 2600);
 }
 
-export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
-  let T = null, data = null, index = 0, busy = false, error = '', confirm = '', ceremony = false, voice = null;
+export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, spectate = ''}) {
+  let T = null, data = null, index = 0, busy = false, error = '', confirm = '', ceremony = false, voice = null, gone = '';
   let wishDraft = '', looksDraft = '', inputMode = 'text', bubbleTurn = 0, clickToken = 0, eggToken = 0, bubbleTimer = 0, nudgeTimer = 0;
   let swipe = null, swallowClickUntil = 0, shown = 0, moonNow = 0, deerAt = null, veil = false, watchTimer = 0;
   const button = document.createElement('button');
@@ -140,13 +144,15 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   const name = key => T.pets[key].name;
 
   const mode = () => !data?.pet ? 'browse' : data.pet.hatchedAt ? 'arrived' : 'waiting';
+  // Outside the opening hours a pupil sees only the short card (teachers are always let in).
+  const closed = () => !spectate && data?.open === false;
   // Jasper's answer for an opened pouch: 'wish', one of the four, or none yet.
   // veil hides a fresh answer while the open pouch is shown once more before it.
   const result = () => veil ? null : data?.pet?.result || null;
   const waitingWish = () => { const p = data?.pet; return p?.choice === 'mystery' && !!p.hatchedAt && !p.result; };
   // The answer came after the pouch was opened and this device has not shown it yet.
   const toldKey = () => 'pet-told-' + data.pet.chosenAt;
-  const untold = () => { const p = data?.pet; return p?.choice === 'mystery' && !!p.result && !!p.reviewedAt && p.reviewedAt > p.hatchedAt && localStorage.getItem(toldKey()) !== '1'; };
+  const untold = () => { const p = data?.pet; return !spectate && p?.choice === 'mystery' && !!p.result && !!p.reviewedAt && p.reviewedAt > p.hatchedAt && localStorage.getItem(toldKey()) !== '1'; };
   // Until then the button and the page keep showing the pouch.
   const myPet = () => {
     const p = data?.pet;
@@ -163,8 +169,8 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   const unclaimed = () => mode() === 'waiting' ? Math.max(0, (data.tasks.available || 0) - (data.tasks.claimed || 0)) : 0;
   function dot() {
     const t = data?.tasks, m = mode(), mine = myPet();
-    const fresh = data?.enabled && m === 'browse' && localStorage.getItem('pet-seen-' + V) !== '1';
-    const ready = !!t?.canHatch || unclaimed() > 0 || untold();
+    const fresh = data?.enabled && !closed() && !spectate && m === 'browse' && localStorage.getItem('pet-seen-' + V) !== '1';
+    const ready = !closed() && !spectate && (!!t?.canHatch || unclaimed() > 0 || untold());
     button.querySelector('.pet-dot').hidden = !(ready || fresh);
     button.classList.toggle('pet-ready', ready);
     // The button shows the chosen pet with its progress ring; before a pick the five heads take turns.
@@ -180,10 +186,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     const response = await fetch(`${M}text-${TEXT}.json`);
     if (!response.ok) throw new Error('pet text');
     T = await response.json();
+    ERRORS.PET_CLOSED = T.closedError;
     button.setAttribute('aria-label', T.title); button.title = T.title;
     return T;
   }
   async function load() {
+    if (spectate) return look();
     const response = await request('/api/school-auth/?action=pet');
     const body = await response.json().catch(() => null);
     if (!response.ok || !body) throw Object.assign(new Error('pet'), {code: body?.code});
@@ -200,16 +208,54 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     data = body; dot(); watch();
     return body;
   }
+  // Jasper's view of one reader: that reader's page as the server counts it.
+  async function look() {
+    const response = await request(`/api/teacher-tools?tool=pet-wishes&view=${encodeURIComponent(spectate)}`);
+    const body = await response.json().catch(() => null);
+    if (response.status === 404) { data = null; gone = 'deleted'; }
+    else if (!response.ok || !body?.ok) throw Object.assign(new Error('pet'), {code: body?.code});
+    else { data = {...body, enabled: true}; gone = ''; }
+    if (data && T) dot();
+    button.hidden = !T;
+    watch();
+    return data;
+  }
   // While the pouch waits for Jasper, ask again every few seconds (less often
-  // with the dialog closed; the dot then tells the pupil to look).
+  // with the dialog closed; the dot then tells the pupil to look). Outside the
+  // opening hours look again now and then, so the button wakes up at four.
   function watch() {
     clearTimeout(watchTimer);
+    if (spectate) { watchTimer = setTimeout(follow, 5000); return; }
+    if (closed()) {
+      watchTimer = setTimeout(async () => {
+        if (document.hidden) { watch(); return; }
+        try { await load(); } catch { watch(); return; }
+        if (!closed() && dialog.open && !ceremony) openAt();
+      }, 15 * 60000);
+      return;
+    }
     if (!waitingWish()) return;
     watchTimer = setTimeout(async () => {
       if (document.hidden) { watch(); return; }
+      const before = data?.pet?.chosenAt;
       try { await load(); } catch { watch(); return; }
+      // Jasper deleted the wish: the reader picks again.
+      if (data?.pet?.chosenAt !== before && dialog.open && !ceremony && !busy) { openAt(); return; }
       maybeReveal();
     }, dialog.open ? 8000 : 45000);
+  }
+  // The spectator's page follows the reader: a claimed step moves the scene as
+  // it did for the reader; anything else draws the page again.
+  async function follow() {
+    if (document.hidden) { watch(); return; }
+    const before = data, was = JSON.stringify([data, gone]);
+    try { await load(); } catch { watch(); return; }
+    if (!dialog.open || ceremony || JSON.stringify([data, gone]) === was) return;
+    if (before?.pet && data?.pet && before.pet.chosenAt === data.pet.chosenAt && mode() === 'waiting' && ORDER[index] === data.pet.choice && stepOf() > shown) {
+      refreshPanel(); await advance(stepOf(), 1900);
+      return;
+    }
+    openAt();
   }
 
   // ---- the stage -----------------------------------------------------------
@@ -287,7 +333,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
       : (t.canHatch ? 'now' : 'later');
     const rows = [
       {title: `讀完${poemCount}首詩`, text: text.journey[0], icon: ICON.book, count: !live || got >= 1 ? '' : t.poemsDone ? '可領取' : `${t.poems.filter(p => p.done).length}/${t.poems.length}`},
-      {title: `再讀${COUNT[need] || need}天，每天一句`, text: text.journey[1], icon: ICON.sun, count: live && t.poemsDone ? `${gotDays}/${need}` : ''},
+      {title: `每天至少朗讀一句，共${COUNT[need] || need}天`, text: text.journey[1], icon: ICON.sun, count: live && t.poemsDone ? `${gotDays}/${need}` : ''},
       {title: bare(text.meet), text: text.journey[2], icon: ICON.heart, count: ''}
     ];
     const more = i => {
@@ -296,7 +342,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
       // All four read: two short columns of titles, so the claim button still fits.
       if (i === 0) return `<ol class="pet-poems${t.poemsDone ? ' all' : ''}">${t.poems.map(p => `<li class="${p.done ? 'done' : ''}"><button type="button" data-pet-poem="${p.id}"><i aria-hidden="true">${p.done ? svg(ICON.check) : svg(ICON.book)}</i><span>《${esc(p.title)}》</span>${t.poemsDone ? '' : `<b>${p.done ? '完成' : `${p.read}/${p.lines}句`}</b>`}</button></li>`).join('')}</ol>`;
       if (i === 1) {
-        const note = days > gotDays ? (got >= 1 ? T.claimNote : '') : t.today ? '今天已經讀過了，明天再來喔。' : t.poemsToday && !t.days ? '明天讀一句詩，就算第一天。' : '每天至少讀一句詩，就算一天。';
+        const note = days > gotDays ? (got >= 1 ? T.claimNote : '') : t.today ? '今天的任務完成了！明天再朗讀一句。' : t.poemsToday && !t.days ? '明天起，每天至少朗讀一句，才算完成當天的任務。' : '每天至少朗讀一句，才算完成當天的任務。';
         const chip = d => d < gotDays ? ['on', svg(ICON.check)] : d < days ? ['ready', svg(ICON.gift)] : ['', d + 1];
         return `<ol class="pet-days">${Array.from({length: need}, (_, d) => { const [c, inner] = chip(d); return `<li class="${c}">${inner}</li>`; }).join('')}</ol>${note ? `<small>${esc(note)}</small>` : ''}`;
       }
@@ -345,12 +391,32 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
       ${fact(key)}${error ? errorHTML() : ''}<p class="pet-hint">摸一摸牠吧。</p>`;
   }
   const errorHTML = () => `<p class="pet-error" role="alert">${esc(error)}</p>`;
+  function notice() {
+    const mine = myPet(), look = PETS[mine || 'mystery'], heads = mine ? [mine] : ORDER;
+    const [title, line, hint] = gone === 'deleted' ? ['這條記錄已刪除', '學生要重新選一次。', ''] : gone ? ['未能讀取', '請重新整理頁面。', ''] : [T.closedTitle, T.closedHours, T.closedNote];
+    dialog.innerHTML = `<article class="pet-card pet-rest-card" style="--hue:${look.hue};--glow:${look.glow}">
+      <button type="button" class="pet-close" data-pet="close" aria-label="關閉" title="關閉">${svg(ICON.close)}</button>
+      <p class="pet-title">${esc(T.title)}</p>
+      <div class="pet-rest-heads" aria-hidden="true">${heads.map(key => `<span class="pet-tab-pop"><img src="${head(key)}" width="160" height="${key === 'mystery' ? 200 : 210}" alt="" decoding="async"></span>`).join('')}</div>
+      <h2 class="pet-rest-title" id="pet-name">${esc(title)}</h2>
+      <p class="pet-rest-hours">${esc(line)}</p>${hint ? `<p class="pet-hint">${esc(hint)}</p>` : ''}
+      <button type="button" class="pet-btn big" data-pet="close">知道了</button>
+    </article>`;
+  }
+  function watchLine() {
+    const v = data?.viewing || {}, who = v.role === 'teacher' ? `${v.name || ''}（老師）` : `${v.name || ''}（${v.grade ? v.grade + '年級' : ''}${v.cls ? v.cls + '班' : ''}）`;
+    return `<p class="pet-watch${v.open === false ? ' off' : ''}" role="status">正在看 ${esc(who)} 的畫面（只能看，每 5 秒自動更新）${v.open === false ? '<br>現在不是開放時間，學生那邊打開只會看到休息頁。' : ''}</p>`;
+  }
+  // The spectator can look and tap the pet but not press anything for the reader.
+  function lock() { if (spectate) dialog.querySelectorAll('.pet-panel button,.pet-panel input').forEach(el => { el.disabled = true; }); }
   function render({direction = 0, step = stepOf()} = {}) {
+    dialog.classList.toggle('small', closed() || !!gone);
+    if (closed() || gone) { notice(); return; }
     const key = ORDER[index], pet = PETS[key], text = T.pets[key], m = mode();
     shown = step;
     dialog.innerHTML = `<article class="pet-card pet-${m}" data-pet-key="${key}" style="--hue:${pet.hue};--glow:${pet.glow}">
       <header class="pet-top">${m === 'browse' ? tabs() : `<p class="pet-title">${esc(T.title)}</p>`}</header>
-      <button type="button" class="pet-close" data-pet="close" aria-label="關閉" title="關閉">${svg(ICON.close)}</button>
+      <button type="button" class="pet-close" data-pet="close" aria-label="關閉" title="關閉">${svg(ICON.close)}</button>${spectate ? watchLine() : ''}
       <div class="pet-main${direction ? (direction > 0 ? ' from-right' : ' from-left') : ''}">
         <h2 class="pet-name" id="pet-name"><span>${esc(heading(key))}</span></h2>
         <div class="pet-stage stage-${m === 'waiting' ? pet.kind : m}">
@@ -368,10 +434,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     </article>`;
     if (m === 'waiting' && pet.kind === 'moon') { moonNow = moonShare(step, data.tasks.needDays); setMoon(dialog.querySelector('.pet-stage'), moonNow); }
     if (m === 'browse') for (const s of [-1, 1]) { const next = ORDER[(index + s + ORDER.length) % ORDER.length]; preload([scene(next), ...(next === 'mystery' ? [] : [art(next, 'idle')])]); }
+    lock();
   }
   function refreshPanel() {
     const holder = dialog.querySelector('.pet-panel');
     if (holder) holder.innerHTML = panel(ORDER[index]);
+    lock();
   }
   function go(next, direction) {
     if (mode() !== 'browse') return;
@@ -489,7 +557,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
       say(key === 'mystery' ? T.mysteryChosen : `讀完${COUNT[data.tasks.poems.length] || data.tasks.poems.length}首詩，${T.pets[key].journey[0]}`);
     } catch (e) {
       busy = false; confirm = ''; error = ERRORS[e.code] || FAILED;
-      if (e.code === 'PET_ALREADY_CHOSEN') await load().catch(() => {});
+      if (e.code === 'PET_ALREADY_CHOSEN' || e.code === 'PET_CLOSED') await load().catch(() => {});
       render();
     }
   }
@@ -507,8 +575,9 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     try { await post({action: 'pet_claim'}); }
     catch (e) {
       busy = false; error = ERRORS[e.code] || FAILED;
-      if (e.code === 'PET_NOTHING_TO_CLAIM') await load().catch(() => {});
-      refreshPanel(); return;
+      if (e.code === 'PET_NOTHING_TO_CLAIM' || e.code === 'PET_CLOSED') await load().catch(() => {});
+      if (closed()) render(); else refreshPanel();
+      return;
     }
     refreshPanel();
     const stage = dialog.querySelector('.pet-stage'), to = stepOf();
@@ -593,7 +662,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     busy = true; error = ''; refreshPanel();
     let body;
     try { body = await post({action: 'pet_hatch'}); }
-    catch (e) { busy = false; chime(); error = ERRORS[e.code] || FAILED; refreshPanel(); return; }
+    catch (e) {
+      busy = false; chime(); error = ERRORS[e.code] || FAILED;
+      if (e.code === 'PET_CLOSED') await load().catch(() => {});
+      if (closed()) render(); else refreshPanel();
+      return;
+    }
     const result = body.pet.result, baby = PETS[result] && result !== 'mystery' ? result : null;
     ceremony = true; stopVoice(); eggToken++; clickToken++; clearTimeout(bubbleTimer);
     const stage = dialog.querySelector('.pet-stage');
@@ -623,7 +697,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   }
   // Jasper answers while the pouch is open and waiting: 詩詩同意了 and the wish
   // shines, or 許願失敗 and one of the four comes out of the pouch.
-  function maybeReveal() { if (dialog.open && !ceremony && !busy && untold()) reveal(); }
+  function maybeReveal() { if (dialog.open && !ceremony && !busy && !closed() && untold()) reveal(); }
   async function reveal() {
     const baby = PETS[data.pet.result] ? data.pet.result : null, [l, t, w, h] = PETS.mystery.pouch;
     ceremony = true; stopVoice(); clickToken++; eggToken++; clearTimeout(bubbleTimer); chimeReady();
@@ -727,6 +801,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     const target = event.target.closest('button');
     if (!target || ceremony || Date.now() < swallowClickUntil) return;
     const d = target.dataset;
+    if (spectate && (d.pet && d.pet !== 'close' || d.petPoem || d.petVoice !== undefined)) return;
     if (d.petTab !== undefined) go(Number(d.petTab));
     else if (d.petStep) go(index + Number(d.petStep), Number(d.petStep));
     else if (d.petPoke === 'egg') pokeEgg(target);
@@ -775,7 +850,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   }
   button.addEventListener('click', async () => {
     onOpen?.();
-    localStorage.setItem('pet-seen-' + V, '1');
+    if (!spectate) localStorage.setItem('pet-seen-' + V, '1');
     error = ''; confirm = '';
     const before = JSON.stringify(data);
     openAt();
@@ -783,12 +858,18 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     clearInterval(nudgeTimer); nudgeTimer = setInterval(nudge, NUDGE_MS);
     try {
       await load();
-      if (!data) { dialog.close(); return; }
+      if (!data && !spectate) { dialog.close(); return; }
     } catch { error = FAILED; refreshPanel(); return; }
     if (ceremony || busy || !dialog.open) return;
     if (JSON.stringify(data) !== before) openAt();
     maybeReveal();
   });
-  Promise.all([loadText(), load()]).then(() => { button.hidden = !data; if (data) dot(); }).catch(() => {});
+  Promise.all([loadText(), load()]).then(() => {
+    button.hidden = !data && !spectate; if (data) dot();
+    if (spectate) { openAt(); dialog.showModal(); }
+  }).catch(() => {
+    if (!spectate) return;
+    loadText().then(() => { gone = 'failed'; render(); dialog.showModal(); }).catch(() => {});
+  });
   return {reload: () => load().catch(() => {}), close: () => dialog.close()};
 }
