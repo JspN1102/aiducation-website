@@ -1,5 +1,5 @@
 'use strict';
-// 古詩靈寵 (pet1). A pupil or teacher picks one of four pets or the mystery egg;
+// 古詩靈寵 (pet1, pet2). A pupil or teacher picks one of four pets or the mystery egg;
 // reading after the pick hatches it. Progress is worked out from the saved
 // reading rows on every request, so it always agrees with what was read.
 // The owner is the learning namespace (teacher-learning-reset), so a teacher's
@@ -47,20 +47,23 @@ const gradePoems=grade=>poems.filter(p=>p.grade===grade).map(p=>p.id).sort((a,b)
 const hkDate=t=>new Date(t+HK).toISOString().slice(0,10);
 const iso=v=>v?new Date(v).toISOString():null;
 
-// A poem is read once every line has a score after the pick (any day); a day
-// counts when every line of one poem was scored that Hong Kong day.
+// A poem is read once every line has a score after the pick (any day). The
+// four are done on the day the last of their lines was first scored; after
+// that, a day counts when every line of one poem was scored that Hong Kong day.
 function tally(rows,poemIds){
-  const all=new Map(),byDay=new Map();
-  const add=(map,key,line)=>{if(!map.has(key))map.set(key,new Set());map.get(key).add(line);};
+  const first=new Map(),byDay=new Map();
   for(const r of rows){
-    const n=LINES.get(Number(r.poem_id)),line=Number(r.li);
+    const id=Number(r.poem_id),n=LINES.get(id),line=Number(r.li);
     if(!n||!Number.isInteger(line)||line<0||line>=n||typeof r.d!=='string')continue;
-    add(all,Number(r.poem_id),line);add(byDay,r.d+'|'+r.poem_id,line);
+    if(!first.has(id))first.set(id,new Map());
+    const lines=first.get(id);if(!lines.has(line)||r.d<lines.get(line))lines.set(line,r.d);
+    const key=r.d+'|'+id;if(!byDay.has(key))byDay.set(key,new Set());byDay.get(key).add(line);
   }
+  const list=poemIds.map(id=>{const read=first.get(id)?.size||0,lines=LINES.get(id);return {id,title:TITLES.get(id),read,lines,done:read>=lines};});
+  const doneOn=list.every(p=>p.done)?list.map(p=>[...first.get(p.id).values()].sort().pop()).sort().pop():null;
   const days=new Set();
-  for(const [key,lines] of byDay){const [d,id]=key.split('|');if(lines.size>=LINES.get(Number(id)))days.add(d);}
-  return {poems:poemIds.map(id=>{const read=all.get(id)?.size||0,lines=LINES.get(id);return {id,title:TITLES.get(id),read,lines,done:read>=lines};}),
-    days:[...days].sort()};
+  if(doneOn)for(const [key,lines] of byDay){const [d,id]=key.split('|');if(d>doneOn&&lines.size>=LINES.get(Number(id)))days.add(d);}
+  return {poems:list,doneOn,days:[...days].sort()};
 }
 
 function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope(actor),now=Date.now,randomInt=crypto.randomInt}={}){
@@ -78,7 +81,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   }
   async function progress(pool,who,actor,row){
     const grade=gradeOf(actor),ids=gradePoems(grade);
-    const base={grade,poems:ids.map(id=>({id,title:TITLES.get(id),read:0,lines:LINES.get(id),done:false})),days:[]};
+    const base={grade,poems:ids.map(id=>({id,title:TITLES.get(id),read:0,lines:LINES.get(id),done:false})),doneOn:null,days:[]};
     if(!row)return base;
     const allowed=auth.allowedPoemIds(actor);
     const rows=(await pool.query(`SELECT DISTINCT poem_id,payload->>'lineIdx' AS li,
@@ -89,16 +92,16 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     [...who,allowed,iso(row.chosen_at)])).rows;
     // Every poem the reader can open counts for the daily reading.
     const t=tally(rows,ids);
-    return {grade,poems:t.poems,days:t.days};
+    return {grade,poems:t.poems,doneOn:t.doneOn,days:t.days};
   }
   function view(actor,row,p){
     const need=row?NEED_DAYS[row.choice==='mystery'?'mystery':'pet']:NEED_DAYS.pet;
     const today=hkDate(now());
-    const complete=!!row&&(row.test_complete||(p.poems.every(x=>x.done)&&p.days.length>=need));
+    const poemsDone=!!p.doneOn,complete=!!row&&(row.test_complete||(poemsDone&&p.days.length>=need));
     return {enabled:true,teacher:actor.role==='teacher',grade:p.grade,needDays:NEED_DAYS,
       pet:row?{choice:row.choice,wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
         result:row.result||null,review:row.review||null,testComplete:row.test_complete===true}:null,
-      tasks:{poems:p.poems,days:p.days.length,needDays:need,today:p.days.includes(today),complete,
+      tasks:{poems:p.poems,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days:p.days.length,needDays:need,today:p.days.includes(today),complete,
         canHatch:!!row&&!row.hatched_at&&complete}};
   }
   async function state(req){
@@ -151,7 +154,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   return {state,choose,hatch};
 }
 
-// 網站後台 → 神秘蛋願望 (Jasper): every mystery pick with its wish; a granted
+// 網站後台 → 神秘願望 (Jasper): every mystery pick with its wish; a granted
 // wish waits for 答應 (Jasper will draw it) or 婉拒 (a random pet hatches).
 function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),randomInt=crypto.randomInt}={}){
   return async function handler(req,res){

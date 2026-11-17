@@ -54,17 +54,21 @@ function call(handler,req){
   });
 }
 
-test('a poem is read once every line has a score; a day counts when one whole poem was read that day',()=>{
+test('a poem is read once every line has a score; days count only after the four poems are read',()=>{
   const rows=[{poem_id:2,li:'0',d:'2026-11-17'},{poem_id:2,li:'1',d:'2026-11-17'},{poem_id:2,li:'2',d:'2026-11-18'},{poem_id:2,li:'3',d:'2026-11-18'},
     {poem_id:8,li:'0',d:'2026-11-18'},{poem_id:8,li:'1',d:'2026-11-18'},{poem_id:8,li:'2',d:'2026-11-18'},{poem_id:8,li:'3',d:'2026-11-18'},{poem_id:8,li:'9',d:'2026-11-19'}];
-  const t=pet.tally(rows,[2,8,14,20]);
+  let t=pet.tally(rows,[2,8,14,20]);
   assert.deepEqual(t.poems.map(p=>[p.id,p.read,p.lines,p.done]),[[2,4,4,true],[8,4,4,true],[14,0,4,false],[20,0,3,false]]);
-  assert.deepEqual(t.days,['2026-11-18']);
+  assert.deepEqual([t.doneOn,t.days],[null,[]]);
+  t=pet.tally(rows,[2,8]);
+  assert.deepEqual([t.doneOn,t.days],['2026-11-18',[]],'the day the poems are finished is not one of the days');
+  t=pet.tally([...rows,...[0,1,2,3].map(li=>({poem_id:2,li:String(li),d:'2026-11-20'}))],[2,8]);
+  assert.deepEqual([t.doneOn,t.days],['2026-11-18',['2026-11-20']]);
   assert.deepEqual(pet.gradePoems(2),[2,8,14,20]);
   assert.deepEqual(pet.gradePoems(6),[6,12,18,24]);
 });
 
-test('a pupil picks once; reading only after the pick counts; four poems and three days hatch the pet',async()=>{
+test('a pupil picks once; reading only after the pick counts; four poems, then three reading days, bring the pet',async()=>{
   const old=read(pupil.id,2,4,HK('2026-11-16'));
   const {pool,api}=setup({reading:old});
   const before=await api.state({method:'GET'});
@@ -78,11 +82,16 @@ test('a pupil picks once; reading only after the pick counts; four poems and thr
     ...read(pupil.id,14,4,HK('2026-11-18')),...read(pupil.id,20,2,HK('2026-11-19')));
   pool.clock=HK('2026-11-19','18:00');
   let s=await api.state({method:'GET'});
-  assert.deepEqual([s.tasks.poems.filter(p=>p.done).length,s.tasks.days,s.tasks.canHatch,s.tasks.today],[3,2,false,false]);
-  pool.reading.push(...read(pupil.id,20,1,HK('2026-11-20')).map(r=>({...r,line:2})));
+  assert.deepEqual([s.tasks.poems.filter(p=>p.done).length,s.tasks.poemsDone,s.tasks.days,s.tasks.canHatch],[3,false,0,false]);
+  pool.reading.push({...read(pupil.id,20,1,HK('2026-11-20'))[0],line:2},...read(pupil.id,2,4,HK('2026-11-20')));pool.clock=HK('2026-11-20','19:00');
   s=await api.state({method:'GET'});
-  assert.deepEqual([s.tasks.poems.every(p=>p.done),s.tasks.days],[true,2],'遊子吟 finished across two days is read but makes no day');
-  pool.reading.push(...read(pupil.id,2,4,HK('2026-11-20')));pool.clock=HK('2026-11-20','19:00');
+  assert.deepEqual([s.tasks.poemsDone,s.tasks.poemsDoneOn,s.tasks.poemsToday,s.tasks.days,s.tasks.today],[true,'2026-11-20',true,0,false],
+    'a poem read again on the day the four are finished is not a day yet');
+  pool.reading.push(...read(pupil.id,8,4,HK('2026-11-21')),...read(pupil.id,14,4,HK('2026-11-23')),...read(pupil.id,2,3,HK('2026-11-24')));
+  pool.clock=HK('2026-11-24','10:00');
+  s=await api.state({method:'GET'});
+  assert.deepEqual([s.tasks.days,s.tasks.today,s.tasks.canHatch],[2,false,false],'days need not be in a row; part of a poem is no day');
+  pool.reading.push(...read(pupil.id,20,3,HK('2026-11-24','17:00')));pool.clock=HK('2026-11-24','19:00');
   s=await api.state({method:'GET'});
   assert.deepEqual([s.tasks.days,s.tasks.today,s.tasks.canHatch],[3,true,true]);
   const hatched=await api.hatch(post({action:'pet_hatch'}));

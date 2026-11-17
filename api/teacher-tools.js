@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
   // AI聊天次數 (same three teachers, counts only) and 需要關注的聊天 (網站後台, Jasper).
   if (tool === 'chat-log') return require('./_lib/chat-log-handler.cjs')(req, res);
   if (tool === 'chat-concerns') return require('./_lib/chat-log-handler.cjs').concerns(req, res);
-  // 神秘蛋願望 (網站後台, Jasper).
+  // 神秘願望 (網站後台, Jasper).
   if (tool === 'pet-wishes') return require('./_lib/pet.cjs').wishes(req, res);
   if(tool.startsWith('demo-')){
     const demo=require('./_lib/teacher-demo-handler.cjs');

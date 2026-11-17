@@ -502,24 +502,24 @@ function jobState(job,now){
  if(number(job.lastAt)===null||now-job.lastAt>job.maxGapS*1000)return ['warn','太久沒有運行'];
  return ['ok','成功'];
 }
-// 網站後台 → 神秘蛋願望 (Jasper; the pets are on the test entrance only, pet-garden.mjs): each pick of the
-// mystery egg with its wish. A wish the egg granted waits for 答應 (Jasper will draw that pet) or 不答應 (one
+// 網站後台 → 神秘願望 (Jasper; the pets are on the test entrance only, pet-garden.mjs): each pick of the
+// mystery pouch with its wish. A wish the pouch granted waits for 答應 (Jasper will draw that pet) or 不答應 (one
 // of the four comes out instead). Loaded when 網站後台 opens and after each answer; pet names come from media/pets.
 const PET_SITE=['aiducation.asia','www.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
 const PET_WISHES='/api/teacher-tools?tool=pet-wishes',petWishes={data:null,failed:'',busy:'',actionError:'',names:null,controller:null,generation:0};
 function resetPetWishes(){petWishes.generation++;petWishes.controller?.abort();Object.assign(petWishes,{data:null,failed:'',busy:'',actionError:'',controller:null});}
-function petWishesShell(){return PET_SITE?'<section class="pet-wishes" aria-labelledby="pet-wishes-title"><div class="monitor-top"><h2 id="pet-wishes-title">神秘蛋願望</h2><button type="button" class="button small quiet" data-action="pet-wishes-reload">重新整理</button></div><div id="pet-wishes-body"></div></section>':'';}
+function petWishesShell(){return PET_SITE?'<section class="pet-wishes" aria-labelledby="pet-wishes-title"><div class="monitor-top"><h2 id="pet-wishes-title">神秘願望</h2><button type="button" class="button small quiet" data-action="pet-wishes-reload">重新整理</button></div><div id="pet-wishes-body"></div></section>':'';}
 async function loadPetWishes(){
  if(!PET_SITE||!siteAdmin()||!document.querySelector('#pet-wishes-body'))return;
  petWishes.controller?.abort();const controller=new AbortController(),generation=++petWishes.generation;petWishes.controller=controller;renderPetWishes();
- if(!petWishes.names)fetch('media/pets/text-20261117.json').then(r=>r.ok?r.json():null).then(t=>{if(t?.pets){petWishes.names=Object.fromEntries(Object.entries(t.pets).map(([k,v])=>[k,v.name]));renderPetWishes();}}).catch(()=>{});
+ if(!petWishes.names)fetch('media/pets/text-20261118.json').then(r=>r.ok?r.json():null).then(t=>{if(t?.pets){petWishes.names=Object.fromEntries(Object.entries(t.pets).map(([k,v])=>[k,v.name]));renderPetWishes();}}).catch(()=>{});
  try{const data=await requestJSON(PET_WISHES,{signal:controller.signal,timeoutMs:20000});if(generation!==petWishes.generation)return;Object.assign(petWishes,{data,failed:''});}
  catch(error){if(generation!==petWishes.generation)return;petWishes.failed=error.status?'伺服器回覆 '+error.status:error.name==='AbortError'?'20 秒內沒有回應':'網絡未能連線';}
  finally{if(petWishes.controller===controller)petWishes.controller=null;}
  if(generation===petWishes.generation)renderPetWishes();
 }
 async function reviewPetWish(owner,action){
- if(petWishes.busy||action==='decline'&&!confirm('確定不答應這個願望？蛋裏會改為出來四隻之一。'))return;
+ if(petWishes.busy||action==='decline'&&!confirm('確定不答應這個願望？會改為四隻小動物之一。'))return;
  const epoch=sessionEpoch;petWishes.busy=owner;petWishes.actionError='';renderPetWishes();
  try{await requestJSON(PET_WISHES,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state.auth?.csrfToken||''},body:JSON.stringify({owner,action})});}
  catch(error){if(epoch!==sessionEpoch||error.name==='AbortError')return;petWishes.actionError=error.message||'未能保存，請再試一次';}
@@ -533,13 +533,13 @@ function renderPetWishes(){
  const list=rows(d.items),now=Date.now(),pet=k=>petWishes.names?.[k]||k,waiting=number(d.waiting)||0;
  const who=w=>(w.role==='teacher'?esc(w.name||w.login||'老師')+' · 老師':esc(pupilName(w))+' · '+esc(pupilClass(w)))+(w.isTest?' · 測試帳戶':'');
  const status=w=>{const off=petWishes.busy?' disabled':'',busy=petWishes.busy===w.owner,owner=esc(w.owner);
-  if(w.waiting)return `<p class="chat-share-buttons"><span class="chat-pending">蛋選中了這個願望，等你決定</span><button type="button" class="button small" data-pet-review="accept" data-pet-owner="${owner}"${off}>${busy?'正在保存…':'答應（會畫這隻）'}</button><button type="button" class="button small quiet" data-pet-review="decline" data-pet-owner="${owner}"${off}>不答應（改給四隻之一）</button></p>`;
+  if(w.waiting)return `<p class="chat-share-buttons"><span class="chat-pending">抽中了這個願望，等你決定</span><button type="button" class="button small" data-pet-review="accept" data-pet-owner="${owner}"${off}>${busy?'正在保存…':'答應（會畫這隻）'}</button><button type="button" class="button small quiet" data-pet-review="decline" data-pet-owner="${owner}"${off}>不答應（改給四隻之一）</button></p>`;
   if(w.result==='wish')return `<p class="chat-share-buttons"><span class="chat-shared">已答應畫這隻${w.reviewedAt?'（'+esc(when(Date.parse(w.reviewedAt),now))+'）':''}</span></p>`;
-  if(!w.hatchedAt)return '<p class="chat-share-buttons"><span class="chat-shared">蛋還沒打開，仍在讀詩</span></p>';
-  return `<p class="chat-share-buttons"><span class="chat-shared">${w.review==='decline'?'沒有答應，':'沒有選中願望，'}蛋裏出來的是${esc(pet(w.result))}</span></p>`;};
+  if(!w.hatchedAt)return '<p class="chat-share-buttons"><span class="chat-shared">還沒打開，仍在讀詩</span></p>';
+  return `<p class="chat-share-buttons"><span class="chat-shared">${w.review==='decline'?'沒有答應，':'沒有抽中願望，'}出來的是${esc(pet(w.result))}</span></p>`;};
  host.innerHTML=(waiting?`<p class="monitor-note"><strong class="chat-flag">${shown(waiting)} 個願望等你決定</strong></p>`:'')+(petWishes.actionError?`<p class="status-strip error" role="alert">${esc(petWishes.actionError)}</p>`:'')
-  +(list.length?`<ol class="chat-concern-list pet-wish-list">${list.map(w=>`<li class="${w.waiting?'waiting':''}"><p class="chat-concern-meta"><span>${who(w)}</span><span>${w.inputMode==='voice'?'語音輸入':'打字'}</span><time>${esc(when(Date.parse(w.chosenAt),now))}</time></p><blockquote>${esc(w.wish||'')}</blockquote>${w.looks?`<p class="chat-concern-who">樣子：${esc(w.looks)}</p>`:''}${status(w)}</li>`).join('')}</ol>`:'<p class="monitor-note">還沒有人選神秘蛋。</p>')
-  +monitorNote([list.length>=500?'只列出最近 500 個':'','學生選神秘蛋時寫下或說出想要的小動物；蛋打開時有三成機會選中願望，選中的要你決定答應與否']);
+  +(list.length?`<ol class="chat-concern-list pet-wish-list">${list.map(w=>`<li class="${w.waiting?'waiting':''}"><p class="chat-concern-meta"><span>${who(w)}</span><span>${w.inputMode==='voice'?'語音輸入':'打字'}</span><time>${esc(when(Date.parse(w.chosenAt),now))}</time></p><blockquote>${esc(w.wish||'')}</blockquote>${w.looks?`<p class="chat-concern-who">樣子：${esc(w.looks)}</p>`:''}${status(w)}</li>`).join('')}</ol>`:'<p class="monitor-note">還沒有人寫願望。</p>')
+  +monitorNote([list.length>=500?'只列出最近 500 個':'','學生選「神秘」那一項時寫下或說出想要的小動物；打開時有三成機會抽中願望，抽中的要你決定答應與否']);
 }
 // 使用紀錄 (site administrator only): each pupil's questions to the poets, by name, and each teacher's dashboard use. Loaded on request.
 const ACTIVITY_LOG='/api/teacher-tools?tool=activity-log',usageLog={generation:0,controller:null,days:7,data:null,student:null};

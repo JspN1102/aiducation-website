@@ -1,34 +1,48 @@
-// Poetry pets (pet1): the egg beside the school name opens five screens - the
-// deer, the crane, the peacock, the rabbit and the mystery egg - switched by the
-// round icons on top, the arrows, a swipe or the arrow keys. Each screen shows
-// its pet in a painted scene with the line of poetry it comes from. A reader
-// picks one egg for good; reading after the pick hatches it: every line of the
-// grade's four poems, and one whole poem on three days (five for the mystery
-// egg). The mystery egg carries a typed or spoken wish; when it hatches it may
-// grant the wish (Jasper then decides whether to draw that pet) or bring one of
-// the four. Teachers can claim every reward at once to try the hatching. The
-// server counts the reading (api/_lib/pet.cjs). Names, verses and the lines
-// whose characters only the on-demand font slices hold are in media/pets/text.
+// Poetry pets (pet2): the button beside the school name opens the garden.
+// Before a pick, five screens - the deer, the crane, the peacock, the rabbit and
+// the mystery pouch - show each baby in its painted scene, switched by the heads
+// on top, the arrows, a swipe or the arrow keys. A reader picks one for good;
+// from then on only that screen shows, and reading brings the pet: every line of
+// the grade's four poems, then one whole poem on three days (five for the
+// pouch). The birds come from an egg that grows warm; the deer's shadow appears
+// deep in the forest and walks a little closer each reading day; for the rabbit
+// a new moon rises and grows rounder until the rabbit leaps out of its light;
+// the pouch glows brighter until it is opened. The pouch carries a typed or
+// spoken wish; it may grant the wish (Jasper then decides whether to draw that
+// pet) or bring one of the four. Teachers can claim every reward at once to try
+// it. The server counts the reading (api/_lib/pet.cjs). Names, verses and the
+// lines whose characters only the on-demand font slices hold are in
+// media/pets/text.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261117';
+const V = '20261118', PET1 = '20261117';
 const M = 'media/pets/';
 const ORDER = ['deer', 'crane', 'peacock', 'rabbit', 'mystery'];
 // Stage boxes as fractions of the 3:2 scene (left, top, width, height): the
 // baby's idle and tap animations share one box, so swapping them never jumps.
 const PETS = {
-  deer: {egg: [.3491, .4933, .2213, .309], baby: [.3228, .3160, .306, .487], hue: '#c07a4a', glow: '#ffd9e4'},
-  crane: {egg: [.4193, .5481, .3067, .339], baby: [.3646, .3600, .3553, .504], hue: '#c8423a', glow: '#fff6e6'},
-  peacock: {egg: [.2683, .5357, .1833, .337], baby: [.1691, .3295, .386, .543], hue: '#2f6f8f', glow: '#e3f3e9'},
-  rabbit: {egg: [.3673, .6169, .1673, .306], baby: [.3150, .4033, .2867, .52], hue: '#b98a2e', glow: '#fff3c4'},
-  mystery: {egg: [.3811, .575, .1878, .24], hue: '#7a5aa8', glow: '#f1e6ff'}
+  deer: {kind: 'forest', baby: [.3228, .3160, .306, .487], hue: '#b8703f', glow: '#ffd9e4'},
+  crane: {kind: 'egg', egg: [.4193, .5481, .3067, .339], baby: [.3646, .3600, .3553, .504], hue: '#c8423a', glow: '#fff6e6'},
+  peacock: {kind: 'egg', egg: [.2683, .5357, .1833, .337], baby: [.1691, .3295, .386, .543], hue: '#2f6f8f', glow: '#e3f3e9'},
+  rabbit: {kind: 'moon', baby: [.3150, .4033, .2867, .52], hue: '#b98a2e', glow: '#fff3c4'},
+  mystery: {kind: 'pouch', pouch: [.395, .5557, .19, .3043], hue: '#4f5596', glow: '#fff1c9'}
 };
+// The deer's shadow: deep in the forest after the four poems, then closer each
+// reading day (centre x, feet y and height as fractions of the scene), first a
+// dark shape in the mist, at last almost in colour.
+const DEER_WAY = [[.60, .47, .13], [.575, .56, .22], [.54, .66, .32], [.51, .74, .40]];
+const DEER_LOOK = [['brightness(0) blur(1.2px)', .42], ['brightness(.12) blur(.6px)', .64], ['brightness(.45) saturate(.55)', .88], ['brightness(.86) saturate(.9)', 1]];
+// The rabbit's moon in the night scene; the overlay holds the leaves and the
+// cloud that pass in front of it.
+const MOON = [.70898, .06787, .19401, .29102], MOON_FRONT = [.70833, .06934, .20898, .23926];
+const STARS = [[.66, .08, 0], [.93, .06, 1.3], [.97, .36, .6], [.66, .36, 2.1], [.88, .45, 1.7], [.42, .47, 2.6], [.60, .50, 3.2], [.21, .41, .9]];
 const EGG_MS = 1600, CLICK_MS = 3000, NUDGE_MS = 7000;
 const ERRORS = {
-  PET_ALREADY_CHOSEN: '你已經選好蛋了。', PET_NOT_READY: '任務還沒完成，再讀一讀詩吧。', PET_WISH_REQUIRED: '先說說你想要甚麼小動物。',
-  PET_TEXT_TOO_LONG: '寫短一點點就好。', PET_NOT_CHOSEN: '先選一顆蛋吧。'
+  PET_ALREADY_CHOSEN: '你已經選好了。', PET_NOT_READY: '任務還沒完成，再讀一讀詩吧。', PET_WISH_REQUIRED: '先說說你想要甚麼小動物。',
+  PET_TEXT_TOO_LONG: '寫短一點點就好。', PET_NOT_CHOSEN: '先選一隻吧。'
 };
 const FAILED = '暫時未能完成，請稍後再試。';
+const COUNT = {1: '一', 2: '兩', 3: '三', 4: '四', 5: '五'};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 const svg = body => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -36,12 +50,18 @@ const ICON = {
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', prev: '<path d="m15 18-6-6 6-6"/>', next: '<path d="m9 18 6-6-6-6"/>',
   check: '<path d="M5 12.5 10 17 19 7"/>', mic: '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'
 };
-const src = (pet, kind) => `${M}${pet}-${kind}-${V}.webp`;
+const art = (pet, kind) => `${M}${pet}-${kind}-${PET1}.webp`;
+const scene = pet => `${M}bg-${pet}-${PET1}.webp`;
+const head = pet => `${M}head-${pet}-${V}.webp`;
 const box = ([l, t, w, h]) => `left:${l * 100}%;top:${t * 100}%;width:${w * 100}%;height:${h * 100}%`;
 const bare = line => line.replace(/[，。？！]$/, '');
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+const preload = urls => Promise.all(urls.map(url => new Promise(done => { const img = new Image(); img.onload = img.onerror = done; img.src = url; })));
 
 // Each tap replays an animation from its first frame: browsers share one
 // timeline per image URL, so every replay gets its own blob URL.
@@ -56,39 +76,98 @@ async function showFresh(img, url) {
   await img.decode().catch(() => {});
   if (old) setTimeout(() => URL.revokeObjectURL(old), 400);
 }
-const sounds = new Map();
-function playEggSound(pet) {
-  const name = PETS[pet]?.baby ? pet : 'deer';
-  let audio = sounds.get(name);
-  if (!audio) { audio = new Audio(`${M}${name}-egg-${V}.mp3`); audio.preload = 'auto'; sounds.set(name, audio); }
-  try { audio.currentTime = 0; } catch {}
-  audio.play().catch(() => {});
+
+// The deer's shadow is the baby sprite moved and scaled inside the baby's box;
+// it faces the way it walks until it turns to the reader at the end.
+function deerPose([x, foot, height], bob = 0, away = true) {
+  const [l, t, w, h] = PETS.deer.baby;
+  return `translate(${((x - l - w / 2) / w * 100).toFixed(2)}%,${((foot - t - h) / h * 100 + bob).toFixed(2)}%) scale(${(height / h).toFixed(3)})scaleX(${away ? -1 : 1})`;
+}
+function walk(el, from, to, ms) {
+  const frames = [], hops = Math.max(2, Math.round(ms / 430));
+  for (let i = 0; i <= 36; i++) {
+    const t = i / 36, e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+    frames.push({transform: deerPose(from.map((v, j) => v + (to[j] - v) * e), -Math.abs(Math.sin(t * Math.PI * hops)) * 2.4)});
+  }
+  const anim = el.animate(frames, {duration: ms, easing: 'linear', fill: 'forwards'});
+  return anim.finished.then(() => { el.style.transform = frames.at(-1).transform; anim.cancel(); }, () => {});
+}
+// A waxing moon lit from the right: k is the lit share of the disc.
+function moonPath(k) {
+  if (k <= 0) return '';
+  const rx = (50 * Math.abs(1 - 2 * Math.min(k, 1))).toFixed(2);
+  return `M50,0 A50,50 0 0 1 50,100 A${rx},50 0 0 ${k < .5 ? 0 : 1} 50,0Z`;
+}
+const moonShare = (step, need) => step < 1 ? 0 : .18 + .82 * Math.min(1, (step - 1) / need);
+
+// A soft chime when the pet arrives; the audio context closes right after, so
+// it never holds the page's sound while pupils record.
+let chimes = null;
+function chimeReady() {
+  try { const Context = window.AudioContext || window.webkitAudioContext; if (Context && !chimes) chimes = new Context(); chimes?.resume().catch(() => {}); } catch { chimes = null; }
+}
+function chime() {
+  const ctx = chimes; chimes = null;
+  if (!ctx) return;
+  if (ctx.state !== 'running') { ctx.close().catch(() => {}); return; }
+  const start = ctx.currentTime + .03;
+  [1046.5, 1318.5, 1568, 1760, 2093].forEach((freq, i) => {
+    const osc = ctx.createOscillator(), gain = ctx.createGain(), t = start + i * .12;
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(.045, t + .02); gain.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+    osc.connect(gain).connect(ctx.destination); osc.start(t); osc.stop(t + 1.6);
+  });
+  setTimeout(() => ctx.close().catch(() => {}), 2600);
 }
 
 export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   let T = null, data = null, index = 0, busy = false, error = '', confirm = '', ceremony = false, voice = null;
   let wishDraft = '', looksDraft = '', inputMode = 'text', bubbleTurn = 0, clickToken = 0, eggToken = 0, bubbleTimer = 0, nudgeTimer = 0;
-  let swipe = null, swallowClickUntil = 0;
+  let swipe = null, swallowClickUntil = 0, shown = 0, moonNow = 0, deerAt = null;
   const button = document.createElement('button');
-  button.type = 'button'; button.className = 'pet-egg-button'; button.hidden = true;
-  button.innerHTML = `<img src="${M}icon-egg-${V}.webp" width="144" height="144" alt="" decoding="async"><span class="pet-dot" hidden></span>`;
+  button.type = 'button'; button.className = 'pet-entry'; button.hidden = true;
+  button.innerHTML = `<svg class="pet-ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle class="pet-ring-bar" cx="30" cy="30" r="27" pathLength="100"/></svg>
+    <span class="pet-entry-pop">${ORDER.map((key, i) => `<img src="${head(key)}" width="160" height="${key === 'mystery' ? 200 : 210}" alt="" decoding="async" style="--i:${i}">`).join('')}</span><span class="pet-dot" hidden></span>`;
   anchor.after(button);
   const dialog = document.createElement('dialog');
   dialog.className = 'pet-dialog'; dialog.setAttribute('aria-labelledby', 'pet-name');
   document.body.append(dialog);
   const name = key => T.pets[key].name;
 
+  const mode = () => !data?.pet ? 'browse' : data.pet.hatchedAt ? 'arrived' : 'waiting';
   const myPet = () => {
     const p = data?.pet;
     if (!p) return null;
     return p.hatchedAt && PETS[p.result] ? p.result : p.choice;
   };
-  const hatchedHere = key => key !== 'mystery' && !!data?.pet?.hatchedAt && data.pet.result === key;
-  const eggName = key => key === 'mystery' ? name(key) : name(key) + '蛋';
+  // 0 before the four poems are read, then 1 + reading days, need + 1 when done.
+  function stepOf() {
+    const p = data?.pet, t = data?.tasks;
+    if (!p || !t) return 0;
+    if (p.testComplete || t.complete) return t.needDays + 1;
+    return t.poemsDone ? 1 + Math.min(t.days, t.needDays) : 0;
+  }
+  // The step last shown on this device: a newer one plays its change on open.
+  const SEEN = 'pet-step-' + V;
+  function seenStep() {
+    try { const s = JSON.parse(localStorage.getItem(SEEN) || 'null'); return s && s.at === data?.pet?.chosenAt ? s.step : null; } catch { return null; }
+  }
+  function markSeen(step) {
+    try { localStorage.setItem(SEEN, JSON.stringify({at: data.pet.chosenAt, step})); } catch {}
+  }
   function dot() {
-    const t = data?.tasks, fresh = data?.enabled && !data.pet && localStorage.getItem('pet-seen-' + V) !== '1';
-    button.querySelector('.pet-dot').hidden = !(t?.canHatch || fresh);
+    const t = data?.tasks, m = mode(), mine = myPet();
+    const fresh = data?.enabled && m === 'browse' && localStorage.getItem('pet-seen-' + V) !== '1';
+    const moved = m === 'waiting' && stepOf() > (seenStep() ?? 0);
+    button.querySelector('.pet-dot').hidden = !(t?.canHatch || fresh || moved);
     button.classList.toggle('pet-ready', !!t?.canHatch);
+    // The button shows the chosen pet with its progress ring; before a pick the five heads take turns.
+    button.classList.toggle('pet-cycle', !mine);
+    button.classList.toggle('pet-full', m === 'arrived');
+    button.querySelectorAll('.pet-entry-pop img').forEach((img, i) => img.classList.toggle('on', ORDER[i] === mine));
+    const need = t?.needDays || 3, share = m === 'arrived' ? 1 : m === 'waiting' ? stepOf() / (need + 1) : 0;
+    button.style.setProperty('--hue', mine ? PETS[mine].hue : '#c9a35a');
+    button.querySelector('.pet-ring-bar').style.strokeDasharray = `${(share * 100).toFixed(1)} 100`;
   }
   async function loadText() {
     if (T) return T;
@@ -103,7 +182,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     const body = await response.json().catch(() => null);
     if (!response.ok || !body) throw Object.assign(new Error('pet'), {code: body?.code});
     data = body.enabled ? body : null;
-    if (data) dot();
+    if (data && T) dot();
     button.hidden = !(data && T);
     return data;
   }
@@ -115,31 +194,95 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     return body;
   }
 
-  // ---- screens -------------------------------------------------------------
+  // ---- the stage -----------------------------------------------------------
+  const bgImg = (url, extra = '') => `<img class="pet-bg${extra}" src="${url}" width="1536" height="1024" alt="" decoding="async">`;
+  const babyActor = key => `<button type="button" class="pet-actor pet-baby" data-pet-poke="baby" style="${box(PETS[key].baby)}" aria-label="摸摸${esc(name(key))}"><img class="pet-idle" src="${art(key, 'idle')}" alt="" decoding="async"><img class="pet-click" alt="" decoding="async" hidden></button>`;
+  const eggActor = (key, warm) => `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(PETS[key].egg)};--warm:${warm}" aria-label="摸摸${esc(name(key))}蛋"><img class="pet-rest" src="${art(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
+  const pouchActor = (glow, open = false) => `<button type="button" class="pet-actor pet-pouch${open ? ' open' : ''}" data-pet-poke="pouch" style="${box(PETS.mystery.pouch)}" aria-label="摸摸${esc(name('mystery'))}">
+      <img class="pet-rest" src="${M}mystery-pouch-${V}.webp" width="340" height="363" alt="" decoding="async"><i class="pet-pouch-glow" style="opacity:${glow}"></i><i class="pet-sparks" style="opacity:${glow}"><b></b><b></b><b></b><b></b></i></button>`;
+  function deerAtStep(step, need) { return DEER_WAY[Math.min(3, Math.max(0, Math.round((step - 1) * 3 / need)))]; }
+  function deerLook(step, need) { return DEER_LOOK[Math.min(3, Math.max(0, Math.round((step - 1) * 3 / need)))]; }
+  const mistLevel = (step, need) => step < 1 ? .95 : Math.max(.22, .95 - .73 * (step - 1) / need);
+  function forest(step, need) {
+    const pose = step ? deerAtStep(step, need) : DEER_WAY[0], [filter, opacity] = deerLook(step || 1, need);
+    deerAt = step ? pose : null;
+    return `${bgImg(scene('deer'))}<button type="button" class="pet-actor pet-scene-tap" data-pet-poke="scene" aria-label="看看樹林">
+        <img class="pet-shadow" src="${art('deer', 'baby0')}" alt="" decoding="async" style="${box(PETS.deer.baby)};transform:${deerPose(pose)};filter:${filter};opacity:${step ? opacity : 0}"></button>
+      <div class="pet-mist" style="opacity:${mistLevel(step, need)}" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  }
+  function moon() {
+    return `${bgImg(`${M}bg-rabbit-night-${V}.webp`)}<div class="pet-stars" aria-hidden="true">${STARS.map(([x, y, d]) => `<i style="left:${x * 100}%;top:${y * 100}%;animation-delay:${d}s"></i>`).join('')}</div>
+      <button type="button" class="pet-actor pet-scene-tap" data-pet-poke="scene" aria-label="看看月亮">
+        <svg class="pet-moon" viewBox="0 0 100 100" style="${box(MOON)}" aria-hidden="true">
+          <defs><radialGradient id="pet-halo"><stop offset=".72" stop-color="#ffe7b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient>
+            <clipPath id="pet-lit"><path/></clipPath>
+            <filter id="pet-flat"><feColorMatrix type="matrix" values="0 0 0 0 .79 0 0 0 0 .66 0 0 0 0 .47 0 0 0 1 0"/></filter></defs>
+          <circle class="pet-halo" cx="50" cy="50" r="70" fill="url(#pet-halo)"/>
+          <circle cx="50" cy="50" r="50" fill="#efd7aa" opacity=".07"/>
+          <path class="pet-lit" fill="#efd7aa"/>
+          <g clip-path="url(#pet-lit)"><image class="pet-moon-rabbit" href="${art('rabbit', 'baby0')}" x="22" y="17" width="56" height="68" filter="url(#pet-flat)"/></g>
+        </svg></button>
+      <img class="pet-moon-front" src="${M}moon-front-${V}.webp" style="${box(MOON_FRONT)}" alt="" decoding="async">`;
+  }
+  function setMoon(stage, k) {
+    const d = moonPath(k);
+    stage.querySelector('.pet-lit')?.setAttribute('d', d);
+    stage.querySelector('#pet-lit path')?.setAttribute('d', d);
+    stage.querySelector('.pet-halo')?.setAttribute('opacity', (.42 * k).toFixed(3));
+    stage.querySelector('.pet-moon-rabbit')?.setAttribute('opacity', k > 0 ? (.05 + .55 * k).toFixed(3) : '0');
+    stage.querySelector('.pet-moon')?.classList.toggle('up', k > 0);
+  }
+  function paper() {
+    const p = data.pet, [l, t, w, h] = PETS.mystery.pouch;
+    return `<p class="pet-paper" style="left:${(l + w / 2) * 100}%;bottom:${(1 - t - h * .07) * 100}%"><span>${esc(p.wish)}</span></p>`;
+  }
+  // the egg and the pouch light up as soon as the poems are read, then brighten day by day
+  const warmth = (step, need) => step > 0 ? (.4 + .6 * Math.min(step, need + 1) / (need + 1)).toFixed(3) : '0';
+  function stageHTML(key, step) {
+    const m = mode(), need = data?.tasks?.needDays || 3, glow = warmth(step, need);
+    if (m === 'browse') return bgImg(scene(key)) + (key === 'mystery' ? pouchActor(0) : babyActor(key));
+    if (m === 'arrived') return key === 'mystery' ? bgImg(scene(key)) + paper() + pouchActor(1, true) : bgImg(scene(key)) + babyActor(key);
+    const kind = PETS[key].kind;
+    if (kind === 'forest') return forest(step, need);
+    if (kind === 'moon') return moon();
+    if (kind === 'pouch') return bgImg(scene(key)) + pouchActor(glow);
+    return `${bgImg(scene(key))}<i class="pet-warm" style="${box(PETS[key].egg)};opacity:${glow}" aria-hidden="true"></i>${eggActor(key, glow)}`;
+  }
+
+  // ---- the panel -----------------------------------------------------------
   function tabs() {
-    const mine = myPet();
-    return `<nav class="pet-tabs" role="tablist" aria-label="${esc(T.tabs)}">${ORDER.map((key, i) => `<button type="button" role="tab" class="pet-tab" data-pet-tab="${i}" aria-selected="${i === index}" aria-label="${esc(name(key))}" title="${esc(name(key))}" style="--hue:${PETS[key].hue}"><span class="pet-tab-face"><img src="${M}tab-${key}-${V}.webp" width="160" height="160" alt="" decoding="async"></span>${key === mine ? `<i class="pet-tab-mine" aria-hidden="true">${svg(ICON.heart)}</i>` : ''}</button>`).join('')}</nav>`;
+    return `<nav class="pet-tabs" role="tablist" aria-label="${esc(T.tabs)}">${ORDER.map((key, i) => `<button type="button" role="tab" class="pet-tab" data-pet-tab="${i}" aria-selected="${i === index}" style="--hue:${PETS[key].hue}">
+      <span class="pet-tab-pop"><img src="${head(key)}" width="160" height="${key === 'mystery' ? 200 : 210}" alt="" decoding="async"></span><span class="pet-tab-name">${esc(name(key))}</span></button>`).join('')}</nav>`;
   }
-  function actor(key) {
-    const pet = PETS[key];
-    if (key === 'mystery') {
-      const wished = data?.pet?.choice === 'mystery' && data.pet.result === 'wish';
-      return `<button type="button" class="pet-actor pet-egg pet-mystery${wished ? ' pet-wished' : ''}" data-pet-poke="egg" style="${box(pet.egg)}" aria-label="摸摸${esc(name(key))}"><img class="pet-rest" src="${M}mystery-egg-${V}.webp" width="520" height="443" alt="" decoding="async"></button>`;
-    }
-    if (hatchedHere(key)) {
-      return `<button type="button" class="pet-actor pet-baby" data-pet-poke="baby" style="${box(pet.baby)}" aria-label="摸摸${esc(name(key))}寶寶"><img class="pet-idle" src="${src(key, 'idle')}" alt="" decoding="async"><img class="pet-click" alt="" decoding="async" hidden></button>`;
-    }
-    return `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(pet.egg)}" aria-label="摸摸${esc(eggName(key))}"><img class="pet-rest" src="${src(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
+  function heading(key) {
+    const m = mode();
+    if (m === 'browse' || key === 'mystery' || (m === 'waiting' && PETS[key].kind !== 'egg')) return name(key);
+    return m === 'waiting' ? name(key) + '蛋' : name(key) + '寶寶';
   }
-  function tasksHTML() {
-    const t = data.tasks, need = t.needDays;
-    return `<section class="pet-tasks" aria-label="${esc(T.tasks)}">
-      <h3>${esc(T.tasks)}</h3>
-      <ol class="pet-poems">${t.poems.map(p => `<li class="${p.done ? 'done' : ''}"><button type="button" data-pet-poem="${p.id}"><i aria-hidden="true">${p.done ? svg(ICON.check) : svg(ICON.book)}</i><span>讀完《${esc(p.title)}》</span><b>${p.done ? '完成' : `${p.read}/${p.lines}句`}</b></button></li>`).join('')}</ol>
-      <div class="pet-days"><p>每天讀完一首詩<b>${Math.min(t.days, need)}/${need}天</b></p><ol>${Array.from({length: need}, (_, i) => `<li class="${i < t.days ? 'on' : ''}">${i < t.days ? svg(ICON.check) : ''}</li>`).join('')}</ol>
-      <small>${t.today ? '今天已經讀完一首詩，明天再來喔。' : '今天還沒讀完一首詩。'}</small></div>
-    </section>`;
+  function journey(key, live) {
+    const t = data.tasks, text = T.pets[key], need = live ? t.needDays : data.needDays[key === 'mystery' ? 'mystery' : 'pet'];
+    const poemCount = COUNT[t.poems.length] || t.poems.length, days = Math.min(t.days, need), complete = live && stepOf() > need;
+    const state = i => !live ? 'later' : i === 0 ? (t.poemsDone ? 'done' : 'now') : i === 1 ? (complete ? 'done' : t.poemsDone ? 'now' : 'later') : (complete ? 'now' : 'later');
+    const rows = [
+      {title: `讀完${poemCount}首詩`, text: text.journey[0], icon: ICON.book, count: live && !t.poemsDone ? `${t.poems.filter(p => p.done).length}/${t.poems.length}` : ''},
+      {title: `再讀${COUNT[need] || need}天詩`, text: text.journey[1], icon: ICON.sun, count: live && t.poemsDone ? `${days}/${need}` : ''},
+      {title: bare(text.meet), text: text.journey[2], icon: ICON.heart, count: ''}
+    ];
+    const more = i => {
+      if (state(i) !== 'now') return '';
+      if (i === 0) return `<ol class="pet-poems">${t.poems.map(p => `<li class="${p.done ? 'done' : ''}"><button type="button" data-pet-poem="${p.id}"><i aria-hidden="true">${p.done ? svg(ICON.check) : svg(ICON.book)}</i><span>《${esc(p.title)}》</span><b>${p.done ? '完成' : `${p.read}/${p.lines}句`}</b></button></li>`).join('')}</ol>`;
+      if (i === 1) {
+        const note = t.today ? '今天已經讀完一首詩，明天再來喔。' : t.poemsToday && !t.days ? '明天讀完一首詩，就算第一天。' : '每天讀完一首詩，就算一天。';
+        return `<ol class="pet-days">${Array.from({length: need}, (_, d) => `<li class="${d < days ? 'on' : ''}">${d < days ? svg(ICON.check) : d + 1}</li>`).join('')}</ol><small>${note}</small>`;
+      }
+      return '';
+    };
+    return `<section class="pet-way${live ? ' live' : ''}" aria-label="${esc(T.journeyTitle)}"><h3>${esc(live ? T.progressTitle : T.journeyTitle)}</h3>
+      <ol>${rows.map((row, i) => `<li class="${state(i)}"><i class="pet-way-icon" aria-hidden="true">${state(i) === 'done' ? svg(ICON.check) : svg(row.icon)}</i>
+        <div><p><b>${esc(row.title)}</b>${row.count ? `<em>${row.count}</em>` : ''}</p><span>${esc(row.text)}</span>${more(i)}</div></li>`).join('')}</ol>
+      </section>`;
   }
+  const fact = key => `<section class="pet-fact"><h3><i aria-hidden="true">${svg(ICON.bulb)}</i>${esc(T.factTitle)}</h3><p>${esc(T.pets[key].fact)}</p></section>`;
   function wishForm() {
     const recording = voice?.phase === 'recording', working = voice && !recording;
     return `<form class="pet-wish" data-pet-form="wish">
@@ -152,175 +295,282 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     </form>`;
   }
   function panel(key) {
-    const p = data?.pet, mine = myPet();
+    const p = data?.pet, m = mode();
     if (!data) return `<div class="pet-note"><span class="pet-spin"></span></div>`;
-    if (confirm === key) {
-      return `<div class="pet-confirm" role="alertdialog" aria-labelledby="pet-confirm-title"><h3 id="pet-confirm-title">確定選${esc(eggName(key))}嗎？</h3><p>選好了就不能再換喔。</p>
-        <div class="pet-actions"><button type="button" class="pet-btn ghost" data-pet="cancel">再想想</button><button type="button" class="pet-btn" data-pet="choose" ${busy ? 'disabled' : ''}>確定</button></div></div>`;
+    if (m === 'browse') {
+      const pick = confirm === key
+        ? `<div class="pet-confirm" role="alertdialog" aria-labelledby="pet-confirm-title"><h3 id="pet-confirm-title">確定選${esc(name(key))}嗎？</h3><p>選好了就不能換，也不能再看其他的了。</p>
+            <div class="pet-actions"><button type="button" class="pet-btn ghost" data-pet="cancel">再想想</button><button type="button" class="pet-btn" data-pet="choose" ${busy ? 'disabled' : ''}>確定</button></div></div>`
+        : `<button type="button" class="pet-btn big" data-pet="pick">就選${esc(name(key))}</button><p class="pet-hint">${key === 'mystery' ? esc(T.mysteryRule) : '只能選一隻，選好就不能換了。'}</p>`;
+      return `${key === 'mystery' ? wishForm() : ''}${journey(key, false)}${key === 'mystery' ? '' : fact(key)}${error ? errorHTML() : ''}${pick}`;
     }
-    if (!p) {
-      const days = key === 'mystery' ? data.needDays.mystery : data.needDays.pet;
-      return `${key === 'mystery' ? wishForm() : ''}
-        <p class="pet-rule">${esc(fill(T.rule, {days: days === 3 ? '三' : days === 5 ? '五' : days}))}${key === 'mystery' ? esc(T.mysteryRule) : ''}</p>
-        <button type="button" class="pet-btn big" data-pet="pick">${key === 'mystery' ? `選${esc(name(key))}` : `就選${esc(eggName(key))}`}</button>
-        <p class="pet-hint">只可以選一顆蛋。</p>`;
+    if (m === 'waiting') {
+      const ready = data.tasks.canHatch, text = T.pets[key];
+      return `${key === 'mystery' ? `<div class="pet-wish-card small"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p></div>` : ''}${journey(key, true)}${error ? errorHTML() : ''}
+        <button type="button" class="pet-btn big${ready ? ' glow' : ''}" data-pet="hatch" ${ready && !busy ? '' : 'disabled'}>${esc(ready ? text.meet : text.meetLocked)}</button>
+        ${data.teacher ? `<button type="button" class="pet-btn teacher" data-pet="test" ${busy ? 'disabled' : ''}>${svg(ICON.gift)}${esc(T.test)}</button>` : ''}`;
     }
-    if (key === 'mystery' && p.choice === 'mystery' && p.hatchedAt && p.result !== 'wish') {
-      return `<p class="pet-note">${fill(esc(T.mysteryGave), {pet: `<b>${esc(name(p.result))}</b>`})}</p><button type="button" class="pet-btn ghost" data-pet-go="${ORDER.indexOf(p.result)}">去看看</button>`;
-    }
-    if (key !== mine) {
-      return `<p class="pet-note">${p.hatchedAt && mine !== 'mystery' ? `你的寶寶是<b>${esc(name(mine))}</b>。` : `你選了<b>${esc(eggName(mine))}</b>。`}</p><button type="button" class="pet-btn ghost" data-pet-go="${ORDER.indexOf(mine)}">去看看</button>`;
-    }
-    if (key === 'mystery' && p.result === 'wish') {
+    if (key === 'mystery') {
       return `<div class="pet-wish-card"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p>${p.looks ? `<p class="pet-wish-looks">${esc(p.looks)}</p>` : ''}</div>
-        <p class="pet-note">${p.review === 'accept' ? `老師答應為你畫「${esc(p.wish)}」！畫好了，牠就會住進這裏。` : '神秘蛋把你的願望送到老師那裏了。老師正在看，請耐心等一等。'}</p>`;
+        <p class="pet-note">${p.review === 'accept' ? `老師答應為你畫「${esc(p.wish)}」！畫好了，牠就會住進這裏。` : esc(T.mysteryWait)}</p>${fact('mystery')}`;
     }
-    if (p.hatchedAt) {
-      const from = p.choice !== 'mystery' ? '' : p.review === 'decline' ? `<p class="pet-from">老師收到了你的願望，這次先由${esc(name(key))}陪你。</p>` : `<p class="pet-from">${esc(fill(T.mysteryFrom, {pet: name(key)}))}</p>`;
-      return `${from}<div class="pet-together"><span>${svg(ICON.heart)}</span><p>陪你讀詩<b>${data.tasks.days}</b>天</p></div>
-        <p class="pet-note">${data.tasks.today ? '今天讀過詩了，寶寶好開心！' : '今天還沒讀詩，寶寶在等你。'}</p><p class="pet-hint">摸一摸牠吧。</p>`;
-    }
-    return `${key === 'mystery' ? `<div class="pet-wish-card small"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p></div>` : ''}${tasksHTML()}
-      <button type="button" class="pet-btn big${data.tasks.canHatch ? ' glow' : ''}" data-pet="hatch" ${data.tasks.canHatch && !busy ? '' : 'disabled'}>${esc(data.tasks.canHatch ? T.hatch : T.hatchLocked)}</button>
-      ${data.teacher ? `<button type="button" class="pet-btn teacher" data-pet="test" ${busy ? 'disabled' : ''}>${svg(ICON.gift)}${esc(T.test)}</button>` : ''}`;
+    const from = p.choice !== 'mystery' ? '' : p.review === 'decline' ? `<p class="pet-from">老師收到了你的願望，這次先由${esc(name(key))}陪你。</p>` : `<p class="pet-from">${esc(fill(T.mysteryFrom, {pet: name(key)}))}</p>`;
+    return `${from}<div class="pet-together"><span>${svg(ICON.heart)}</span><div><p>陪你讀詩<b>${data.tasks.days}</b>天</p><small>${data.tasks.today ? '今天讀過詩了，寶寶好開心！' : '今天還沒讀詩，寶寶在等你。'}</small></div></div>
+      ${fact(key)}${error ? errorHTML() : ''}<p class="pet-hint">摸一摸牠吧。</p>`;
   }
-  const panelHTML = key => panel(key) + (error ? `<p class="pet-error" role="alert">${esc(error)}</p>` : '');
-  function render(direction = 0) {
-    const key = ORDER[index], pet = PETS[key], text = T.pets[key];
-    dialog.innerHTML = `<article class="pet-card" data-pet-key="${key}" style="--hue:${pet.hue};--glow:${pet.glow}">
-      <header class="pet-top">${tabs()}<button type="button" class="pet-close" data-pet="close" aria-label="關閉" title="關閉">${svg(ICON.close)}</button></header>
-      <div class="pet-main">
-        <section class="pet-scene${direction ? (direction > 0 ? ' from-right' : ' from-left') : ''}">
-          <h2 class="pet-name" id="pet-name"><span>${esc(hatchedHere(key) ? name(key) + '寶寶' : eggName(key))}</span></h2>
-          <div class="pet-stage">
-            <img class="pet-bg" src="${M}bg-${key}-${V}.webp" width="1536" height="1024" alt="" decoding="async">
-            ${actor(key)}
-            <p class="pet-bubble" aria-live="polite" hidden></p>
-            <div class="pet-burst" aria-hidden="true"></div>
-            <button type="button" class="pet-arrow prev" data-pet-step="-1" aria-label="上一個" title="上一個">${svg(ICON.prev)}</button>
-            <button type="button" class="pet-arrow next" data-pet-step="1" aria-label="下一個" title="下一個">${svg(ICON.next)}</button>
-          </div>
-        </section>
+  const errorHTML = () => `<p class="pet-error" role="alert">${esc(error)}</p>`;
+  function render({direction = 0, step = stepOf()} = {}) {
+    const key = ORDER[index], pet = PETS[key], text = T.pets[key], m = mode();
+    shown = step;
+    dialog.innerHTML = `<article class="pet-card pet-${m}" data-pet-key="${key}" style="--hue:${pet.hue};--glow:${pet.glow}">
+      <header class="pet-top">${m === 'browse' ? tabs() : `<p class="pet-title">${esc(T.title)}</p>`}</header>
+      <button type="button" class="pet-close" data-pet="close" aria-label="關閉" title="關閉">${svg(ICON.close)}</button>
+      <div class="pet-main${direction ? (direction > 0 ? ' from-right' : ' from-left') : ''}">
+        <h2 class="pet-name" id="pet-name"><span>${esc(heading(key))}</span></h2>
+        <div class="pet-stage stage-${m === 'waiting' ? pet.kind : m}">
+          ${stageHTML(key, step)}
+          <p class="pet-bubble" aria-live="polite" hidden></p>
+          <div class="pet-burst" aria-hidden="true"></div>
+          ${m === 'browse' ? `<button type="button" class="pet-arrow prev" data-pet-step="-1" aria-label="上一個" title="上一個">${svg(ICON.prev)}</button>
+          <button type="button" class="pet-arrow next" data-pet-step="1" aria-label="下一個" title="下一個">${svg(ICON.next)}</button>` : ''}
+        </div>
         <aside class="pet-side">
           <figure class="pet-verse"><blockquote>${text.verse.map(line => `<span>${esc(line)}</span>`).join('')}</blockquote><figcaption>${esc(text.source)}</figcaption></figure>
-          <div class="pet-panel">${panelHTML(key)}</div>
+          <div class="pet-panel">${panel(key)}</div>
         </aside>
       </div>
     </article>`;
-    for (const step of [-1, 1]) new Image().src = `${M}bg-${ORDER[(index + step + ORDER.length) % ORDER.length]}-${V}.webp`;
+    if (m === 'waiting' && pet.kind === 'moon') { moonNow = moonShare(step, data.tasks.needDays); setMoon(dialog.querySelector('.pet-stage'), moonNow); }
+    if (m === 'browse') for (const s of [-1, 1]) { const next = ORDER[(index + s + ORDER.length) % ORDER.length]; preload([scene(next), ...(next === 'mystery' ? [] : [art(next, 'idle')])]); }
   }
   function refreshPanel() {
     const holder = dialog.querySelector('.pet-panel');
-    if (holder) holder.innerHTML = panelHTML(ORDER[index]);
+    if (holder) holder.innerHTML = panel(ORDER[index]);
   }
   function go(next, direction) {
+    if (mode() !== 'browse') return;
     const target = (next + ORDER.length) % ORDER.length;
     if (target === index || ceremony) return;
     const dir = direction ?? (target > index ? 1 : -1);
     stopVoice(); clickToken++; eggToken++; clearTimeout(bubbleTimer);
     index = target; error = ''; confirm = '';
-    render(dir);
+    render({direction: dir});
+  }
+
+  // ---- a step forward: the egg and the pouch glow, the deer walks, the moon waxes
+  async function advance(to, ms) {
+    const stage = dialog.querySelector('.pet-stage'), key = ORDER[index], kind = PETS[key].kind, need = data.tasks.needDays;
+    if (!stage) return;
+    const from = shown; shown = to;
+    stage.querySelectorAll('.pet-warm,.pet-pouch-glow,.pet-sparks').forEach(el => { el.style.opacity = warmth(to, need); });
+    stage.querySelector('.pet-egg')?.style.setProperty('--warm', warmth(to, need));
+    if (kind === 'forest') {
+      const el = stage.querySelector('.pet-shadow'), mist = stage.querySelector('.pet-mist');
+      if (mist) mist.style.opacity = mistLevel(to, need);
+      if (!el || to < 1) return;
+      const [filter, opacity] = deerLook(to, need), target = deerAtStep(to, need);
+      if (from < 1) {
+        // The shadow first shows deep in the trees, then walks up to today's place.
+        el.style.transform = deerPose(DEER_WAY[0]); deerAt = DEER_WAY[0];
+        el.style.filter = DEER_LOOK[0][0]; el.style.opacity = DEER_LOOK[0][1];
+        await sleep(1100);
+      }
+      el.style.filter = filter; el.style.opacity = opacity;
+      if (deerAt !== target) { const start = deerAt; deerAt = target; await walk(el, start, target, ms); }
+      return;
+    }
+    if (kind === 'moon') {
+      const a = moonNow, b = moonShare(to, need); moonNow = b;
+      await new Promise(done => {
+        const t0 = performance.now();
+        const tick = now => {
+          const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3;
+          setMoon(stage, a + (b - a) * e);
+          if (t < 1 && stage.isConnected) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+      });
+      return;
+    }
+    await sleep(Math.min(ms, 1000));
   }
 
   // ---- touches -------------------------------------------------------------
   function say(text) {
     const bubble = dialog.querySelector('.pet-bubble');
-    if (!bubble) return;
+    if (!bubble || !text) return;
     bubble.textContent = text; bubble.hidden = false;
     bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
     clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { bubble.hidden = true; }, 3200);
   }
+  const stepLine = key => { const lines = T.pets[key].say; return lines[Math.min(shown, lines.length - 1)]; };
   async function pokeEgg(el, quiet = false) {
     const key = ORDER[index];
-    if (key === 'mystery') {
-      if (quiet) return;
-      playEggSound(key);
-      el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble');
-      say(data?.pet?.result === 'wish' ? '願望已經送出去了。' : '裏面住着誰呢？');
-      return;
-    }
     if (quiet && el.classList.contains('busy')) return;
     const token = ++eggToken, rest = el.querySelector('.pet-rest'), anim = el.querySelector('.pet-anim');
-    if (!quiet) playEggSound(key);
     el.classList.add('busy');
-    try { await showFresh(anim, src(key, 'egg')); } catch { el.classList.remove('busy'); return; }
+    try { await showFresh(anim, art(key, 'egg')); } catch { el.classList.remove('busy'); return; }
     if (token !== eggToken) return;
     anim.hidden = false; rest.hidden = true;
-    if (!quiet) say(data?.pet?.choice === key ? (data.tasks.canHatch ? T.ready : '多讀詩，我就快出來了！') : '咚咚，有誰在裏面？');
+    if (!quiet) say(stepLine(key));
     setTimeout(() => { if (token !== eggToken) return; rest.hidden = false; anim.hidden = true; el.classList.remove('busy'); }, EGG_MS);
+  }
+  function pokePouch(el) {
+    el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble');
+    const m = mode();
+    say(m === 'browse' ? T.pets.mystery.say[0] : m === 'waiting' ? stepLine('mystery') : T.mysteryPoke);
+  }
+  function pokeScene(el) {
+    const key = ORDER[index], shadow = el.querySelector('.pet-shadow');
+    if (shadow && shown > 0 && deerAt) shadow.animate([{transform: deerPose(deerAt)}, {transform: deerPose(deerAt, -5)}, {transform: deerPose(deerAt)}], {duration: 420, easing: 'ease-out'});
+    el.querySelector('.pet-moon')?.animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.25)'}, {filter: 'brightness(1)'}], {duration: 900});
+    say(stepLine(key));
   }
   async function pokeBaby(el) {
     const key = ORDER[index];
     if (el.classList.contains('busy')) return;
     const token = ++clickToken, idle = el.querySelector('.pet-idle'), click = el.querySelector('.pet-click');
     el.classList.add('busy');
-    try { await showFresh(click, src(key, 'click')); } catch { el.classList.remove('busy'); return; }
+    try { await showFresh(click, art(key, 'click')); } catch { el.classList.remove('busy'); return; }
     if (token !== clickToken) return;
     click.hidden = false; idle.hidden = true;
     const lines = T.pets[key].verse.map(bare);
-    say(!data.tasks.today && bubbleTurn % 3 === 2 ? '今天一起讀一首詩吧！' : lines[bubbleTurn % 2]);
+    say(mode() === 'arrived' && !data.tasks.today && bubbleTurn % 3 === 2 ? '今天一起讀一首詩吧！' : lines[bubbleTurn % 2]);
     bubbleTurn++;
     setTimeout(async () => {
       if (token !== clickToken) return;
-      try { await showFresh(idle, src(key, 'idle')); } catch {}
+      try { await showFresh(idle, art(key, 'idle')); } catch {}
       if (token !== clickToken) return;
       idle.hidden = false; click.hidden = true; el.classList.remove('busy');
     }, CLICK_MS);
   }
-  // A resting egg stirs now and then (silently) so the screen never looks frozen.
+  // A waiting egg stirs now and then (silently) so the screen never looks frozen.
   function nudge() {
-    const el = dialog.open && !ceremony && dialog.querySelector('.pet-egg:not(.pet-mystery)');
+    const el = dialog.open && !ceremony && dialog.querySelector('.pet-egg');
     if (el && !document.hidden) pokeEgg(el, true);
   }
 
-  // ---- choosing and hatching -----------------------------------------------
+  // ---- choosing and the arrival ----------------------------------------------
   async function choose() {
     const key = ORDER[index];
     busy = true; error = ''; refreshPanel();
     try {
       await post({action: 'pet_choose', choice: key, ...(key === 'mystery' ? {wish: wishDraft, ...(looksDraft.trim() ? {looks: looksDraft} : {}), inputMode} : {})});
-      busy = false; confirm = ''; render();
-      say(key === 'mystery' ? '神秘蛋收到你的願望了！' : `我是${eggName(key)}，以後請多多指教！`);
+      busy = false; confirm = '';
+      const to = stepOf();
+      markSeen(to); dot();
+      render({step: 0}); dialog.querySelector('.pet-card')?.classList.add('appear');
+      await sleep(700);
+      if (!dialog.open) return;
+      say(key === 'mystery' ? T.mysteryChosen : `讀完${COUNT[data.tasks.poems.length] || data.tasks.poems.length}首詩，${T.pets[key].journey[0]}`);
+      // Reading done before the pick still counts: the stage catches up at once.
+      if (to > 0) { await sleep(2400); if (dialog.open && !ceremony) { await advance(to, 1900); say(stepLine(key)); } }
     } catch (e) {
       busy = false; confirm = ''; error = ERRORS[e.code] || FAILED;
       if (e.code === 'PET_ALREADY_CHOSEN') await load().catch(() => {});
       render();
     }
   }
-  async function hatch(test) {
-    const key = ORDER[index];
+  function burst(stage, x, y, count = 18) {
+    const el = stage.querySelector('.pet-burst');
+    if (!el) return;
+    el.innerHTML = '<i class="flash"></i>' + Array.from({length: count}, (_, i) => `<b style="--a:${i * 360 / count}deg;--d:${12 + (i % 4) * 4}cqw;--s:${0.7 + (i % 3) * 0.25}"></b>`).join('');
+    el.style.cssText = `--x:${x * 100}%;--y:${y * 100}%`;
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  }
+  function banner(text) {
+    const el = document.createElement('p');
+    el.className = 'pet-banner'; el.textContent = text;
+    dialog.querySelector('.pet-stage')?.append(el);
+    setTimeout(() => el.remove(), 3600);
+  }
+  // The egg or the pouch shakes, glows and bursts open.
+  async function openUp(stage, key) {
+    const actor = stage.querySelector('.pet-actor'), [l, t, w, h] = PETS[key].egg || PETS[key].pouch;
+    if (!actor) return;
+    actor.classList.remove('busy', 'wobble');
+    actor.querySelectorAll('img').forEach(img => { img.hidden = !img.classList.contains('pet-rest'); });
+    actor.classList.add('hatching');
+    await sleep(1900);
+    burst(stage, l + w / 2, t + h * (key === 'mystery' ? .2 : .55));
+    await sleep(520);
+  }
+  // The deer leaves the trees in full colour and turns to the reader.
+  async function meetDeer(stage) {
+    const el = stage.querySelector('.pet-shadow'), mist = stage.querySelector('.pet-mist'), [l, t, w, h] = PETS.deer.baby, home = [l + w / 2, t + h, h];
+    if (!el) return;
+    el.style.transition = 'filter 1.9s ease, opacity 1.2s ease'; el.style.filter = 'none'; el.style.opacity = 1;
+    if (mist) mist.style.opacity = 0;
+    const start = deerAt || DEER_WAY[3]; deerAt = home;
+    await walk(el, start, home, 2100);
+    const turn = el.animate([{transform: deerPose(home)}, {transform: 'translate(0%,-5%) scale(1) scaleX(.04)', offset: .5}, {transform: deerPose(home, 0, false)}], {duration: 480, easing: 'ease-in-out', fill: 'forwards'});
+    await turn.finished.catch(() => {});
+    el.style.transform = deerPose(home, 0, false); turn.cancel();
+    burst(stage, l + w / 2, t + h * .45, 14);
+    await sleep(500);
+  }
+  // The full moon brightens, a beam of light reaches the ground and the rabbit leaps down it.
+  async function meetRabbit(stage) {
+    const [l, t, w, h] = PETS.rabbit.baby, mx = MOON[0] + MOON[2] / 2, my = MOON[1] + MOON[3] / 2;
+    const dx = (mx - l - w / 2) / w * 100, dy = (my - t - h / 2) / h * 100;
+    stage.classList.add('moon-call');
+    const beam = document.createElement('i');
+    beam.className = 'pet-beam'; beam.style.cssText = `--mx:${mx * 100}%;--my:${my * 100}%;--gx:${(l + w / 2) * 100}%;--gy:${(t + h) * 100}%`;
+    stage.append(beam);
+    await sleep(1000);
+    const rabbit = document.createElement('img');
+    rabbit.className = 'pet-leaper'; rabbit.alt = ''; rabbit.src = art('rabbit', 'baby0'); rabbit.style.cssText = box(PETS.rabbit.baby);
+    stage.append(rabbit);
+    await rabbit.decode().catch(() => {});
+    stage.querySelector('.pet-moon-rabbit')?.setAttribute('opacity', '0');
+    await rabbit.animate([
+      {transform: `translate(${dx}%,${dy}%) scale(.16)`, opacity: 0, filter: 'brightness(1.7) drop-shadow(0 0 2cqw #fff3c4)'},
+      {transform: `translate(${dx * .92}%,${dy * 1.02}%) scale(.22)`, opacity: 1, offset: .1},
+      {transform: `translate(${dx * .5}%,${dy * 1.06}%) scale(.58)`, offset: .45, filter: 'brightness(1.35) drop-shadow(0 0 1.6cqw #fff3c4)'},
+      {transform: 'translate(0,3%) scale(1.06,.92)', offset: .88, filter: 'brightness(1.05) drop-shadow(0 0 .6cqw #fff3c4)'},
+      {transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'brightness(1) drop-shadow(0 0 0 #fff3c400)'}
+    ], {duration: 1700, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'forwards'}).finished.catch(() => {});
+    burst(stage, l + w / 2, t + h * .8, 14);
+    // The night gives way to the painted moonlit scene, which already holds the full moon.
+    const day = document.createElement('img');
+    day.className = 'pet-bg pet-bg-next'; day.alt = ''; day.src = scene('rabbit');
+    stage.querySelector('.pet-bg')?.after(day);
+    await day.decode().catch(() => {});
+    day.classList.add('in'); beam.classList.add('out'); stage.classList.add('dawn');
+    await sleep(950);
+  }
+  async function arrive(test) {
+    const key = ORDER[index], kind = PETS[key].kind;
+    chimeReady();
     busy = true; error = ''; refreshPanel();
     let body;
     try { body = await post({action: 'pet_hatch', ...(test ? {test: true} : {})}); }
-    catch (e) { busy = false; error = ERRORS[e.code] || FAILED; refreshPanel(); return; }
-    const result = body.pet.result, baby = PETS[result]?.baby ? result : null;
-    // The egg shakes while the new pet loads, then bursts open.
-    ceremony = true; stopVoice(); eggToken++;
-    const egg = dialog.querySelector('.pet-actor');
-    egg?.classList.remove('busy');
-    egg?.querySelectorAll('img').forEach(img => { img.hidden = !img.classList.contains('pet-rest'); });
-    const ready = baby ? Promise.all([`${M}bg-${baby}-${V}.webp`, src(baby, 'idle')].map(url => new Promise(done => { const img = new Image(); img.onload = img.onerror = done; img.src = url; }))) : Promise.resolve();
-    egg?.classList.add('hatching'); playEggSound(key);
+    catch (e) { busy = false; chime(); error = ERRORS[e.code] || FAILED; refreshPanel(); return; }
+    const result = body.pet.result, baby = PETS[result] && result !== 'mystery' ? result : null;
+    ceremony = true; stopVoice(); eggToken++; clickToken++; clearTimeout(bubbleTimer);
+    const stage = dialog.querySelector('.pet-stage');
     dialog.querySelector('.pet-card')?.classList.add('ceremony');
-    await Promise.all([ready, new Promise(done => setTimeout(done, 1900))]);
-    const burst = dialog.querySelector('.pet-burst'), [l, t, w, h] = PETS[key].egg;
-    if (burst) {
-      burst.innerHTML = '<i class="flash"></i>' + Array.from({length: 18}, (_, i) => `<b style="--a:${i * 20}deg;--d:${12 + (i % 4) * 4}cqw;--s:${0.7 + (i % 3) * 0.25}"></b>`).join('');
-      burst.style.cssText = `--x:${(l + w / 2) * 100}%;--y:${(t + h * .55) * 100}%`;
-      burst.classList.add('go');
+    dialog.querySelector('.pet-bubble')?.setAttribute('hidden', '');
+    const ready = baby ? preload([scene(baby), art(baby, 'idle')]) : Promise.resolve();
+    const full = data.tasks.needDays + 1;
+    if (stage) {
+      if (shown < full) await advance(full, 1500);
+      if (kind === 'forest') await meetDeer(stage);
+      else if (kind === 'moon') await meetRabbit(stage);
+      else await openUp(stage, key);
     }
-    await new Promise(done => setTimeout(done, 520));
+    await ready;
     busy = false; ceremony = false;
     if (baby) index = ORDER.indexOf(baby);
+    markSeen(full);
     render();
+    // The deer and the rabbit are already standing where the baby lives; the others pop out.
+    const inPlace = baby === key && (kind === 'forest' || kind === 'moon');
+    dialog.querySelector('.pet-card')?.classList.add(inPlace ? 'met' : 'born');
     if (!baby) dialog.querySelector('.pet-actor')?.classList.add('granted');
-    dialog.querySelector('.pet-card')?.classList.add('born');
-    const banner = document.createElement('p');
-    banner.className = 'pet-banner';
-    banner.textContent = baby ? `${name(baby)}寶寶出生啦！` : '願望送出去啦！';
-    dialog.querySelector('.pet-stage')?.append(banner);
-    setTimeout(() => banner.remove(), 3600);
-    if (baby) setTimeout(() => { if (dialog.open && ORDER[index] === baby) say(baby === key ? bare(T.pets[baby].verse[0]) : fill(T.mysteryFrom, {pet: name(baby)})); }, 3700);
+    chime();
+    banner(baby ? (key === 'mystery' ? fill(T.mysteryFrom, {pet: name(baby)}) : T.pets[baby].arrive) : T.mysteryArrive);
+    if (baby) setTimeout(() => { if (dialog.open && ORDER[index] === baby) say(bare(T.pets[baby].verse[0])); }, 3700);
   }
 
   // ---- spoken wish ---------------------------------------------------------
@@ -396,21 +646,23 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     const d = target.dataset;
     if (d.petTab !== undefined) go(Number(d.petTab));
     else if (d.petStep) go(index + Number(d.petStep), Number(d.petStep));
-    else if (d.petGo !== undefined) go(Number(d.petGo));
     else if (d.petPoke === 'egg') pokeEgg(target);
     else if (d.petPoke === 'baby') pokeBaby(target);
+    else if (d.petPoke === 'pouch') pokePouch(target);
+    else if (d.petPoke === 'scene') pokeScene(target);
     else if (d.petPoem) { dialog.close(); openPoem(Number(d.petPoem)); }
     else if (d.petVoice !== undefined) toggleVoice();
     else if (d.pet === 'close') dialog.close();
     else if (d.pet === 'pick') {
       if (ORDER[index] === 'mystery' && !wishDraft.trim()) { error = ERRORS.PET_WISH_REQUIRED; refreshPanel(); dialog.querySelector('#pet-wish-input')?.focus(); return; }
       stopVoice(); error = ''; confirm = ORDER[index]; refreshPanel();
+      dialog.querySelector('.pet-confirm')?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     }
     else if (d.pet === 'cancel') { confirm = ''; refreshPanel(); }
     else if (busy) return;
     else if (d.pet === 'choose') choose();
-    else if (d.pet === 'hatch') hatch(false);
-    else if (d.pet === 'test') hatch(true);
+    else if (d.pet === 'hatch') arrive(false);
+    else if (d.pet === 'test') arrive(true);
   });
   dialog.addEventListener('input', event => {
     if (event.target.name === 'wish') { wishDraft = event.target.value; if (!wishDraft) inputMode = 'text'; }
@@ -423,31 +675,50 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     if (event.key === 'ArrowLeft') go(index - 1, -1);
     if (event.key === 'ArrowRight') go(index + 1, 1);
   });
-  // A sideways swipe on the scene changes screens; a short tap still pokes the pet.
+  // Before the pick, a sideways swipe on the scene changes screens; a short tap still pokes the pet.
   dialog.addEventListener('pointerdown', event => { swipe = event.target.closest('.pet-stage') ? {x: event.clientX, y: event.clientY} : null; });
   dialog.addEventListener('pointerup', event => {
     const s = swipe; swipe = null;
-    if (!s || ceremony) return;
+    if (!s || ceremony || mode() !== 'browse') return;
     const dx = event.clientX - s.x, dy = event.clientY - s.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { swallowClickUntil = Date.now() + 350; go(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
   });
   dialog.addEventListener('close', () => { stopVoice(); clickToken++; eggToken++; confirm = ''; error = ''; clearTimeout(bubbleTimer); clearInterval(nudgeTimer); });
 
+  // Opening shows the last step seen on this device, then plays the walk, the
+  // moon or the glow up to today's.
+  const firstStep = () => mode() === 'waiting' ? Math.min(seenStep() ?? stepOf(), stepOf()) : stepOf();
+  function openAt() {
+    const mine = myPet();
+    if (mine) index = ORDER.indexOf(mine);
+    render({step: firstStep()});
+  }
+  async function catchUp() {
+    if (mode() !== 'waiting') return;
+    const to = stepOf();
+    markSeen(to); dot();
+    if (shown >= to) return;
+    await sleep(600);
+    if (!dialog.open || ceremony || busy) return;
+    await advance(to, 1900);
+    if (dialog.open && !ceremony) say(stepLine(ORDER[index]));
+  }
   button.addEventListener('click', async () => {
     onOpen?.();
-    localStorage.setItem('pet-seen-' + V, '1'); dot();
-    const mine = myPet();
-    index = mine ? ORDER.indexOf(mine) : 0; error = ''; confirm = '';
-    render(); dialog.showModal();
+    localStorage.setItem('pet-seen-' + V, '1');
+    error = ''; confirm = '';
+    const before = JSON.stringify(data);
+    openAt();
+    dialog.showModal(); dot();
     clearInterval(nudgeTimer); nudgeTimer = setInterval(nudge, NUDGE_MS);
     try {
       await load();
       if (!data) { dialog.close(); return; }
-      const now = myPet();
-      if (now && now !== mine) index = ORDER.indexOf(now);
-      if (!ceremony && !busy) render();
-    } catch { error = FAILED; refreshPanel(); }
+    } catch { error = FAILED; refreshPanel(); return; }
+    if (ceremony || busy || !dialog.open) return;
+    if (JSON.stringify(data) !== before) openAt();
+    await catchUp();
   });
-  Promise.all([loadText(), load()]).then(() => { button.hidden = !data; }).catch(() => {});
+  Promise.all([loadText(), load()]).then(() => { button.hidden = !data; if (data) dot(); }).catch(() => {});
   return {reload: () => load().catch(() => {}), close: () => dialog.close()};
 }
