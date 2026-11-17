@@ -1,5 +1,5 @@
 'use strict';
-// 古詩靈寵 (pet1–pet5). A pupil or teacher picks one of four pets or the mystery egg;
+// 古詩靈寵 (pet1–pet6). A pupil, Jasper or Molly picks one of four pets or the mystery egg;
 // reading earns rewards, each claimed by hand, and the last claim lets it hatch. Progress is worked out from the saved
 // reading rows on every request, so it always agrees with what was read.
 // The owner is the learning namespace (teacher-learning-reset), so a teacher's
@@ -17,10 +17,17 @@ const NEED_DAYS={pet:3,mystery:5};
 // his answer until the pupil has opened the pouch and seen it; a pouch opened
 // first waits for him, and the pupil's page picks the answer up.
 const HK=8*3600000;
-// pet5: pupils may play Monday to Friday from 16:00 to midnight and all weekend
-// (Hong Kong time). Teachers may always come in; outside the hours a pupil
-// still sees the page state but cannot pick, claim or open.
-function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||d.getUTCHours()>=16;}
+// pet5/pet6: pupils may play Monday to Friday from 16:00 to midnight, and all day on
+// weekends and Hong Kong public holidays (1823.gov.hk list to the end of 2027).
+// Outside the hours a pupil still sees the page state but cannot pick, claim or
+// open. Of the teachers only Jasper and Molly have a pet; they and the demo pupils
+// (示範帳號 demo1–6, isTest) may always come in.
+const HOLIDAYS=new Set(['2026-12-25','2026-12-26','2027-01-01','2027-02-06','2027-02-08','2027-02-09','2027-03-26','2027-03-27',
+  '2027-03-29','2027-04-05','2027-05-01','2027-05-13','2027-06-09','2027-07-01','2027-09-16','2027-10-01','2027-10-08','2027-12-25','2027-12-27']);
+const PET_TEACHERS=new Set(['jasper','molly']);
+function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||HOLIDAYS.has(d.toISOString().slice(0,10))||d.getUTCHours()>=16;}
+function petAllowed(actor){return actor?.role==='student'||actor?.role==='teacher'&&PET_TEACHERS.has(actor.login);}
+function openFor(actor,t){return actor?.role==='teacher'||actor?.isTest===true||openNow(t);}
 const SCHEMA=`CREATE TABLE IF NOT EXISTS pet_state (
   owner_id varchar(64) PRIMARY KEY,
   actor_id varchar(128) NOT NULL,
@@ -90,7 +97,9 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   async function context(req,options){
     const actor=await auth.requireActor(req,{roles:['student','teacher'],...options});
     if(!actor)fail(403,'AUTH_DISABLED');
-    if(req.method==='POST'&&actor.role==='student'&&!openNow(now()))fail(403,'PET_CLOSED');
+    // Other teachers get no pet: the page hides the button (enabled:false).
+    if(!petAllowed(actor)){if(req.method==='GET')return {actor,pool:null};fail(403,'PET_FORBIDDEN');}
+    if(req.method==='POST'&&!openFor(actor,now()))fail(403,'PET_CLOSED');
     const pool=store().pool;
     if(!pool)return {actor,pool:null};
     await schema(pool);
@@ -126,7 +135,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const poemList=full?p.poems.map(x=>({...x,read:x.lines,done:true})):p.poems;
     const available=row?(poemsDone?1+days:0):0,claimed=row?Math.min(Number(row.claimed)||0,need+1):0;
     const complete=available>=need+1;
-    return {enabled:true,teacher:actor.role==='teacher',open:actor.role==='teacher'||openNow(now()),grade:p.grade,needDays:NEED_DAYS,
+    return {enabled:true,teacher:actor.role==='teacher',open:openFor(actor,now()),grade:p.grade,needDays:NEED_DAYS,
       pet:row?{choice:row.choice,wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
         result:outcome(row),review:row.hatched_at&&row.review||null,reviewedAt:row.hatched_at&&row.review?iso(row.reviewed_at):null,testComplete:row.test_complete===true}:null,
       tasks:{poems:poemList,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days,readDays:p.days.length,needDays:need,
@@ -247,7 +256,7 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
         if(!account)return res.status(404).json(missing);
         const reader=auth.publicActor(account);
         return res.status(200).json({ok:true,...await pets.inspect(pool,row,reader),
-          viewing:{name:account.displayName||'',role:account.role,grade:account.grade??null,cls:account.cls||null,classNo:account.classNo??null,open:reader.role==='teacher'||openNow(now())}});
+          viewing:{name:account.displayName||'',role:account.role,grade:account.grade??null,cls:account.cls||null,classNo:account.classNo??null,open:openFor(reader,now())}});
       }
       const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,wish,looks,input_mode,chosen_at,claimed,hatched_at,result,review,reviewed_at
         FROM pet_state WHERE choice='mystery' ORDER BY (hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC LIMIT 500`)).rows;
@@ -266,4 +275,4 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
   };
 }
 
-module.exports={SCHEMA,MIGRATE,PETS,CHOICES,NEED_DAYS,openNow,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};
+module.exports={SCHEMA,MIGRATE,PETS,CHOICES,NEED_DAYS,HOLIDAYS,openNow,petAllowed,openFor,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

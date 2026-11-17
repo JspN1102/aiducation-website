@@ -1,4 +1,4 @@
-// Poetry pets (pet2-pet5): the button beside the school name opens the garden.
+// Poetry pets (pet2-pet6): the button beside the school name opens the garden.
 // Before a pick, five screens - the deer, the crane, the peacock, the rabbit and
 // the mystery pouch - show each baby in its painted scene, switched by the heads
 // on top, the arrows, a swipe or the arrow keys. A reader picks one for good;
@@ -16,13 +16,14 @@
 // way can be tried from the first claim. The server counts the reading and the
 // claims (api/_lib/pet.cjs). Names, verses and the lines whose characters only
 // the on-demand font slices hold are in media/pets/text.
-// pet5: pupils come in on weekdays from 16:00 to midnight and all weekend (the
-// server decides); outside those hours the button opens a short card with the
-// hours, and the reading still counts. With spectate, Jasper watches one
+// pet5/pet6: pupils come in on weekdays from 16:00 to midnight and all day on
+// weekends and public holidays; Jasper, Molly and the demo pupils at any time;
+// other teachers get no button (the server decides). Outside the hours the
+// button opens a short card with the hours, and the reading still counts. With spectate, Jasper watches one
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261121';
+const V = '20261118', PET1 = '20261117', TEXT = '20261122';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 const M = 'media/pets/';
