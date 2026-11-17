@@ -125,6 +125,8 @@
   font-family:var(--serif);font-size:clamp(14px,2.3cqw,22px);font-weight:700;line-height:1.45;color:#5d4386;text-align:center;overflow-wrap:anywhere}
 .pet-paper span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .born .pet-paper{animation:pet-rise 1.6s .3s cubic-bezier(.2,.9,.3,1.1) both}
+/* A granted wish glows. */
+.pet-paper.yes{box-shadow:0 .6cqw 1.6cqw -.6cqw #3a2a1088,inset 0 0 0 .15cqw #e8d3a6,0 0 2.4cqw .4cqw #ffe39a}
 @keyframes pet-rise{from{opacity:0;transform:translate(-50%,70%) rotate(0) scale(.6)}}
 
 /* Arrivals. */

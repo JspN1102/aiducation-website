@@ -22,7 +22,7 @@ function fakePool(reading=[]){
       return {rows:[{owner_id}]};
     }
     if(/^UPDATE pet_state SET hatched_at/.test(sql)){
-      const r=pets.get(params[0]);if(r&&!r.hatched_at)Object.assign(r,{hatched_at:new Date(this.clock),result:params[1],test_complete:r.test_complete||params[2]});
+      const r=pets.get(params[0]);if(r&&!r.hatched_at)Object.assign(r,{hatched_at:new Date(this.clock),result:params[1]??r.result,test_complete:r.test_complete||params[2]});
       return {rows:[]};
     }
     if(/^UPDATE pet_state SET claimed=claimed\+1/.test(sql)){
@@ -30,7 +30,7 @@ function fakePool(reading=[]){
       r.claimed++;return {rows:[{owner_id:params[0]}]};
     }
     if(/^UPDATE pet_state SET review/.test(sql)){
-      const r=pets.get(params[0]);if(!r||r.result!=='wish'||r.review)return {rows:[]};
+      const r=pets.get(params[0]);if(!r||r.choice!=='mystery'||r.hatched_at&&r.review)return {rows:[]};
       Object.assign(r,{review:params[1],result:params[2],reviewed_at:new Date(this.clock)});return {rows:[{owner_id:params[0]}]};
     }
     if(/FROM pet_state WHERE choice='mystery'/.test(sql))return {rows:[...pets.values()].filter(r=>r.choice==='mystery')};
@@ -42,10 +42,10 @@ function fakePool(reading=[]){
     throw new Error('unexpected '+sql);
   },clock:HK('2026-11-17','08:00')};
 }
-function setup({reading=[],actor=pupil,rolls=[]}={}){
-  const pool=fakePool(reading),dice=[...rolls];
+function setup({reading=[],actor=pupil}={}){
+  const pool=fakePool(reading);
   auth.requireActor=async(req,{roles})=>{const a=req.actor||actor;if(!roles.includes(a.role))throw new auth.AuthError(403,'ROLE_FORBIDDEN');return a;};
-  const api=pet.createPet({store:()=>({pool}),scope:async a=>({studentId:a.scopeId||a.id}),now:()=>pool.clock,randomInt:n=>dice.length?dice.shift():n-1});
+  const api=pet.createPet({store:()=>({pool}),scope:async a=>({studentId:a.scopeId||a.id}),now:()=>pool.clock});
   const wishes=pet.createWishes({store:()=>({pool}),directory:async()=>({accounts:[{...pupil,displayName:'測試',isTest:true},{...jasper,displayName:'Jasper'}]}),randomInt:n=>n-1});
   return {pool,api,wishes};
 }
@@ -118,33 +118,60 @@ test('a pupil picks once; reading only after the pick counts; each reward is cla
   await assert.rejects(api.claim(post({action:'pet_claim'})),{code:'PET_NOTHING_TO_CLAIM'});
 });
 
-test('the mystery egg needs a wish and five days; a lucky roll sends the wish to Jasper',async()=>{
-  const {pool,api,wishes}=setup({actor:jasper,rolls:[12]});
+test('every mystery wish waits for Jasper; he can answer before the pouch opens and change it until the pupil has seen it',async()=>{
+  const {pool,api,wishes}=setup({actor:jasper});
   await assert.rejects(api.choose(post({action:'pet_choose',choice:'mystery',wish:'  '})),{code:'PET_WISH_REQUIRED'});
   await assert.rejects(api.choose(post({action:'pet_choose',choice:'mystery',wish:'龍'.repeat(61)})),{code:'PET_TEXT_TOO_LONG'});
   await assert.rejects(api.choose(post({action:'pet_choose',choice:'dragon'})),{code:'INVALID_REQUEST'});
-  const s=await api.choose(post({action:'pet_choose',choice:'mystery',wish:' 小 龍 ',looks:'藍色的，會飛',inputMode:'voice'}));
+  const s=await api.choose(post({action:'pet_choose',choice:'mystery',wish:' 小 龍 ',looks:'藍色的，會飛',inputMode:'voice'}));
   assert.deepEqual([s.pet.wish,s.pet.looks,s.tasks.needDays,s.teacher,s.grade],['小 龍','藍色的，會飛',5,true,1]);
   assert.deepEqual([s.tasks.poemsDone,s.tasks.poems.every(p=>p.done),s.tasks.days,s.tasks.available,s.tasks.claimed,s.tasks.canHatch],[true,true,5,6,0,false],
-    'a teacher\'s tasks are all done, nothing claimed yet');
+    "a teacher's tasks are all done, nothing claimed yet");
   await assert.rejects(api.hatch(post({action:'pet_hatch'})),{code:'PET_NOT_READY'});
-  for(let n=1;n<=6;n++)assert.equal((await api.claim(post({action:'pet_claim'}))).tasks.claimed,n);
-  await assert.rejects(api.claim(post({action:'pet_claim'})),{code:'PET_NOTHING_TO_CLAIM'});
-  const h=await api.hatch(post({action:'pet_hatch'}));
-  assert.deepEqual([h.pet.result,h.pet.testComplete,h.tasks.complete],['wish',false,true]);
-  const list=await call(wishes,{method:'GET',actor:jasper});
-  assert.equal(list.code,200);assert.equal(list.body.waiting,1);
-  assert.deepEqual([list.body.items[0].wish,list.body.items[0].inputMode,list.body.items[0].role],['小 龍','voice','teacher']);
+  for(let n=1;n<=3;n++)await api.claim(post({action:'pet_claim'}));
+  let list=await call(wishes,{method:'GET',actor:jasper});
+  assert.equal(list.code,200);
+  assert.deepEqual([list.body.waiting,list.body.undecided],[0,1],'every wish is listed, opened or not');
+  const item=list.body.items[0];
+  assert.deepEqual([item.wish,item.inputMode,item.role,item.claimed,item.steps,item.hatchedAt,item.review,item.waiting,item.seen],['小 龍','voice','teacher',3,6,null,null,false,false]);
   assert.equal((await call(wishes,{method:'GET',actor:molly})).code,403);
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'maybe'}})).code,400);
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'accept'}})).code,404);
   assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,200);
-  assert.equal(pool.pets.get(jasper.id).result,'rabbit','婉拒 hatches a pet instead');
-  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'accept'}})).code,404);
+  assert.equal(pool.pets.get(jasper.id).result,'rabbit','不同意 draws one of the four');
+  let seen=await api.state({method:'GET'});
+  assert.deepEqual([seen.pet.result,seen.pet.review,seen.pet.reviewedAt],[null,null,null],'the pupil learns nothing before opening the pouch');
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'accept'}})).code,200,'he can change his mind');
+  for(let n=4;n<=6;n++)await api.claim(post({action:'pet_claim'}));
+  pool.clock+=60000;
+  const h=await api.hatch(post({action:'pet_hatch'}));
+  assert.deepEqual([h.pet.result,h.pet.review,h.pet.testComplete,h.tasks.complete],['wish','accept',false,true]);
+  assert.ok(h.pet.reviewedAt<h.pet.hatchedAt,'answered before the pouch opened');
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,409,'locked once the pupil has seen it');
+  list=await call(wishes,{method:'GET',actor:jasper});
+  assert.deepEqual([list.body.items[0].result,list.body.items[0].seen,list.body.waiting],['wish',true,0]);
 });
 
-test('an unlucky mystery roll hatches one of the four; the old one-tap test still works; a teacher reset starts again from 0',async()=>{
-  const {api}=setup({actor:jasper,rolls:[30,1]});
+test('a pouch opened before Jasper answers waits; his answer reaches the pupil; old draws stay; a teacher reset starts again from 0',async()=>{
+  const {pool,api,wishes}=setup({actor:jasper});
   await api.choose(post({action:'pet_choose',choice:'mystery',wish:'貓'}));
-  assert.equal((await api.hatch(post({action:'pet_hatch',test:true}))).pet.result,'crane');
+  const opened=await api.hatch(post({action:'pet_hatch',test:true}));
+  assert.ok(opened.pet.hatchedAt);assert.equal(opened.pet.result,null,'the old one-tap test opens it, still waiting');
+  let list=await call(wishes,{method:'GET',actor:jasper});
+  assert.deepEqual([list.body.waiting,list.body.items[0].waiting],[1,true]);
+  pool.clock+=5*60000;
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,200);
+  const told=await api.state({method:'GET'});
+  assert.deepEqual([told.pet.result,told.pet.review],['rabbit','decline']);
+  assert.ok(told.pet.reviewedAt>told.pet.hatchedAt,'answered after the pouch opened: the page shows it live');
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'accept'}})).code,409);
+  const row=pool.pets.get(jasper.id);
+  Object.assign(row,{review:null,reviewed_at:null,result:'wish'});
+  assert.equal((await api.state({method:'GET'})).pet.result,null,'a wish granted by the old draw waits for him');
+  Object.assign(row,{result:'crane'});
+  assert.equal((await api.state({method:'GET'})).pet.result,'crane','a pet from the old draw stays');
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,200);
+  assert.equal(row.result,'crane','不同意 keeps the pet already drawn');
   const reset={...jasper,scopeId:'v_'+'d'.repeat(28)};
   const fresh=await api.state({method:'GET',actor:reset});
   assert.equal(fresh.pet,null);
