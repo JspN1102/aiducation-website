@@ -51,5 +51,8 @@
   "mysteryFrom": "錦囊裏出來的是{pet}！",
   "mysteryArrive": "願望送出去啦！",
   "mysteryWait": "錦囊把你的願望送到老師那裏了。老師正在看，請耐心等一等。",
-  "test": "一鍵領取全部獎勵（老師）"
+  "claim": "領取獎勵",
+  "claimMore": "領取獎勵（還有{n}個）",
+  "claimNote": "有獎勵還沒領取，按下面的按鈕吧！",
+  "claimHint": "每領一次，看看有甚麼變化。"
 }

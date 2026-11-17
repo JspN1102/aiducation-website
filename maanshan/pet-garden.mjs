@@ -1,21 +1,24 @@
-// Poetry pets (pet2): the button beside the school name opens the garden.
+// Poetry pets (pet2, pet3): the button beside the school name opens the garden.
 // Before a pick, five screens - the deer, the crane, the peacock, the rabbit and
 // the mystery pouch - show each baby in its painted scene, switched by the heads
 // on top, the arrows, a swipe or the arrow keys. A reader picks one for good;
 // from then on only that screen shows, and reading brings the pet: every line of
-// the grade's four poems, then one whole poem on three days (five for the
-// pouch). The birds come from an egg that grows warm; the deer's shadow appears
+// the grade's four poems, then at least one line on three days (five for the
+// pouch). Each finished step is a reward the reader claims by hand, and each
+// claim moves the scene one step. The birds come from an egg that grows warm; the deer's shadow appears
 // deep in the forest and walks a little closer each reading day; for the rabbit
 // a new moon rises and grows rounder until the rabbit leaps out of its light;
 // the pouch glows brighter until it is opened. The pouch carries a typed or
 // spoken wish; it may grant the wish (Jasper then decides whether to draw that
-// pet) or bring one of the four. Teachers can claim every reward at once to try
-// it. The server counts the reading (api/_lib/pet.cjs). Names, verses and the
-// lines whose characters only the on-demand font slices hold are in
-// media/pets/text.
+// pet) or bring one of the four. A teacher's tasks count as done, so the whole
+// way can be tried from the first claim. The server counts the reading and the
+// claims (api/_lib/pet.cjs). Names, verses and the lines whose characters only
+// the on-demand font slices hold are in media/pets/text.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261118', PET1 = '20261117';
+const V = '20261118', PET1 = '20261117', TEXT = '20261119';
+// Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
+const REDRAWN = {'peacock-baby0': TEXT, 'peacock-idle': TEXT, 'peacock-click': TEXT};
 const M = 'media/pets/';
 const ORDER = ['deer', 'crane', 'peacock', 'rabbit', 'mystery'];
 // Stage boxes as fractions of the 3:2 scene (left, top, width, height): the
@@ -39,7 +42,7 @@ const STARS = [[.66, .08, 0], [.93, .06, 1.3], [.97, .36, .6], [.66, .36, 2.1], 
 const EGG_MS = 1600, CLICK_MS = 3000, NUDGE_MS = 7000;
 const ERRORS = {
   PET_ALREADY_CHOSEN: '你已經選好了。', PET_NOT_READY: '任務還沒完成，再讀一讀詩吧。', PET_WISH_REQUIRED: '先說說你想要甚麼小動物。',
-  PET_TEXT_TOO_LONG: '寫短一點點就好。', PET_NOT_CHOSEN: '先選一隻吧。'
+  PET_TEXT_TOO_LONG: '寫短一點點就好。', PET_NOT_CHOSEN: '先選一隻吧。', PET_NOTHING_TO_CLAIM: '暫時沒有可以領取的，再讀一讀詩吧。'
 };
 const FAILED = '暫時未能完成，請稍後再試。';
 const COUNT = {1: '一', 2: '兩', 3: '三', 4: '四', 5: '五'};
@@ -55,7 +58,7 @@ const ICON = {
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'
 };
-const art = (pet, kind) => `${M}${pet}-${kind}-${PET1}.webp`;
+const art = (pet, kind) => `${M}${pet}-${kind}-${REDRAWN[pet + '-' + kind] || PET1}.webp`;
 const scene = pet => `${M}bg-${pet}-${PET1}.webp`;
 const head = pet => `${M}head-${pet}-${V}.webp`;
 const box = ([l, t, w, h]) => `left:${l * 100}%;top:${t * 100}%;width:${w * 100}%;height:${h * 100}%`;
@@ -140,27 +143,20 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     if (!p) return null;
     return p.hatchedAt && PETS[p.result] ? p.result : p.choice;
   };
-  // 0 before the four poems are read, then 1 + reading days, need + 1 when done.
+  // The scene shows one step per claimed reward: 0 at the pick, 1 for the four
+  // poems, then one per reading day, need + 1 when the pet can come.
   function stepOf() {
-    const p = data?.pet, t = data?.tasks;
-    if (!p || !t) return 0;
-    if (p.testComplete || t.complete) return t.needDays + 1;
-    return t.poemsDone ? 1 + Math.min(t.days, t.needDays) : 0;
+    const t = data?.tasks;
+    return data?.pet && t ? Math.min(t.claimed || 0, t.needDays + 1) : 0;
   }
-  // The step last shown on this device: a newer one plays its change on open.
-  const SEEN = 'pet-step-' + V;
-  function seenStep() {
-    try { const s = JSON.parse(localStorage.getItem(SEEN) || 'null'); return s && s.at === data?.pet?.chosenAt ? s.step : null; } catch { return null; }
-  }
-  function markSeen(step) {
-    try { localStorage.setItem(SEEN, JSON.stringify({at: data.pet.chosenAt, step})); } catch {}
-  }
+  // Rewards earned by reading but not claimed yet.
+  const unclaimed = () => mode() === 'waiting' ? Math.max(0, (data.tasks.available || 0) - (data.tasks.claimed || 0)) : 0;
   function dot() {
     const t = data?.tasks, m = mode(), mine = myPet();
     const fresh = data?.enabled && m === 'browse' && localStorage.getItem('pet-seen-' + V) !== '1';
-    const moved = m === 'waiting' && stepOf() > (seenStep() ?? 0);
-    button.querySelector('.pet-dot').hidden = !(t?.canHatch || fresh || moved);
-    button.classList.toggle('pet-ready', !!t?.canHatch);
+    const ready = !!t?.canHatch || unclaimed() > 0;
+    button.querySelector('.pet-dot').hidden = !(ready || fresh);
+    button.classList.toggle('pet-ready', ready);
     // The button shows the chosen pet with its progress ring; before a pick the five heads take turns.
     button.classList.toggle('pet-cycle', !mine);
     button.classList.toggle('pet-full', m === 'arrived');
@@ -171,7 +167,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   }
   async function loadText() {
     if (T) return T;
-    const response = await fetch(`${M}text-${V}.json`);
+    const response = await fetch(`${M}text-${TEXT}.json`);
     if (!response.ok) throw new Error('pet text');
     T = await response.json();
     button.setAttribute('aria-label', T.title); button.title = T.title;
@@ -259,26 +255,33 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     if (m === 'browse' || key === 'mystery' || (m === 'waiting' && PETS[key].kind !== 'egg')) return name(key);
     return m === 'waiting' ? name(key) + '蛋' : name(key) + '寶寶';
   }
+  // Live rows: done once claimed, ready while a reward waits to be claimed.
   function journey(key, live) {
     const t = data.tasks, text = T.pets[key], need = live ? t.needDays : data.needDays[key === 'mystery' ? 'mystery' : 'pet'];
-    const poemCount = COUNT[t.poems.length] || t.poems.length, days = Math.min(t.days, need), complete = live && stepOf() > need;
-    const state = i => !live ? 'later' : i === 0 ? (t.poemsDone ? 'done' : 'now') : i === 1 ? (complete ? 'done' : t.poemsDone ? 'now' : 'later') : (complete ? 'now' : 'later');
+    const poemCount = COUNT[t.poems.length] || t.poems.length, got = live ? stepOf() : 0, days = Math.min(t.days, need), gotDays = Math.max(0, got - 1);
+    const state = i => !live ? 'later'
+      : i === 0 ? (got >= 1 ? 'done' : t.poemsDone ? 'ready' : 'now')
+      : i === 1 ? (got > need ? 'done' : !t.poemsDone ? 'later' : days > gotDays ? 'ready' : 'now')
+      : (t.canHatch ? 'now' : 'later');
     const rows = [
-      {title: `讀完${poemCount}首詩`, text: text.journey[0], icon: ICON.book, count: live && !t.poemsDone ? `${t.poems.filter(p => p.done).length}/${t.poems.length}` : ''},
-      {title: `再讀${COUNT[need] || need}天詩`, text: text.journey[1], icon: ICON.sun, count: live && t.poemsDone ? `${days}/${need}` : ''},
+      {title: `讀完${poemCount}首詩`, text: text.journey[0], icon: ICON.book, count: !live || got >= 1 ? '' : t.poemsDone ? '可領取' : `${t.poems.filter(p => p.done).length}/${t.poems.length}`},
+      {title: `再讀${COUNT[need] || need}天，每天一句`, text: text.journey[1], icon: ICON.sun, count: live && t.poemsDone ? `${gotDays}/${need}` : ''},
       {title: bare(text.meet), text: text.journey[2], icon: ICON.heart, count: ''}
     ];
     const more = i => {
-      if (state(i) !== 'now') return '';
-      if (i === 0) return `<ol class="pet-poems">${t.poems.map(p => `<li class="${p.done ? 'done' : ''}"><button type="button" data-pet-poem="${p.id}"><i aria-hidden="true">${p.done ? svg(ICON.check) : svg(ICON.book)}</i><span>《${esc(p.title)}》</span><b>${p.done ? '完成' : `${p.read}/${p.lines}句`}</b></button></li>`).join('')}</ol>`;
+      const s = state(i);
+      if (s !== 'now' && s !== 'ready') return '';
+      // All four read: two short columns of titles, so the claim button still fits.
+      if (i === 0) return `<ol class="pet-poems${t.poemsDone ? ' all' : ''}">${t.poems.map(p => `<li class="${p.done ? 'done' : ''}"><button type="button" data-pet-poem="${p.id}"><i aria-hidden="true">${p.done ? svg(ICON.check) : svg(ICON.book)}</i><span>《${esc(p.title)}》</span>${t.poemsDone ? '' : `<b>${p.done ? '完成' : `${p.read}/${p.lines}句`}</b>`}</button></li>`).join('')}</ol>`;
       if (i === 1) {
-        const note = t.today ? '今天已經讀完一首詩，明天再來喔。' : t.poemsToday && !t.days ? '明天讀完一首詩，就算第一天。' : '每天讀完一首詩，就算一天。';
-        return `<ol class="pet-days">${Array.from({length: need}, (_, d) => `<li class="${d < days ? 'on' : ''}">${d < days ? svg(ICON.check) : d + 1}</li>`).join('')}</ol><small>${note}</small>`;
+        const note = days > gotDays ? (got >= 1 ? T.claimNote : '') : t.today ? '今天已經讀過了，明天再來喔。' : t.poemsToday && !t.days ? '明天讀一句詩，就算第一天。' : '每天至少讀一句詩，就算一天。';
+        const chip = d => d < gotDays ? ['on', svg(ICON.check)] : d < days ? ['ready', svg(ICON.gift)] : ['', d + 1];
+        return `<ol class="pet-days">${Array.from({length: need}, (_, d) => { const [c, inner] = chip(d); return `<li class="${c}">${inner}</li>`; }).join('')}</ol>${note ? `<small>${esc(note)}</small>` : ''}`;
       }
       return '';
     };
     return `<section class="pet-way${live ? ' live' : ''}" aria-label="${esc(T.journeyTitle)}"><h3>${esc(live ? T.progressTitle : T.journeyTitle)}</h3>
-      <ol>${rows.map((row, i) => `<li class="${state(i)}"><i class="pet-way-icon" aria-hidden="true">${state(i) === 'done' ? svg(ICON.check) : svg(row.icon)}</i>
+      <ol>${rows.map((row, i) => `<li class="${state(i)}"><i class="pet-way-icon" aria-hidden="true">${state(i) === 'done' ? svg(ICON.check) : state(i) === 'ready' ? svg(ICON.gift) : svg(row.icon)}</i>
         <div><p><b>${esc(row.title)}</b>${row.count ? `<em>${row.count}</em>` : ''}</p><span>${esc(row.text)}</span>${more(i)}</div></li>`).join('')}</ol>
       </section>`;
   }
@@ -305,17 +308,18 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
       return `${key === 'mystery' ? wishForm() : ''}${journey(key, false)}${key === 'mystery' ? '' : fact(key)}${error ? errorHTML() : ''}${pick}`;
     }
     if (m === 'waiting') {
-      const ready = data.tasks.canHatch, text = T.pets[key];
-      return `${key === 'mystery' ? `<div class="pet-wish-card small"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p></div>` : ''}${journey(key, true)}${error ? errorHTML() : ''}
-        <button type="button" class="pet-btn big${ready ? ' glow' : ''}" data-pet="hatch" ${ready && !busy ? '' : 'disabled'}>${esc(ready ? text.meet : text.meetLocked)}</button>
-        ${data.teacher ? `<button type="button" class="pet-btn teacher" data-pet="test" ${busy ? 'disabled' : ''}>${svg(ICON.gift)}${esc(T.test)}</button>` : ''}`;
+      const ready = data.tasks.canHatch, text = T.pets[key], left = unclaimed();
+      const main = left
+        ? `<button type="button" class="pet-btn big glow" data-pet="claim" ${busy ? 'disabled' : ''}>${svg(ICON.gift)}${esc(left > 1 ? fill(T.claimMore, {n: left}) : T.claim)}</button><p class="pet-hint">${esc(T.claimHint)}</p>`
+        : `<button type="button" class="pet-btn big${ready ? ' glow' : ''}" data-pet="hatch" ${ready && !busy ? '' : 'disabled'}>${esc(ready ? text.meet : text.meetLocked)}</button>`;
+      return `${key === 'mystery' ? `<div class="pet-wish-card small"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p></div>` : ''}${journey(key, true)}${error ? errorHTML() : ''}${main}`;
     }
     if (key === 'mystery') {
       return `<div class="pet-wish-card"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p>${p.looks ? `<p class="pet-wish-looks">${esc(p.looks)}</p>` : ''}</div>
         <p class="pet-note">${p.review === 'accept' ? `老師答應為你畫「${esc(p.wish)}」！畫好了，牠就會住進這裏。` : esc(T.mysteryWait)}</p>${fact('mystery')}`;
     }
     const from = p.choice !== 'mystery' ? '' : p.review === 'decline' ? `<p class="pet-from">老師收到了你的願望，這次先由${esc(name(key))}陪你。</p>` : `<p class="pet-from">${esc(fill(T.mysteryFrom, {pet: name(key)}))}</p>`;
-    return `${from}<div class="pet-together"><span>${svg(ICON.heart)}</span><div><p>陪你讀詩<b>${data.tasks.days}</b>天</p><small>${data.tasks.today ? '今天讀過詩了，寶寶好開心！' : '今天還沒讀詩，寶寶在等你。'}</small></div></div>
+    return `${from}<div class="pet-together"><span>${svg(ICON.heart)}</span><div><p>陪你讀詩<b>${data.tasks.readDays ?? data.tasks.days}</b>天</p><small>${data.tasks.today ? '今天讀過詩了，寶寶好開心！' : '今天還沒讀詩，寶寶在等你。'}</small></div></div>
       ${fact(key)}${error ? errorHTML() : ''}<p class="pet-hint">摸一摸牠吧。</p>`;
   }
   const errorHTML = () => `<p class="pet-error" role="alert">${esc(error)}</p>`;
@@ -457,14 +461,10 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     try {
       await post({action: 'pet_choose', choice: key, ...(key === 'mystery' ? {wish: wishDraft, ...(looksDraft.trim() ? {looks: looksDraft} : {}), inputMode} : {})});
       busy = false; confirm = '';
-      const to = stepOf();
-      markSeen(to); dot();
       render({step: 0}); dialog.querySelector('.pet-card')?.classList.add('appear');
       await sleep(700);
       if (!dialog.open) return;
       say(key === 'mystery' ? T.mysteryChosen : `讀完${COUNT[data.tasks.poems.length] || data.tasks.poems.length}首詩，${T.pets[key].journey[0]}`);
-      // Reading done before the pick still counts: the stage catches up at once.
-      if (to > 0) { await sleep(2400); if (dialog.open && !ceremony) { await advance(to, 1900); say(stepLine(key)); } }
     } catch (e) {
       busy = false; confirm = ''; error = ERRORS[e.code] || FAILED;
       if (e.code === 'PET_ALREADY_CHOSEN') await load().catch(() => {});
@@ -477,6 +477,32 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     el.innerHTML = '<i class="flash"></i>' + Array.from({length: count}, (_, i) => `<b style="--a:${i * 360 / count}deg;--d:${12 + (i % 4) * 4}cqw;--s:${0.7 + (i % 3) * 0.25}"></b>`).join('');
     el.style.cssText = `--x:${x * 100}%;--y:${y * 100}%`;
     el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  }
+  // One claimed reward: the scene moves one step, then sparkles where it changed.
+  async function claim() {
+    const key = ORDER[index], kind = PETS[key].kind;
+    busy = true; error = ''; refreshPanel();
+    try { await post({action: 'pet_claim'}); }
+    catch (e) {
+      busy = false; error = ERRORS[e.code] || FAILED;
+      if (e.code === 'PET_NOTHING_TO_CLAIM') await load().catch(() => {});
+      refreshPanel(); return;
+    }
+    refreshPanel();
+    const stage = dialog.querySelector('.pet-stage'), to = stepOf();
+    if (stage && to > shown) {
+      clearTimeout(bubbleTimer); dialog.querySelector('.pet-bubble')?.setAttribute('hidden', '');
+      const actor = stage.querySelector('.pet-egg,.pet-pouch');
+      if (actor?.classList.contains('pet-egg')) pokeEgg(actor, true);
+      else if (actor) { actor.classList.remove('wobble'); void actor.offsetWidth; actor.classList.add('wobble'); }
+      await advance(to, 1900);
+      if (!dialog.open) { busy = false; return; }
+      const [l, t, w, h] = PETS[key].egg || PETS[key].pouch || MOON;
+      if (kind === 'forest') { if (deerAt) burst(stage, deerAt[0], deerAt[1] - deerAt[2] * .5, 12); }
+      else burst(stage, l + w / 2, t + h * (kind === 'moon' ? .5 : .45), 12);
+      say(stepLine(key));
+    }
+    busy = false; refreshPanel();
   }
   function banner(text) {
     const el = document.createElement('p');
@@ -539,12 +565,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     day.classList.add('in'); beam.classList.add('out'); stage.classList.add('dawn');
     await sleep(950);
   }
-  async function arrive(test) {
+  async function arrive() {
     const key = ORDER[index], kind = PETS[key].kind;
     chimeReady();
     busy = true; error = ''; refreshPanel();
     let body;
-    try { body = await post({action: 'pet_hatch', ...(test ? {test: true} : {})}); }
+    try { body = await post({action: 'pet_hatch'}); }
     catch (e) { busy = false; chime(); error = ERRORS[e.code] || FAILED; refreshPanel(); return; }
     const result = body.pet.result, baby = PETS[result] && result !== 'mystery' ? result : null;
     ceremony = true; stopVoice(); eggToken++; clickToken++; clearTimeout(bubbleTimer);
@@ -562,7 +588,6 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     await ready;
     busy = false; ceremony = false;
     if (baby) index = ORDER.indexOf(baby);
-    markSeen(full);
     render();
     // The deer and the rabbit are already standing where the baby lives; the others pop out.
     const inPlace = baby === key && (kind === 'forest' || kind === 'moon');
@@ -661,8 +686,8 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     else if (d.pet === 'cancel') { confirm = ''; refreshPanel(); }
     else if (busy) return;
     else if (d.pet === 'choose') choose();
-    else if (d.pet === 'hatch') arrive(false);
-    else if (d.pet === 'test') arrive(true);
+    else if (d.pet === 'claim') claim();
+    else if (d.pet === 'hatch') arrive();
   });
   dialog.addEventListener('input', event => {
     if (event.target.name === 'wish') { wishDraft = event.target.value; if (!wishDraft) inputMode = 'text'; }
@@ -685,23 +710,10 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
   });
   dialog.addEventListener('close', () => { stopVoice(); clickToken++; eggToken++; confirm = ''; error = ''; clearTimeout(bubbleTimer); clearInterval(nudgeTimer); });
 
-  // Opening shows the last step seen on this device, then plays the walk, the
-  // moon or the glow up to today's.
-  const firstStep = () => mode() === 'waiting' ? Math.min(seenStep() ?? stepOf(), stepOf()) : stepOf();
   function openAt() {
     const mine = myPet();
     if (mine) index = ORDER.indexOf(mine);
-    render({step: firstStep()});
-  }
-  async function catchUp() {
-    if (mode() !== 'waiting') return;
-    const to = stepOf();
-    markSeen(to); dot();
-    if (shown >= to) return;
-    await sleep(600);
-    if (!dialog.open || ceremony || busy) return;
-    await advance(to, 1900);
-    if (dialog.open && !ceremony) say(stepLine(ORDER[index]));
+    render();
   }
   button.addEventListener('click', async () => {
     onOpen?.();
@@ -717,7 +729,6 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen}) {
     } catch { error = FAILED; refreshPanel(); return; }
     if (ceremony || busy || !dialog.open) return;
     if (JSON.stringify(data) !== before) openAt();
-    await catchUp();
   });
   Promise.all([loadText(), load()]).then(() => { button.hidden = !data; if (data) dot(); }).catch(() => {});
   return {reload: () => load().catch(() => {}), close: () => dialog.close()};

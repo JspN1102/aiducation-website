@@ -75,6 +75,7 @@ export default async function handler(req, res) {
     if (req.body.action === 'reset_student_password') return res.status(200).json(await auth.resetStudentPassword(req));
     if (req.body.action === 'reset_my_progress') return res.status(200).json(await teacherLearning.reset(req));
     if (req.body.action === 'pet_choose') return res.status(200).json(await pet.choose(req));
+    if (req.body.action === 'pet_claim') return res.status(200).json(await pet.claim(req));
     if (req.body.action === 'pet_hatch') return res.status(200).json(await pet.hatch(req));
     throw new auth.AuthError(400, 'INVALID_REQUEST');
   } catch (error) { return auth.sendError(res, error); }

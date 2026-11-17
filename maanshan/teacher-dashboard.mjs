@@ -512,7 +512,7 @@ function petWishesShell(){return PET_SITE?'<section class="pet-wishes" aria-labe
 async function loadPetWishes(){
  if(!PET_SITE||!siteAdmin()||!document.querySelector('#pet-wishes-body'))return;
  petWishes.controller?.abort();const controller=new AbortController(),generation=++petWishes.generation;petWishes.controller=controller;renderPetWishes();
- if(!petWishes.names)fetch('media/pets/text-20261118.json').then(r=>r.ok?r.json():null).then(t=>{if(t?.pets){petWishes.names=Object.fromEntries(Object.entries(t.pets).map(([k,v])=>[k,v.name]));renderPetWishes();}}).catch(()=>{});
+ if(!petWishes.names)fetch('media/pets/text-20261119.json').then(r=>r.ok?r.json():null).then(t=>{if(t?.pets){petWishes.names=Object.fromEntries(Object.entries(t.pets).map(([k,v])=>[k,v.name]));renderPetWishes();}}).catch(()=>{});
  try{const data=await requestJSON(PET_WISHES,{signal:controller.signal,timeoutMs:20000});if(generation!==petWishes.generation)return;Object.assign(petWishes,{data,failed:''});}
  catch(error){if(generation!==petWishes.generation)return;petWishes.failed=error.status?'伺服器回覆 '+error.status:error.name==='AbortError'?'20 秒內沒有回應':'網絡未能連線';}
  finally{if(petWishes.controller===controller)petWishes.controller=null;}

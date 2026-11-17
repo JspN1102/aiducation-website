@@ -1,6 +1,7 @@
 'use strict';
-// 古詩靈寵 (pet1, pet2). A pupil or teacher picks one of four pets or the mystery egg;
-// reading after the pick hatches it. Progress is worked out from the saved
+// 古詩靈寵 (pet1–pet3). A pupil or teacher picks one of four pets or the mystery egg;
+// reading after the pick earns rewards, each claimed by hand, and the last claim
+// lets it hatch. Progress is worked out from the saved
 // reading rows on every request, so it always agrees with what was read.
 // The owner is the learning namespace (teacher-learning-reset), so a teacher's
 // 重置進度 starts a new pick. pet_state is a new table; nothing else changes.
@@ -27,15 +28,18 @@ const SCHEMA=`CREATE TABLE IF NOT EXISTS pet_state (
   input_mode varchar(8),
   chosen_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   test_complete boolean NOT NULL DEFAULT false,
+  claimed smallint NOT NULL DEFAULT 0,
   hatched_at timestamptz,
   result varchar(16) CHECK (result IN ('deer','crane','peacock','rabbit','wish')),
   review varchar(8) CHECK (review IN ('accept','decline')),
   reviewed_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 )`;
+// pet3 adds the claim count to tables made by pet1/pet2.
+const MIGRATE=`ALTER TABLE pet_state ADD COLUMN IF NOT EXISTS claimed smallint NOT NULL DEFAULT 0`;
 const ready=new WeakMap();
 function schema(pool){
-  if(!ready.has(pool))ready.set(pool,pool.query(SCHEMA).catch(error=>{ready.delete(pool);throw error;}));
+  if(!ready.has(pool))ready.set(pool,pool.query(SCHEMA).then(()=>pool.query(MIGRATE)).catch(error=>{ready.delete(pool);throw error;}));
   return ready.get(pool);
 }
 const fail=(status,code)=>{throw new auth.AuthError(status,code);};
@@ -49,7 +53,7 @@ const iso=v=>v?new Date(v).toISOString():null;
 
 // A poem is read once every line has a score after the pick (any day). The
 // four are done on the day the last of their lines was first scored; after
-// that, a day counts when every line of one poem was scored that Hong Kong day.
+// that, a Hong Kong day counts when at least one line was scored that day.
 function tally(rows,poemIds){
   const first=new Map(),byDay=new Map();
   for(const r of rows){
@@ -62,7 +66,7 @@ function tally(rows,poemIds){
   const list=poemIds.map(id=>{const read=first.get(id)?.size||0,lines=LINES.get(id);return {id,title:TITLES.get(id),read,lines,done:read>=lines};});
   const doneOn=list.every(p=>p.done)?list.map(p=>[...first.get(p.id).values()].sort().pop()).sort().pop():null;
   const days=new Set();
-  if(doneOn)for(const [key,lines] of byDay){const [d,id]=key.split('|');if(d>doneOn&&lines.size>=LINES.get(Number(id)))days.add(d);}
+  if(doneOn)for(const key of byDay.keys()){const d=key.split('|')[0];if(d>doneOn)days.add(d);}
   return {poems:list,doneOn,days:[...days].sort()};
 }
 
@@ -94,15 +98,23 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const t=tally(rows,ids);
     return {grade,poems:t.poems,doneOn:t.doneOn,days:t.days};
   }
+  // Rewards: one for the four poems, then one per reading day. Each is claimed
+  // by hand (pet_claim); the pet comes out once all need+1 are claimed. A
+  // teacher's tasks count as done so the whole path can be tried from step 0.
   function view(actor,row,p){
     const need=row?NEED_DAYS[row.choice==='mystery'?'mystery':'pet']:NEED_DAYS.pet;
     const today=hkDate(now());
-    const poemsDone=!!p.doneOn,complete=!!row&&(row.test_complete||(poemsDone&&p.days.length>=need));
+    const full=!!row&&(row.test_complete||actor.role==='teacher');
+    const poemsDone=full||!!p.doneOn,days=full?need:Math.min(p.days.length,need);
+    const poemList=full?p.poems.map(x=>({...x,read:x.lines,done:true})):p.poems;
+    const available=row?(poemsDone?1+days:0):0,claimed=row?Math.min(Number(row.claimed)||0,need+1):0;
+    const complete=available>=need+1;
     return {enabled:true,teacher:actor.role==='teacher',grade:p.grade,needDays:NEED_DAYS,
       pet:row?{choice:row.choice,wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
         result:row.result||null,review:row.review||null,testComplete:row.test_complete===true}:null,
-      tasks:{poems:p.poems,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days:p.days.length,needDays:need,today:p.days.includes(today),complete,
-        canHatch:!!row&&!row.hatched_at&&complete}};
+      tasks:{poems:poemList,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days,readDays:p.days.length,needDays:need,
+        today:p.days.includes(today),complete,available,claimed,
+        canHatch:!!row&&!row.hatched_at&&claimed>=need+1}};
   }
   async function state(req){
     const c=await context(req);
@@ -132,7 +144,22 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const row=await load(c.pool,c.ownerId);
     return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
   }
-  // 一鍵領取全部獎勵 (test:true) is for teachers: it marks the tasks done and hatches.
+  async function claim(req){
+    if(Object.keys(req.body).some(k=>!['action','learningEpoch'].includes(k)))fail(400,'INVALID_REQUEST');
+    const c=await context(req);
+    if(!c.pool)fail(503,'PET_UNAVAILABLE');
+    let row=await load(c.pool,c.ownerId);
+    if(!row)fail(409,'PET_NOT_CHOSEN');
+    const p=await progress(c.pool,c.who,c.actor,row),t=view(c.actor,row,p).tasks;
+    if(row.hatched_at||t.claimed>=t.available)fail(409,'PET_NOTHING_TO_CLAIM');
+    const done=(await c.pool.query(`UPDATE pet_state SET claimed=claimed+1,updated_at=CURRENT_TIMESTAMP
+      WHERE owner_id=$1 AND hatched_at IS NULL AND claimed<$2 RETURNING owner_id`,[c.ownerId,t.available])).rows.length;
+    if(!done)fail(409,'PET_NOTHING_TO_CLAIM');
+    row=await load(c.pool,c.ownerId);
+    return view(c.actor,row,p);
+  }
+  // test:true (pet1/pet2 teacher button, still sent by old cached pages) marks
+  // the tasks done and hatches at once.
   async function hatch(req){
     const body=req.body;
     if(Object.keys(body).some(k=>!['action','test','learningEpoch'].includes(k))||(body.test!==undefined&&body.test!==true))fail(400,'INVALID_REQUEST');
@@ -151,7 +178,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     }
     return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
   }
-  return {state,choose,hatch};
+  return {state,choose,claim,hatch};
 }
 
 // 網站後台 → 神秘願望 (Jasper): every mystery pick with its wish; a granted
@@ -190,4 +217,4 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
   };
 }
 
-module.exports={SCHEMA,PETS,CHOICES,NEED_DAYS,WISH_PERCENT,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};
+module.exports={SCHEMA,MIGRATE,PETS,CHOICES,NEED_DAYS,WISH_PERCENT,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

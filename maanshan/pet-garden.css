@@ -176,6 +176,7 @@
 .pet-browse[data-pet-key=mystery] .pet-verse{display:none}
 .pet-panel>p{margin:0}
 .pet-hint{font-size:14px;line-height:1.6;color:#8a8f84;text-align:center}
+@media (max-height:720px) and (min-width:700px){.pet-btn[data-pet="claim"]+.pet-hint{display:none}}
 .pet-note{font-size:17px;line-height:1.7;color:#33413a;text-align:center}
 .pet-note .pet-spin{margin:30px auto}
 .pet-error{padding:10px 14px;border-radius:14px;background:#fdecea;color:#a2483f;font-size:15px;text-align:center}
@@ -192,6 +193,9 @@
 .pet-way-icon svg{width:18px;height:18px}
 .pet-way li.done .pet-way-icon{background:#3a9a72;color:#fff}
 .pet-way li.now .pet-way-icon{background:var(--hue);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--hue) 20%,transparent)}
+.pet-way li.ready .pet-way-icon{background:linear-gradient(#f3b84d,#e08a3a);color:#fff;animation:pet-gift 1.6s ease-in-out infinite}
+.pet-way li.ready p em{color:#d0731f}
+@keyframes pet-gift{50%{box-shadow:0 0 0 5px #f6c66a66}}
 .pet-way.live li.later{opacity:.5}
 .pet-way li p{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:5px 0 1px;font-size:16px;color:#33413a}
 .pet-way li p em{font-style:normal;font-size:15px;font-weight:700;color:#c0862a;font-variant-numeric:tabular-nums}
@@ -209,8 +213,7 @@
   font:inherit;font-size:17px;font-weight:700;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 14px -6px #1d3f35aa,inset 0 -3px 0 #0002;transition:transform .15s}
 .pet-btn.big{width:100%;min-height:54px;font-size:19px}
 .pet-btn.ghost{background:#f1ece0;color:#2f5d4f;box-shadow:none}
-.pet-btn.teacher{width:100%;min-height:46px;background:#fff7e3;color:#8d6514;font-size:15px;box-shadow:inset 0 0 0 1.5px #e3c27c}
-.pet-btn.teacher svg{width:19px;height:19px}
+.pet-btn.big svg{flex:none;width:22px;height:22px}
 .pet-btn.glow{background:linear-gradient(#f3b84d,#e08a3a);color:#fff;text-shadow:0 1px 0 #a5581a;animation:pet-ready 1.6s ease-in-out infinite}
 @keyframes pet-ready{50%{box-shadow:0 0 0 6px #f6c66a55,0 8px 18px -6px #b8661ccc}}
 .pet-btn:disabled{background:#e9e4d8;color:#9a9a8c;box-shadow:none;cursor:default;animation:none;text-shadow:none}
@@ -230,11 +233,17 @@
 .pet-poems .done button{background:#e8f3ec;color:#2f6b55}
 .pet-poems .done i{background:#3a9a72;color:#fff}
 .pet-poems .done b{color:#3a9a72}
+.pet-poems.all{grid-template-columns:1fr 1fr;gap:5px}
+.pet-poems.all button{grid-template-columns:22px 1fr;min-height:34px;padding:3px 8px 3px 6px;font-size:14px}
+.pet-poems.all i{width:22px;height:22px}
+.pet-poems.all i svg{width:13px;height:13px}
 @media (hover:hover){.pet-poems button:hover{box-shadow:inset 0 0 0 1.5px #d9c79c}}
 .pet-days{display:flex;gap:8px;margin:8px 0 6px;padding:0;list-style:none}
 .pet-days li{display:grid;place-items:center;flex:1;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px dashed #dcd3bf;color:#b3a88e;font-size:14px;font-weight:700}
 .pet-days li.on{border:0;background:radial-gradient(circle at 35% 30%,#f6d98b,#d9a441 70%,#b8842c);color:#fffdf3;box-shadow:0 3px 8px -3px #a4741d}
+.pet-days li.ready{border:2px solid #eba54a;background:#fff4dc;color:#d0731f;animation:pet-gift 1.6s ease-in-out infinite}
 .pet-days li svg{width:58%;height:58%;stroke-width:3}
+.pet-days li.ready svg{stroke-width:2.4}
 
 .pet-wish{display:grid;gap:5px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,#f6f3ff,#fff8ea);box-shadow:inset 0 0 0 1.5px #dfdcf3}
 .pet-wish label{font-size:16px;font-weight:600;color:#45498a}
@@ -310,7 +319,7 @@
   .pet-verse blockquote{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){
-  .pet-entry .pet-entry-pop,.pet-entry .pet-dot,.pet-dialog[open],.pet-main .pet-stage,.pet-main .pet-side,.pet-egg .pet-rest,.pet-pouch .pet-rest,.pet-warm,.pet-mist i,.pet-stars i,.pet-pouch-glow,.pet-sparks b,.pet-btn.glow,.pet-mic.recording{animation:none}
+  .pet-entry .pet-entry-pop,.pet-entry .pet-dot,.pet-dialog[open],.pet-main .pet-stage,.pet-main .pet-side,.pet-egg .pet-rest,.pet-pouch .pet-rest,.pet-warm,.pet-mist i,.pet-stars i,.pet-pouch-glow,.pet-sparks b,.pet-btn.glow,.pet-mic.recording,.pet-way li.ready .pet-way-icon,.pet-days li.ready{animation:none}
   .pet-entry.pet-cycle .pet-entry-pop img{animation:none;opacity:0}
   .pet-entry.pet-cycle .pet-entry-pop img:first-child{opacity:1}
 }
