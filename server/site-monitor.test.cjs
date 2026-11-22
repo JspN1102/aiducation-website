@@ -236,7 +236,8 @@ test('payload shape: aggregates from injected systemd, database and traffic fake
   assert.deepEqual(p.students.latency,[{kind:'reading',label:'朗讀評分',count:12,p50Ms:2310,p95Ms:6101},{kind:'report',label:'朗讀報告',count:0,p50Ms:null,p95Ms:null},{kind:'chat',label:'對話',count:0,p50Ms:null,p95Ms:null}]);
   const recent=[monitor.STUDENT_SQL.errors,monitor.STUDENT_SQL.latency,monitor.STUDENT_SQL.providers];
   assert.deepEqual(log.sql,['BEGIN READ ONLY',"SET LOCAL statement_timeout = '3s'",monitor.STUDENT_SQL.active,...recent,'COMMIT',
-    'BEGIN READ ONLY',"SET LOCAL statement_timeout = '4s'",...Object.values(monitor.DAILY_SQL),monitor.DAILY_SQL.clients,...recent,'COMMIT']);
+    'BEGIN READ ONLY',"SET LOCAL statement_timeout = '4s'",...Object.entries(monitor.DAILY_SQL).filter(([k])=>k!=='month').map(([,sql])=>sql),monitor.DAILY_SQL.clients,...recent,
+    'SAVEPOINT month',monitor.DAILY_SQL.month,'RELEASE SAVEPOINT month','COMMIT']);
   assert.deepEqual(log.windows,{errors:['60 minutes','24 hours'],latency:['60 minutes','24 hours'],providers:['60 minutes','24 hours']});
   assert.equal(log.released,2);
   assert.deepEqual(log.params,{today:['2026-10-08T16:00:00.000Z'],peak:['2026-10-08T16:00:00.000Z'],week:['2026-10-08T16:00:00.000Z'],
@@ -315,6 +316,16 @@ test('daily figures are kept for a minute, schedules for five; an older answer i
   assert.equal(log.jobs,2);assert.equal(log.certs,2,'certificates every ten minutes');
 });
 
+test('a failed daily read is tried again after 10 s, not kept for the minute',async()=>{
+  let t=T,fail=true;const {monitor:m,log}=fakes({now:()=>t,rows:{get fail(){return fail?{sql:monitor.DAILY_SQL.peak,code:'57014'}:null;}}});
+  let p=await m.collect();assert.equal(p.today.available,false);
+  fail=false;t=T+5000;p=await m.collect();assert.equal(p.today.available,false,'within 10 s');
+  t=T+11000;p=await m.collect();assert.equal(p.today.available,false,'older answer at once');
+  for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r));
+  t=T+12000;p=await m.collect();assert.equal(p.today.available,true);
+  t=T+30000;await m.collect();assert.equal(log.sql.filter(sql=>sql===monitor.DAILY_SQL.today).length,2,'a good answer is kept for the minute');
+});
+
 test('the monitor never holds two research connections at once',async()=>{
   let open=0,most=0,connects=0;
   const client={async query(sql){await new Promise(r=>setTimeout(r,2));
@@ -332,6 +343,11 @@ test('daily, usage, schedule and certificate probes degrade without failing the 
   assert.deepEqual({available:p.today.available,reason:p.today.reason},{available:false,reason:'timeout'});
   assert.equal(f.log.sql.at(-1),'ROLLBACK');assert.equal(f.log.released,2);
   assert.equal(p.verdict.sections.today.level,'unknown');assert.equal(p.verdict.sections.clients.level,'unknown');assert.equal(p.verdict.level,'ok');
+  // A cold disk cache can hold the month's count past the limit: only that figure is lost.
+  f=fakes({rows:{fail:{sql:monitor.DAILY_SQL.month,code:'57014'}}});p=await f.monitor.collect();
+  assert.equal(p.today.available,true);assert.equal(p.today.pupils,21);assert.equal(p.today.monthReadings,null);
+  assert.deepEqual(f.log.sql.slice(-4),['SAVEPOINT month',monitor.DAILY_SQL.month,'ROLLBACK TO SAVEPOINT month','COMMIT']);
+  assert.equal(p.verdict.sections.today.level==='unknown',false);
   p=await fakes({researchPool:null}).monitor.collect();assert.deepEqual({available:p.today.available,reason:p.today.reason},{available:false,reason:'disabled'});
   p=await fakes({usage:{speechError:'42P01'}}).monitor.collect();assert.deepEqual(p.usage.speech,{month:'2026-10',used:0,limit:4800},'no table yet');
   p=await fakes({usage:{used:null}}).monitor.collect();assert.equal(p.usage.speech.used,0,'no row this month');

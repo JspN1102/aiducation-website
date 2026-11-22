@@ -207,10 +207,17 @@ async function dailyProbe(pool,t){
     await client.query('BEGIN READ ONLY');
     await client.query("SET LOCAL statement_timeout = '4s'");
     const rows={};
-    for(const [key,sql] of Object.entries(DAILY_SQL))rows[key]=(await client.query(sql,key==='month'?[params[1]]:sql.includes('$1')?[params[0]]:[])).rows;
+    for(const [key,sql] of Object.entries(DAILY_SQL))if(key!=='month')rows[key]=(await client.query(sql,sql.includes('$1')?[params[0]]:[])).rows;
     // 學生端問題 can also be read over 3 days: today and the two days before (Hong Kong).
     rows.clients3=(await client.query(DAILY_SQL.clients,[new Date(cal.dayStart-2*24*HOUR).toISOString()])).rows;
     const last24=await recentFigures(client,'24 hours');
+    // The month's count reads the most pages and can pass the time limit while the
+    // disk cache is cold (the first look after the night's backup): it goes last, on
+    // its own savepoint, so only that figure is left blank.
+    rows.month=null;
+    await client.query('SAVEPOINT month');
+    try{rows.month=(await client.query(DAILY_SQL.month,[params[1]])).rows;await client.query('RELEASE SAVEPOINT month');}
+    catch{await client.query('ROLLBACK TO SAVEPOINT month');}
     await client.query('COMMIT');
     const total=rows.today.find(r=>r.total)||{},peak=rows.peak[0],weekTotal=rows.week.find(r=>r.day===null);
     const days=Array.from({length:7},(_,i)=>{const day=i-6,row=rows.week.find(r=>r.day===day);return {date:hkCalendar(cal.dayStart+day*24*HOUR).date,pupils:Number(row?.pupils)||0};});
@@ -227,7 +234,7 @@ async function dailyProbe(pool,t){
       week:{days,pupils:Number(weekTotal?.pupils)||0},
       last24,clientErrors,clientErrorPupils:Number(rows.clients.find(r=>r.total)?.pupils)||0,
       clientErrors3:clientSummary(rows.clients3),clientErrorPupils3:Number(rows.clients3.find(r=>r.total)?.pupils)||0,
-      monthReadings:Number(rows.month[0]?.readings)||0,lastRecordAt:Number.isFinite(last)&&last>0?Math.round(last):null};
+      monthReadings:rows.month?Number(rows.month[0]?.readings)||0:null,lastRecordAt:Number.isFinite(last)&&last>0?Math.round(last):null};
   }catch(error){
     if(client)await client.query('ROLLBACK').catch(()=>{});
     return {available:false,reason:error?.code==='42P01'?'missing':error?.code==='PROBE_TIMEOUT'||error?.code==='57014'?'timeout':'unavailable'};
@@ -357,16 +364,16 @@ function createSiteMonitor({now=Date.now,clock=()=>performance.now(),uptime=()=>
   const cache=new Map();
   // Slow probes are shared for 10 s (daily figures for a minute, schedules and
   // certificates for longer); an older answer is returned at once while a
-  // single refresh runs in the background.
+  // single refresh runs in the background. ttl may depend on the answer.
   function cached(key,load,ttl=CACHE_MS){
-    const entry=cache.get(key),t=now();
-    if(entry?.value&&t-entry.at<ttl)return entry.value;
+    const entry=cache.get(key),t=now(),life=value=>typeof ttl==='function'?ttl(value):ttl;
+    if(entry?.value&&t-entry.at<life(entry.value))return entry.value;
     if(!entry?.pending){
       const pending=Promise.resolve().then(load).then(value=>{cache.set(key,{value,at:now()});return value;},error=>{cache.set(key,{...cache.get(key),pending:null});throw error;});
       cache.set(key,{...entry,pending});pending.catch(()=>{});
     }
     const current=cache.get(key);
-    return current.value&&t-current.at<ttl+STALE_MS-CACHE_MS?current.value:current.pending;
+    return current.value&&t-current.at<life(current.value)+STALE_MS-CACHE_MS?current.value:current.pending;
   }
   // The research pool also takes pupils' uploads: the monitor holds at most
   // one of its connections at a time.
@@ -404,7 +411,7 @@ function createSiteMonitor({now=Date.now,clock=()=>performance.now(),uptime=()=>
       return {host,label,daysLeft:cert?Math.floor((cert.validTo-t)/86400000):null,matches:cert?cert.matches===true:null,validTo:cert?new Date(cert.validTo).toISOString():null};}));
   }
   async function collect(){
-    const t=now(),[hostInfo,data,day,jobInfo,certs]=await Promise.all([cached('host',host),cached('db',database),cached('daily',daily,DAILY_MS),cached('upkeep',upkeep,UPKEEP_MS),cached('certs',certificates,CERT_MS)]);
+    const t=now(),[hostInfo,data,day,jobInfo,certs]=await Promise.all([cached('host',host),cached('db',database),cached('daily',daily,day=>day.today.available?DAILY_MS:CACHE_MS),cached('upkeep',upkeep,UPKEEP_MS),cached('certs',certificates,CERT_MS)]);
     const snap=metrics.snapshot(t),mem=memory();
     const uptimeS=Math.round(uptime()),sys=system();
     const units=hostInfo.units?UNITS.map(([unit,label])=>({unit,label,...(hostInfo.units[unit]||{loadState:'not-found',activeState:'unknown',subState:'unknown',restarts:null,activeSince:null})})):[];
