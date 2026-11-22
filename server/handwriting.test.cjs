@@ -173,7 +173,7 @@ test('relay abort signal enforces its deadline while the provider is still pendi
   t.after(() => previous === undefined ? delete process.env.HANDWRITING_RELAY_URL : process.env.HANDWRITING_RELAY_URL = previous);
   const timeout = AbortSignal.timeout;
   t.mock.method(AbortSignal, 'timeout', milliseconds => {
-    assert.equal(milliseconds, 9000);
+    assert.equal(milliseconds, 8500);
     return timeout(15);
   });
   t.mock.method(globalThis, 'fetch', async (url, { signal }) => new Promise((resolve, reject) => {
@@ -250,6 +250,11 @@ test('one lost, refused or timed-out relay call is tried once more inside the bu
   // Not enough time left for a useful second call.
   const now = performance.now.bind(performance);let shift = 0;
   t.mock.method(performance, 'now', () => now() + shift);
+  // A call that runs to its own deadline (and a little past it) is still asked once more.
+  const timeout = AbortSignal.timeout;let deadline;
+  t.mock.method(AbortSignal, 'timeout', milliseconds => {deadline ??= milliseconds;return timeout(milliseconds);});
+  t.mock.method(globalThis, 'fetch', async () => {calls++;if (calls === 1) {shift += deadline + 10;throw new DOMException('deadline', 'TimeoutError');}return Response.json({ candidates: ['雨'] });});
+  calls = 0;assert.equal((await invoke()).statusCode, 200);assert.equal(calls, 2, 'a full deadline is tried again');shift = 0;
   t.mock.method(globalThis, 'fetch', async () => {calls++;shift += 9500;throw new DOMException('deadline', 'TimeoutError');});
   calls = 0;assert.equal((await invoke()).statusCode, 504);assert.equal(calls, 1);
   delete process.env.HANDWRITING_RELAY_URL;shift = 0;

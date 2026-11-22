@@ -22,7 +22,8 @@ const GOOGLE_URL = 'https://inputtools.google.com/request?itc=zh-hant-t-i0-handw
 // The relay leg crosses to Vercel and back; one lost connection, refused or
 // timed-out call is tried once more while an answer can still reach the pupil
 // inside the origin's 15 s for this route (auth and recording need the rest).
-const RELAY_BUDGET_MS = 12000, RELAY_ATTEMPT_MS = 9000, RELAY_RETRY_MIN_MS = 3000;
+// A call that runs to its own deadline still leaves room for that second call.
+const RELAY_BUDGET_MS = 12000, RELAY_ATTEMPT_MS = 8500, RELAY_RETRY_MIN_MS = 3000;
 // The second reading (parts written far apart, gap closed) runs alongside the first and may
 // trail it by this much before the pupil gets the first reading alone.
 const SECOND_READING_WAIT_MS = 2000;
