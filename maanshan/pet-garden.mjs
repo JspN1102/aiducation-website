@@ -23,7 +23,7 @@
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261122';
+const V = '20261118', PET1 = '20261117', TEXT = '20261123';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 const M = 'media/pets/';
@@ -399,7 +399,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
       <button type="button" class="pet-close" data-pet="close" aria-label="關閉" title="關閉">${svg(ICON.close)}</button>
       <p class="pet-title">${esc(T.title)}</p>
       <div class="pet-rest-heads" aria-hidden="true">${heads.map(key => `<span class="pet-tab-pop"><img src="${head(key)}" width="160" height="${key === 'mystery' ? 200 : 210}" alt="" decoding="async"></span>`).join('')}</div>
-      <h2 class="pet-rest-title" id="pet-name">${esc(title)}</h2>
+      <h2 class="pet-rest-title" id="pet-name">${esc(title).replace(/\n/g, '<br>')}</h2>
       <p class="pet-rest-hours">${esc(line)}</p>${hint ? `<p class="pet-hint">${esc(hint)}</p>` : ''}
       <button type="button" class="pet-btn big" data-pet="close">知道了</button>
     </article>`;
