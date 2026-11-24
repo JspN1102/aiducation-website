@@ -25,6 +25,12 @@ const HK=8*3600000;
 const HOLIDAYS=new Set(['2026-12-25','2026-12-26','2027-01-01','2027-02-06','2027-02-08','2027-02-09','2027-03-26','2027-03-27',
   '2027-03-29','2027-04-05','2027-05-01','2027-05-13','2027-06-09','2027-07-01','2027-09-16','2027-10-01','2027-10-08','2027-12-25','2027-12-27']);
 const PET_TEACHERS=new Set(['jasper','molly']);
+// pet8: a granted wish that has been drawn becomes that pupil's own pet. The
+// pouch turns into its egg and the egg hatches it; the row keeps result 'wish'
+// (the result CHECK is unchanged). Keyed by the pupil's account, so only they
+// get it, also after a 重置進度.
+const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon']]);
+const customOf=row=>row?.choice==='mystery'&&CUSTOM.get(row.actor_id)||null;
 function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||HOLIDAYS.has(d.toISOString().slice(0,10))||d.getUTCHours()>=16;}
 function petAllowed(actor){return actor?.role==='student'||actor?.role==='teacher'&&PET_TEACHERS.has(actor.login);}
 function openFor(actor,t){return actor?.role==='teacher'||actor?.isTest===true||openNow(t);}
@@ -136,7 +142,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const available=row?(poemsDone?1+days:0):0,claimed=row?Math.min(Number(row.claimed)||0,need+1):0;
     const complete=available>=need+1;
     return {enabled:true,teacher:actor.role==='teacher',open:openFor(actor,now()),grade:p.grade,needDays:NEED_DAYS,
-      pet:row?{choice:row.choice,wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
+      pet:row?{choice:row.choice,custom:customOf(row),wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
         result:outcome(row),review:row.hatched_at&&row.review||null,reviewedAt:row.hatched_at&&row.review?iso(row.reviewed_at):null,testComplete:row.test_complete===true}:null,
       tasks:{poems:poemList,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days,readDays:p.days.length,needDays:need,
         today:p.days.includes(today),complete,available,claimed,
@@ -197,9 +203,11 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     if(!row.hatched_at){
       const p=await progress(c.pool,c.who,c.actor,row);
       if(!body.test&&!view(c.actor,row,p).tasks.canHatch)fail(409,'PET_NOT_READY');
-      // A mystery pouch keeps Jasper's answer, or none yet.
-      await c.pool.query(`UPDATE pet_state SET hatched_at=CURRENT_TIMESTAMP,result=COALESCE($2,result),test_complete=test_complete OR $3,updated_at=CURRENT_TIMESTAMP
-        WHERE owner_id=$1 AND hatched_at IS NULL`,[c.ownerId,row.choice==='mystery'?null:row.choice,body.test===true]);
+      // A mystery pouch keeps Jasper's answer, or none yet; a drawn wish's egg is granted.
+      const own=!!customOf(row);
+      await c.pool.query(`UPDATE pet_state SET hatched_at=CURRENT_TIMESTAMP,result=COALESCE($2,result),test_complete=test_complete OR $3,
+        review=CASE WHEN $4 THEN 'accept' ELSE review END,reviewed_at=CASE WHEN $4 THEN COALESCE(reviewed_at,CURRENT_TIMESTAMP) ELSE reviewed_at END,updated_at=CURRENT_TIMESTAMP
+        WHERE owner_id=$1 AND hatched_at IS NULL`,[c.ownerId,row.choice==='mystery'?(own?'wish':null):row.choice,body.test===true,own]);
       row=await load(c.pool,c.ownerId);
     }
     return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
@@ -265,7 +273,7 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
       const items=rows.map(r=>{
         const a=accounts.get(r.actor_id),old=drawn(r);
         return {owner:r.owner_id,name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
-          isTest:a?.isTest===true,wish:r.wish,looks:r.looks,inputMode:r.input_mode,chosenAt:iso(r.chosen_at),
+          isTest:a?.isTest===true,custom:customOf(r),wish:r.wish,looks:r.looks,inputMode:r.input_mode,chosenAt:iso(r.chosen_at),
           claimed:Math.min(Number(r.claimed)||0,steps),steps,hatchedAt:iso(r.hatched_at),
           result:r.review||old?r.result:null,review:r.review||null,reviewedAt:r.review?iso(r.reviewed_at):null,
           waiting:!!r.hatched_at&&!r.review&&!old,seen:!!r.hatched_at&&!!r.review||old};
@@ -275,4 +283,4 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
   };
 }
 
-module.exports={SCHEMA,MIGRATE,PETS,CHOICES,NEED_DAYS,HOLIDAYS,openNow,petAllowed,openFor,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};
+module.exports={SCHEMA,MIGRATE,PETS,CUSTOM,CHOICES,NEED_DAYS,HOLIDAYS,openNow,petAllowed,openFor,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

@@ -22,7 +22,8 @@ function fakePool(reading=[]){
       return {rows:[{owner_id}]};
     }
     if(/^UPDATE pet_state SET hatched_at/.test(sql)){
-      const r=pets.get(params[0]);if(r&&!r.hatched_at)Object.assign(r,{hatched_at:new Date(this.clock),result:params[1]??r.result,test_complete:r.test_complete||params[2]});
+      const r=pets.get(params[0]);if(r&&!r.hatched_at)Object.assign(r,{hatched_at:new Date(this.clock),result:params[1]??r.result,test_complete:r.test_complete||params[2]},
+        params[3]?{review:'accept',reviewed_at:r.reviewed_at||new Date(this.clock)}:{});
       return {rows:[]};
     }
     if(/^UPDATE pet_state SET claimed=claimed\+1/.test(sql)){
@@ -157,6 +158,26 @@ test('every mystery wish waits for Jasper; he can answer before the pouch opens 
   assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,409,'locked once the pupil has seen it');
   list=await call(wishes,{method:'GET',actor:jasper});
   assert.deepEqual([list.body.items[0].result,list.body.items[0].seen,list.body.waiting],['wish',true,0]);
+});
+
+test("pet8: the dragon pupil's pouch is its egg and hatches the dragon, even after 不同意; nobody else gets it",async()=>{
+  const {pool,api,wishes}=setup({actor:jasper});
+  pet.CUSTOM.set(jasper.id,'dragon');
+  try{
+    const s=await api.choose(post({action:'pet_choose',choice:'mystery',wish:'會飛的小龍'}));
+    assert.deepEqual([s.pet.custom,s.tasks.needDays],['dragon',5]);
+    assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:jasper.id,action:'decline'}})).code,200);
+    for(let n=1;n<=6;n++)await api.claim(post({action:'pet_claim'}));
+    pool.clock+=60000;
+    const h=await api.hatch(post({action:'pet_hatch'}));
+    assert.deepEqual([h.pet.custom,h.pet.result,h.pet.review],['dragon','wish','accept']);
+    assert.ok(h.pet.reviewedAt<h.pet.hatchedAt,'nothing left to reveal afterwards');
+    const list=await call(wishes,{method:'GET',actor:jasper});
+    assert.deepEqual([list.body.items[0].custom,list.body.items[0].result,list.body.items[0].seen],['dragon','wish',true]);
+  }finally{pet.CUSTOM.delete(jasper.id);}
+  const other=setup({actor:molly});
+  const m=await other.api.choose(post({action:'pet_choose',choice:'mystery',wish:'會飛的小龍'}));
+  assert.equal(m.pet.custom,null,'the same wish from someone else stays a pouch');
 });
 
 test('a pouch opened before Jasper answers waits; his answer reaches the pupil; old draws stay; a teacher reset starts again from 0',async()=>{
