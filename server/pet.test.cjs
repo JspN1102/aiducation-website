@@ -38,7 +38,7 @@ function fakePool(reading=[]){
       if(pets.get(params[0])?.choice!=='mystery')return {rows:[]};
       pets.delete(params[0]);return {rows:[{owner_id:params[0]}]};
     }
-    if(/FROM pet_state WHERE choice='mystery'/.test(sql))return {rows:[...pets.values()].filter(r=>r.choice==='mystery')};
+    if(/FROM pet_state ORDER BY/.test(sql))return {rows:[...pets.values()]};
     if(/FROM student_data/.test(sql)){
       assert.equal(params.length,4,'every reading counts, whenever it was');
       const [studentId,,,allowed]=params,seen=new Set();
@@ -268,8 +268,14 @@ test("pet5: Jasper watches a reader's page and can delete a mystery record so th
   assert.equal((await api.state({method:'GET'})).pet,null,'the reader picks again');
   await api.choose(post({action:'pet_choose',choice:'deer'}));
   assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'delete'}})).code,404,'only mystery records');
-  assert.equal((await look(pupil.id)).code,404);
+  assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'accept'}})).code,404,'nothing to agree to');
   assert.equal(pool.pets.get(pupil.id).choice,'deer');
+  // pet9: every adopted pet is listed and can be watched.
+  v=await look(pupil.id);
+  assert.deepEqual([v.code,v.body.pet.choice,v.body.tasks.needDays,v.body.viewing.name],[200,'deer',3,'測試']);
+  const list=await call(wishes,{method:'GET',actor:jasper});
+  assert.deepEqual(list.body.items.map(i=>[i.choice,i.name,i.steps,i.hatchedAt,i.result,'wish' in i]),[['deer','測試',4,null,null,false]]);
+  assert.deepEqual([list.body.waiting,list.body.undecided],[0,0],'a deer waits for nobody');
 });
 
 test('pet6: only pupils, Jasper and Molly have a pet; demo pupils, Jasper and Molly may always come in; public holidays are open all day',async()=>{

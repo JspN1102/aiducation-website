@@ -502,15 +502,16 @@ function jobState(job,now){
  if(number(job.lastAt)===null||now-job.lastAt>job.maxGapS*1000)return ['warn','太久沒有運行'];
  return ['ok','成功'];
 }
-// 網站後台 → 神秘願望 (Jasper only; the pets are in pet-garden.mjs): every pick of the
+// 網站後台 → 小動物領養 (Jasper only; the pets are in pet-garden.mjs): one tab per pet listing everyone who
+// adopted it, how far they have come and 看學生畫面 (pet9); the last tab, 神秘願望, is every pick of the
 // mystery pouch with its wish and how far the reader has come. 同意 (Jasper will draw that pet) or 不同意 (one of
 // the four comes out) at any time; the reader learns it on opening the pouch, or within seconds if it is already
 // open and waiting, and then it is fixed. Loaded when 網站後台 opens, after each answer and every 30 seconds while
 // it stays open; pet names come from media/pets. 看學生畫面 opens that reader's pet page read only in a new tab
 // (the pupil app with ?pet-view=); × deletes the record and the reader picks again (pet5).
-const PET_WISHES='/api/teacher-tools?tool=pet-wishes',petWishes={data:null,failed:'',busy:'',busyAction:'',actionError:'',names:null,controller:null,generation:0,timer:0};
+const PET_WISHES='/api/teacher-tools?tool=pet-wishes',petWishes={tab:'mystery',data:null,failed:'',busy:'',busyAction:'',actionError:'',names:null,controller:null,generation:0,timer:0};
 function resetPetWishes(){petWishes.generation++;petWishes.controller?.abort();clearTimeout(petWishes.timer);Object.assign(petWishes,{data:null,failed:'',busy:'',busyAction:'',actionError:'',controller:null,timer:0});}
-function petWishesShell(){return '<section class="pet-wishes" aria-labelledby="pet-wishes-title"><div class="monitor-top"><h2 id="pet-wishes-title">神秘願望</h2><button type="button" class="button small quiet" data-action="pet-wishes-reload">重新整理</button></div><div id="pet-wishes-body"></div></section>';}
+function petWishesShell(){return '<section class="pet-wishes" aria-labelledby="pet-wishes-title"><div class="monitor-top"><h2 id="pet-wishes-title">小動物領養</h2><button type="button" class="button small quiet" data-action="pet-wishes-reload">重新整理</button></div><div id="pet-wishes-body"></div></section>';}
 async function loadPetWishes(){
  clearTimeout(petWishes.timer);
  if(!siteAdmin()||!document.querySelector('#pet-wishes-body'))return;
@@ -544,11 +545,15 @@ async function deletePetWish(owner){
  finally{if(epoch===sessionEpoch){petWishes.busy='';petWishes.busyAction='';}}
  await loadPetWishes();
 }
+const PET_TABS=['deer','crane','peacock','rabbit','mystery'];
 function renderPetWishes(){
  const host=document.querySelector('#pet-wishes-body');if(!host)return;const d=petWishes.data;
  if(!d){host.innerHTML=`<p class="monitor-note">${petWishes.failed?'未能讀取（'+esc(petWishes.failed)+'），請按「重新整理」。':'正在讀取…'}</p>`;return;}
  if(!d.available){host.innerHTML='<p class="monitor-note">未能讀取資料庫。</p>';return;}
- const list=rows(d.items),now=Date.now(),pet=k=>petWishes.names?.[k]||k,waiting=number(d.waiting)||0,undecided=Math.max(0,(number(d.undecided)||0)-waiting);
+ const all=rows(d.items),tab=petWishes.tab,count=k=>all.filter(w=>(w.choice||'mystery')===k).length;
+ const tabs=`<div class="pet-tabs" role="group" aria-label="小動物">${PET_TABS.map(k=>`<button type="button" class="date-preset" data-pet-tab="${k}" aria-pressed="${tab===k}">${k==='mystery'?'神秘願望':esc(petWishes.names?.[k]||k)} ${shown(count(k))}${k==='mystery'&&number(d.waiting)?' <strong class="chat-flag">●</strong>':''}</button>`).join('')}</div>`;
+ if(tab!=='mystery'){host.innerHTML=tabs+renderPetAdopters(all.filter(w=>w.choice===tab));return;}
+ const list=all.filter(w=>(w.choice||'mystery')==='mystery'),now=Date.now(),pet=k=>petWishes.names?.[k]||k,waiting=number(d.waiting)||0,undecided=Math.max(0,(number(d.undecided)||0)-waiting);
  const who=w=>(w.role==='teacher'?esc(w.name||w.login||'老師')+' · 老師':esc(pupilName(w))+' · '+esc(pupilClass(w)))+(w.isTest?' · 測試帳戶':'');
  const answer=w=>w.review==='accept'?'已同意，會畫這隻':w.review==='decline'?'不同意，出來的是'+pet(w.result):w.result?'舊版隨機出來的是'+pet(w.result):'還沒決定';
  const status=w=>{const off=petWishes.busy?' disabled':'',busy=petWishes.busy===w.owner,owner=esc(w.owner),at=w.reviewedAt?'（'+esc(when(Date.parse(w.reviewedAt),now))+'）':'';
@@ -558,9 +563,15 @@ function renderPetWishes(){
   return `<p class="chat-share-buttons"><span class="${w.waiting?'chat-pending':'chat-shared'}">${esc(where)}</span>${pick('accept','同意')}${pick('decline','不同意')}</p>`;};
  const look=w=>`<a class="button small quiet pet-wish-look" href="./?pet-view=${encodeURIComponent(w.owner)}" target="_blank" rel="noopener">看學生畫面</a>`;
  const remove=w=>`<button type="button" class="pet-wish-delete" data-pet-delete="${esc(w.owner)}" aria-label="刪除這條記錄" title="刪除這條記錄"${petWishes.busy?' disabled':''}>${petWishes.busy===w.owner&&petWishes.busyAction==='delete'?'…':'×'}</button>`;
- host.innerHTML=(waiting||undecided?`<p class="monitor-note">${waiting?`<strong class="chat-flag">${shown(waiting)} 個學生已打開，正在等你決定</strong>`:''}${waiting&&undecided?'；':''}${undecided?`${shown(undecided)} 個還在讀詩、未決定`:''}</p>`:'')+(petWishes.actionError?`<p class="status-strip error" role="alert">${esc(petWishes.actionError)}</p>`:'')
+ host.innerHTML=tabs+(waiting||undecided?`<p class="monitor-note">${waiting?`<strong class="chat-flag">${shown(waiting)} 個學生已打開，正在等你決定</strong>`:''}${waiting&&undecided?'；':''}${undecided?`${shown(undecided)} 個還在讀詩、未決定`:''}</p>`:'')+(petWishes.actionError?`<p class="status-strip error" role="alert">${esc(petWishes.actionError)}</p>`:'')
   +(list.length?`<ol class="chat-concern-list pet-wish-list">${list.map(w=>`<li class="${w.waiting?'waiting':''}"><p class="chat-concern-meta"><span>${who(w)}</span><span>${w.inputMode==='voice'?'語音輸入':'打字'}</span><time>${esc(when(Date.parse(w.chosenAt),now))}</time>${remove(w)}</p><blockquote>${esc(w.wish||'')}</blockquote>${w.looks?`<p class="chat-concern-who">樣子：${esc(w.looks)}</p>`:''}${status(w).replace(/<\/p>$/,look(w)+'</p>')}</li>`).join('')}</ol>`:'<p class="monitor-note">還沒有人寫願望。</p>')
-  +monitorNote([list.length>=500?'只列出最近 500 個':'','學生選「神秘」那一項時寫下或說出想要的小動物；你隨時可按同意或不同意，學生打開時才看到，已打開在等的幾秒內就會看到；學生看到後不能再改；按「看學生畫面」會在新分頁打開學生現在的畫面（只能看）；按 × 刪除記錄，學生要重新選；每 30 秒自動更新']);
+  +monitorNote(['學生選「神秘」那一項時寫下或說出想要的小動物；你隨時可按同意或不同意，學生打開時才看到，已打開在等的幾秒內就會看到；學生看到後不能再改；按「看學生畫面」會在新分頁打開學生現在的畫面（只能看）；按 × 刪除記錄，學生要重新選；每 30 秒自動更新']);
+}
+function renderPetAdopters(list){
+ const now=Date.now(),who=w=>(w.role==='teacher'?esc(w.name||w.login||'老師')+' · 老師':esc(pupilName(w))+' · '+esc(pupilClass(w)))+(w.isTest?' · 測試帳戶':'');
+ const where=w=>w.hatchedAt?'已出來（'+when(Date.parse(w.hatchedAt),now)+'）':`還在讀詩，已完成 ${number(w.claimed)||0}/${number(w.steps)||4} 步`;
+ return (list.length?`<ol class="chat-concern-list pet-wish-list pet-adopt-list">${list.map(w=>`<li><p class="chat-concern-meta"><span>${who(w)}</span><time>${esc(when(Date.parse(w.chosenAt),now))}</time></p><p class="chat-share-buttons"><span class="chat-shared">${esc(where(w))}</span><a class="button small quiet pet-wish-look" href="./?pet-view=${encodeURIComponent(w.owner)}" target="_blank" rel="noopener">看學生畫面</a></p></li>`).join('')}</ol>`:'<p class="monitor-note">還沒有人領養。</p>')
+  +monitorNote(['時間是學生選這隻小動物的時候；按「看學生畫面」會在新分頁打開學生現在的畫面（只能看）；每 30 秒自動更新']);
 }
 // 使用紀錄 (site administrator only): each pupil's questions to the poets, by name, and each teacher's dashboard use. Loaded on request.
 const ACTIVITY_LOG='/api/teacher-tools?tool=activity-log',usageLog={generation:0,controller:null,days:7,data:null,student:null};
@@ -883,6 +894,7 @@ function click(event){const button=event.target.closest('button');if(!button||bu
   else if(act==='share')void reviewChatConcern(id,'share');
   else if(act==='dismiss'&&confirm('確定這條不算違規？⚠ 會被清除，老師不會看到。'))void reviewChatConcern(id,'dismiss');
   return;}
+ if(button.dataset.petTab){petWishes.tab=button.dataset.petTab;renderPetWishes();return;}
  if(button.dataset.petDelete){void deletePetWish(button.dataset.petDelete);return;}
  if(button.dataset.petReview){void reviewPetWish(button.dataset.petOwner,button.dataset.petReview==='decline'?'decline':'accept');return;}
  if(button.dataset.action==='pet-wishes-reload'){void loadPetWishes();return;}

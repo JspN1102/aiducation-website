@@ -261,25 +261,30 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
         const missing={ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已刪除或重置。'};
         if(typeof owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(owner))return res.status(400).json({ok:false,code:'INVALID_REQUEST',error:'操作不正確。'});
         const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[owner])).rows[0];
-        const account=row?.choice==='mystery'&&((await directory())?.accounts||[]).find(a=>a.id===row.actor_id&&a.role===row.role);
+        // pet9: any adopted pet can be watched, not just a mystery wish.
+        const account=row&&((await directory())?.accounts||[]).find(a=>a.id===row.actor_id&&a.role===row.role);
         if(!account)return res.status(404).json(missing);
         const reader=auth.publicActor(account);
         return res.status(200).json({ok:true,...await pets.inspect(pool,row,reader),
           viewing:{name:account.displayName||'',role:account.role,grade:account.grade??null,cls:account.cls||null,classNo:account.classNo??null,open:openFor(reader,now())}});
       }
-      const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,wish,looks,input_mode,chosen_at,claimed,hatched_at,result,review,reviewed_at
-        FROM pet_state WHERE choice='mystery' ORDER BY (hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC LIMIT 500`)).rows;
-      const steps=NEED_DAYS.mystery+1;
+      // pet9: every adopted pet is listed (one tab per pet on the page); only
+      // the mystery wishes wait for Jasper.
+      const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,choice,wish,looks,input_mode,chosen_at,claimed,hatched_at,result,review,reviewed_at
+        FROM pet_state ORDER BY (choice='mystery' AND hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(choice='mystery' AND review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC LIMIT 3000`)).rows;
       const accounts=new Map(((await directory())?.accounts||[]).map(a=>[a.id,a]));
       const items=rows.map(r=>{
-        const a=accounts.get(r.actor_id),old=drawn(r);
-        return {owner:r.owner_id,name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
+        const a=accounts.get(r.actor_id),wish=r.choice==='mystery',old=wish&&drawn(r),steps=NEED_DAYS[wish?'mystery':'pet']+1;
+        const done={claimed:Math.min(Number(r.claimed)||0,steps),steps,hatchedAt:iso(r.hatched_at)};
+        if(!wish)return {owner:r.owner_id,choice:r.choice,name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
+          isTest:a?.isTest===true,chosenAt:iso(r.chosen_at),...done,result:r.hatched_at?r.result||r.choice:null};
+        return {owner:r.owner_id,choice:'mystery',name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
           isTest:a?.isTest===true,custom:customOf(r),wish:r.wish,looks:r.looks,inputMode:r.input_mode,chosenAt:iso(r.chosen_at),
-          claimed:Math.min(Number(r.claimed)||0,steps),steps,hatchedAt:iso(r.hatched_at),
+          ...done,
           result:r.review||old?r.result:null,review:r.review||null,reviewedAt:r.review?iso(r.reviewed_at):null,
           waiting:!!r.hatched_at&&!r.review&&!old,seen:!!r.hatched_at&&!!r.review||old};
       });
-      return res.status(200).json({ok:true,available:true,items,waiting:items.filter(i=>i.waiting).length,undecided:items.filter(i=>!i.review&&!i.seen).length});
+      return res.status(200).json({ok:true,available:true,items,waiting:items.filter(i=>i.waiting).length,undecided:items.filter(i=>i.choice==='mystery'&&!i.review&&!i.seen).length});
     }catch(error){return auth.sendError(res,error);}
   };
 }
