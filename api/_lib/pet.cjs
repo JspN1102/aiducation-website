@@ -29,8 +29,8 @@ const PET_TEACHERS=new Set(['jasper','molly']);
 // pouch turns into its egg and the egg hatches it; the row keeps result 'wish'
 // (the result CHECK is unchanged). Keyed by the pupil's account, so only they
 // get it, also after a 重置進度. pet9: a second pupil who wished for a dragon
-// gets the same one.
-const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon'],['s_92b4967a5d35de0d1d2fd1c1','dragon']]);
+// gets the same one. pet10: the 6A pupil who wished for a duck gets a duckling.
+const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon'],['s_92b4967a5d35de0d1d2fd1c1','dragon'],['s_850cd25d4532bae0e7914753','duck']]);
 const customOf=row=>row?.choice==='mystery'&&CUSTOM.get(row.actor_id)||null;
 function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||HOLIDAYS.has(d.toISOString().slice(0,10))||d.getUTCHours()>=16;}
 function petAllowed(actor){return actor?.role==='student'||actor?.role==='teacher'&&PET_TEACHERS.has(actor.login);}

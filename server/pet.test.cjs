@@ -180,6 +180,11 @@ test("pet8: the dragon pupil's pouch is its egg and hatches the dragon, even aft
   assert.equal(m.pet.custom,null,'the same wish from someone else stays a pouch');
 });
 
+test('pet10: the 6A duck wish is a duck; the two dragons stay dragons',()=>{
+  assert.equal(pet.CUSTOM.get('s_850cd25d4532bae0e7914753'),'duck');
+  assert.deepEqual([...pet.CUSTOM.values()].filter(v=>v==='dragon').length,2);
+});
+
 test('a pouch opened before Jasper answers waits; his answer reaches the pupil; old draws stay; a teacher reset starts again from 0',async()=>{
   const {pool,api,wishes}=setup({actor:jasper});
   await api.choose(post({action:'pet_choose',choice:'mystery',wish:'貓'}));

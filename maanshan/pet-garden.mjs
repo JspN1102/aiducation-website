@@ -23,11 +23,11 @@
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261124';
+const V = '20261118', PET1 = '20261117', TEXT = '20261129';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 // A pupil's own pet (pet8): a granted wish drawn for that one pupil takes the pouch's place.
-const OWN = {dragon: '20261124'};
+const OWN = {dragon: '20261124', duck: '20261129'};
 const M = 'media/pets/';
 const ORDER = ['deer', 'crane', 'peacock', 'rabbit', 'mystery'];
 // Stage boxes as fractions of the 3:2 scene (left, top, width, height): the
@@ -38,7 +38,10 @@ const PETS = {
   peacock: {kind: 'egg', egg: [.2683, .5357, .1833, .337], baby: [.1691, .3295, .386, .543], hue: '#2f6f8f', glow: '#e3f3e9'},
   rabbit: {kind: 'moon', baby: [.3150, .4033, .2867, .52], hue: '#b98a2e', glow: '#fff3c4'},
   mystery: {kind: 'pouch', pouch: [.395, .5557, .19, .3043], hue: '#4f5596', glow: '#fff1c9'},
-  dragon: {kind: 'egg', egg: [.3352, .46, .254, .412], baby: [.2263, .2219, .4647, .682], hue: '#7a55a8', glow: '#efe6ff'}
+  dragon: {kind: 'egg', egg: [.3352, .46, .254, .412], baby: [.2263, .2219, .4647, .682], hue: '#7a55a8', glow: '#efe6ff'},
+  // The duck's frames run slower (egg 2.2 s, tap 4.1 s, idle rests 6 s between
+  // sways) and its egg stirs only every other nudge.
+  duck: {kind: 'egg', egg: [.3085, .4854, .244, .363], baby: [.3042, .2949, .23, .545], hue: '#c08a1e', glow: '#fff4cc', eggMs: 2200, clickMs: 4100, calm: true}
 };
 // The deer's shadow: deep in the forest after the four poems, then closer each
 // reading day (centre x, feet y and height as fractions of the scene), first a
@@ -135,7 +138,7 @@ function chime() {
 
 export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, spectate = ''}) {
   let T = null, data = null, index = 0, busy = false, error = '', confirm = '', ceremony = false, voice = null, gone = '';
-  let wishDraft = '', looksDraft = '', inputMode = 'text', bubbleTurn = 0, clickToken = 0, eggToken = 0, bubbleTimer = 0, nudgeTimer = 0;
+  let wishDraft = '', looksDraft = '', inputMode = 'text', bubbleTurn = 0, clickToken = 0, eggToken = 0, bubbleTimer = 0, nudgeTimer = 0, nudges = 0;
   let swipe = null, swallowClickUntil = 0, shown = 0, moonNow = 0, deerAt = null, veil = false, watchTimer = 0;
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'pet-entry'; button.hidden = true;
@@ -396,7 +399,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
       return `<div class="pet-wish-card"><p class="pet-wish-label">你的願望</p><p class="pet-wish-text">${esc(p.wish)}</p>${p.looks ? `<p class="pet-wish-looks">${esc(p.looks)}</p>` : ''}</div>
         <p class="pet-note">${esc(result() === 'wish' ? fill(T.mysteryYesNote, {wish: p.wish}) : T.mysteryWait)}</p>${fact('mystery')}`;
     }
-    const from = p.choice !== 'mystery' ? '' : `<p class="pet-from">${esc(own() ? T.ownFrom : fill(p.review === 'decline' ? T.mysteryNoFrom : T.mysteryFrom, {pet: name(key)}))}</p>`;
+    const from = p.choice !== 'mystery' ? '' : `<p class="pet-from">${esc(own() ? fill(T.ownFrom, {pet: name(own())}) : fill(p.review === 'decline' ? T.mysteryNoFrom : T.mysteryFrom, {pet: name(key)}))}</p>`;
     return `${from}<div class="pet-together"><span>${svg(ICON.heart)}</span><div><p>陪你讀詩<b>${data.tasks.readDays ?? data.tasks.days}</b>天</p><small>${data.tasks.today ? '今天讀過詩了，寶寶好開心！' : '今天還沒讀詩，寶寶在等你。'}</small></div></div>
       ${fact(key)}${error ? errorHTML() : ''}<p class="pet-hint">摸一摸牠吧。</p>`;
   }
@@ -517,7 +520,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
     if (token !== eggToken) return;
     anim.hidden = false; rest.hidden = true;
     if (!quiet) say(stepLine(key));
-    setTimeout(() => { if (token !== eggToken) return; rest.hidden = false; anim.hidden = true; el.classList.remove('busy'); }, EGG_MS);
+    setTimeout(() => { if (token !== eggToken) return; rest.hidden = false; anim.hidden = true; el.classList.remove('busy'); }, PETS[key].eggMs || EGG_MS);
   }
   function pokePouch(el) {
     el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble');
@@ -546,11 +549,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
       try { await showFresh(idle, art(key, 'idle')); } catch {}
       if (token !== clickToken) return;
       idle.hidden = false; click.hidden = true; el.classList.remove('busy');
-    }, CLICK_MS);
+    }, PETS[key].clickMs || CLICK_MS);
   }
   // A waiting egg stirs now and then (silently) so the screen never looks frozen.
   function nudge() {
     const el = dialog.open && !ceremony && dialog.querySelector('.pet-egg');
+    if (PETS[order()[index]]?.calm && ++nudges % 2) return;
     if (el && !document.hidden) pokeEgg(el, true);
   }
 
