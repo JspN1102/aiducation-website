@@ -14,8 +14,7 @@ const ROSTER=Object.freeze(CLASS_COUNTS.flatMap((count,index)=>Array.from({lengt
 // 試用帳號 (trial accounts) see this roster: the same synthetic pupils with
 // made-up everyday names (黃小明, 張小芳 ...), never the school's real roster.
 const SURNAMES=[...'陳黃李張王林劉吳楊何周鄭梁謝郭許曾羅馮蔡鄧葉潘胡朱徐馬蕭余盧'];
-const GIVEN=['小明','小芳','子軒','嘉欣','浩然','詩琪','樂兒','俊傑','雅婷','天佑','思穎','家豪','曉彤','柏霖','心怡','卓賢','芷晴','梓樂','凱琳','偉倫',
- '靜雯','志遠','可欣','曉峰','樂謙','穎彤','瀚文','美琪','宇軒','嘉怡','子晴','俊宇','曉雯','澤楷','欣妍','家樂','詠詩','文傑','小紅','小強'];
+const GIVEN=['小明','小芳','小強','小華','小玲','小麗','小美','小龍','小紅','小剛','小東','小雲','小婷','小傑','小琪','小敏','小輝','小晴','小樂','小雪','小光','小珍','小偉','小欣','小寶','小文','小恩','小柔','小杰','小穎'];
 const TRIAL_ROSTER=Object.freeze(ROSTER.map((person,index)=>{
   // index*367 mod 1200 is a permutation (gcd 1), so every pupil gets a different name.
   const k=(index*367+3)%(SURNAMES.length*GIVEN.length);
