@@ -179,8 +179,10 @@ const sync=createSyncQueue({
 const titleOf=p=>p.id===5 ? '歸園田居·其三' : p.title;
 const lineLabel=index=>'第'+(['一','二','三','四','五','六','七','八'][index]||String(index+1))+'句';
 const asset=(name,p=poem)=>imageAsset(`media/${p.slug}/${name}`);
-const teacherEntry = () => isTeacher ? '<a class="teacher-entry" href="teacher.html">教師後台</a>' : '';
-if(isTeacher){$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry());}
+// 試用帳號 (trial accounts) get the synthetic teacher backend (made-up pupils only).
+const isTrial = school.enabled && school.user?.trial === true;
+const teacherEntry = () => isTeacher ? '<a class="teacher-entry" href="teacher.html">教師後台</a>' : isTrial ? '<a class="teacher-entry" href="teacher-demo.html">教師後台</a>' : '';
+if(isTeacher||isTrial){$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry());}
 // 上週學習報告: the bell beside the name, for pupils, teachers and demo accounts (weekly-report.mjs).
 if(school.enabled)mountWeeklyReport({anchor:$('#profile-open'),userId:school.user.id,studentName:school.user.displayName||'同學',load:()=>schoolFetch('/api/school-auth/?action=weekly-report').then(r=>r.ok?r.json():null).then(d=>d?.reports),
   // 下週挑戰句 opens that line in 朗讀 (route() picks challengeTarget up).
@@ -531,7 +533,7 @@ let gradeFilter=0;
 const libraryPoems=()=>gradeFilter?poems.filter(p=>p.grade===gradeFilter):poems;
 function gradeFilterHTML(){
   const grades=[...new Set(poems.map(p=>p.grade))].sort((a,b)=>a-b);
-  if(!isTeacher||grades.length<2)return '';
+  if(!(isTeacher||isTrial)||grades.length<2)return '';
   return '<select class="pack-filter" aria-label="按年級篩選古詩"><option value="0">全部年級</option>'+grades.map(g=>'<option value="'+g+'"'+(g===gradeFilter?' selected':'')+'>'+GRADE_NAMES[g]+'年級</option>').join('')+'</select>';
 }
 function renderLibrary() {

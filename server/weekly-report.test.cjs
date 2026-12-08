@@ -113,3 +113,11 @@ test('the site admin sees a preview of this week before the first report; nobody
   const after=await later.list({id:'t_j',role:'teacher',login:'jasper'});
   assert.equal(after.length,1);assert.equal(after[0].preview,undefined);
 });
+test('試用帳號 get a made-up report for every published week, the same each time, never stored',async()=>{
+ const {createWeeklyReports}=require('../api/_lib/weekly-report.cjs');
+ const reports=createWeeklyReports({pool:()=>{throw new Error('NO_DB_FOR_TRIAL');},now:()=>Date.parse('2026-12-08T12:00:00Z')});
+ const actor={id:'s_'+'d'.repeat(24),role:'student',isTest:true,trial:true};
+ const a=await reports.list(actor),b=await reports.list(actor);
+ assert.equal(a.length,8);assert.deepEqual(a,b);
+ for(const r of a){assert(r.days.some(Boolean));assert(r.reading.lines>0);assert(r.challenge.count>0);}
+});

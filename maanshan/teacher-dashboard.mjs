@@ -3,6 +3,8 @@ import {TERMS_VERSION,termsConfirmationMarkup,bindTermsConfirmation} from './pla
 // lack; the on-demand extension loads the matching slice of the same design.
 import('./font-extension.mjs?v=20261007-school46').then(module=>module.installFontExtension({families:{sans:'TeacherSans',serif:'TeacherSerif'}})).catch(()=>{});
 const DEMO=location.pathname.endsWith('/teacher-demo.html');
+// 試用帳號 (trial accounts) are pupils on the server; they open only this page's synthetic data.
+const teacherUser=user=>user?.role==='teacher'||DEMO&&user?.trial===true;
 const AUTH='/api/school-auth',ANALYTICS=DEMO?'/api/teacher-tools?tool=demo-data&kind=analytics':'/api/teacher-analytics';
 const analyticsQuery=params=>ANALYTICS+(DEMO?'&':'?')+params;
 const root=document.querySelector('#teacher-root'),dialog=document.querySelector('#student-dialog');
@@ -59,7 +61,7 @@ async function checkSession(){
  return sessionCheck;
 }
 sessionChannel?.addEventListener('message',event=>{if(!state.legacy&&['signed-in','signed-out','session-changing','password-changed'].includes(event.data?.kind))lockSession();});
-function updateIdentity(){const el=document.querySelector('#teacher-identity');el.textContent=state.legacy?'舊版班級紀錄':state.auth?.user?.displayName||'教師';el.hidden=false;document.querySelector('#teacher-logout').hidden=false;if(!state.legacy&&state.auth?.user?.role==='teacher'&&!document.querySelector('#teacher-change-password')){const button=document.createElement('button');button.id='teacher-change-password';button.type='button';button.className='button quiet';button.textContent='修改密碼';button.addEventListener('click',showPasswordChange);el.after(button);}if(siteAdmin()&&!document.querySelector('#teacher-site-monitor')){const button=document.createElement('button');button.id='teacher-site-monitor';button.type='button';button.className='button quiet';button.textContent='網站後台';button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>{if(monitorOpen())closeMonitor();else openMonitor();});el.after(button);}}
+function updateIdentity(){if(DEMO&&state.auth?.user?.trial===true)document.querySelector('.header-actions a[href="./teacher.html"]')?.remove();const el=document.querySelector('#teacher-identity');el.textContent=state.legacy?'舊版班級紀錄':state.auth?.user?.displayName||'教師';el.hidden=false;document.querySelector('#teacher-logout').hidden=false;if(!state.legacy&&state.auth?.user?.role==='teacher'&&!document.querySelector('#teacher-change-password')){const button=document.createElement('button');button.id='teacher-change-password';button.type='button';button.className='button quiet';button.textContent='修改密碼';button.addEventListener('click',showPasswordChange);el.after(button);}if(siteAdmin()&&!document.querySelector('#teacher-site-monitor')){const button=document.createElement('button');button.id='teacher-site-monitor';button.type='button';button.className='button quiet';button.textContent='網站後台';button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>{if(monitorOpen())closeMonitor();else openMonitor();});el.after(button);}}
 function renderLogin(message='',success=false){
  root.innerHTML=`<main id="teacher-main" class="login-layout"><section class="login-card" aria-labelledby="login-title"><h1 id="login-title">教師登入</h1><form id="teacher-login-form" class="login-form">${state.legacy?'':`<label class="field" for="teacher-login">登入名稱<input id="teacher-login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="128" required></label>`}<label class="field" for="teacher-password">${state.legacy?'教師存取碼':'登入密碼'}<input id="teacher-password" name="password" type="password" autocomplete="${state.legacy?'off':'current-password'}" maxlength="512" required></label>${termsConfirmationMarkup('teacher-terms')}<p id="login-error" class="form-error" role="alert" ${message?'':'hidden'}>${esc(message)}</p><button class="button primary" type="submit">登入</button></form></section></main>`;
  bindTermsConfirmation(document.querySelector('#teacher-login-form'));
@@ -70,12 +72,12 @@ async function boot(){
  try{const auth=validateAuth(await requestJSON(AUTH));if(epoch!==sessionEpoch)return;state.legacy=auth.enabled===false;
   if(state.legacy){renderLogin();return;}
   if(!auth.authenticated){renderLogin();return;}
-  state.auth=auth;if(auth.user?.role!=='teacher'){renderStudentAccount();return;}
+  state.auth=auth;if(!teacherUser(auth.user)){renderStudentAccount();return;}
   await enterDashboard();
  }catch(error){if(epoch!==sessionEpoch)return;if(error.status===404&&legacyHost){state.legacy=true;renderLogin();}else renderBootError();}
 }
 function renderBootError(){root.innerHTML=`<main id="teacher-main" class="initial-state"><h1>暫時未能連接教師後台</h1><p>請重新載入。學習資料不會因這次連線中斷而被清除。</p><button class="button primary" data-action="boot">重新連接</button></main>`;}
-function renderStudentAccount(){updateIdentity();root.innerHTML=`<main id="teacher-main" class="initial-state"><h1>這是學生帳戶</h1><p>教師後台需要學校教師帳戶。</p><button class="button primary" data-action="logout">登出並更換帳戶</button><a href="./">返回學生平台</a></main>`;}
+function renderStudentAccount(){if(!DEMO&&state.auth?.user?.trial===true){location.replace('./teacher-demo.html');return;}updateIdentity();root.innerHTML=`<main id="teacher-main" class="initial-state"><h1>這是學生帳戶</h1><p>教師後台需要學校教師帳戶。</p><button class="button primary" data-action="logout">登出並更換帳戶</button><a href="./">返回學生平台</a></main>`;}
 async function login(form){
  if(!form.reportValidity())return;
  const button=form.querySelector('button'),password=form.elements.password.value,loginName=form.elements.login?.value.trim(),termsAccepted=form.elements.termsAccepted.checked;button.disabled=true;const errorEl=document.querySelector('#login-error');errorEl.hidden=true;
@@ -84,7 +86,7 @@ async function login(form){
   if(state.legacy){state.legacyCode=password;state.filters.grade='1';state.filters.cls='A';await enterDashboard();return;}
   broadcastSession('session-changing');
   const auth=validateAuth(await requestJSON(AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',login:loginName,password,termsAccepted,termsVersion:TERMS_VERSION})}));
-  if(epoch!==sessionEpoch)return;state.auth=auth;if(!auth.authenticated)throw new Error('未能確認登入');broadcastSession('signed-in');if(auth.user?.role!=='teacher'){renderStudentAccount();return;}await enterDashboard();
+  if(epoch!==sessionEpoch)return;state.auth=auth;if(!auth.authenticated)throw new Error('未能確認登入');broadcastSession('signed-in');if(!teacherUser(auth.user)){renderStudentAccount();return;}await enterDashboard();
  }catch(error){if(epoch!==sessionEpoch)return;clearPrivate();renderLogin(['TERMS_REQUIRED','TERMS_VERSION_CHANGED'].includes(error.code)?'請閱讀並同意最新的平台服務協議，再登入。':error.status===401?'登入名稱或密碼不正確，請再試一次。':error.status===429?'登入嘗試較多，請稍候再試。':'暫時未能登入，請稍後再試。');}
  finally{form.elements.password.value='';button.disabled=false;}
 }
@@ -99,7 +101,7 @@ async function enterDashboard(){
  if(state.legacy){try{state.poems=(await requestJSON('./poems.json')).poems||[];}catch{state.poems=[];}renderFilters();await loadData();return;}
  const generation=++state.rosterGeneration,epoch=sessionEpoch;
  const current=()=>generation===state.rosterGeneration&&epoch===sessionEpoch;
- try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),DEMO?{poems:[]}:requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261111-r3i').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems).filter(poem=>round3Ids().includes(poem.id))]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
+ try{const [roster,catalog]=await Promise.all([requestJSON(DEMO?'/api/teacher-tools?tool=demo-data&kind=roster':AUTH+'?action=roster'),state.poems.length?Promise.resolve(null):Promise.all([requestJSON('./poems.json'),requestJSON('./poems-preview.json?v=20261013-school60').catch(()=>({poems:[]})),round3Allowed()?requestJSON('./poems-round3.json?v=20261111-r3i').catch(()=>({poems:[]})):{poems:[]}]).then(([first,second,third])=>({poems:[...rows(first.poems),...rows(second.poems),...rows(third.poems).filter(poem=>round3Ids().includes(poem.id))]})).catch(()=>null)]);if(!current())return;if(!Array.isArray(roster.students))throw new Error('名冊回覆不完整');state.roster=roster.students;state.rosterError=false;if(Array.isArray(catalog?.poems))state.poems=catalog.poems;}
  catch(error){if(!current())return;if(error.status===401||error.status===403){clearPrivate();renderLogin('登入已失效，請重新登入。');return;}state.rosterError=true;state.roster=null;}
  if(!current())return;renderFilters();await loadData();
 }
@@ -284,7 +286,7 @@ function clearArchivedReport(){state.assistantReport=null;if(state.assistantJob)
 function toolsScopeChanged(){clearTeacherTools();renderTeacherTools();}
 function validReportForScope(){const report=state.assistantReport;return !!report&&filterKey(report.filters)===filterKey(state.filters)&&filterKey(draftFilters())===filterKey(state.filters);}
 function renderTeacherTools(){
- const host=document.querySelector('#teacher-tools');if(!host)return;if(state.legacy||state.auth?.user?.role!=='teacher'){host.replaceChildren();return;}
+ const host=document.querySelector('#teacher-tools');if(!host)return;if(state.legacy||!teacherUser(state.auth?.user)){host.replaceChildren();return;}
  if(!scopeReady()){host.replaceChildren();return;}
  const draft=draftFilters(),busy=!state.data||!!state.request||state.toolsPreparing||state.assistantJob?.status==='running'||state.documentJob?.status==='running';
  host.innerHTML=`<section class="teacher-tools-bar" aria-label="下載檔案"><div class="teacher-tools-actions"><button class="button" data-teacher-tool="xlsx" ${busy?'disabled':''}>${icon('download')}下載學生數據表格</button><button class="button primary" data-teacher-tool="docx" ${busy?'disabled':''}>${icon('download')}${state.assistantJob?.status==='running'?'正在撰寫…':'AI生成教研報告'}</button></div><p class="tools-hint">表格查看學生紀錄；教研報告由 AIDUCATION公司自研發AI Agent 撰寫學習分析與教學建議，完成後自動下載。</p></section><div id="document-tool-status"></div><div id="teacher-analysis"></div>`;
@@ -307,7 +309,7 @@ function toolErrorMessage(error,kind='analysis'){
  return messages[error.code]||(error.name==='AbortError'?'連線等候時間較長，請稍後再試。':kind==='analysis'?'暫時未能取得完整分析，請再試一次。':'檔案未完整取得，沒有下載部分檔案。請再試一次。');
 }
 async function prepareToolScope(){
- if(state.legacy||state.auth?.user?.role!=='teacher'||state.toolsPreparing)return null;const next=draftFilters();
+ if(state.legacy||!teacherUser(state.auth?.user)||state.toolsPreparing)return null;const next=draftFilters();
  if(!scopeReady(next)){toast('請先選擇年級及古詩。');return null;}
  if(!rangeValid(next)){const details=document.querySelector('.filter-details');if(details)details.open=true;toast('請選擇有效日期（開始日期要早於或等於結束日期）。');return null;}
  const epoch=sessionEpoch,key=filterKey(next);state.toolsPreparing=true;
@@ -386,7 +388,7 @@ function siteAdmin(){return !DEMO&&!state.legacy&&state.auth?.user?.role==='teac
 // Round three (13-24) is offered on the test entrance and mandarin.aiducation.asia (not hk.cn), and only the
 // poems the server lists in round3PoemIds: all twelve for every teacher since 2026-11-16. A server before that sent only round3Poems (the preview teachers, all twelve).
 const ROUND3_SITE=['aiducation.asia','www.aiducation.asia','mandarin.aiducation.asia','localhost','127.0.0.1'].includes(location.hostname)||/^aiducation-(?:website|mandarin-temporary)(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname);
-function round3Ids(){const user=state.auth?.user;if(!ROUND3_SITE||DEMO||state.legacy||user?.role!=='teacher')return [];return Array.isArray(user.round3PoemIds)?user.round3PoemIds.filter(id=>Number.isInteger(id)&&id>=13&&id<=24):user.round3Poems===true?Array.from({length:12},(_,index)=>13+index):[];}
+function round3Ids(){const user=state.auth?.user;if(DEMO&&ROUND3_SITE)return Array.from({length:12},(_,index)=>13+index);if(!ROUND3_SITE||DEMO||state.legacy||user?.role!=='teacher')return [];return Array.isArray(user.round3PoemIds)?user.round3PoemIds.filter(id=>Number.isInteger(id)&&id>=13&&id<=24):user.round3Poems===true?Array.from({length:12},(_,index)=>13+index):[];}
 function round3Allowed(){return round3Ids().length>0;}
 function monitorOpen(){return !!document.querySelector('#site-monitor');}
 function stopMonitor(){monitor.generation++;clearTimeout(monitor.timer);monitor.timer=null;monitor.controller?.abort();monitor.controller=null;}

@@ -97,6 +97,39 @@ function buildReport(start,{reading=[],chat=[]}){
   return report;
 }
 
+// 試用帳號 (school-auth trialAccount): a made-up week for every published week,
+// built from synthetic rows by the same buildReport, so a visiting teacher
+// sees what a pupil gets. Nothing is read or stored; the same account and
+// week always give the same report.
+function trialRows(actorId,start){
+  const seed=require('node:crypto').createHash('sha256').update('trial-week/'+actorId+'/'+isoDate(start)).digest();
+  let x=seed.readUInt32BE(0);const r=n=>{x=(x+0x6D2B79F5)>>>0;let t=Math.imul(x^x>>>15,1|x);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)%n;};
+  const pool=poems.filter(p=>Array.isArray(p.lines)&&p.lines.length);
+  const chosen=[];for(let i=0,n=2+r(3);i<n;i++){const p=pool[r(pool.length)];if(!chosen.includes(p))chosen.push(p);}
+  const days=[...new Set(Array.from({length:2+r(4)},()=>r(7)))].sort((a,b)=>a-b);
+  const reading=[],chat=[];let n=0;
+  days.forEach((day,dayIndex)=>{
+    const at=start+day*DAY+(16+r(4))*HOUR+r(50)*60000;
+    chosen.forEach((poem,pi)=>{
+      if(dayIndex>0&&(pi+dayIndex)%3===2)return;
+      poem.lines.forEach((line,li)=>{
+        const t=at+(pi*8+li)*60000,base=Math.min(97,58+r(14)+dayIndex*9+li*2);
+        const words=[...line.text].filter(han).map((c,i)=>({c,i,p:Array.isArray(line.pinyin)?line.pinyin[i]||'':'',
+          score:(i+li+pi)%5===1?(dayIndex===0?42+r(15):Math.min(99,86+r(12))):Math.min(99,base+r(10))}));
+        reading.push({poem_id:poem.id,t,li:String(li),ls:String(base),rec:{recordingId:'trial-'+(++n),words}});
+      });
+      const answers=Array.from({length:5},(_,i)=>({submittedAt:at+30*60000+i*40000,status:r(5)?'correct':'incorrect',
+        attemptId:'trial-'+day+'-'+poem.id,type:i===2||i===4&&r(2)?'dictation':'choice',itemId:'trial.'+poem.id+'.'+i,mode:'standard'}));
+      reading.push({poem_id:poem.id,t:at+35*60000,li:null,ls:null,rec:null,ch:{attemptId:'trial-'+day+'-'+poem.id,answers}});
+    });
+    for(let i=0,m=r(3);i<m;i++)chat.push({t:at+50*60000+i*60000,last:'好問題！'});
+  });
+  return {reading,chat};
+}
+function trialReports(actor,weeks){
+  return weeks.map(start=>buildReport(start,trialRows(actor.id,start))).reverse();
+}
+
 async function weekRows(pool,who,start){
   const args=[who.studentId,who.grade,who.cls,new Date(start).toISOString(),new Date(start+WEEK).toISOString()];
   const where=`student_id=$1 AND ($2::int IS NULL OR grade=$2) AND cls=$3 AND updated_at>=$4::timestamptz AND updated_at<$5::timestamptz`;
@@ -114,6 +147,7 @@ async function weekRows(pool,who,start){
 
 function createWeeklyReports({pool=()=>auth.getStore().pool,now=Date.now,scope=teacherLearning.scope}={}){
   async function list(actor){
+    if(auth.trialAccount(actor))return trialReports(actor,publishedWeeks(now()));
     const db=typeof pool==='function'?pool():pool;
     if(!db)return [];
     await schema(db);
@@ -164,4 +198,4 @@ async function handle(req){
   if(!actor)throw new auth.AuthError(403,'AUTH_DISABLED');
   return {ok:true,reports:await (shared||=createWeeklyReports()).list(actor)};
 }
-module.exports={createWeeklyReports,buildReport,weekStartOf,publishAt,publishedWeeks,FIRST_WEEK,SCHEMA,handle};
+module.exports={createWeeklyReports,buildReport,trialRows,weekStartOf,publishAt,publishedWeeks,FIRST_WEEK,SCHEMA,handle};

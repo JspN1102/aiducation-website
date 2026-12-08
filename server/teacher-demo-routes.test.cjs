@@ -41,3 +41,16 @@ test('real Blob and PostgreSQL adapters keep identical demo/formal report keys i
  await formal.cas(key,{formal:true},null);assert.equal(await synthetic.get(key),null);await synthetic.cas(key,{demo:true},null);assert.deepEqual((await formal.get(key)).value,{formal:true});assert.deepEqual((await synthetic.get(key)).value,{demo:true});assert.deepEqual([...objects.keys()].sort(),[analysis.NS+'-demo/'+key+'.json',analysis.NS+'/'+key+'.json'].sort());
  const queries=[],db={async query(sql,args){queries.push({sql,args});return sql.startsWith('SELECT')?{rows:[]}:{rowCount:1};}};const pg=analysis.createPostgresStore(db,'demo/');await pg.get(key);await pg.cas(key,{demo:true},null);assert(queries.every(c=>c.args[0]==='demo/'+key));assert(queries.every(c=>c.sql.includes('teacher_analysis_records')&&!c.sql.includes('research_events')));
 });
+test('試用帳號 opens the demo backend with made-up names only, never the account roster',async()=>{
+ const previous=auth.requireActor,previousList=auth.listAccounts;let listed=0;
+ auth.listAccounts=async()=>{listed++;return [{id:'s_real',role:'student',displayName:'真實學生',grade:2,cls:'A',classNo:1}];};
+ auth.requireActor=async()=>({id:'s_'+'c'.repeat(24),role:'student',isTest:true,trial:true,learningScope:'all-grades',grade:6,cls:'T',classNo:1});
+ try{
+  let res=response();await handler({method:'GET',query:{tool:'demo-data',kind:'roster'}},res);assert.equal(res.statusCode,200);
+  assert.equal(res.body.students.length,775);assert(!res.body.students.some(p=>/真實|示範學生/.test(p.displayName)));assert.equal(new Set(res.body.students.map(p=>p.displayName)).size,775);
+  res=response();await handler({method:'GET',query:{tool:'demo-data',kind:'analytics',grade:'4',poemId:'16'}},res);assert.equal(res.statusCode,200);assert.equal(res.body.demo,true);assert(res.body.coverage.nStudents>0);
+  res=response();await handler({method:'POST',query:{tool:'demo-export'},headers:{},body:{action:'xlsx',filters:{grade:2,poemId:2,cls:'A'}}},res);assert.equal(res.statusCode,200);
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(res.body);assert.doesNotMatch(String(wb.getWorksheet('學生明細').getCell('D2').value),/示範學生|真實/);
+  assert.equal(listed,0);
+ }finally{auth.requireActor=previous;auth.listAccounts=previousList;}
+});

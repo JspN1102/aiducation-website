@@ -21,7 +21,8 @@ const HK=8*3600000;
 // weekends and Hong Kong public holidays (1823.gov.hk list to the end of 2027).
 // Outside the hours a pupil still sees the page state but cannot pick, claim or
 // open. Of the teachers only Jasper and Molly have a pet; they and the demo pupils
-// (示範帳號 demo1–6, isTest) may always come in.
+// (示範帳號 demo1–6, isTest) may always come in. Trial accounts (試用帳號) also get
+// a teacher's path: tasks done, every reward claimed by hand, start again by reset.
 const HOLIDAYS=new Set(['2026-12-25','2026-12-26','2027-01-01','2027-02-06','2027-02-08','2027-02-09','2027-03-26','2027-03-27',
   '2027-03-29','2027-04-05','2027-05-01','2027-05-13','2027-06-09','2027-07-01','2027-09-16','2027-10-01','2027-10-08','2027-12-25','2027-12-27']);
 const PET_TEACHERS=new Set(['jasper','molly']);
@@ -137,7 +138,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   function view(actor,row,p){
     const need=row?NEED_DAYS[row.choice==='mystery'?'mystery':'pet']:NEED_DAYS.pet;
     const today=hkDate(now());
-    const full=!!row&&(row.test_complete||actor.role==='teacher');
+    const full=!!row&&(row.test_complete||actor.role==='teacher'||auth.trialAccount(actor));
     const poemsDone=full||!!p.doneOn,days=full?need:Math.min(p.days.length,need);
     const poemList=full?p.poems.map(x=>({...x,read:x.lines,done:true})):p.poems;
     const available=row?(poemsDone?1+days:0):0,claimed=row?Math.min(Number(row.claimed)||0,need+1):0;

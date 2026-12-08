@@ -3,13 +3,25 @@
 // called here. All identities/events have their own explicit synthetic version.
 const research=require('./research-store.cjs');
 const {normalizeFilters,buildDataset}=require('./teacher-data.cjs');
-const poems=require('../../maanshan/poems.json').poems;
+// All 24 poems, so a visiting teacher (試用帳號) can open any grade's poem.
+const poems=require('./all-poems.cjs').poems;
 const VERSION='teacher-demo-v4-scoped-characters',DAY_MS=86400000,MAX_SNAPSHOTS=6;
 const CLASS_COUNTS=Object.freeze([5,5,5,5,5,6]);
 const ROSTER=Object.freeze(CLASS_COUNTS.flatMap((count,index)=>Array.from({length:count},(_,classIndex)=>Array.from({length:25},(_,n)=>{
   const grade=index+1,cls=String.fromCharCode(65+classIndex),classNo=n+1,tag=`g${grade}_${cls}_${String(classNo).padStart(2,'0')}`;
   return Object.freeze({id:'s_demo_'+tag,researchId:'r_demo_'+tag,role:'student',displayName:`示範學生 ${grade}${cls}${String(classNo).padStart(2,'0')}`,grade,cls,classNo,demo:true});
 })).flat()));
+// 試用帳號 (trial accounts) see this roster: the same synthetic pupils with
+// made-up everyday names (黃小明, 張小芳 ...), never the school's real roster.
+const SURNAMES=[...'陳黃李張王林劉吳楊何周鄭梁謝郭許曾羅馮蔡鄧葉潘胡朱徐馬蕭余盧'];
+const GIVEN=['小明','小芳','子軒','嘉欣','浩然','詩琪','樂兒','俊傑','雅婷','天佑','思穎','家豪','曉彤','柏霖','心怡','卓賢','芷晴','梓樂','凱琳','偉倫',
+ '靜雯','志遠','可欣','曉峰','樂謙','穎彤','瀚文','美琪','宇軒','嘉怡','子晴','俊宇','曉雯','澤楷','欣妍','家樂','詠詩','文傑','小紅','小強'];
+const TRIAL_ROSTER=Object.freeze(ROSTER.map((person,index)=>{
+  // index*367 mod 1200 is a permutation (gcd 1), so every pupil gets a different name.
+  const k=(index*367+3)%(SURNAMES.length*GIVEN.length);
+  return Object.freeze({...person,displayName:SURNAMES[k%SURNAMES.length]+GIVEN[Math.floor(k/SURNAMES.length)]});
+}));
+function trialRoster(){return TRIAL_ROSTER.map(person=>({...person}));}
 let current=null;
 function demoRoster(people){
  if(people===undefined)return ROSTER.map(person=>({...person}));
@@ -23,6 +35,8 @@ function demoRoster(people){
 function seed(value){return Number.parseInt(research.hash(value).slice(0,8),16);}
 function uuid(value){const h=research.hash(VERSION+'/'+value);return `${h.slice(0,8)}-${h.slice(8,12)}-5${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;}
 function clamp(value){return Math.max(0,Math.min(100,value));}
+// Each character has its own difficulty (about 50-95), so the per-character view varies.
+function charBase(poemId,lineIndex,index){const h=seed(`char/${poemId}/${lineIndex}/${index}`);return h%5===0?48+h%14:70+h%22;}
 function readingScore(person,visit,profile){
   if(person.classNo===1)return 0;
   if(person.classNo===2)return null;
@@ -57,7 +71,7 @@ function makeBase(today,people,rosterKey,poemId){
       emit('listen','playback_ended',{itemId:`p${poem.id}.l0`,metrics:{playbackMs:18000,playbackRate:.8}},'client',18000+profile%12000);
       const score=readingScore(person,visit,profile);
       emit('read','activity_start',{attemptId,itemId:`p${poem.id}.l0`});
-      if(person.classNo!==3)poem.lines.forEach((poemLine,lineIndex)=>outcome('reading','read',`p${poem.id}.l${lineIndex}`,score,{...(score===null?{}:{wordScores:[...poemLine.text].filter(char=>/\p{Script=Han}/u.test(char)).map((char,index)=>({index,char,score:score===0?0:clamp(((index+lineIndex)%4===0?67:91)+profile%8+visit)})),metrics:{accuracyScore:score,fluencyScore:clamp(score-3),completionScore:score===0?0:100}})}));
+      if(person.classNo!==3)poem.lines.forEach((poemLine,lineIndex)=>outcome('reading','read',`p${poem.id}.l${lineIndex}`,score,{...(score===null?{}:{wordScores:[...poemLine.text].filter(char=>/\p{Script=Han}/u.test(char)).map((char,index)=>({index,char,score:score===0?0:clamp(charBase(poem.id,lineIndex,index)+profile%8+visit)})),metrics:{accuracyScore:score,fluencyScore:clamp(score-3),completionScore:score===0?0:100}})}));
       // A browser outcome deliberately differs and must remain a separate source.
       emit('read','feedback_shown',{attemptId,itemId:`p${poem.id}.l0`,result:{status:score===null?'unmeasured':'completed',score:score===null?null:clamp(score+(profile%7-3)),correct:null}},'client',23000+profile%17000);
       emit('read','activity_end',{attemptId,itemId:`p${poem.id}.l0`,result:{status:'completed'}},'client',4000);
@@ -130,4 +144,4 @@ function createDemoDataset(input={},options={}){
   if(current.snapshots.size>=MAX_SNAPSHOTS)current.snapshots.delete(current.snapshots.keys().next().value);
   current.snapshots.set(key,dataset);return structuredClone(dataset);
 }
-module.exports={VERSION,createDemoDataset,demoRoster};
+module.exports={VERSION,createDemoDataset,demoRoster,trialRoster};

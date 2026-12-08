@@ -55,6 +55,7 @@ function validAccount(a) {
     typeof a.active === 'boolean' && /^[a-f0-9]{32}$/.test(a.authVersion) && validPassword(a.password) &&
     (a.authGeneration === undefined || (Number.isSafeInteger(a.authGeneration) && a.authGeneration >= 0)) &&
     (a.isTest === undefined || typeof a.isTest === 'boolean') &&
+    (a.trial === undefined || a.trial === true && a.isTest === true && a.role === 'student') &&
     (a.learningScope === undefined || ['own-grade','all-grades'].includes(a.learningScope)) &&
     (a.learningScope !== 'all-grades' || a.role === 'teacher' || a.isTest === true) &&
     (a.role === 'teacher' ? a.grade === null && a.cls === null && a.classNo === null :
@@ -71,8 +72,13 @@ function validateDirectory(data) {
 function publicActor(account) {
   return {...Object.fromEntries(['id', 'researchId', 'role', 'login', 'displayName', 'grade', 'cls', 'classNo'].map(key => [key, account[key]])),
     isTest: account.isTest === true, learningScope: allGrades(account) ? 'all-grades' : 'own-grade', researchEnabled: researchEligible(account),
-    previewPoems: previewPoems(account), round3Poems: round3Poems(account), round3PoemIds: round3PoemIds(account), siteAdmin: siteAdmin(account), readingLog: readingLog(account)};
+    previewPoems: previewPoems(account), round3Poems: round3Poems(account), round3PoemIds: round3PoemIds(account), siteAdmin: siteAdmin(account), readingLog: readingLog(account),
+    ...(trialAccount(account) ? { trial: true } : {})};
 }
+// 試用帳號 (aijiaoyu1-30, 2026-12-08): demo pupils (isTest, all grades) for
+// teachers of other schools. They also open a teacher backend, but only the
+// synthetic one (teacher-demo) with made-up pupil names; never real pupils.
+function trialAccount(actor) { return actor?.trial === true && actor.isTest === true && actor.role === 'student'; }
 function allGrades(actor) { return actor?.role === 'teacher' || actor?.role === 'student' && actor.isTest === true && actor.learningScope === 'all-grades'; }
 function researchEligible(actor) { return actor?.role === 'student' && actor.isTest !== true; }
 // The second set of poems (poems-preview.json, 7-12) was released to every
@@ -282,14 +288,15 @@ function createAuth({ env = process.env, store: suppliedStore, now = Date.now, r
   }
   // Platform terms version accepted at login for this session (research provenance only). Never throws.
   async function sessionTermsVersion(req) { if (!enabled(env)) return null; try { const found = await session(req); return found?.termsVersion || null; } catch { return null; } }
-  async function requireActor(req, { roles, csrf = !['GET', 'HEAD', 'OPTIONS'].includes(req.method) } = {}) {
+  // learningEpoch:false is only for the synthetic teacher-demo routes, which save nothing.
+  async function requireActor(req, { roles, csrf = !['GET', 'HEAD', 'OPTIONS'].includes(req.method), learningEpoch = true } = {}) {
     if (!enabled(env)) return null;
     try {
       const found = await session(req);
       if (!found) fail(401, 'AUTH_REQUIRED');
       if (roles && !roles.includes(found.actor.role)) fail(403, 'ROLE_FORBIDDEN');
       if (csrf) { checkOrigin(req); if (!same(req.headers?.['x-csrf-token'], found.csrfToken)) fail(403, 'CSRF_REJECTED'); }
-      await require('./student-learning-reset.cjs').createStudentLearning({store,enabled:()=>true}).requireEpoch(req,found.actor);
+      if (learningEpoch !== false) await require('./student-learning-reset.cjs').createStudentLearning({store,enabled:()=>true}).requireEpoch(req,found.actor);
       return found.actor;
     } catch (error) { if (error instanceof AuthError) throw error; fail(503, 'AUTH_UNAVAILABLE'); }
   }
@@ -402,6 +409,8 @@ function createAuth({ env = process.env, store: suppliedStore, now = Date.now, r
   async function changePassword(req, res) {
     const actor = await requireActor(req, { csrf: true });
     if (!actor) fail(403, 'AUTH_DISABLED');
+    // Shared trial accounts keep their published password.
+    if (trialAccount(actor)) fail(403, 'TRIAL_PASSWORD_FIXED');
     const currentPassword = req.body?.currentPassword, newPassword = req.body?.newPassword;
     if (typeof currentPassword !== 'string' || Buffer.byteLength(currentPassword) > 256 ||
         typeof newPassword !== 'string' || newPassword.length < 8 || Buffer.byteLength(newPassword) > 128) fail(400, 'PASSWORD_REQUIREMENTS');
@@ -438,7 +447,7 @@ function sendError(res, error) {
     ROLE_FORBIDDEN: '此帳戶沒有權限', AUTH_UNAVAILABLE: '登入服務暫時未能使用，請稍後再試', CSRF_REJECTED: '帳戶已變更，請重新整理後再試', ORIGIN_REJECTED: '請從學校平台登入',
     PASSWORD_REQUIREMENTS: '新密碼請使用至少 8 個字元', CURRENT_PASSWORD_INVALID: '目前密碼不正確，請再核對一次', ACCOUNT_CHANGED: '帳戶已更新，請重新登入',
     TERMS_REQUIRED: '請先閱讀並同意平台使用條款及私隱說明', TERMS_VERSION_CHANGED: '平台使用條款已更新，請重新整理、閱讀並同意後登入',
-    POEM_GRADE_FORBIDDEN: '請練習自己年級的古詩', INVALID_LEARNING_CONTEXT: '請重新選擇古詩練習' };
+    POEM_GRADE_FORBIDDEN: '請練習自己年級的古詩', INVALID_LEARNING_CONTEXT: '請重新選擇古詩練習', TRIAL_PASSWORD_FIXED: '試用帳號的密碼不能修改' };
   const retryAfter = status === 429 ? Math.min(900, Math.max(1, Math.ceil(Number(error.retryAfter) || 900))) : undefined;
   if (retryAfter) res.setHeader('Retry-After', String(retryAfter));
   res.setHeader('Cache-Control', 'private, no-store');
@@ -446,5 +455,5 @@ function sendError(res, error) {
 }
 const singleton = createAuth();
 module.exports = { NAMESPACE, COOKIE, SESSION_MS, TERMS_VERSION, FORMAT, SCHEMA, AuthError, Conflict, MAX_OBJECT,
-  hashPassword, verifyPassword, normalizeLogin, validateDirectory, directoryHash, validAccount, publicActor, allGrades, researchEligible, previewPoems, round3Poems, round3PoemIds, poemReleased, siteAdmin, readingLog, allowedPoemIds, assertPoemAccess,
+  hashPassword, verifyPassword, normalizeLogin, validateDirectory, directoryHash, validAccount, publicActor, allGrades, researchEligible, previewPoems, round3Poems, round3PoemIds, poemReleased, siteAdmin, readingLog, trialAccount, allowedPoemIds, assertPoemAccess,
   createBlobStore, createPostgresStore, getStore, createAuth, sendError, ...singleton };

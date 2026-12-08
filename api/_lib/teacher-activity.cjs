@@ -30,7 +30,7 @@ function createActivity({pool=defaultPool,now=Date.now}={}){
   // A data load after 30 minutes without one also counts as a new visit to the dashboard.
   function record(actor,kind){
     try{
-      if(actor?.role!=='teacher'||typeof actor.login!=='string'||!actor.login||actor.login.length>64||!KINDS.includes(kind))return Promise.resolve(false);
+      if(actor?.role!=='teacher'||actor.isTest===true||typeof actor.login!=='string'||!actor.login||actor.login.length>64||!KINDS.includes(kind))return Promise.resolve(false);
       const db=pool();if(!db)return Promise.resolve(false);
       const t=now(),kinds=[kind];
       if(kind==='view'){const key=actor.login,last=lastView.get(key);if(last===undefined||t-last>VISIT_GAP_MS)kinds.unshift('open');lastView.set(key,t);
