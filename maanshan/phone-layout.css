@@ -1,0 +1,35 @@
+/* Phone layout (trial2), loaded last so it wins over the older width rules. */
+/* trial2: on a phone 教師後台 moves into 更多, so a teacher's lesson bar is the
+   pupils' one. Narrow phones (<=375px) keep back, title, 詩詩 and 更多 in one row
+   on every view instead of spending a second row on the mascot. */
+.menu-panel .menu-teacher{display:none}
+@media(max-width:520px){
+ .lesson-tools .teacher-entry{display:none}
+ .menu-panel .menu-teacher{display:flex}
+}
+@media(max-width:375px){
+ .workspace .lesson-bar:has(.shishi-touch-slot){grid-template-columns:48px minmax(0,1fr) 46px 44px;grid-template-rows:auto;min-height:0;gap:4px;padding-block:4px;margin-bottom:6px}
+ .workspace .lesson-bar>.lesson-title{grid-column:2;grid-row:1}
+ .workspace .lesson-bar>.shishi-touch-slot{grid-column:3;grid-row:1;justify-self:center;--shishi-width:44px;--shishi-height:60px;width:46px;height:80px}
+ .workspace .lesson-bar>.lesson-tools{grid-column:4;grid-row:1}
+ .workspace .lesson-bar .lesson-title h1{font-size:22px;line-height:1.25;text-wrap:initial}
+ .workspace .lesson-title p{overflow-wrap:normal}
+ .workspace .lesson-bar .poem-heading-audio{gap:3px;padding-right:0}
+ .workspace .lesson-bar h1 .poem-heading-audio>span:first-child{text-wrap:balance}
+ .workspace .lesson-bar .shishi-guide-button{flex-direction:column;justify-content:center;gap:0}
+ .workspace .lesson-bar .shishi-poet-label{font-size:14px;line-height:20px}
+ .workspace .lesson-bar .lesson-menu>summary{width:44px;height:48px}
+ .workspace.view-record #view{padding-bottom:8px;scroll-padding-bottom:8px}
+}
+/* Phone home header: the school name breaks after 馬鞍山 instead of pushing the
+   pet over 教師後台; on the narrowest phones a teacher keeps the badge only. */
+@media(max-width:520px){
+ .site-header{gap:8px;padding-inline:12px}
+ .school-brand{gap:6px;flex:0 1 auto}
+ .school-title{white-space:normal;word-break:keep-all;font-size:15px;line-height:1.2;letter-spacing:1px}
+ .header-right{gap:6px;flex:none}
+ .header-right .teacher-entry{min-height:40px;padding:6px 9px;border-radius:10px;font-size:15px}
+}
+@media(max-width:375px){
+ .site-header:has(.teacher-entry) .school-title{display:none}
+}
