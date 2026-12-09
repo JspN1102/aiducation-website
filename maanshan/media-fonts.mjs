@@ -32,7 +32,7 @@ export const FONT_ASSETS = Object.freeze({
   "/maanshan/vendor/fonts/noto-sans-hk-ext-30.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/47a86ddb608728c8e3dd/maanshan/vendor/fonts/noto-sans-hk-ext-30.woff2",
   "/maanshan/vendor/fonts/noto-sans-hk-ext-31.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/7620affa91b522cac522/maanshan/vendor/fonts/noto-sans-hk-ext-31.woff2",
   "/maanshan/vendor/fonts/noto-sans-hk-variants.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/bb65aef6be0880f82ce8/maanshan/vendor/fonts/noto-sans-hk-variants.woff2",
-  "/maanshan/vendor/fonts/noto-sans-hk.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/8335963c835a2df33961/maanshan/vendor/fonts/noto-sans-hk.woff2",
+  "/maanshan/vendor/fonts/noto-sans-hk.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/98441a3f348114ec9893/maanshan/vendor/fonts/noto-sans-hk.woff2",
   "/maanshan/vendor/fonts/noto-serif-hk-ext-01.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/16e46f7967914a577e40/maanshan/vendor/fonts/noto-serif-hk-ext-01.woff2",
   "/maanshan/vendor/fonts/noto-serif-hk-ext-02.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/1ff3903eadb76c97a643/maanshan/vendor/fonts/noto-serif-hk-ext-02.woff2",
   "/maanshan/vendor/fonts/noto-serif-hk-ext-03.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4df5a740eafe29c2c6db/maanshan/vendor/fonts/noto-serif-hk-ext-03.woff2",
@@ -65,7 +65,7 @@ export const FONT_ASSETS = Object.freeze({
   "/maanshan/vendor/fonts/noto-serif-hk-ext-30.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/0be0cb3d729c2e73435b/maanshan/vendor/fonts/noto-serif-hk-ext-30.woff2",
   "/maanshan/vendor/fonts/noto-serif-hk-ext-31.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/8213f5b2b07f0a713163/maanshan/vendor/fonts/noto-serif-hk-ext-31.woff2",
   "/maanshan/vendor/fonts/noto-serif-hk-variants.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/44fa959316016fab0473/maanshan/vendor/fonts/noto-serif-hk-variants.woff2",
-  "/maanshan/vendor/fonts/noto-serif-hk.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/5a75224fd47682c30102/maanshan/vendor/fonts/noto-serif-hk.woff2",
+  "/maanshan/vendor/fonts/noto-serif-hk.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/efe9760e38db0b90b5c1/maanshan/vendor/fonts/noto-serif-hk.woff2",
   "/maanshan/vendor/fonts/school-pinyin-400.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/4c0dc07e58072e53a42e/maanshan/vendor/fonts/school-pinyin-400.woff2",
   "/maanshan/vendor/fonts/school-pinyin-700.woff2": "https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/0db66e6e94fc64984d0b/maanshan/vendor/fonts/school-pinyin-700.woff2"
 });
