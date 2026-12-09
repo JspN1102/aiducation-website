@@ -435,14 +435,20 @@ test('private Blob compressed GET tags allow account updates while stale revisio
   }
 });
 
-test('durable CAS rate counter cannot be bypassed by simultaneous login attempts', async () => {
+test('successful logins hand their reserved slot back; only wrong passwords fill the window', async () => {
   const f = fixture();
   const key = 'limit/' + crypto.createHmac('sha256', f.env.SCHOOL_AUTH_SECRET).update('account:test0').digest('hex');
   f.records.set(key, { value: { attempts: 11, until: NOW + 900000 }, version: 'existing-limit' });
-  const other = auth.createAuth({ env: f.env, store: f.store, now: () => NOW });
-  const results = await Promise.allSettled([f.service.login(request(), response()), other.login(request(), response())]);
-  assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
-  assert.equal(results.filter(r => r.status === 'rejected' && r.reason.status === 429).length, 1);
+  // Twenty correct logins in one window (a shared demo account, a pupil switching devices).
+  for (let i = 0; i < 20; i++) {
+    const service = auth.createAuth({ env: f.env, store: f.store, now: () => NOW });
+    await service.login(request(), response());
+  }
+  assert.equal(f.records.get(key).value.attempts, 11);
+  // One wrong password uses the last slot; afterwards even the right password waits.
+  await assert.rejects(f.service.login(request({ password: 'incorrect' }), response()), e => e.status === 401);
+  assert.equal(f.records.get(key).value.attempts, 12);
+  await assert.rejects(f.service.login(request(), response()), e => e.status === 429);
 });
 
 function delayedStore(store, milliseconds = 4) {

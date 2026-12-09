@@ -309,6 +309,15 @@ function createAuth({ env = process.env, store: suppliedStore, now = Date.now, r
       return { attempts: start.attempts + 1, until: start.until };
     }, key.startsWith('ip:') ? { attempts: 8, jitterMs: 100 } : undefined);
   }
+  // trial3: a successful login hands its reserved slot back, so only wrong passwords
+  // use up the window (a class re-entering, or one demo account shared by several
+  // visitors, never locks itself out). Best effort: a failed refund only keeps the old count.
+  async function refundLimit(key) {
+    try {
+      await retry('limit/' + digest(key), old => old && Number.isFinite(old.until) && old.until > now() && Number.isInteger(old.attempts) && old.attempts > 0
+        ? { attempts: old.attempts - 1, until: old.until } : null, key.startsWith('ip:') ? { attempts: 8, jitterMs: 100 } : undefined);
+    } catch {}
+  }
   function clientIp(req) {
     // Trust only headers supplied by the known frontend proxy. No raw IP is stored.
     if (env.VERCEL === '1' && typeof req.headers?.['x-vercel-forwarded-for'] === 'string') return req.headers['x-vercel-forwarded-for'].split(',')[0].trim();
@@ -336,14 +345,16 @@ function createAuth({ env = process.env, store: suppliedStore, now = Date.now, r
     // objects. 64 x 32 attempts per 15-minute bucket window; an account always
     // selects the same bucket and still has its separate 12-attempt limit.
     const ipBucket = parseInt(digest('ip-bucket:' + username).slice(0, 2), 16) % 64;
-    await consumeLimit('ip:' + clientIp(req) + ':bucket:' + ipBucket, 32, 15 * 60000);
+    const ipKey = 'ip:' + clientIp(req) + ':bucket:' + ipBucket, accountKey = 'account:' + username;
+    await consumeLimit(ipKey, 32, 15 * 60000);
     const [, currentDirectory] = await Promise.all([
-      consumeLimit('account:' + username, 12, 15 * 60000), directory(true)
+      consumeLimit(accountKey, 12, 15 * 60000), directory(true)
     ]);
     const account = currentDirectory.accounts.find(a => a.login === username);
     if (!await verifyPassword(password, account) || !account.active) {
       await audit('login_failed', account); fail(401, 'INVALID_CREDENTIALS');
     }
+    await Promise.all([refundLimit(ipKey), refundLimit(accountKey)]);
     const value = token(), csrf = token();
     await retry('account/' + account.id, previous => {
       if (previous && !same(previous.authVersion, account.authVersion)) fail(409, 'ACCOUNT_CHANGED');
