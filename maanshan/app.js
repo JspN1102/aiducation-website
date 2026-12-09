@@ -12,6 +12,7 @@ import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
 import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
 import {mountPetGarden} from './pet-garden.mjs?v=20261129-pet10';
+import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20261121-pet5';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
@@ -1433,6 +1434,8 @@ function chatSuggestions(p=poem) {
 }
 // An anonymous author (漢樂府) speaks as the persona the data names, never as a person called 漢樂府.
 function poetName(p=poem){return p.voice?.name||p.author;}
+// 和詩人實時語音對談 · 內測中 — only teachers and 試用帳號 see this entry; pupils' chat is unchanged.
+function poetCallEntry(){if(!(isTeacher||isTrial))return '';return `<button type="button" class="poet-call-entry" data-action="poet-call-preview" aria-haspopup="dialog"><span class="poet-call-icon">${icon('phone-call')}</span><span class="poet-call-text"><strong>和${esc(poetName())}實時語音對談</strong><small>像打電話一樣，直接開口說普通話</small></span><span class="poet-call-badge">內測中</span><span class="poet-call-chevron">${icon('chevron-right')}</span></button>`;}
 function chatGreeting(p=poem){
   if(Math.min(studentGrade(p),p.grade)<=3)return `你好，我是${poetName(p)}。`+(({1:'你見過白鵝嗎？',2:'你喜歡和朋友一起玩嗎？',3:'你喜歡看山嗎？',7:'你見過下雪嗎？',8:'你見過公雞嗎？',9:'你喜歡吃豆子嗎？',13:'你喜歡聽小鳥唱歌嗎？',14:'你見過小池塘裏的蜻蜓嗎？',15:'你最喜歡甚麼花？',19:'你知道米飯是怎樣來的嗎？',20:'媽媽為你做過甚麼事？',21:'你喜歡吃橙嗎？'})[p.id]||'我們一起讀一句詩，好嗎？');
   return `你好，我是${poetName(p)}。想聊《${titleOf(p)}》、別的詩，還是今天的趣事？也可以一起寫一首新詩！`;
@@ -1446,7 +1449,7 @@ const chatUsedUp=()=>chatQuota?.day===chatDay()&&chatQuota.user===(schoolState()
 function renderChat() {
   chatVoiceInserted=false;
   const messages=state(poem).chat;
-  $('#view').innerHTML=`<div class="chat-layout"><aside class="poet-profile"><img src="${asset('avatar.webp')}" width="480" height="600" alt="${esc(poetName())}"><h2>${esc(poetName())}</h2><p>${esc(poem.authorBio)}</p></aside><div class="chat-tool"><div class="chat-messages" id="chat-messages" role="log" aria-live="polite"><div class="chat-message"><img src="${asset('avatar.webp')}" width="32" height="32" alt="${esc(poem.author)}"><div class="chat-bubble">${esc(chatGreeting())}</div></div>${messages.map((m,i)=>chatMessage(m,i)).join('')}</div><div class="chat-suggestions">${chatSuggestions().map((q,i)=>`<button data-action="chat-suggestion" data-value="${i}">${esc(q)}</button>`).join('')}</div><form class="chat-form" id="chat-form"><textarea id="chat-input" aria-label="想和詩人聊的話" placeholder="我想聊……" rows="2" maxlength="1000" required></textarea><button type="button" class="icon-button chat-voice" id="chat-voice" data-action="chat-voice" aria-label="用說話輸入" title="用說話輸入">${icon('mic')}</button><button type="submit" class="icon-button" id="chat-send" aria-label="傳送問題" title="傳送問題">${icon('send')}</button></form><p id="chat-voice-status" class="chat-voice-status" role="status" aria-live="polite"></p><div id="chat-error" class="chat-error" role="status"></div></div></div>`;
+  $('#view').innerHTML=`<div class="chat-layout"><aside class="poet-profile"><img src="${asset('avatar.webp')}" width="480" height="600" alt="${esc(poetName())}"><h2>${esc(poetName())}</h2><p>${esc(poem.authorBio)}</p></aside><div class="chat-tool">${poetCallEntry()}<div class="chat-messages" id="chat-messages" role="log" aria-live="polite"><div class="chat-message"><img src="${asset('avatar.webp')}" width="32" height="32" alt="${esc(poem.author)}"><div class="chat-bubble">${esc(chatGreeting())}</div></div>${messages.map((m,i)=>chatMessage(m,i)).join('')}</div><div class="chat-suggestions">${chatSuggestions().map((q,i)=>`<button data-action="chat-suggestion" data-value="${i}">${esc(q)}</button>`).join('')}</div><form class="chat-form" id="chat-form"><textarea id="chat-input" aria-label="想和詩人聊的話" placeholder="我想聊……" rows="2" maxlength="1000" required></textarea><button type="button" class="icon-button chat-voice" id="chat-voice" data-action="chat-voice" aria-label="用說話輸入" title="用說話輸入">${icon('mic')}</button><button type="submit" class="icon-button" id="chat-send" aria-label="傳送問題" title="傳送問題">${icon('send')}</button></form><p id="chat-voice-status" class="chat-voice-status" role="status" aria-live="polite"></p><div id="chat-error" class="chat-error" role="status"></div></div></div>`;
   $('#chat-form').addEventListener('submit',event=>{event.preventDefault();sendChat($('#chat-input').value.trim());});
   $('#chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('#chat-form').requestSubmit();}});icons();
   chatVoiceUI();
@@ -1662,6 +1665,7 @@ document.addEventListener('click',event=>{
   if(action==='chat-suggestion'){const question=chatSuggestions()[Number(value)];sendChat(question,false,matchPoetPreset(poem.id,question)?.id,'suggestion');}
   if(action==='chat-retry')sendChat('',true);
   if(action==='chat-voice')toggleChatVoice();
+  if(action==='poet-call-preview'&&(isTeacher||isTrial))openPoetCallPreview({poet:poetName(),avatar:asset('avatar.webp'),audience:isTeacher?'teacher':'pupil',opener:button});
   if(action==='chat-speak'){const message=state(poem).chat[Number(value)];if(message?.role==='assistant')speakPoetReply(message.content,button);}
 });
 document.addEventListener('keydown',event=>{

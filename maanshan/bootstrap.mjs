@@ -28,7 +28,7 @@ void loadCurriculum().catch(() => {});
 // Only icons are needed to open the platform. Stroke demonstrations load their
 // own optional library when requested, so they cannot delay reading or login.
 const classroomResources = Promise.allSettled([
-  loadScript('vendor/lucide-maanshan.js?v=20261209-trial2', () => !!window.lucide)
+  loadScript('vendor/lucide-maanshan.js?v=20261209-trial4', () => !!window.lucide)
 ]);
 
 function loadScript(src, available) {
@@ -51,7 +51,7 @@ schoolSession.then(async school => {
     const resources=await classroomResources;
     if(resources.some(result=>result.status==='rejected'))throw new Error('Learning resource unavailable');
     if (invalidated || schoolState() !== school) return;
-    await import('./app.js?v=20261209-trial2');
+    await import('./app.js?v=20261209-trial4');
   } catch {
     if (!invalidated) window.showLoadRecovery?.();
   } finally {

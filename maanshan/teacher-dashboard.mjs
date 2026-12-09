@@ -1,4 +1,5 @@
 import {TERMS_VERSION,termsConfirmationMarkup,bindTermsConfirmation} from './platform-terms.mjs?v=20260930-school27';
+import {BETA_FEATURES,betaBody} from './beta-features.mjs?v=20261209-trial4';
 // Pupils' names, AI summaries and replies can use characters the subset fonts
 // lack; the on-demand extension loads the matching slice of the same design.
 import('./font-extension.mjs?v=20261007-school46').then(module=>module.installFontExtension({families:{sans:'TeacherSans',serif:'TeacherSerif'}})).catch(()=>{});
@@ -18,7 +19,7 @@ const requiresSchoolAuth=location.hostname==='mandarin.aiducation.asia'||/^\/sch
 const legacyHost=!requiresSchoolAuth&&(['aiducation.asia','www.aiducation.asia'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname));
 const sessionChannel=globalThis.BroadcastChannel?new BroadcastChannel('maanshan-school-session'):null;
 function broadcastSession(kind){sessionChannel?.postMessage({kind});}
-const ICONS={overview:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',students:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',quality:'<path d="M6 3h12v18H6zM9 7h6M9 11h6m-6 4h3"/>',refresh:'<path d="M20 7a8 8 0 1 0 0 10M20 3v5h-5"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',empty:'<path d="M4 6h16v14H4zM8 3v6m8-6v6M8 13h8m-8 3h4"/>'};
+const ICONS={camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',chevron:'<path d="m9 6 6 6-6 6"/>',overview:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',students:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',quality:'<path d="M6 3h12v18H6zM9 7h6M9 11h6m-6 4h3"/>',refresh:'<path d="M20 7a8 8 0 1 0 0 10M20 3v5h-5"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',empty:'<path d="M4 6h16v14H4zM8 3v6m8-6v6M8 13h8m-8 3h4"/>'};
 function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||ICONS.empty}</svg>`;}
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function number(value){return typeof value==='number'&&Number.isFinite(value)?value:null;}
@@ -105,8 +106,19 @@ async function enterDashboard(){
  catch(error){if(!current())return;if(error.status===401||error.status===403){clearPrivate();renderLogin('登入已失效，請重新登入。');return;}state.rosterError=true;state.roster=null;}
  if(!current())return;renderFilters();await loadData();
 }
+// 新功能預告: teachers (and 試用帳號 on the demo page) see what is coming; nothing runs yet.
+function betaStrip(){
+ if(state.legacy||!teacherUser(state.auth?.user))return '';
+ const card=(kind,glyph)=>`<button type="button" class="beta-card" data-beta="${kind}"><span class="beta-icon">${icon(glyph)}</span><span class="beta-text"><strong>${BETA_FEATURES[kind].title}</strong><span>${BETA_FEATURES[kind].short}</span></span><span class="beta-more">了解功能${icon('chevron')}</span></button>`;
+ return `<section class="beta-strip" aria-labelledby="beta-title"><div class="beta-head"><h2 id="beta-title">新功能預告</h2><span class="beta-chip">內測中</span><p>以下功能正在學校內部測試，正式開放後會在這裏通知。</p></div><div class="beta-cards">${card('dictation','camera')}${card('poetCall','phone')}</div></section>`;
+}
+function openBeta(kind){
+ if(!BETA_FEATURES[kind])return;
+ document.querySelector('#student-dialog-content').innerHTML=`<header class="dialog-header beta-dialog-header"><div><p class="eyebrow">新功能預告</p><h2 id="student-dialog-title">${BETA_FEATURES[kind].title}<span class="beta-chip">內測中</span></h2></div><button type="button" class="button icon-only" data-action="close-dialog" aria-label="關閉功能說明">×</button></header><div class="dialog-body beta-body">${betaBody(kind,{audience:'teacher'})}<div class="form-actions"><button type="button" class="button primary" data-action="close-dialog">知道了</button></div></div>`;
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
 function renderShell(){
- root.innerHTML=`<main class="teacher-main workspace" id="teacher-main"><section class="cohort-panel" aria-labelledby="view-title"><div class="teacher-controls"><div id="filter-holder"></div></div><div class="cohort-content"><div class="scope-line"><h1 id="view-title">${esc(scopeLabel())}</h1><div class="scope-actions"><span id="sync-state" class="sync-state" role="status"></span><button type="button" class="button quiet" data-action="refresh" aria-label="更新學生資料">${icon('refresh')}更新</button></div></div><div id="dashboard-content"></div></div></section><div id="teacher-tools" class="downloads-panel"></div>${readingLogAllowed()?readingLogShell():''}</main>`;renderFilters();renderTeacherTools();if(readingLogAllowed())showReadingLog();
+ root.innerHTML=`<main class="teacher-main workspace" id="teacher-main">${betaStrip()}<section class="cohort-panel" aria-labelledby="view-title"><div class="teacher-controls"><div id="filter-holder"></div></div><div class="cohort-content"><div class="scope-line"><h1 id="view-title">${esc(scopeLabel())}</h1><div class="scope-actions"><span id="sync-state" class="sync-state" role="status"></span><button type="button" class="button quiet" data-action="refresh" aria-label="更新學生資料">${icon('refresh')}更新</button></div></div><div id="dashboard-content"></div></div></section><div id="teacher-tools" class="downloads-panel"></div>${readingLogAllowed()?readingLogShell():''}</main>`;renderFilters();renderTeacherTools();if(readingLogAllowed())showReadingLog();
 }
 function renderFilters(){
  const f=state.filters,classes=[...new Set((state.roster||[]).filter(s=>!f.grade||String(s.grade)===f.grade).map(s=>String(s.cls||'')))].filter(Boolean).sort();
@@ -910,6 +922,7 @@ function click(event){const button=event.target.closest('button');if(!button||bu
  if(button.dataset.action==='reading-retry'){void loadReadingLog();return;}
  if(button.dataset.action==='reading-export'){void exportReadingScores(button);return;}
 
+ if(button.dataset.beta){openBeta(button.dataset.beta);return;}
  if(button.dataset.studentWords){void openStudentWords(button.dataset.studentWords);return;}
  if(button.dataset.action==='retry-student-words'&&state.detailStudent){void openStudentWords(state.detailStudent.researchId);return;}
  if(button.dataset.action==='more-student-words'&&state.detailStudent&&state.detailData){document.querySelector('#student-dialog-content').innerHTML=studentWordDialog(state.detailStudent,studentLearningBody(state.detailData,true));return;}

@@ -16,8 +16,8 @@ import {publicImagesReady} from './media-images.mjs?v=20261007-school46';
 
 export const HEDGE_MS = 3000;
 export const FONTS = Object.freeze([
-  {family: 'Noto Serif HK', path: '/maanshan/vendor/fonts/noto-serif-hk.woff2', version: '5a75224fd4'},
-  {family: 'Noto Sans HK', path: '/maanshan/vendor/fonts/noto-sans-hk.woff2', version: '8335963c83'}
+  {family: 'Noto Serif HK', path: '/maanshan/vendor/fonts/noto-serif-hk.woff2', version: 'efe9760e38'},
+  {family: 'Noto Sans HK', path: '/maanshan/vendor/fonts/noto-sans-hk.woff2', version: '98441a3f34'}
 ]);
 
 // Ordered routes for one font file. The local copy keeps the cache-busting
