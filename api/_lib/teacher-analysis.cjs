@@ -5,6 +5,7 @@ const {MAX_POEM_ID,ROUND3_OPEN_IDS}=require('./all-poems.cjs');
 const NS='maanshan-teacher-analysis-v1',PROMPT_VERSION='teacher-analysis-v20-paired-observations';
 const MAX_RECORD_BYTES=12*1024*1024,MAX_PROVIDER_BYTES=160*1024,MAX_RESPONSE_BYTES=128*1024;
 const LEASE_MS=120000,PROVIDER_TIMEOUT_MS=42000;
+const SOFT_QUALITY_CODES=new Set(['REPORT_ANALYSIS_TOO_THIN']);
 const BACKGROUND_TIMEOUT_MS=180000,BACKGROUND_LEASE_MS=BACKGROUND_TIMEOUT_MS+30000;
 const backgroundServices=new Set();let backgroundActive=0,backgroundScanning=false,backgroundTimer=null;
 function wakeBackgroundWorker(){
@@ -391,7 +392,11 @@ function createService({loadDataset,buildFollowUp,store,env=process.env,fetchImp
    report.analysis=generated.analysis;report.createdAt=new Date(now()).toISOString();report.responseModel=generated.responseModel;report.syntaxRepaired=report.syntaxRepaired||generated.syntaxRepaired;
    report.usage={inputTokens:report.usage.inputTokens+generated.usage.inputTokens,outputTokens:report.usage.outputTokens+generated.usage.outputTokens};
    const current=await read(key);if(current?.value?.leaseId!==leaseId)fail('ANALYSIS_RETRY_REQUIRED',409,true);
-   if(issues.length){
+   // Length is a style target, not a correctness check: once the revision
+   // budget is spent, a draft whose only remaining issue is length is still
+   // delivered rather than failing the teacher's request.
+   const lengthOnly=issues.length>0&&issues.every(issue=>SOFT_QUALITY_CODES.has(issue.code));
+   if(issues.length&&!(lengthOnly&&!(background&&revisions<1))){
     if(background&&revisions<1){
      if(!await save(key,{schemaVersion:1,status:'pending',learningEpoch:report.dataset.learningEpoch||'initial',stage:'revision_ready',leaseUntil:0,background:true,attempts:0,revisions:revisions+1,draftReport:report,draftChecksum:hash(canonical(report)),issues},current.version))fail('REPORT_STORAGE_UNAVAILABLE');
      wakeBackgroundWorker();return {ok:true,status:'generating',reportId,retryAfterSeconds:3};
@@ -401,7 +406,7 @@ function createService({loadDataset,buildFollowUp,store,env=process.env,fetchImp
     // becomes a completed report, a public response, or a downloadable file.
     error.qualityDiagnostics={analysis:generated.analysis,evidence:payload.evidence,issues};throw error;
    }
-   report.qualityReview={passed:true,revisions:revisions+1};
+   report.qualityReview={passed:true,revisions:revisions+1,...(lengthOnly?{softIssues:issues.map(({code,path})=>({code,path}))}:{})};
    if(!await save(key,{schemaVersion:1,status:'completed',learningEpoch:report.dataset.learningEpoch||'initial',report,reportChecksum:hash(canonical(report))},current.version))fail('REPORT_STORAGE_UNAVAILABLE');
    return {ok:true,reportId,cached:false,report:publicReport(report)};
   }catch(error){

@@ -126,6 +126,15 @@ test('background revisions survive a restart and target titles for up to two qua
  assert.equal(done.qualityReview.revisions,2);assert.equal(done.qualityReview.passed,true);assert.equal(calls,3);
 });
 
+test('a report that stays only too short after both repairs is still delivered to the teacher',async()=>{
+ const rich=()=>{const d=dataset();d.rosterSummary={totalStudents:8,withRecords:6,noRecords:2};d.analytics.summary.byConstruct['writing.dictation']={serverVerified:{measuredN:1,unmeasuredN:1,meanScore:50,correctN:0,incorrectN:1}};return d;};
+ const store=jobStore();let calls=0;const svc=service({store,loadDataset:async()=>rich(),fetchImpl:async()=>{calls++;return provider();}});
+ const queued=await svc.generate({},rich().filters,teacher,{background:true});
+ for(let n=0;n<3;n++)await(await svc.claimPending())();
+ const done=await svc.getReport(queued.reportId);assert.equal(calls,3);assert.equal(done.qualityReview.passed,true);
+ assert.deepEqual(done.qualityReview.softIssues.map(issue=>issue.code),['REPORT_ANALYSIS_TOO_THIN']);
+});
+
 test('persistent jobs still reject a report after two unsuccessful quality repairs',async()=>{
  const store=jobStore();let calls=0;const svc=service({store,fetchImpl:async()=>{calls++;return provider({...validOutput(),overview:'整體能力中等。'});}});
  const queued=await svc.generate({},dataset().filters,teacher,{background:true});await(await svc.claimPending())();await(await svc.claimPending())();
