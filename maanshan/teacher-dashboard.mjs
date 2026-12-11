@@ -368,10 +368,26 @@ async function exportDocument(action){
  if(state.documentJob?.status==='running'||!['xlsx','docx'].includes(action))return;
  let filters;if(action==='xlsx'){filters=await prepareToolScope();if(!filters)return;}else{if(!validReportForScope())return;filters={...state.filters};}
  const reportId=state.assistantReport?.reportId,epoch=sessionEpoch,key=filterKey(filters),job={action,label:action==='xlsx'?'Excel':'Word 報告',scope:filterDescription(filters),status:'running',controller:new AbortController(),message:''};state.documentJob=job;renderTeacherTools();pendingRequests.add(job.controller);
- const timer=setTimeout(()=>job.controller.abort(),35000),current=()=>epoch===sessionEpoch&&state.documentJob===job&&job.status==='running'&&key===filterKey(state.filters)&&key===filterKey(draftFilters());
+ let timer;const current=()=>epoch===sessionEpoch&&state.documentJob===job&&job.status==='running'&&key===filterKey(state.filters)&&key===filterKey(draftFilters());
  try{
-  const response=await fetch(DOCUMENTS,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':state.auth.csrfToken},body:JSON.stringify(action==='xlsx'?{action,filters:toolPayloadFilters(filters)}:{action,reportId}),signal:job.controller.signal});
-  if(!response.ok){const data=await response.json().catch(()=>null);throw Object.assign(new Error('Document failed'),{status:response.status,code:data?.code});}
+  // Large ranges are prepared in the background: 202 means "ask again", and
+  // busy, gateway or network hiccups are retried quietly for up to six minutes.
+  const deadline=Date.now()+360000,body=JSON.stringify(action==='xlsx'?{action,filters:toolPayloadFilters(filters)}:{action,reportId});let response,waitMs=0;
+  for(let attempt=0;;attempt++){
+   if(waitMs){await sleepForAnalysis(waitMs,job.controller.signal);if(!current())return;}
+   const once=new AbortController(),relay=()=>once.abort();job.controller.signal.addEventListener('abort',relay,{once:true});timer=setTimeout(()=>once.abort(),50000);
+   try{response=await fetch(DOCUMENTS,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':state.auth.csrfToken},body,signal:once.signal});}
+   catch(error){if(job.controller.signal.aborted||Date.now()>deadline)throw error;response=null;}
+   finally{clearTimeout(timer);job.controller.signal.removeEventListener('abort',relay);}
+   if(!current())return;
+   if(response&&response.ok&&response.status!==202)break;
+   const data=response?await response.json().catch(()=>null):null;
+   if(response&&![202,408,429,500,502,503,504].includes(response.status)||response&&response.status!==202&&data?.code&&['EXPORT_TOO_LARGE','NARROW_DATE_OR_CLASS_FILTER','INVALID_FILTER','INVALID_EXPORT_REQUEST','REPORT_NOT_FOUND','REPORT_SNAPSHOT_INVALID','REPORT_ARCHIVED','RESEARCH_DISABLED'].includes(data.code))throw Object.assign(new Error('Document failed'),{status:response.status,code:data?.code});
+   if(Date.now()>deadline)throw Object.assign(new Error('Document failed'),{status:response?.status,code:data?.code||'EXPORT_TIMEOUT'});
+   if(response?.status===202||attempt>=1){job.message=response?.status===202?'資料較多，正在整理，請稍候，不用重新按。':'連線較慢，正在自動重試，請稍候。';renderTeacherTools();}
+   waitMs=Math.min(10000,1000*Math.max(1,Number(response?.headers.get('retry-after'))||Number(data?.retryAfterSeconds)||(response?.status===202?3:2+attempt)));
+  }
+  job.message='';
   const mime=action==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   if(!response.headers.get('content-type')?.toLowerCase().startsWith(mime))throw new Error('Invalid document format');const length=Number(response.headers.get('content-length'));if(length>4*1024*1024)throw Object.assign(new Error('Too large'),{code:'EXPORT_TOO_LARGE'});
   const blob=await response.blob();if(!current()||job.controller.signal.aborted)return;if(blob.size<4||blob.size>4*1024*1024)throw new Error('Invalid document size');
@@ -783,17 +799,27 @@ async function exportReadingScores(button){
  const s=readingLog.student;if(!s||readingLog.exporting)return;
  const say=text=>{const el=document.querySelector('#reading-export-status');if(el)el.textContent=text;};
  readingLog.exporting=true;button.disabled=true;say('正在匯出…');
- const controller=new AbortController(),epoch=sessionEpoch,timeout=setTimeout(()=>controller.abort(),30000);pendingRequests.add(controller);
+ const controller=new AbortController(),epoch=sessionEpoch;let timeout;pendingRequests.add(controller);
  try{
-  const response=await fetch(readingQuery({view:'xlsx',student:s.student}),{credentials:'same-origin',cache:'no-store',signal:controller.signal});
-  if(epoch!==sessionEpoch)return;
+  // Busy, gateway and network hiccups are retried quietly before telling the teacher.
+  let response;
+  for(let attempt=0;;attempt++){
+   if(attempt){say('連線較慢，正在自動重試…');await new Promise(resolve=>setTimeout(resolve,1500*attempt));if(epoch!==sessionEpoch)return;}
+   const once=new AbortController(),relay=()=>once.abort();controller.signal.addEventListener('abort',relay,{once:true});timeout=setTimeout(()=>once.abort(),40000);
+   try{response=await fetch(readingQuery({view:'xlsx',student:s.student}),{credentials:'same-origin',cache:'no-store',signal:once.signal});}
+   catch(error){if(controller.signal.aborted||attempt>=3)throw error;response=null;}
+   finally{clearTimeout(timeout);controller.signal.removeEventListener('abort',relay);}
+   if(epoch!==sessionEpoch)return;
+   if(response&&![408,429,500,502,503,504].includes(response.status)||attempt>=3)break;
+  }
+  if(!response)throw new Error('匯出未完成，請再試一次。');
   if(response.status===401){dialog.close();clearPrivate();renderLogin('登入已失效，請重新登入。');return;}
   if(!response.ok){let data=null;try{data=await response.json();}catch{}throw new Error(data?.error||'匯出未完成，請再試一次。');}
   const blob=await response.blob();if(epoch!==sessionEpoch)return;
   const head=new Uint8Array(await blob.slice(0,4).arrayBuffer());if(blob.size<4||head[0]!==80||head[1]!==75||head[2]!==3||head[3]!==4)throw new Error('匯出檔案不完整，請再試一次。');
   download(blob,`朗讀測評分數_${s.grade||''}${s.cls||''}${number(s.classNo)===null?'':'_'+s.classNo+'號'}_${pupilName(s)}_${readingRange(readingLog.days)}.xlsx`.replace(/[\\/:*?"<>|\s]/g,''));
   say('已下載。');
- }catch(error){if(epoch===sessionEpoch)say(error.name==='AbortError'?'30 秒內沒有回應，請再試一次。':error.message||'匯出未完成，請再試一次。');}
+ }catch(error){if(epoch===sessionEpoch)say(error.name==='AbortError'?'連線等候時間較長，請再試一次。':error.message||'匯出未完成，請再試一次。');}
  finally{clearTimeout(timeout);pendingRequests.delete(controller);readingLog.exporting=false;if(document.contains(button))button.disabled=false;}
 }
 function renderMonitor(){

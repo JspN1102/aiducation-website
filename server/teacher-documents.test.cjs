@@ -100,11 +100,36 @@ test('export handler enforces teacher+CSRF, rejects client report text, and repo
   for(const action of ['docx','xlsx']){res=response();await handler({method:'POST',body:{action,reportId:f.report.reportId}},res);assert.equal(res.statusCode,200);assert(Buffer.isBuffer(res.body));assert.match(res.headers['Content-Disposition'],/filename\*=UTF-8''/);assert.equal(res.headers['X-Data-Snapshot'],f.dataset.snapshotId);assert.equal(res.headers['Cache-Control'],'private, no-store');}
   assert.equal(liveCalls,0);assert.equal(requireCalls,4);
 });
-test('timed out document generation keeps concurrency bounded until its worker settles',async()=>{
+test('slow document generation answers 202 and the repeated request collects the same job instead of failing',async()=>{
   const f=fixture(),gate=deferred();let renders=0;const handler=createHandler({requireTeacher:async()=>teacher,loadDataset:async()=>f.dataset,xlsx:async()=>{renders++;await gate.promise;return Buffer.from('PK');},timeoutMs:10,maxConcurrent:1});
-  let res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,504);
-  res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,429);assert.equal(renders,1);gate.resolve();await new Promise(resolve=>setImmediate(resolve));
-  res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,200);assert.equal(renders,2);
+  let res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,202);assert.equal(res.body.code,'EXPORT_PREPARING');
+  res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,202);assert.equal(renders,1);gate.resolve();await new Promise(resolve=>setImmediate(resolve));
+  res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,200);assert.equal(renders,1);
+  res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,200);assert.equal(renders,2,'a delivered job is not served again later');
+});
+test('a busy export waits for a free slot instead of refusing the teacher',async()=>{
+  const f=fixture(),gate=deferred();let renders=0;const handler=createHandler({requireTeacher:async()=>teacher,loadDataset:async()=>f.dataset,xlsx:async()=>{renders++;if(renders===1)await gate.promise;return Buffer.from('PK');},timeoutMs:1000,maxConcurrent:1});
+  const first=response(),second=response(),a=handler({method:'POST',body:{action:'xlsx',filters}},first),b=handler({method:'POST',body:{action:'xlsx',filters:{...filters,cls:'B'}}},second);
+  await new Promise(resolve=>setTimeout(resolve,20));assert.equal(renders,1);gate.resolve();await Promise.all([a,b]);
+  assert.equal(first.statusCode,200);assert.equal(second.statusCode,200);assert.equal(renders,2);
+});
+test('transient storage faults are retried before the teacher sees anything',async()=>{
+  const f=fixture();let loads=0;const handler=createHandler({requireTeacher:async()=>teacher,loadDataset:async()=>{if(++loads<3)throw loads===1?new Error('connection reset'):new data.TeacherDataError('EXPORT_TIMEOUT',504);return f.dataset;},retryDelayMs:1});
+  const res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,200);assert.equal(loads,3);
+});
+test('a grade too large to read at once is exported class by class with every pupil and number intact',async()=>{
+  const f=fixture(),grade={...filters};delete grade.cls;const seen=[];
+  const handler=createHandler({requireTeacher:async()=>teacher,listClasses:async()=>['A','B'],loadDataset:async(req,scope)=>{seen.push(scope.cls||'-');if(!scope.cls)throw new research.ResearchError('NARROW_DATE_OR_CLASS_FILTER',413);return data.buildDataset({rows:f.rows,source:'postgres'},f.roster,scope,NOW);},xlsx:async dataset=>{handler.dataset=dataset;return docs.buildXlsx(dataset);}});
+  const res=response();await handler({method:'POST',body:{action:'xlsx',filters:grade}},res);assert.equal(res.statusCode,200);assert.deepEqual(seen,['-','A','B']);
+  const whole=data.buildDataset({rows:f.rows,source:'postgres'},f.roster,data.normalizeFilters(grade),NOW),joined=handler.dataset;
+  assert.deepEqual(joined.students.map(p=>[p.researchId,p.cls,p.stats?.latest?.byConstruct?.['reading.pronunciation']?.serverVerified?.meanScore??null]),whole.students.map(p=>[p.researchId,p.cls,p.stats?.latest?.byConstruct?.['reading.pronunciation']?.serverVerified?.meanScore??null]));
+  assert.deepEqual(joined.rosterSummary,whole.rosterSummary);assert.equal(joined.filters.cls,undefined);
+  const book=new ExcelJS.Workbook();await book.xlsx.load(res.body);assert.equal(book.getWorksheet('學生明細').rowCount,1+whole.students.length);
+});
+test('a failed export is not cached, so the next click starts afresh',async()=>{
+  const f=fixture();let loads=0;const handler=createHandler({requireTeacher:async()=>teacher,loadDataset:async()=>{if(++loads===1)throw new data.TeacherDataError('INVALID_FILTER',400);return f.dataset;}});
+  let res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,400);
+  res=response();await handler({method:'POST',body:{action:'xlsx',filters}},res);assert.equal(res.statusCode,200);
 });
 
 test('demo Word marks simulated learning once, has no forced limitations, and keeps classroom advice',async()=>{
