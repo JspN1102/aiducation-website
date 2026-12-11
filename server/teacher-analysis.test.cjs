@@ -131,15 +131,26 @@ test('a report that stays only too short after both repairs is still delivered t
  const store=jobStore();let calls=0;const svc=service({store,loadDataset:async()=>rich(),fetchImpl:async()=>{calls++;return provider();}});
  const queued=await svc.generate({},rich().filters,teacher,{background:true});
  for(let n=0;n<3;n++)await(await svc.claimPending())();
- const done=await svc.getReport(queued.reportId);assert.equal(calls,3);assert.equal(done.qualityReview.passed,true);
- assert.deepEqual(done.qualityReview.softIssues.map(issue=>issue.code),['REPORT_ANALYSIS_TOO_THIN']);
+ const done=await svc.getReport(queued.reportId);assert.equal(calls,3);assert.equal(done.qualityReview.passed,false);
+ assert.deepEqual(done.qualityReview.unresolvedIssues.map(issue=>issue.code),['REPORT_ANALYSIS_TOO_THIN']);
 });
 
-test('persistent jobs still reject a report after two unsuccessful quality repairs',async()=>{
+test('persistent jobs deliver the latest draft after two unsuccessful quality repairs instead of failing',async()=>{
  const store=jobStore();let calls=0;const svc=service({store,fetchImpl:async()=>{calls++;return provider({...validOutput(),overview:'整體能力中等。'});}});
  const queued=await svc.generate({},dataset().filters,teacher,{background:true});await(await svc.claimPending())();await(await svc.claimPending())();
- await assert.rejects((await svc.claimPending())(),error=>error.code==='AI_REPORT_QUALITY');
- await assert.rejects(svc.getReport(queued.reportId),error=>error.code==='AI_REPORT_QUALITY');assert.equal(calls,3);
+ await(await svc.claimPending())();assert.equal(calls,3);
+ const done=await svc.getReport(queued.reportId);assert.equal(done.qualityReview.passed,false);assert.equal(done.qualityReview.revisions,2);
+ assert.deepEqual(done.qualityReview.unresolvedIssues,[{code:'UNSUPPORTED_ABILITY_LEVEL',path:'overview'}]);
+ assert.equal((await svc.check(queued.reportId)).report.reportId,queued.reportId);
+});
+
+test('a provider outage during a repair round delivers the existing draft instead of failing',async()=>{
+ const store=jobStore();let calls=0,clock=now;
+ const svc=service({store,now:()=>clock,fetchImpl:async()=>{calls++;if(calls===1)return provider({...validOutput(),overview:'整體能力中等。'});const e=new Error('down');e.name='TypeError';throw e;}});
+ const queued=await svc.generate({},dataset().filters,teacher,{background:true});await(await svc.claimPending())();
+ for(let n=0;n<6;n++){const task=await svc.claimPending();if(!task){clock+=31000;continue;}await task();}
+ const done=await svc.getReport(queued.reportId);assert.equal(done.qualityReview.passed,false);assert.equal(done.qualityReview.deliveredAfter,'AI_UNAVAILABLE');
+ assert.equal(done.analysis.overview,'整體能力中等。');assert.equal(calls,4);
 });
 
 test('the persistent worker bounds paid generation globally while draining more than two queued reports',async()=>{
@@ -295,20 +306,14 @@ test('quality review persists an undisclosed draft, one leased model revision us
  assert.equal(loads,1);assert.equal((await svc.continueReport(initial.reportId,teacher)).cached,true);assert.equal(calls,2);
  assert.equal((await svc.getReport(initial.reportId)).dataset.students[0].displayName,'PRIVATE_NAME');
 });
-test('a revision still violating content rules never becomes an exportable report',async()=>{
+test('a synchronous revision still violating content rules is delivered with its unresolved checks recorded',async()=>{
  let calls=0;const store=memoryStore(),svc=service({store,fetchImpl:async()=>{calls++;return provider({...validOutput(),overview:'整體能力中等。'});}});
  const first=await svc.generate({},dataset().filters,teacher);assert.equal(first.nextAction,'continue');
- await assert.rejects(svc.continueReport(first.reportId,teacher),e=>e.code==='AI_REPORT_QUALITY');assert.equal(calls,2);
- await assert.rejects(svc.getReport(first.reportId),e=>e.code==='AI_REPORT_QUALITY');
- await assert.rejects(svc.continueReport(first.reportId,teacher),e=>e.code==='AI_REPORT_QUALITY');assert.equal(calls,2);
- const failed=store.data.get('report/'+first.reportId.slice(3)).value;
- assert.equal(failed.promptVersion,analysis.PROMPT_VERSION);
- assert.deepEqual(failed.qualityIssues,[{code:'UNSUPPORTED_ABILITY_LEVEL',path:'overview'}]);
- assert.equal(failed.qualityDiagnostics.analysis.overview,'整體能力中等。');
- assert.doesNotMatch(JSON.stringify(failed.qualityDiagnostics),/PRIVATE_|draftReport|researchId|displayName|login/);
- const res=response(),handler=createHandler({authModule:{requireActor:async()=>teacher},analysisModule:svc});
- await handler({method:'GET',query:{reportId:first.reportId}},res);
- assert.equal(res.statusCode,502);assert.doesNotMatch(JSON.stringify(res.body),/整體能力|qualityDiagnostics|evidenceIds/);
+ const done=await svc.continueReport(first.reportId,teacher);assert.equal(calls,2);
+ assert.equal(done.report.reportId,first.reportId);
+ const stored=await svc.getReport(first.reportId);assert.equal(stored.qualityReview.passed,false);
+ assert.deepEqual(stored.qualityReview.unresolvedIssues,[{code:'UNSUPPORTED_ABILITY_LEVEL',path:'overview'}]);
+ await svc.continueReport(first.reportId,teacher);assert.equal(calls,2);
 });
 
 test('narrative evidence distinguishes unique completed students, paired learning observations and character-average thresholds',()=>{
