@@ -31,7 +31,9 @@ const PET_TEACHERS=new Set(['jasper','molly']);
 // (the result CHECK is unchanged). Keyed by the pupil's account, so only they
 // get it, also after a 重置進度. pet9: a second pupil who wished for a dragon
 // gets the same one. pet10: the 6A pupil who wished for a duck gets a duckling.
-const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon'],['s_92b4967a5d35de0d1d2fd1c1','dragon'],['s_850cd25d4532bae0e7914753','duck']]);
+const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon'],['s_92b4967a5d35de0d1d2fd1c1','dragon'],['s_850cd25d4532bae0e7914753','duck'],
+  // pet11: 6C 死神 → 大司命, 4F 火電水草神龍 → 彩虹龍, 3D 一隻火龍 → 火龍, 1B 會飛的小鹿 and 2B (Gchhgh) → 白鹿.
+  ['s_7fadc73d6db32c96dcd098fb','siming'],['s_6499c4effcd7b94c8eadb6bf','rainbow'],['s_038a2fc9e8805c86ec1756fe','fire'],['s_bbe171a71cf61d9da656944e','whitedeer'],['s_b915f011ac02ffc1047ef60c','whitedeer']]);
 const customOf=row=>row?.choice==='mystery'&&CUSTOM.get(row.actor_id)||null;
 function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||HOLIDAYS.has(d.toISOString().slice(0,10))||d.getUTCHours()>=16;}
 function petAllowed(actor){return actor?.role==='student'||actor?.role==='teacher'&&PET_TEACHERS.has(actor.login);}

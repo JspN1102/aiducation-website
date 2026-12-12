@@ -23,11 +23,11 @@
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261129';
+const V = '20261118', PET1 = '20261117', TEXT = '20261213';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 // A pupil's own pet (pet8): a granted wish drawn for that one pupil takes the pouch's place.
-const OWN = {dragon: '20261124', duck: '20261129'};
+const OWN = {dragon: '20261124', duck: '20261129', rainbow: '20261213', fire: '20261213', whitedeer: '20261213', siming: '20261213'};
 const M = 'media/pets/';
 const ORDER = ['deer', 'crane', 'peacock', 'rabbit', 'mystery'];
 // Stage boxes as fractions of the 3:2 scene (left, top, width, height): the
@@ -41,7 +41,12 @@ const PETS = {
   dragon: {kind: 'egg', egg: [.3352, .46, .254, .412], baby: [.2263, .2219, .4647, .682], hue: '#7a55a8', glow: '#efe6ff'},
   // The duck's frames run slower (egg 2.2 s, tap 4.1 s, idle rests 6 s between
   // sways) and its egg stirs only every other nudge.
-  duck: {kind: 'egg', egg: [.3085, .4854, .244, .363], baby: [.3042, .2949, .23, .545], hue: '#c08a1e', glow: '#fff4cc', eggMs: 2200, clickMs: 4100, calm: true}
+  duck: {kind: 'egg', egg: [.3085, .4854, .244, .363], baby: [.3042, .2949, .23, .545], hue: '#c08a1e', glow: '#fff4cc', eggMs: 2200, clickMs: 4100, calm: true},
+  // pet11: four more granted wishes (meowa animations), paced like the duck.
+  rainbow: {kind: 'egg', egg: [0.2515, 0.4855, 0.254, 0.327], baby: [0.1671, 0.1383, 0.3787, 0.64], hue: '#5f8fb0', glow: '#eef6ff', eggMs: 2194, clickMs: 4098, calm: true},
+  fire: {kind: 'egg', egg: [0.5509, 0.4779, 0.276, 0.385], baby: [0.4, 0.2893, 0.3267, 0.52], hue: '#c0452e', glow: '#ffe9d6', eggMs: 2194, clickMs: 4098, calm: true},
+  whitedeer: {kind: 'egg', egg: [0.2631, 0.4976, 0.2307, 0.235], baby: [0.2774, 0.2252, 0.284, 0.615], hue: '#6f9cc4', glow: '#eaf4ff', eggMs: 2194, clickMs: 4098, calm: true},
+  siming: {kind: 'egg', egg: [0.3768, 0.4723, 0.2467, 0.213], baby: [0.2607, 0.2048, 0.3573, 0.627], hue: '#3a3340', glow: '#f3e8d8', eggMs: 2194, clickMs: 2194, calm: true}
 };
 // The deer's shadow: deep in the forest after the four poems, then closer each
 // reading day (centre x, feet y and height as fractions of the scene), first a
@@ -274,7 +279,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
   // ---- the stage -----------------------------------------------------------
   const bgImg = (url, extra = '') => `<img class="pet-bg${extra}" src="${url}" width="1536" height="1024" alt="" decoding="async">`;
   const babyActor = key => `<button type="button" class="pet-actor pet-baby" data-pet-poke="baby" style="${box(PETS[key].baby)}" aria-label="摸摸${esc(name(key))}"><img class="pet-idle" src="${art(key, 'idle')}" alt="" decoding="async"><img class="pet-click" alt="" decoding="async" hidden></button>`;
-  const eggActor = (key, warm) => `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(PETS[key].egg)};--warm:${warm}" aria-label="摸摸${esc(name(key))}蛋"><img class="pet-rest" src="${art(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
+  const eggActor = (key, warm) => `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(PETS[key].egg)};--warm:${warm}" aria-label="摸摸${esc(T.pets[key].first || name(key) + '蛋')}"><img class="pet-rest" src="${art(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
   const pouchActor = (glow, open = false) => `<button type="button" class="pet-actor pet-pouch${open ? ' open' : ''}" data-pet-poke="pouch" style="${box(PETS.mystery.pouch)}" aria-label="摸摸${esc(name('mystery'))}">
       <img class="pet-rest" src="${M}mystery-pouch-${V}.webp" width="340" height="363" alt="" decoding="async"><i class="pet-pouch-glow" style="opacity:${glow}"></i><i class="pet-sparks" style="opacity:${glow}"><b></b><b></b><b></b><b></b></i></button>`;
   function deerAtStep(step, need) { return DEER_WAY[Math.min(3, Math.max(0, Math.round((step - 1) * 3 / need)))]; }
@@ -334,7 +339,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
   function heading(key) {
     const m = mode();
     if (m === 'browse' || key === 'mystery' || (m === 'waiting' && PETS[key].kind !== 'egg')) return name(key);
-    return m === 'waiting' ? name(key) + '蛋' : name(key) + '寶寶';
+    return m === 'waiting' ? T.pets[key].first || name(key) + '蛋' : T.pets[key].grown || name(key) + '寶寶';
   }
   // Live rows: done once claimed, ready while a reward waits to be claimed.
   function journey(key, live) {

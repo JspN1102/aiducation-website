@@ -185,6 +185,14 @@ test('pet10: the 6A duck wish is a duck; the two dragons stay dragons',()=>{
   assert.deepEqual([...pet.CUSTOM.values()].filter(v=>v==='dragon').length,2);
 });
 
+test('pet11: four more wishes become their own pets',()=>{
+  assert.equal(pet.CUSTOM.get('s_7fadc73d6db32c96dcd098fb'),'siming');
+  assert.equal(pet.CUSTOM.get('s_6499c4effcd7b94c8eadb6bf'),'rainbow');
+  assert.equal(pet.CUSTOM.get('s_038a2fc9e8805c86ec1756fe'),'fire');
+  assert.equal(pet.CUSTOM.get('s_bbe171a71cf61d9da656944e'),'whitedeer');
+  assert.equal(pet.CUSTOM.get('s_b915f011ac02ffc1047ef60c'),'whitedeer');
+});
+
 test('a pouch opened before Jasper answers waits; his answer reaches the pupil; old draws stay; a teacher reset starts again from 0',async()=>{
   const {pool,api,wishes}=setup({actor:jasper});
   await api.choose(post({action:'pet_choose',choice:'mystery',wish:'貓'}));
