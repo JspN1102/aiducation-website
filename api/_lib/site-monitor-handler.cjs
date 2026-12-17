@@ -17,7 +17,11 @@ const SPEECH_LIMIT=4800; // MONTHLY_SITE_LIMIT in api/speech-to-text.js
 const JOBS=[['maanshan-backup','每日備份',30*HOUR],['maanshan-health-check','健康檢查',45*MINUTE],['maanshan-health-restore','恢復演練',50*HOUR],['certbot','證書續期',36*HOUR]];
 const CERTS=[['mandarin.aiducation.asia','學生平台證書'],['aiducation.hk.cn','展示版證書']];
 const CLIENT_ERROR_LABELS={network:'網絡中斷',timeout:'等候超時',permission_denied:'未允許錄音',audio_unavailable:'無法播放或錄音',provider_unavailable:'評分服務不可用',
-  invalid_response:'回覆不完整',storage_unavailable:'本機儲存不可用',unsupported:'裝置不支援',unknown:'其他',script:'頁面程式錯誤'};
+  invalid_response:'回覆不完整',storage_unavailable:'本機儲存不可用',unsupported:'裝置不支援',unknown:'其他',
+  script:'頁面程式錯誤（來源未明）',script_muted:'腳本錯誤（來源隱藏）',script_own:'本站程式錯誤',
+  script_extension:'瀏覽器擴充功能錯誤',script_external:'外部腳本錯誤',resize_loop:'頁面尺寸更新通知',
+  reading_rejected:'朗讀拒評（原因未記錄）',reading_text:'朗讀拒評（詩句文字）',reading_audio:'朗讀拒評（錄音）',reading_other:'朗讀拒評（其他原因）',
+  mic_missing:'找不到可用的麥克風',mic_busy:'麥克風未能啟動',audio_short:'錄音太短',audio_long:'錄音太長',audio_decode:'錄音處理失敗'};
 const OPERATION_LABELS={reading:'朗讀評分',handwriting:'手寫',chat:'對話',report:'報告',challenge:'挑戰'};
 const UNITS=[['maanshan','網站程式'],['nginx','網頁伺服器'],['postgresql@14-main','資料庫'],['maanshan-hk-tunnel','香港通道 3100'],
   ['maanshan-hk-tunnel@3101','香港通道 3101'],['maanshan-hk-tunnel@3102','香港通道 3102'],['maanshan-relay-2222','直連中轉 2222'],['maanshan-egress-shape','出口限速']];
@@ -186,11 +190,32 @@ const DAILY_SQL={
     FROM research_events WHERE received_at >= $1 GROUP BY 1 ORDER BY pupils DESC,slot DESC LIMIT 1`,
   week:`SELECT day,count(DISTINCT research_id)::int AS pupils FROM (SELECT floor(extract(epoch FROM received_at-$1::timestamptz)/86400)::int AS day,research_id
     FROM research_events WHERE received_at >= $1::timestamptz-interval '6 days') x GROUP BY ROLLUP(day)`,
-  // Per label (page-script errors, itemId client.*, apart): events, pupils and the most from one pupil; the total row counts pupils once.
+  // Classify before counting so multiple messages or views never count a pupil twice per label.
+  // Script errors take precedence: a rejected play() promise need not involve the microphone.
   clients:`SELECT GROUPING(code)=1 AS total,code,sum(n)::int AS n,count(DISTINCT research_id)::int AS pupils,max(n)::int AS top
-    FROM (SELECT CASE WHEN record->'event'->>'itemId' LIKE 'client.%' THEN 'script' WHEN record->'event'->'error'->>'code' IN (${ERROR_CODES.map(c=>`'${c}'`).join(',')})
-        THEN record->'event'->'error'->>'code' ELSE 'unknown' END AS code,research_id,count(*)::int AS n FROM research_events
-      WHERE received_at >= $1 AND source='client' AND record->'event'->>'type'='error' AND coalesce(record->'event'->'error'->>'code','')<>'aborted' GROUP BY 1,2) x
+    FROM (SELECT CASE
+        WHEN item LIKE 'client.%' THEN CASE
+          WHEN ctx->>'errorKind'='resize-loop' THEN 'resize_loop'
+          WHEN ctx->>'errorSource' IN ('own-module','own-page') THEN 'script_own'
+          WHEN ctx->>'errorSource'='extension' THEN 'script_extension'
+          WHEN ctx->>'errorSource'='other-origin' THEN 'script_external'
+          WHEN ctx->>'errorKind'='muted' THEN 'script_muted'
+          ELSE 'script' END
+        WHEN activity='read' AND item ~ '^p[0-9]+[.]l[0-9]+$' AND err->>'code'='invalid_response'
+          AND err->>'retryable'='false' AND ctx->>'httpStatus'='422' THEN CASE ctx->>'errorDetail'
+          WHEN 'rejected-text' THEN 'reading_text' WHEN 'rejected-audio' THEN 'reading_audio'
+          WHEN 'rejected-other' THEN 'reading_other' ELSE 'reading_rejected' END
+        WHEN ctx->>'errorDetail'='mic-denied' THEN 'permission_denied'
+        WHEN ctx->>'errorDetail'='mic-missing' THEN 'mic_missing'
+        WHEN ctx->>'errorDetail'='mic-busy' THEN 'mic_busy'
+        WHEN ctx->>'errorDetail'='too-short' THEN 'audio_short'
+        WHEN ctx->>'errorDetail'='too-long' THEN 'audio_long'
+        WHEN ctx->>'errorDetail' IN ('decode','transcode') THEN 'audio_decode'
+        WHEN err->>'code' IN (${ERROR_CODES.map(c=>`'${c}'`).join(',')}) THEN err->>'code' ELSE 'unknown' END AS code,
+        research_id,count(*)::int AS n FROM (
+          SELECT research_id,activity,record->'event'->>'itemId' AS item,record->'event'->'context' AS ctx,record->'event'->'error' AS err
+          FROM research_events WHERE received_at >= $1 AND source='client' AND record->'event'->>'type'='error'
+        ) events WHERE coalesce(err->>'code','')<>'aborted' GROUP BY 1,2) x
     GROUP BY ROLLUP(code)`,
   month:`SELECT count(*)::int AS readings FROM research_events WHERE received_at >= $1 AND source='server_verified' AND record->'event'->>'type'='provider_result'
     AND record->'event'->>'operation'='reading' AND record->'event'->'error' IS NULL`,

@@ -4,6 +4,7 @@
 // ③ scene-3：點士兵，一個個想到酸梅、嘴裏冒口水，量表下降，精神起來。
 // ④ 黃昏乾山路地圖：沿着山路拖軍隊（或點軍隊走一段），走到盡頭梅林和泉水出現，口渴量表降到綠色。
 // 所有疊加物用 16:9 畫面的 % 座標；鏡頭推近只用 CSS transform。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -294,9 +295,7 @@ export function mountPlumThirst(holder, {initialState, readOnly = false, playAud
     if (dead) return null;
     const token = ++speakGen;
     speaking = true; render();
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, audio, abort.signal);
     if (dead) return null;
     if (token !== speakGen) return null;
     speaking = false;

@@ -524,7 +524,19 @@ function chatConcernsMarkup(now){
  return `<div class="chat-concerns">${title}${pending?`<p class="monitor-note"><strong class="chat-flag">${shown(pending)} 條待核實</strong>（未核實的不論日期都會列出）</p>`:''}${chatConcerns.actionError?`<p class="status-strip error" role="alert">${esc(chatConcerns.actionError)}</p>`:''}${list.length?`<ol class="chat-concern-list">${list.map(c=>`<li><p class="chat-concern-meta"><strong class="chat-flag">⚠ ${esc(concern(c.concern))}</strong><span>${esc(pupilName(c))} · ${esc(pupilClass(c))}${c.poemTitle?' · 《'+esc(c.poemTitle)+'》':''}${topic(c.topic)?' · '+esc(topic(c.topic)):''}</span><time>${esc(when(c.at,now))}</time></p><p class="chat-concern-who">學生：</p><blockquote>${esc(c.question||'')}</blockquote><p class="chat-concern-who">詩人：</p><blockquote class="chat-concern-reply">${esc(c.reply||'（沒有回覆）')}</blockquote>${actions(c)}</li>`).join('')}</ol>`:`<p class="monitor-note">${span}沒有需要關注的聊天。</p>`}`
   +monitorNote([list.length>=number(d.limit)?'只列出最近 '+d.limit+' 條':'','由 AI 自動標記，請先核實；按「轉告老師」後，三位老師的「AI聊天次數」才會看到，而且只看到勾選的內容；「不算違規」會清除這個 ⚠'])+'</div>';
 }
-function clientErrorItems(list){return list.map(e=>['info',e.label||'其他',shown(e.count)+' 次'+(number(e.pupils)===null?'':'（'+shown(e.pupils)+' 位學生）'),number(e.topPupil)===null?'':'其中 1 位學生就有 '+shown(e.topPupil)+' 次']);}
+function clientErrorItems(list){
+ const hints={
+  script_muted:'瀏覽器隱藏了出錯位置，未能確定原因',
+  permission_denied:'請檢查裝置和瀏覽器的麥克風權限',
+  mic_missing:'請檢查麥克風是否已連接',mic_busy:'請檢查其他應用程式是否正在錄音',
+  reading_text:'評分服務未能處理詩句，可先讀下一句',
+  reading_audio:'評分服務未能處理這段錄音，請重新朗讀'
+ };
+ return list.map(e=>{
+  const detail=[number(e.topPupil)===null?'':'其中 1 位學生就有 '+shown(e.topPupil)+' 次',Object.hasOwn(hints,e.code)?hints[e.code]:''].filter(Boolean).join('。');
+  return ['info',e.label||'其他',shown(e.count)+' 次'+(number(e.pupils)===null?'':'（'+shown(e.pupils)+' 位學生）'),detail];
+ });
+}
 function jobState(job,now){
  if(job.loadState!=='loaded')return ['unknown','未安裝'];
  if(job.running)return ['ok','運行中'];
@@ -872,7 +884,7 @@ function renderMonitor(){
   // 今日 or 3 日 (today and the two days before); an older server sends today only.
   const three=Array.isArray(today.clientErrors3)&&s.clients3,wide=three&&monitor.clientDays===3,list=rows(wide?today.clientErrors3:today.clientErrors);
   const dayToggle=three?`<div class="usage-days monitor-span" role="group" aria-label="時間範圍">${[[1,'今日'],[3,'近 3 日']].map(([v,label])=>`<button type="button" class="button small quiet" data-monitor-client-days="${v}" aria-pressed="${monitor.clientDays===v}">${label}</button>`).join('')}</div>`:'';
-  clients=monitorCard(wide?'學生端問題（近 3 日）':'學生端問題（今日）',wide?s.clients3:s.clients,dayToggle+monitorList(clientErrorItems(list))+monitorNote(['學生裝置自動回報，不含學生自己取消的操作'])+chatConcernsMarkup(now));
+  clients=monitorCard(wide?'學生端問題（近 3 日）':'學生端問題（今日）',wide?s.clients3:s.clients,dayToggle+monitorList(clientErrorItems(list))+monitorNote(['學生裝置自動回報，已排除標記為取消的操作'])+chatConcernsMarkup(now));
  }else if(today)summary=monitorCard('今日概況',s.today,'');
  const series=rows(d.traffic?.series);
  if(series.length){

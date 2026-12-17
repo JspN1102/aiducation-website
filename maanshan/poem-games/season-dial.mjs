@@ -2,6 +2,7 @@
 // 四步，每步做一句詩的動作：① 點季節盤上的四季看畫，找到荷葉沒了的「秋」，按「確認」；② 把霜拖到菊枝上，枝被壓彎又彈回挺立（三次）；
 // ③ 蘇軾對朋友說「君須記」，再點季節盤找到橙黃橘綠的「冬」，按「確認」；④ 點樹上的橙和橘，霜霧散開，亮起金黃和青綠。
 // 所有疊加物都用 16:9 畫面的 % 座標（scene-N.webp 都是 1600×900）。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -259,9 +260,7 @@ export function mountSeasonDial(holder, {initialState, readOnly = false, playAud
     const token = ++speakGen;
     for (const target of list) {
       if (dead || token !== speakGen) return null;
-      let ok, timer;
-      try { ok = await Promise.race([Promise.resolve(playAudio ? playAudio(target) : true), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-      view.clearTimeout(timer); timers.delete(timer);
+      const ok = playAudio ? await playGameAudio(playAudio, target, abort.signal) : true;
       if (dead || token !== speakGen) return null;
       if (ok === false) { research.error('audio', 'audio_unavailable'); if (!auto) tell(FAIL); return false; }
       if (ok === null) return null;

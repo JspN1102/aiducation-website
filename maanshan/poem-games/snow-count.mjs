@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -134,7 +135,7 @@ export function mountSnowCount(holder,{initialState,readOnly=false,playAudio,onS
   function whoosh(level){try{const c=ac(),t=c.currentTime,len=1+level*.3;if(!noise){noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noise.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;}
     const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(450+level*300,t);f.frequency.exponentialRampToValueAtTime(1300+level*450,t+len*.5);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06+level*.03,t+.28);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);s.stop(t+len+.05);}catch{}}
-  async function speak(text){let ok=false,timer=0;try{ok=await Promise.race([Promise.resolve().then(()=>playAudio?.({text})),new Promise(r=>{timer=later(()=>r(false),15000);})]);}catch{ok=false;}finally{view.clearTimeout(timer);timers.delete(timer);}return ok;}
+  function speak(text){return playGameAudio(playAudio,{text},signal);}
   const audioStep=()=>shown==='done'?'game':shown;
   function say(li){if(readOnly||dead||typeof playAudio!=='function'||spoken.has(li))return;spoken.add(li);queue.push(li);void pump();}
   async function pump(){

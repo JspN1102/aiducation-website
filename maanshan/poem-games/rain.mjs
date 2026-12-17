@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {RAIN_GLYPHS} from './rain-glyphs.mjs?v=20260919a';
@@ -35,7 +36,7 @@ export function mountRain(holder,{initialState,readOnly=false,playAudio,onState,
   let phase=done?'done':readOnly?'readonly':'intro',round=Math.max(0,caught.findIndex(n=>n===0));
   let lane=1,boatPercent=50,wave=[],progress=0,raf=0,motionFrame=0,previousTime=0,drag=null,lastCorrect=false;
   let fieldWidth=1,fieldHeight=1,paintedBoatX=null,paintedRainY=null;
-  let loading=0,loadTimer=0,audioGeneration=0,audioTimer=0,speaking=false,advanceTimer=0,advanceBlocked=false;
+  let loading=0,loadTimer=0,audioGeneration=0,speaking=false,advanceTimer=0,advanceBlocked=false;
   const research=createProcessResearch(onResearch,{prefix:'game.rain',context:()=>replaying?{mode:'free'}:{},alive:()=>!dead});
   const step=index=>`word.${index}`;
   const choiceId=(index,char)=>`option.${ROUNDS[index].options.findIndex(option=>option[0]===char)}`;
@@ -186,14 +187,14 @@ export function mountRain(holder,{initialState,readOnly=false,playAudio,onState,
   function replay(){
     if(dead||!ready||!done||solved)return;
     replaying=true;research.reset();
-    stopDrag();clearAdvance();stopFrame();audioGeneration++;speaking=false;view.clearTimeout(audioTimer);
+    stopDrag();clearAdvance();stopFrame();audioGeneration++;speaking=false;
     replaying=true;done=false;caught=ROUNDS.map(()=>0);round=0;lane=1;boatPercent=50;wave=[];progress=0;lastCorrect=false;phase='intro';
     refresh();tell('再收集五個字，原來的成果已保留。');
   }
   async function listen(index){
-    if(dead||!ready||speaking)return;const token=++audioGeneration,target=ROUNDS[index];speaking=true;pause();refresh();let result,timeout;
+    if(dead||!ready||speaking)return;const token=++audioGeneration,target=ROUNDS[index];speaking=true;pause();refresh();
     research.hint(step(index),'audio');
-    try{result=await Promise.race([Promise.resolve(playAudio?.({char:target.char,pinyin:target.pinyin})),new Promise(resolve=>{timeout=view.setTimeout(()=>resolve(false),20000);audioTimer=timeout;})]);}catch{result=false;}finally{view.clearTimeout(timeout);if(audioTimer===timeout)audioTimer=0;}
+    const result=await playGameAudio(playAudio,{char:target.char,pinyin:target.pinyin},events.signal);
     if(dead||token!==audioGeneration)return;speaking=false;refresh();
     if(result===false){research.error(step(index),'audio_unavailable');tell('聲音暫時未能播放，看拼音也可以練習。');}
     scheduleAdvance();
@@ -242,7 +243,7 @@ export function mountRain(holder,{initialState,readOnly=false,playAudio,onState,
   const resizeObserver=new view.ResizeObserver(measure);resizeObserver.observe(field);measure();
   tell(done?'點字卡聽讀音，也可以再玩五個字。':readOnly?'看看這五個字的讀音。':'一局收集五個不同的字。接錯也能再來。');refresh();void load();
   return {
-    showSolution(){if(dead||solved)return;stopDrag();research.hint('game','reveal');clearAdvance();stopFrame();solved=true;phase='solution';audioGeneration++;speaking=false;view.clearTimeout(audioTimer);refresh();tell(KNOWLEDGE);},
-    destroy(){if(dead)return;dead=true;loading++;audioGeneration++;stopDrag();clearAdvance();stopFrame();view.cancelAnimationFrame(motionFrame);motionFrame=0;resizeObserver.disconnect();view.clearTimeout(loadTimer);view.clearTimeout(audioTimer);events.abort();root.remove();}
+    showSolution(){if(dead||solved)return;stopDrag();research.hint('game','reveal');clearAdvance();stopFrame();solved=true;phase='solution';audioGeneration++;speaking=false;refresh();tell(KNOWLEDGE);},
+    destroy(){if(dead)return;dead=true;loading++;audioGeneration++;stopDrag();clearAdvance();stopFrame();view.cancelAnimationFrame(motionFrame);motionFrame=0;resizeObserver.disconnect();view.clearTimeout(loadTimer);events.abort();root.remove();}
   };
 }

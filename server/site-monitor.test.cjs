@@ -249,7 +249,7 @@ test('payload shape: aggregates from injected systemd, database and traffic fake
       providers:[{operation:'reading',label:'朗讀評分',count:150,failed:2},{operation:'chat',label:'對話',count:25,failed:0},{operation:'other',label:'其他',count:1,failed:1}],
       latency:[{kind:'reading',label:'朗讀評分',count:300,p50Ms:2500,p95Ms:7000},{kind:'report',label:'朗讀報告',count:0,p50Ms:null,p95Ms:null},{kind:'chat',label:'對話',count:20,p50Ms:4100,p95Ms:9000}]},
     clientErrors:[{code:'network',label:'網絡中斷',count:12,pupils:4,topPupil:null},{code:'permission_denied',label:'未允許錄音',count:30,pupils:3,topPupil:24},
-      {code:'script',label:'頁面程式錯誤',count:10,pupils:3,topPupil:5},{code:'unsupported',label:'裝置不支援',count:7,pupils:1,topPupil:null},{code:'unknown',label:'其他',count:1,pupils:1,topPupil:null}],
+      {code:'script',label:'頁面程式錯誤（來源未明）',count:10,pupils:3,topPupil:5},{code:'unsupported',label:'裝置不支援',count:7,pupils:1,topPupil:null},{code:'unknown',label:'其他',count:1,pupils:1,topPupil:null}],
     clientErrorPupils:9,clientErrors3:p.today.clientErrors,clientErrorPupils3:9,monthReadings:1300,lastRecordAt:T-42000,checkedAt:T});
   assert.deepEqual(p.usage,{available:true,dbMB:145,speech:{month:'2026-10',used:19,limit:4800},checkedAt:T});
   assert.equal(p.upkeep.available,true);assert.equal(p.upkeep.checkedAt,T);
@@ -277,7 +277,10 @@ test('payload shape: aggregates from injected systemd, database and traffic fake
 
 test('pupil-side problems: page-script errors apart, pupils per kind and per day, one pupil tapping again and again',async()=>{
   const sql=monitor.DAILY_SQL.clients;
-  assert.match(sql,/^SELECT GROUPING\(code\)=1 AS total,/);assert.match(sql,/WHEN record->'event'->>'itemId' LIKE 'client\.%' THEN 'script'/);
+  assert.match(sql,/^SELECT GROUPING\(code\)=1 AS total,/);assert.match(sql,/WHEN item LIKE 'client\.%' THEN CASE/);
+  assert.match(sql,/WHEN ctx->>'errorKind'='muted' THEN 'script_muted'/);
+  assert.match(sql,/WHEN ctx->>'errorSource' IN \('own-module','own-page'\) THEN 'script_own'/);
+  assert.match(sql,/err->>'code'='invalid_response'\s+AND err->>'retryable'='false' AND ctx->>'httpStatus'='422'/);
   assert.match(sql,/WHERE received_at >= \$1 AND source='client'/,'today first, read-only aggregates');assert.match(sql,/GROUP BY ROLLUP\(code\)$/);
   assert(sql.includes("IN ('network','timeout','permission_denied','audio_unavailable','provider_unavailable','invalid_response','storage_unavailable','unsupported','unknown')"));
   // A code outside the list (the query already folds them) is merged into 其他.
@@ -292,14 +295,35 @@ test('pupil-side problems: page-script errors apart, pupils per kind and per day
   assert.deepEqual([p.today.clientErrors,p.today.clientErrorPupils,p.verdict.sections.clients.text],[[],0,'今天學生裝置沒有回報問題。']);
 });
 
+test('script origins, reading refusals and microphone problems stay separate in both time ranges',async()=>{
+  const labels={
+    script_muted:'腳本錯誤（來源隱藏）',script_own:'本站程式錯誤',script_extension:'瀏覽器擴充功能錯誤',script_external:'外部腳本錯誤',resize_loop:'頁面尺寸更新通知',
+    reading_rejected:'朗讀拒評（原因未記錄）',reading_text:'朗讀拒評（詩句文字）',reading_audio:'朗讀拒評（錄音）',reading_other:'朗讀拒評（其他原因）',
+    mic_missing:'找不到可用的麥克風',mic_busy:'麥克風未能啟動',audio_short:'錄音太短',audio_long:'錄音太長',audio_decode:'錄音處理失敗',
+    permission_denied:'未允許錄音',invalid_response:'回覆不完整'
+  };
+  const clients=Object.keys(labels).map(code=>({total:false,code,n:code==='script_muted'?11:1,pupils:1,top:1}));
+  clients.push({total:true,code:null,n:clients.length+10,pupils:2,top:11});
+  const p=await fakes({rows:{daily:{...DAILY_ROWS,clients}}}).monitor.collect();
+  for(const list of [p.today.clientErrors,p.today.clientErrors3]){
+    assert.deepEqual(Object.fromEntries(list.map(e=>[e.code,e.label])),labels);
+    assert.equal(list[0].code,'script_muted');assert.equal(list[0].count,11);
+    for(const entry of list)assert(monitor.DAILY_SQL.clients.includes("'"+entry.code+"'"));
+  }
+  assert.equal(p.today.clientErrorPupils,2);assert.match(p.verdict.sections.clients.text,/共 26 次/);
+});
+
 test('網站後台 page: times and pupils per kind, the one-pupil note, and an older server without pupil figures',()=>{
   const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
   const source=fs.readFileSync(path.join(__dirname,'../maanshan/teacher-dashboard.mjs'),'utf8');
   const pick=name=>new RegExp('^function '+name+'\\(.*$','m').exec(source)[0];
-  const ui=vm.runInNewContext(['esc','number','shown','monitorList','clientErrorItems'].map(pick).join('\n')+'\n({monitorList,clientErrorItems})');
+  const items=source.slice(source.indexOf('function clientErrorItems('),source.indexOf('function jobState('));
+  const ui=vm.runInNewContext(['esc','number','shown','monitorList'].map(pick).join('\n')+'\n'+items+'\n({monitorList,clientErrorItems})');
   const plain=value=>JSON.parse(JSON.stringify(value));
   assert.deepEqual(plain(ui.clientErrorItems([{code:'permission_denied',label:'未允許錄音',count:37,pupils:11,topPupil:24},{code:'script',label:'頁面程式錯誤',count:3,pupils:2,topPupil:null}])),
-    [['info','未允許錄音','37 次（11 位學生）','其中 1 位學生就有 24 次'],['info','頁面程式錯誤','3 次（2 位學生）','']]);
+    [['info','未允許錄音','37 次（11 位學生）','其中 1 位學生就有 24 次。請檢查裝置和瀏覽器的麥克風權限'],['info','頁面程式錯誤','3 次（2 位學生）','']]);
+  const hints=ui.clientErrorItems(['script_muted','reading_text','reading_audio'].map(code=>({code,count:1}))).map(row=>row[3]);
+  assert.match(hints[0],/未能確定原因/);assert.match(hints[1],/先讀下一句/);assert.match(hints[2],/重新朗讀/);
   assert.deepEqual(plain(ui.clientErrorItems([{code:'network',label:'網絡中斷',count:4},{code:'unknown',count:1}])),[['info','網絡中斷','4 次',''],['info','其他','1 次','']],'older server');
   const html=ui.monitorList(ui.clientErrorItems([{label:'未允許錄音',count:37,pupils:11,topPupil:24},{label:'<b>',count:1,pupils:1,topPupil:null}]));
   assert.equal((html.match(/<small>/g)||[]).length,1);assert.match(html,/<small>其中 1 位學生就有 24 次<\/small>/);assert(html.includes('&lt;b&gt;'));

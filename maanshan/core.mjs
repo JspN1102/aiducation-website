@@ -87,6 +87,15 @@ export function migrateReadingState(state, poem) {
   return changed;
 }
 
+// Server-issued history credit completes the poem milestone without creating
+// an assessment result for the line that was previously rejected.
+export function readingProgress(state, poem) {
+  const scored = Array.isArray(state?.reading) ? state.reading.filter(Boolean).length : 0;
+  const total = Array.isArray(poem?.lines) ? poem.lines.length : 0;
+  const credited = poem?.id === 24 && state?.readingCredit === true && !state.reading?.[6];
+  return {completed:credited ? total : Math.min(total,scored),total,credited};
+}
+
 export function handwritingMatch(candidates, target, simplified) {
   const values = candidates.filter(c => typeof c === 'string').map(c => c.trim());
   if (simplified && simplified !== target && values[0] === simplified) return 'simplified';

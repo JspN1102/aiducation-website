@@ -25,6 +25,17 @@ IDs, enumerations, option orders and typed placements have size/range limits.
 Raw responses and provider error messages must never be forwarded into events.
 Poem word scores contain only known textbook characters and numeric scores.
 
+For an uncaught page error, `context.errorView` records the current app view.
+Only an identifiable app script can supply `context.errorModule`. Both use
+fixed categories. A `muted` error gives no reliable cause, even if the view
+is known. The browser sends no message, URL or stack. Per page, it reports up
+to eight muted errors, eight other errors and one ResizeObserver loop notice.
+
+When the scorer declines a reading, `context.errorDetail` distinguishes
+`rejected-text`, `rejected-audio` and `rejected-other`. Older events may carry
+only `invalid_response` and HTTP 422. The monitor keeps these refusals separate
+from incomplete responses without inferring a specific reason.
+
 The guided handwriting flow uses `context.flow: "trace-dictation-v1"` with
 `traceCompleted` and `dictationCompleted`. Local stroke tracing records process
 completion, never a grade. Its independent recognition attempts remain in raw

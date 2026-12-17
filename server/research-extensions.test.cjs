@@ -22,9 +22,10 @@ const rejects=(event,server)=>assert.throws(()=>s.validateEvent(event,server),er
 const ENUMS={mediaRoute:['public','local'],demoArm:['attempt-first','open'],pinyinArm:['faded','kept','ineligible'],audioSource:['recitation','static','tts','recording'],
  audioTrigger:['poem-heading-audio','line-tts','word-tts','sentence-tts','practice-word','practice-sequence','practice-compare','report-line-tts','record-pending-play','replay','replay-all','chat-speak','challenge','other'],
  recorderFormat:['webm-opus','webm','mp4','ogg','default','other'],stopReason:['manual','time-limit'],uploadPath:['compact','pcm','pcm-fallback'],
- errorDetail:['mic-denied','mic-missing','mic-busy','unsupported','too-short','too-long','offline','network','timeout','busy','service','transcode','decode','incomplete','aborted','other'],
+ errorDetail:['mic-denied','mic-missing','mic-busy','unsupported','too-short','too-long','offline','network','timeout','busy','service','transcode','decode','incomplete','aborted','other','rejected-text','rejected-audio','rejected-other'],
  inputMode:['typed','voice','suggestion'],pointer:['coarse','fine','none'],viewport:['small','medium','large'],pageLoad:['navigate','reload','back-forward','prerender','other'],
- errorSource:['own-module','own-page','extension','other-origin','none'],errorKind:['type','reference','range','syntax','security','abort','not-allowed','network','muted','resize-loop','other']};
+ errorSource:['own-module','own-page','extension','other-origin','none'],errorKind:['type','reference','range','syntax','security','abort','not-allowed','network','muted','resize-loop','other'],
+ errorView:['library','lesson','record','animation','quiz','warmup','explore','chat','report'],errorModule:['app','recording','challenge','games','vendor','other']};
 const NEW_METRICS={fallbackCount:10,mediaDurationMs:3600000,seekFromMs:3600000,stallCount:10000,selectionChanges:1000,firstResponseMs:600000,prepareMs:600000,pendingCount:100000,heldCount:100000};
 const OLD_METRICS={elapsedMs:21600000,playbackMs:21600000,audioDurationMs:600000,playbackRate:4,strokeCount:10000,eraseCount:10000,hintCount:10000,userCharacters:20000,assistantCharacters:20000,
  latencyMs:600000,wordCount:1000,correctCount:1000,itemCount:1000,watchedMs:21600000,videoPositionMs:3600000,lostEventCount:1000000,accuracyScore:100,fluencyScore:100,completionScore:100,suggestedScore:100};
@@ -299,6 +300,7 @@ test('page-error context: the new server stores it, rejects anything outside the
  for(const errorKind of ['TypeError','typeerror','Script error.','ResizeObserver loop limit exceeded','NotAllowedError','not_allowed','resize','unknown','timeout'])
   rejects(runtime({context:{errorSource:'none',errorKind}}),false);
  for(const key of ['errorMessage','message','stack','filename','lineno','colno','errorName','scriptUrl'])rejects(runtime({context:{errorSource:'none',errorKind:'other',[key]:'x'}}),false);
+ for(const key of ['errorModule','errorView','errorDetail'])for(const value of ['https://example.org/app.js','app.js','record?token=secret','Script error.','rejected-4104'])rejects(runtime({context:{[key]:value}}),false);
  assert.throws(()=>batch(runtime({context:{errorSource:'own-module',errorKind:'TypeError'}})),error=>error.code==='INVALID_EVENT');
  // An older stored row without the keys and a new one with them both verify.
  const rows=[legacyRow,batch(runtime({context:{errorSource:'own-page',errorKind:'resize-loop'}})).events[0]];

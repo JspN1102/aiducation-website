@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -154,8 +155,7 @@ export function mountToneBranch(holder, {initialState, readOnly = false, playAud
   async function play(audio, key = '', auto = false) {
     if (dead || typeof playAudio !== 'function') return false;
     const gen = ++voiceGen;speaking = key;render();
-    let ok = false, timer = 0;
-    try {ok = await Promise.race([Promise.resolve().then(() => playAudio(audio)), new Promise(r => {timer = later(() => r(false), 15000);})]);} catch {ok = false;} finally {view.clearTimeout(timer);timers.delete(timer);}
+    const ok = await playGameAudio(playAudio, audio, signal);
     if (dead || gen !== voiceGen) return null;
     speaking = '';
     if (ok === false && !noSound) {noSound = true;research.error(phase, 'audio_unavailable');if (!auto) tell('聲音暫時未能播放，看着拼音讀一讀吧。');}

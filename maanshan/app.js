@@ -1,6 +1,6 @@
 import {imageAsset} from './media-images.mjs?v=20261007-school46';
 import {manageAnimationSource} from './animation-source.mjs?v=20261005-school41';
-import {escapeHTML as esc, clamp, mapAssessment, mergeAssessments, migrateReadingState, createSyncQueue} from './core.mjs?v=20261016-school69e';
+import {escapeHTML as esc, clamp, mapAssessment, mergeAssessments, migrateReadingState, readingProgress, createSyncQueue} from './core.mjs?v=20261217-readfix1';
 import {mountStage, getScenePreview, preloadScene, addScenePreviews} from './scene-stage.mjs?v=20261007-school46';
 import {configurePronunciation, getPronunciationPractice, syllableParts, toneName} from './pronunciation.mjs?v=20260929-parts1';
 import {getWordAudioURL} from './word-audio.mjs?v=20261116-r3l';
@@ -11,23 +11,23 @@ import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-sc
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
 import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
-import {mountPetGarden} from './pet-garden.mjs?v=20261213-pet11';
+import {mountPetGarden} from './pet-garden.mjs?v=20261217-readfix1';
 import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20261121-pet5';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
-import {mountLessonMap} from './lesson-map.mjs?v=20261111-r3i';
+import {mountLessonMap} from './lesson-map.mjs?v=20261217-readfix1';
 import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
 import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261116-r3l';
 import {compactLearningSnapshot,mergeWarmup,mergeStudy} from './learning-snapshot.mjs?v=20261029-school74';
 import {noteAttempt,noteScore,demoArm,demoWaits,pinyinArm} from './study-design.mjs?v=20261029-school74';
 import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261116-r3l';
-import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261016-school69e';
+import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261217-readfix1';
 import {createRecordingLibrary} from './recording-library.mjs?v=20261116-r3k';
 import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
 import {schoolState, schoolFetch, logoutSchoolSession, loadSchoolProgress, onSchoolSessionInvalid, onSchoolLearningReset, invalidateSchoolSession} from './school-session.mjs?v=20261016-school69e';
-import {schoolSession} from './bootstrap.mjs?v=20261209-trial2';
-import {createResearchTracker, attachResearchLifecycle, researchErrorCode, researchErrorContext, AUDIO_TRIGGERS} from './research-client.mjs?v=20261029-school74';
+import {schoolSession} from './bootstrap.mjs?v=20261217-readfix1';
+import {createResearchTracker, attachResearchLifecycle, researchErrorCode, researchErrorContext, AUDIO_TRIGGERS} from './research-client.mjs?v=20261217-readfix1';
 import {createAnswerOutbox} from './answer-outbox.mjs?v=20261116-r3k';
 import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds,round3Site} from './curriculum-data.mjs?v=20261116-r3k';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
@@ -214,7 +214,7 @@ const persist=()=>!sessionLocked&&writeStorage(STORE,saved);
 // Every line read at least once and the practice finished at least once: the poem card gets its seal.
 function poemStudied(p){
   const s=state(p),{current,best}=practiceSnapshot(p);
-  return s.reading.length>=p.lines.length&&p.lines.every((_,i)=>s.reading[i])&&(best.completed||current.completed);
+  return readingProgress(s,p).completed>=p.lines.length&&(best.completed||current.completed);
 }
 const POEM_SEALS='鵝舟山月豆雨雪雞萁鷺履客曉荷衣鐘灰學禾線橘梅葵讀';
 function poemSealHTML(p){
@@ -386,13 +386,13 @@ function playSource(url,revoke=false,playbackRate=1,meta={}) {
     let audibleAt=null,playedMs=0,playbackReported=false;
     const t0=performance.now(),ext=researchExtra(()=>{const action=activeSpeechButton?.dataset?.action,trigger=AUDIO_TRIGGERS.includes(action)?action:speechResearchContext?'challenge':'other';
       return {audioSource:meta?.sourceKind,audioTrigger:trigger,...(['line-tts','report-line-tts','replay','replay-all','record-pending-play'].includes(trigger)&&Number.isInteger(meta?.lineIndex)&&meta.lineIndex>=0&&meta.lineIndex<=199?{lineIndex:meta.lineIndex}:{})};});
-    const countAudio=()=>{if(audibleAt!==null){playedMs+=performance.now()-audibleAt;audibleAt=null;}};
+    const countAudio=(until=performance.now())=>{if(audibleAt!==null){playedMs+=Math.max(0,until-audibleAt);audibleAt=null;}};
     transientUrl=revoke?url:null;transientAudio=player;
     const finish=(ok,reason='cancelled')=>{
       if(settled)return;settled=true;clearTimeout(watchdog);
       countAudio();
       if(playbackReported||reason==='error')research.emit('playback_ended',{activity:audit.activity,poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,...(audit.context?{context:audit.context}:{}),result:{status:ok?'completed':reason,score:null,correct:null},metrics:{playbackMs:Math.min(21600000,Math.round(playedMs)),playbackRate,...researchExtra(()=>Number.isFinite(player.duration)&&player.duration>0?{mediaDurationMs:Math.min(3600000,Math.round(player.duration*1000))}:{})},...(reason==='error'?{error:{code:'audio_unavailable',retryable:true}}:{})});
-      player.onended=null;player.onerror=null;player.onplaying=null;player.onwaiting=null;
+      player.onended=null;player.onerror=null;player.onplaying=null;player.onwaiting=null;player.ontimeupdate=null;
       player.pause();if(!ok){player.removeAttribute('src');player.load();}if(revoke)URL.revokeObjectURL(url);
       if(transientAudio===player){transientAudio=null;transientUrl=null;finishTransient=null;}
       resolve(ok);
@@ -401,12 +401,42 @@ function playSource(url,revoke=false,playbackRate=1,meta={}) {
     // recording (the original tap's playback permission carries over); afterwards a stall ends playback as before.
     const nextRoute=()=>!playbackReported&&attempt+1<routes.length;
     const fail=()=>{if(settled)return;if(!nextRoute()){finish(false,'error');return;}attempt++;started=false;player.src=routes[attempt].url;player.load();waitForAudio();start();};
-    const waitForAudio=()=>{countAudio();clearTimeout(watchdog);watchdog=setTimeout(fail,nextRoute()?8000:15000);};
+    const stallMs=15000;
+    const waitForAudio=()=>{clearTimeout(watchdog);watchdog=setTimeout(fail,nextRoute()?8000:stallMs);};
+    // Some devices stop advancing without firing "waiting". Track the media
+    // clock, including a final sample if the browser throttled timeupdate.
+    let lastTime,advancedAt;
+    const noteProgress=()=>{
+      if(player.currentTime>lastTime){lastTime=player.currentTime;advancedAt=performance.now();}
+    };
+    const checkProgress=()=>{
+      if(settled)return;
+      if(player.ended){finish(true);return;}
+      noteProgress();
+      const remaining=stallMs-(performance.now()-advancedAt);
+      if(remaining>0){watchdog=setTimeout(checkProgress,remaining);return;}
+      countAudio(advancedAt);fail();
+    };
     finishTransient=finish;player.onended=()=>finish(true);
     // A copy's error may arrive after play() already rejected for it and the element moved on to the other
     // copy; load() cleared player.error then, so a stale event must not count against the new copy.
     player.onerror=()=>{if(player.error)fail();};
-    player.onplaying=()=>{clearTimeout(watchdog);audioUnlocked=true;if(attempt>0)rememberRoute(routes[attempt].route);audibleAt=performance.now();research.touch();if(!playbackReported){playbackReported=true;research.emit('playback_started',{activity:audit.activity,poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,...(audit.context?{context:audit.context}:{}),...researchExtra(()=>({context:{...(audit.context||{}),...ext,...(['public','local'].includes(routes[attempt]?.route)?{mediaRoute:routes[attempt].route}:{})}})),metrics:{playbackRate,...researchExtra(()=>({latencyMs:Math.min(600000,Math.max(0,Math.round(performance.now()-t0))),fallbackCount:Math.min(10,attempt),...(Number.isInteger(meta?.prepareMs)?{prepareMs:Math.min(600000,Math.max(0,meta.prepareMs))}:{})}))}});}};player.onwaiting=waitForAudio;waitForAudio();
+    player.onplaying=()=>{
+      if(settled)return;
+      audioUnlocked=true;
+      if(audibleAt===null)audibleAt=performance.now();
+      research.touch();
+      if(playbackReported){noteProgress();return;}
+      playbackReported=true;
+      if(attempt>0)rememberRoute(routes[attempt].route);
+      clearTimeout(watchdog);
+      lastTime=player.currentTime;advancedAt=performance.now();
+      player.ontimeupdate=noteProgress;
+      watchdog=setTimeout(checkProgress,stallMs);
+      research.emit('playback_started',{activity:audit.activity,poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,...(audit.context?{context:audit.context}:{}),...researchExtra(()=>({context:{...(audit.context||{}),...ext,...(['public','local'].includes(routes[attempt]?.route)?{mediaRoute:routes[attempt].route}:{})}})),metrics:{playbackRate,...researchExtra(()=>({latencyMs:Math.min(600000,Math.max(0,Math.round(performance.now()-t0))),fallbackCount:Math.min(10,attempt),...(Number.isInteger(meta?.prepareMs)?{prepareMs:Math.min(600000,Math.max(0,meta.prepareMs))}:{})}))}});
+    };
+    player.onwaiting=()=>{if(playbackReported){noteProgress();countAudio();}};
+    waitForAudio();
     // Safari rejects play() instead of firing error when a copy cannot be fetched; that too hands over to the other copy.
     const start=()=>{if(started||settled)return;started=true;const mine=attempt;player.playbackRate=playbackRate;player.play().catch(error=>{if(attempt!==mine||settled)return;if(error?.name!=='NotAllowedError'&&nextRoute())fail();else finish(false);});};
     // Queue playback during the original tap. Waiting for canplay before
@@ -613,13 +643,15 @@ function renderWorkspace() {
 function lessonTabs(){
   return '';
 }
-function renderLesson(){
+function renderLesson(refresh=false){
   const s=state(poem),{current:assessment}=practiceSnapshot();
-  const readingCompleted=s.reading.filter(Boolean).length;
+  const reading=readingProgress(s,poem),readingCompleted=reading.completed;
   const unfinished=assessment.answered>0&&!assessment.completed;
   const resume=unfinished?{view:'quiz',label:assessment.mode==='review'?'繼續錯題複習':'繼續小挑戰'}:readingCompleted>0&&readingCompleted<poem.lines.length?{view:'record',label:'繼續第 '+(s.reading.findIndex(r=>!r)+1)+' 句'}:null;
+  const progress={readingCompleted,readingTotal:poem.lines.length,readingCredited:reading.credited,explorationCompleted:s.exploration?.completed===true,challengeCompleted:assessment.completed,challengeAnswered:assessment.answered,challengeTotal:assessment.total,challengeMode:assessment.mode};
+  if(refresh&&lessonMap){lessonMap.update(progress,resume);return;}
   offerWarmup(poem);
-  lessonMap=mountLessonMap($('#view'),{poem,progress:{readingCompleted,readingTotal:poem.lines.length,explorationCompleted:s.exploration?.completed===true,challengeCompleted:assessment.completed,challengeAnswered:assessment.answered,challengeTotal:assessment.total,challengeMode:assessment.mode},resume,onNavigate:next=>{if(next==='record')currentLine=Math.max(0,state(poem).reading.findIndex(r=>!r));location.hash=link(next);}});
+  lessonMap=mountLessonMap($('#view'),{poem,progress,resume,onNavigate:next=>{if(next==='record')currentLine=Math.max(0,state(poem).reading.findIndex(r=>!r));location.hash=link(next);}});
 }
 // 每日溫故 (school74; 2026-11-16 rules): a pupil who has read every line of one of poems 1-12 and done its
 // practice is offered its two sound games once, the next time the poem opens. These two games are not in
@@ -659,7 +691,7 @@ function offerWarmup(p){
 async function renderWarmup(){
   warmupGames?.destroy();warmupGames=null;
   const p=poem,version=routeVersion;
-  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261116-r3l'));
+  const module=await loadActivity('每日溫故',()=>import('./poem-games/index.mjs?v=20261217-readfix1'));
   if(!module||version!==routeVersion||poem!==p)return;
   const holder=$('#view'),attemptId=crypto.randomUUID(),order=['spot','rule'],titles={spot:'小老師找錯',rule:'讀音小偵探'};
   // 溫故 is short: two items of each game, the first two so their recorded audio still matches.
@@ -864,7 +896,7 @@ function renderRecord() {
   }
   $('#record-tool').dataset.step=recordStep;delete $('#record-tool').dataset.cardEnter;
   const extensionEntry=poem.id===2&&recordStep!=='extension'?'<button class="text-button extension-entry" data-action="record-extension" '+(recordBusy?'disabled':'')+'>拓展字：快</button>':'';
-  $('#record-tool').innerHTML='<div class="record-counter"><span>'+(recordStep==='extension'?'拓展字 · 不計分':'第 '+(currentLine+1)+' / '+poem.lines.length+' 句')+'</span>'+(result&&recordStep==='read'?'<button class="text-button" data-action="record-feedback" '+(recordBusy?'disabled':'')+'>'+icon('check')+'看看這句成果</button>':recordStep==='read'&&!extensionEntry?'<img class="practice-motif" src="'+poemMotif()+'" width="40" height="40" alt="">':'')+extensionEntry+'</div>'+content;
+  $('#record-tool').innerHTML=(readingProgress(s,poem).credited?'<p class="record-credit-note" role="status">這篇已完成。第七句可自由重讀，取得評分。</p>':'')+'<div class="record-counter"><span>'+(recordStep==='extension'?'拓展字 · 不計分':'第 '+(currentLine+1)+' / '+poem.lines.length+' 句')+'</span>'+(result&&recordStep==='read'?'<button class="text-button" data-action="record-feedback" '+(recordBusy?'disabled':'')+'>'+icon('check')+'看看這句成果</button>':recordStep==='read'&&!extensionEntry?'<img class="practice-motif" src="'+poemMotif()+'" width="40" height="40" alt="">':'')+extensionEntry+'</div>'+content;
   $('#record-bottom').innerHTML=recordStep==='extension'||recordStep==='read'?'':recordings.has(poem.id+'-'+currentLine)?'<button class="text-button" data-action="replay" data-value="'+currentLine+'">'+icon('headphones')+'我的錄音</button>':'';
   updateLineNav();
   setRecordingBusy();
@@ -1135,7 +1167,6 @@ async function assessRecording(blob,p,index,version,generation,context,existing=
     // upload privately with a durable retry queue. No second SOE call is needed.
     void recordings.save({poemId:p.id,lineIndex:index,recordingId:pending.recordingId,recordedAt:pending.recordedAt,audio:pending.encoded||pending.compact.audio,...(pending.encoded?{}:{audioFormat:pending.compact.audioFormat}),blob});
     research.emit('feedback_shown',{activity:'read',poemId:p.id,attemptId:pending.researchContext?.attemptId,itemId:'p'+p.id+'.l'+index,result:{status:'completed',score:result.total_score,correct:null},...researchExtra(()=>({metrics:{latencyMs:Math.min(600000,Math.max(0,Math.round(performance.now()-tAssess)))},context:{...(uploadPath?{uploadPath}:{}),resend:existing!==null}}))});
-    if(raw.researchRecorded===false)research.emit('error',{activity:'read',poemId:p.id,attemptId:pending.researchContext?.attemptId,itemId:'p'+p.id+'.l'+index,error:{code:'storage_unavailable',retryable:true}});
     pendingRecordings.delete(key);
     const cards=weakWordsFor(result,p.lines[index]);
     if(cards.length){
@@ -1238,7 +1269,7 @@ function renderReport() {
   if(!result){$('#view').innerHTML='<div class="report-empty"><img class="empty-motif" src="'+poemMotif()+'" width="90" height="90" alt=""><h2>先讀一句，再看成果</h2><a class="button primary" href="'+link('record')+'">'+icon('mic')+'開始朗讀</a></div>';return;}
   const scoreLabel=value=>typeof value==='number'&&Number.isFinite(value)?String(Math.round(clamp(value,0,100)*10)/10):'—';
   const shownScore=scoreLabel(result.total_score);
-  $('#view').innerHTML='<div class="report-summary"><div class="score-ring '+scoreBand(Number(shownScore))+'"><div><strong>'+shownScore+'</strong><span>朗讀得分</span></div></div>'+
+  $('#view').innerHTML=(readingProgress(s,poem).credited?'<p class="record-credit-note">這篇已完成。分數只計已評分的句子。<a href="'+link('record')+'" data-action="record-target" data-value="6">再讀第七句</a></p>':'')+'<div class="report-summary"><div class="score-ring '+scoreBand(Number(shownScore))+'"><div><strong>'+shownScore+'</strong><span>朗讀得分</span></div></div>'+
     '<ul class="score-legend" aria-hidden="true"><li class="ok"><i></i>讀對了</li><li class="warn"><i></i>差一點</li><li class="error"><i></i>要再練</li></ul></div>'+
     '<section id="panel-scores" class="word-analysis" aria-label="朗讀成果"><div class="score-line-tabs" aria-label="選擇詩句">'+s.reading.map((r,i)=>r?'<button type="button" class="button" data-action="score-line" data-value="'+i+'">'+lineLabel(i)+'</button>':'').join('')+'</div>'+
     s.reading.map((lineResult,i)=>{
@@ -1395,7 +1426,7 @@ function preloadActivityModules(activity,slug) {
 async function renderQuiz() {
   challenge?.destroy();challenge=null;stopMedia();
   preloadActivityModules('quiz',poem?.slug);
-  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261116-r3l'));
+  const module=await loadActivity('小挑戰',()=>import('./challenge.mjs?v=20261217-readfix1'));
   if(!module)return;
   const p=poem;
   challenge=module.mountChallenge($('#view'),{poem:p,saved:state(p).challenge,
@@ -1681,9 +1712,9 @@ video.addEventListener('ended',()=>{if(poem){state(poem).listened=true;persist()
 function renderProfileResult(slug){
   const p=poems.find(item=>item.slug===slug)||poem||poems[0];
   if(!p)return;
-  const s=state(p),reading=s.reading.filter(Boolean).length,assessment=poemAssessment(p),{current,assessment:practice,best,pending}=practiceSnapshot(p);
+  const s=state(p),{completed:reading,credited}=readingProgress(s,p),assessment=poemAssessment(p),{current,assessment:practice,best,pending}=practiceSnapshot(p);
   const reviewing=current.mode==='review';
-  $('#profile-results').innerHTML=`<h3>${esc(titleOf(p))}</h3><div class="profile-progress"><div><span>AI讀古詩</span><strong>${reading} / ${p.lines.length}<small>句</small></strong><p>${assessment?'朗讀得分 '+assessment.total_score:'還未開始朗讀'}</p></div><div><span>練習小遊戲</span><strong>${practice.answered}<small>題已作答</small></strong><p>${practice.answered?'最近答對 '+practice.correct+' 題 · 最佳答對 '+best.correct+' 題':'還未開始練習'}</p></div></div>${reviewing?`<p class="profile-review-note">錯題複習：${current.answered} / ${current.total} 題${pending?'，另有 '+pending+' 題待複習':''}。</p>`:''}<div class="profile-result-links"><a class="button primary" data-profile-route href="${link(reading===p.lines.length?'report':'record',p)}">${reading===p.lines.length?'看朗讀成果':reading?'繼續朗讀':'開始朗讀'}</a><a class="button" data-profile-route href="${link('quiz',p)}">${reviewing?current.completed?'看複習成果':'繼續錯題複習':current.completed?'看練習成果':current.answered||practice.answered?'繼續練習':'開始練習'}</a></div>`;
+  $('#profile-results').innerHTML=`<h3>${esc(titleOf(p))}</h3><div class="profile-progress"><div><span>AI讀古詩</span><strong>${credited?'已補記完成':reading+' / '+p.lines.length+'<small>句</small>'}</strong><p>${assessment?'朗讀得分 '+assessment.total_score:'還未開始朗讀'}</p></div><div><span>練習小遊戲</span><strong>${practice.answered}<small>題已作答</small></strong><p>${practice.answered?'最近答對 '+practice.correct+' 題 · 最佳答對 '+best.correct+' 題':'還未開始練習'}</p></div></div>${reviewing?`<p class="profile-review-note">錯題複習：${current.answered} / ${current.total} 題${pending?'，另有 '+pending+' 題待複習':''}。</p>`:''}<div class="profile-result-links"><a class="button primary" data-profile-route href="${link(reading===p.lines.length?'report':'record',p)}">${reading===p.lines.length?'看朗讀成果':reading?'繼續朗讀':'開始朗讀'}</a><a class="button" data-profile-route href="${link('quiz',p)}">${reviewing?current.completed?'看複習成果':'繼續錯題複習':current.completed?'看練習成果':current.answered||practice.answered?'繼續練習':'開始練習'}</a></div>`;
 }
 function renderRecordSyncStatus(){
   let recordingWarning=$('#recording-save-warning');
@@ -1814,6 +1845,7 @@ async function init(){
         if(sessionLocked)return;
         for(const p of poems){
           const sections=remote?.[p.id],reading=sections?.reading,local=state(p);
+          if(sections?.readingCredit===true)local.readingCredit=true;
           const localTime=Number(local.updatedAt)||0,remoteTime=Date.parse(reading?.updatedAt)||0;
           if(reading?.learningState&&remoteTime>localTime){
             const snapshot=reading.learningState;
@@ -1841,9 +1873,18 @@ async function init(){
           if(view==='report')renderReport();else renderRecord();
           if(state(poem).reading.some(Boolean))void recordings.hydrate({poemId:poem.id});
         }
-        // Library cards do not depend on progress. Rebuilding the homepage here
-        // would dismiss a welcome guide opened while hydration was pending.
-        if(routeVersion===hydratedRoute&&!recordBusy&&poem&&view==='lesson')route();
+        // Update the current view even if navigation occurred during the fetch.
+        // Preserve open guides, keyboard focus and the current learning session.
+        if(!poem&&$('#poem-grid')){
+          for(const p of libraryPoems()){
+            const card=$('.poem-color-'+p.id+' .poem-card-body');
+            if(!card)continue;
+            const seal=poemSealHTML(p),shown=$('.poem-seal',card);
+            if(seal&&!shown)card.insertAdjacentHTML('beforeend',seal);
+            if(!seal&&shown)shown.remove();
+          }
+        }
+        if(poem&&view==='lesson'&&lessonMap)renderLesson(true);
       }catch(error){if(error?.code==='LEARNING_RESET'){reloadLearning();return;}if(!sessionLocked)setTimeout(()=>{if(!sessionLocked)toast('本機進度已保留；網絡恢復後會繼續同步。');},500);}
     })();
   }catch{

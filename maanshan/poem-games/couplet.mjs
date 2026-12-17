@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -251,9 +252,9 @@ export function mountCouplet(holder,{initialState,readOnly=false,playAudio,onSta
  const plop=()=>{tone(320,0,.25,'sine',.1,140);swish(500,900,.08);},knot=()=>{tone(220,0,.15,'triangle',.12,110);tone(330,.13,.18,'triangle',.1,160);};
  async function speak(text,auto=false){
   if(!text||dead)return false;if(speaking){if(auto)queued=text;return false;}
-  const token=++speakGen;speaking=true;render();let ok=false,timer;
-  try{ok=await Promise.race([Promise.resolve(playAudio?.({text})),new Promise(resolve=>{timer=later(()=>resolve(false),15000);})]);}catch{ok=false;}
-  clearLater(timer);if(dead||token!==speakGen)return false;speaking=false;
+  const token=++speakGen;speaking=true;render();
+  const ok=await playGameAudio(playAudio,{text},abort.signal);
+  if(dead||token!==speakGen)return false;speaking=false;
   // null: cut off (paused, page hidden); no fault, and nothing queued starts after it, nor the rest of 聽全詩.
   if(ok===null)queued=null;else if(ok===false){research.error('audio','audio_unavailable');if(!auto)tell('朗讀暫時未能播放，可以先看詩句，稍後再試。');}
   render();if(queued){const next=queued;queued=null;void speak(next,true);}

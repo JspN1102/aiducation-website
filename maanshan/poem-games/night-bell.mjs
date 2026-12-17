@@ -2,6 +2,7 @@
 // ① scene-1 把夜色從黃昏拖到半夜：月亮落下、烏鴉啼叫、霜鋪滿天地；② scene-2 點亮江上的漁火；
 // ③ 蘇州夜景地圖：把客船從姑蘇城的水門搖出城外，穿過石橋，到寒山寺的碼頭；④ scene-4 撞鐘七下，聲波一圈圈過江碰到客船，每下亮一個字。
 // 疊層全部用 16:9 舞台的 % 座標（相對 1600×900 的 scene）。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -283,9 +284,7 @@ export function mountNightBell(holder, {initialState, readOnly = false, playAudi
   async function say(audio, auto = false) {
     if (dead) return null;
     const token = ++speakGen; speaking = true; render();
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, audio, abort.signal);
     if (dead) return null;
     if (token !== speakGen) return null;
     speaking = false;

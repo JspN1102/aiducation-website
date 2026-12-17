@@ -4,6 +4,7 @@
 // 每放對一粒，那個碗裏的米堆就高一點（SVG 畫的米堆）；全部放好，碗裏堆得滿滿的。
 // 拖動和「先點米粒、再點碗」都可以；汗珠可以點，也可以拖。
 // 不會自動唸單字：只有做完一句時唸整句，或小朋友自己點「聽」的按鈕才出聲。開頭有「怎麼玩」卡片，每步開始和停下 5 秒有手指示範。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -263,9 +264,7 @@ export function mountRiceSweat(holder, {initialState, readOnly = false, playAudi
   async function speak(audio, auto = false) {
     if (dead) return null;
     const token = ++speakGen;
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, audio, abort.signal);
     if (dead) return null;
     if (ok === false && token === speakGen) { research.error('audio', 'audio_unavailable'); if (!auto) tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }
     return ok;

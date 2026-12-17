@@ -108,7 +108,7 @@ function outcomeFor(operation, payload, status, reference, elapsedMs, providerMe
   const result = {status:error?'error':'completed',score:null,correct:null};
   const value = {operation, provider:operation==='reading'?'tencent-soe':operation==='handwriting'?'google-input-tools':'deepseek',
     model:operation==='reading'?'16k_zh':operation==='handwriting'?'zh-hant-t-i0-handwrit':'deepseek-flash',
-    providerVersion:operation==='reading'?'eval1-coeff1.5-edb20260919':operation==='handwriting'?'upstream-unversioned':'poet-report-prompts-20260920',
+    providerVersion:operation==='reading'?`eval${providerMetadata?.evalMode===2?2:1}-coeff1.5-edb20260919`:operation==='handwriting'?'upstream-unversioned':'poet-report-prompts-20260920',
     result, metrics:Number.isFinite(elapsedMs)&&elapsedMs>=0?{latencyMs:Math.min(600000,Math.round(elapsedMs))}:{}};
   if(['chat','report'].includes(operation)&&providerMetadata){
     for(const key of ['provider','model','providerVersion'])if(typeof providerMetadata[key]==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,79}$/.test(providerMetadata[key]))value[key]=providerMetadata[key];

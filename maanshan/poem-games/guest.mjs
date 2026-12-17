@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -124,9 +125,9 @@ export function mountGuest(holder,{initialState,readOnly=false,playAudio,onState
  const chime=()=>{tone(659,0,.6);tone(880,.12,.7);tone(1319,.26,.9,'sine',.09);},ding=()=>{tone(784,0,.5);tone(1175,.09,.6,'sine',.09);},soft=()=>tone(233,0,.28,'triangle',.08);
  async function speak(text,auto=false){
   if(!text||dead)return;if(speaking){if(auto)queued=text;return;}
-  const token=++speakGen;speaking=true;render();let ok=false,timer;
-  try{ok=await Promise.race([Promise.resolve(playAudio?.({text})),new Promise(resolve=>{timer=later(()=>resolve(false),15000);})]);}catch{ok=false;}
-  view.clearTimeout(timer);timers.delete(timer);if(dead||token!==speakGen)return;speaking=false;
+  const token=++speakGen;speaking=true;render();
+  const ok=await playGameAudio(playAudio,{text},abort.signal);
+  if(dead||token!==speakGen)return;speaking=false;
   // null: cut off (paused, page hidden); no fault, and a queued line does not start after it.
   if(ok===null)queued=null;else if(ok===false){research.error('audio','audio_unavailable');if(!auto)tell('朗讀暫時未能播放，可以先看詩句，稍後再試。');}
   render();if(queued){const next=queued;queued=null;void speak(next,true);}

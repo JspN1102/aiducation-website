@@ -12,6 +12,16 @@ const polyphonic = new Set(Array.from('曲乘將将行踏橫横看側侧識识�
 const outOfLexicon = new Set(Array.from('萁'));
 const pronounced = char => polyphonic.has(char) || outOfLexicon.has(char);
 const compactText = text => text.replace(/[\s，。！？；、：「」『』,.!?;:]/gu, '');
+// Tencent's Chinese limits count Han characters before punctuation removal or
+// wordList encoding. Both modes accept the same pronunciation overrides.
+// https://cloud.tencent.com/document/product/884/56131 and /884/84152
+function evaluationMode(text) {
+  let count = 0;
+  for (const char of text) {
+    if (/\p{Script=Han}/u.test(char) && ++count > 120) return null;
+  }
+  return count > 30 ? 2 : 1;
+}
 function numberedPinyin(value) {
   let tone=5;const marks=['āēīōūǖ','áéíóúǘ','ǎěǐǒǔǚ','àèìòùǜ'];
   marks.forEach((set,index)=>{if(Array.from(value).some(c=>set.includes(c)))tone=index+1;});
@@ -40,4 +50,4 @@ function assessmentReference(refText) {
   return { ref_text: JSON.stringify({ wordList }), text_mode: 1 };
 }
 
-module.exports = { assessmentReference };
+module.exports = { assessmentReference, evaluationMode };

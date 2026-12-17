@@ -3,6 +3,7 @@
 // ③ 臨行密密縫：媽媽在他身上那件新衣的衣襟上一針一針縫，中途決定怎樣縫 ④ 意恐遲遲歸：天亮了，把衣服放進包袱
 // ⑤ 誰言寸草心，報得三春暉：把小草往上拉，長高了也夠不着太陽；太陽還是把整片山坡慢慢照暖，小草挺直了。
 // 全部疊加物都用 16:9 畫面的 % 座標，放在會推近的鏡頭層裏。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -294,9 +295,7 @@ export function mountNeedleThread(holder, {initialState, readOnly = false, playA
     if (dead) return null;
     const token = ++speakGen;
     speaking = true; render();
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, audio, abort.signal);
     if (dead || token !== speakGen) return null;
     speaking = false;
     if (ok === false) { research.error('audio', 'audio_unavailable'); if (!auto) tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }

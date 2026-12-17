@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -69,7 +70,6 @@ export function mountRiver(holder, {
   let dead = false;
   let speaking = false;
   let voiceGeneration = 0;
-  let voiceTimer = null;
   let loadGeneration = 0;
   let loadTimer = null;
   let drag = null;
@@ -265,17 +265,7 @@ export function mountRiver(holder, {
     speaking = true;
     updateAudioState();
     tell('慢慢聽一遍，拼圖時也可以再聽。');
-    let ok = false, timer;
-    try {
-      ok = await Promise.race([
-        Promise.resolve(playAudio?.(speech)),
-        new Promise(resolve => { timer = voiceTimer = view.setTimeout(() => resolve(false), 45000); })
-      ]);
-    } catch {} finally {
-      // A stale reading clears only its own timer, never the one of a newer tap.
-      view.clearTimeout(timer);
-      if (voiceTimer === timer) voiceTimer = null;
-    }
+    const ok = await playGameAudio(playAudio, speech, abort.signal);
     if (dead || generation !== voiceGeneration) return;
     speaking = false;
     updateAudioState();
@@ -285,8 +275,6 @@ export function mountRiver(holder, {
 
   function quietVoice() {
     voiceGeneration++;
-    view.clearTimeout(voiceTimer);
-    voiceTimer = null;
     speaking = false;
   }
 
@@ -376,7 +364,6 @@ export function mountRiver(holder, {
       dead = true;
       loadGeneration++;
       voiceGeneration++;
-      view.clearTimeout(voiceTimer);
       view.clearTimeout(loadTimer);
       clearDrag();
       abort.abort();

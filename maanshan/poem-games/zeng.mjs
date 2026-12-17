@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -57,7 +58,7 @@ export function mountFarewell(holder,{initialState,readOnly=false,playAudio,onSt
  async function listen(){
   if(dead||!ready||busy||solved)return;const token=++generation;busy=true;update();tell(stage===1?'先聽詩句，再記住四個腳步。不用趕時間。':'仔細聽，也可以跟着讀一句。');
   const audioStep=currentStep();research.hint(audioStep,'audio');
-  let ok=false,timer;try{ok=await Promise.race([Promise.resolve(playAudio?.({text:chapters[stage].verse})),new Promise(resolve=>{timer=delay(()=>resolve(false),15000);})]);}catch{}finally{view.clearTimeout(timer);timers.delete(timer);}
+  const ok=await playGameAudio(playAudio,{text:chapters[stage].verse},abort.signal);
   if(dead||token!==generation)return;if(ok===false||ok===undefined)research.error(audioStep,'audio_unavailable');if(stage===1&&!done&&!readOnly){research.hint(audioStep,'demo');await demonstrate(token);if(dead||token!==generation)return;}
   busy=false;if(!readOnly&&!done){heard[stage]=true;save();}update();tell(ok===false||ok===undefined?'朗讀暫時未能播放，可以看詩句繼續，再按一次重聽。':stage===1?'輪到你：照剛才的次序按腳步，快慢都可以。':stage===0?'拖動小舟；也可以點小舟，再點亮着的水面。':'找出「汪倫」「送我」「情」，按聽到的次序送上船。');
  }

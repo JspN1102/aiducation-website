@@ -21,7 +21,7 @@
 // other teachers get no button (the server decides). Outside the hours the
 // button opens a short card with the hours, and the reading still counts. With spectate, Jasper watches one
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
-import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261016-school69e';
+import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261217-readfix1';
 
 const V = '20261118', PET1 = '20261117', TEXT = '20261213';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
@@ -360,9 +360,9 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
       // All four read: two short columns of titles, so the claim button still fits.
       if (i === 0) return `<ol class="pet-poems${t.poemsDone ? ' all' : ''}">${t.poems.map(p => `<li class="${p.done ? 'done' : ''}"><button type="button" data-pet-poem="${p.id}"><i aria-hidden="true">${p.done ? svg(ICON.check) : svg(ICON.book)}</i><span>《${esc(p.title)}》</span>${t.poemsDone ? '' : `<b>${p.done ? '完成' : `${p.read}/${p.lines}句`}</b>`}</button></li>`).join('')}</ol>`;
       if (i === 1) {
-        const note = days > gotDays ? (got >= 1 ? T.claimNote : '') : t.today ? '今天的任務完成了！明天再朗讀一句。' : t.poemsToday && !t.days ? '明天起，每天至少朗讀一句，才算完成當天的任務。' : '每天至少朗讀一句，才算完成當天的任務。';
+        const note = days > gotDays ? (got >= 1 ? T.claimNote : '') : t.today ? '今天的任務完成了！明天再朗讀一句。' : t.poemsToday && !t.readDays ? '明天起，每天至少朗讀一句，才算完成當天的任務。' : '每天至少朗讀一句，才算完成當天的任務。';
         const chip = d => d < gotDays ? ['on', svg(ICON.check)] : d < days ? ['ready', svg(ICON.gift)] : ['', d + 1];
-        return `<ol class="pet-days">${Array.from({length: need}, (_, d) => { const [c, inner] = chip(d); return `<li class="${c}">${inner}</li>`; }).join('')}</ol>${note ? `<small>${esc(note)}</small>` : ''}`;
+        return `${t.bonusDaily ? '<small>每日任務已為你補上一步。</small>' : ''}<ol class="pet-days">${Array.from({length: need}, (_, d) => { const [c, inner] = chip(d); return `<li class="${c}">${inner}</li>`; }).join('')}</ol>${note ? `<small>${esc(note)}</small>` : ''}`;
       }
       return '';
     };

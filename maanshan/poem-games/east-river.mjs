@@ -3,6 +3,7 @@
 // 按住河水往東拖（百川東流，一直流進大海；往西拉是拉不回去的）、最後替小女孩做一個決定。每做完一步，念這一句詩，換下一張畫。
 // 只在一句做完時念整句詩；不念單字，也不跳出字和拼音（做完動作只有小閃光）。一開始先出「怎麼玩」卡。
 // 所有疊加物都用 1600×900 畫面的 % 座標；鏡頭推近只用 CSS transform。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -266,9 +267,8 @@ export function mountEastRiver(holder, {initialState, readOnly = false, playAudi
   // 4. 聲音：true 播完、false 播不了（才提示）、null 被打斷（安靜）。
   async function speak(target, auto) {
     if (dead || !playAudio) return null;
-    const token = ++speakGen; let timer = 0, ok;
-    try { ok = await Promise.race([Promise.resolve().then(() => playAudio(target)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const token = ++speakGen;
+    const ok = await playGameAudio(playAudio, target, abort.signal);
     if (dead) return null;
     if (ok === false) { research.error('audio', 'audio_unavailable'); if (!auto && token === speakGen) tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }
     return token === speakGen ? ok : null;

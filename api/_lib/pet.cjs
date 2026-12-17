@@ -8,6 +8,7 @@ const crypto=require('node:crypto');
 const auth=require('./school-auth.cjs');
 const teacherLearning=require('./teacher-learning-reset.cjs');
 const {poems}=require('./all-poems.cjs');
+const {readingCredit}=require('./reading-credit.cjs');
 
 const PETS=['deer','crane','peacock','rabbit'];
 const CHOICES=[...PETS,'mystery'];
@@ -87,7 +88,7 @@ function outcome(row){
 // The four are done on the day the last of their lines was first scored; after
 // that, a Hong Kong day from the pick day on counts when at least one line was
 // scored that day.
-function tally(rows,poemIds,from=null){
+function tally(rows,poemIds,from=null,credit=null){
   const first=new Map(),byDay=new Map();
   for(const r of rows){
     const id=Number(r.poem_id),n=LINES.get(id),line=Number(r.li);
@@ -96,10 +97,18 @@ function tally(rows,poemIds,from=null){
     const lines=first.get(id);if(!lines.has(line)||r.d<lines.get(line))lines.set(line,r.d);
     const key=r.d+'|'+id;if(!byDay.has(key))byDay.set(key,new Set());byDay.get(key).add(line);
   }
+  // A historical completion changes the whole-poem milestone only. It is
+  // neither a newly scored line nor an extra day of reading on the grant date.
+  if(credit && poemIds.includes(24)){
+    const dates=first.get(24)||new Map();
+    if(!dates.has(6)||dates.get(6)>credit.day)dates.set(6,credit.day);
+    first.set(24,dates);
+  }
   const list=poemIds.map(id=>{const read=first.get(id)?.size||0,lines=LINES.get(id);return {id,title:TITLES.get(id),read,lines,done:read>=lines};});
   const doneOn=list.every(p=>p.done)?list.map(p=>[...first.get(p.id).values()].sort().pop()).sort().pop():null;
   const days=new Set();
   if(doneOn)for(const key of byDay.keys()){const d=key.split('|')[0];if(d>doneOn&&(!from||d>=from))days.add(d);}
+  if(doneOn&&credit&&poemIds.includes(24))for(const d of credit.days)if(d>doneOn&&(!from||d>=from))days.add(d);
   return {poems:list,doneOn,days:[...days].sort()};
 }
 
@@ -121,7 +130,7 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   }
   async function progress(pool,who,actor,row){
     const grade=gradeOf(actor),ids=gradePoems(grade);
-    const base={grade,poems:ids.map(id=>({id,title:TITLES.get(id),read:0,lines:LINES.get(id),done:false})),doneOn:null,days:[]};
+    const base={grade,poems:ids.map(id=>({id,title:TITLES.get(id),read:0,lines:LINES.get(id),done:false})),doneOn:null,days:[],bonusDaily:0};
     if(!row)return base;
     const allowed=auth.allowedPoemIds(actor);
     const rows=(await pool.query(`SELECT DISTINCT poem_id,payload->>'lineIdx' AS li,
@@ -131,8 +140,9 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
       AND payload->>'lineIdx' ~ '^[0-9]{1,2}$' AND payload->>'lineScore' ~ '^-?[0-9]'`,
     [...who,allowed])).rows;
     // Every poem the reader can open counts for the daily reading.
-    const t=tally(rows,ids,hkDate(Date.parse(iso(row.chosen_at))));
-    return {grade,poems:t.poems,doneOn:t.doneOn,days:t.days};
+    const credit=await readingCredit(pool,actor,who[0]);
+    const t=tally(rows,ids,hkDate(Date.parse(iso(row.chosen_at))),credit);
+    return {grade,poems:t.poems,doneOn:t.doneOn,days:t.days,bonusDaily:credit?.bonusDaily||0};
   }
   // Rewards: one for the four poems, then one per reading day. Each is claimed
   // by hand (pet_claim); the pet comes out once all need+1 are claimed. A
@@ -141,14 +151,14 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const need=row?NEED_DAYS[row.choice==='mystery'?'mystery':'pet']:NEED_DAYS.pet;
     const today=hkDate(now());
     const full=!!row&&(row.test_complete||actor.role==='teacher'||auth.trialAccount(actor));
-    const poemsDone=full||!!p.doneOn,days=full?need:Math.min(p.days.length,need);
+    const poemsDone=full||!!p.doneOn,days=full?need:Math.min(p.days.length+(p.bonusDaily||0),need);
     const poemList=full?p.poems.map(x=>({...x,read:x.lines,done:true})):p.poems;
     const available=row?(poemsDone?1+days:0):0,claimed=row?Math.min(Number(row.claimed)||0,need+1):0;
     const complete=available>=need+1;
     return {enabled:true,teacher:actor.role==='teacher',open:openFor(actor,now()),grade:p.grade,needDays:NEED_DAYS,
       pet:row?{choice:row.choice,custom:customOf(row),wish:row.wish||null,looks:row.looks||null,chosenAt:iso(row.chosen_at),hatchedAt:iso(row.hatched_at),
         result:outcome(row),review:row.hatched_at&&row.review||null,reviewedAt:row.hatched_at&&row.review?iso(row.reviewed_at):null,testComplete:row.test_complete===true}:null,
-      tasks:{poems:poemList,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days,readDays:p.days.length,needDays:need,
+      tasks:{poems:poemList,poemsDone,poemsDoneOn:p.doneOn,poemsToday:p.doneOn===today,days,readDays:p.days.length,bonusDaily:p.bonusDaily||0,needDays:need,
         today:p.days.includes(today),complete,available,claimed,
         canHatch:!!row&&!row.hatched_at&&claimed>=need+1}};
   }
@@ -173,9 +183,13 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
     const mode=body.choice==='mystery'?(body.inputMode==='voice'?'voice':'text'):null;
     const c=await context(req);
     if(!c.pool)fail(503,'PET_UNAVAILABLE');
-    const added=(await c.pool.query(`INSERT INTO pet_state(owner_id,actor_id,role,grade,choice,wish,looks,input_mode)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (owner_id) DO NOTHING RETURNING owner_id`,
-    [c.ownerId,c.actor.id,c.actor.role,Number.isInteger(c.actor.grade)?c.actor.grade:null,body.choice,wish,looks,mode])).rows.length;
+    // Pupils without a pet at the time of the incident receive their earned
+    // rewards on choosing one. No automatic hatch and no change to later days.
+    const credit=await readingCredit(c.pool,c.actor,c.ownerId);
+    const paid=credit?.unlocked ? 1 : 0;
+    const added=(await c.pool.query(`INSERT INTO pet_state(owner_id,actor_id,role,grade,choice,wish,looks,input_mode,claimed)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (owner_id) DO NOTHING RETURNING owner_id`,
+    [c.ownerId,c.actor.id,c.actor.role,Number.isInteger(c.actor.grade)?c.actor.grade:null,body.choice,wish,looks,mode,paid])).rows.length;
     if(!added)fail(409,'PET_ALREADY_CHOSEN');
     const row=await load(c.pool,c.ownerId);
     return view(c.actor,row,await progress(c.pool,c.who,c.actor,row));
@@ -224,12 +238,14 @@ function createPet({store=()=>auth.getStore(),scope=actor=>teacherLearning.scope
   return {state,choose,claim,hatch,inspect};
 }
 
-// 網站後台 → 神秘願望 (Jasper): every mystery pick with its wish and progress.
+// 網站後台 → 小動物領養 (Jasper): current adoptions by active school pupils.
 // 同意 (Jasper will draw it) or 不同意 (one of the four) any time until the
 // pupil has seen the answer. pet5: × deletes the record, so the reader picks
 // again; ?view=<owner> returns that reader's page for watching it live.
-function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),randomInt=crypto.randomInt,now=Date.now}={}){
+function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(true),randomInt=crypto.randomInt,now=Date.now}={}){
   const pets=createPet({store,now});
+  const students=require('./student-learning-reset.cjs');
+  const learning=students.createStudentLearning({store,enabled:()=>true});
   return async function handler(req,res){
     res.setHeader('Cache-Control','private, no-store');res.setHeader('Vary','Cookie');
     if(req.method!=='GET'&&req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({ok:false,code:'METHOD_NOT_ALLOWED',error:'不支援這個操作。'});}
@@ -240,22 +256,29 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
       const pool=store().pool;
       if(!pool)return res.status(200).json({ok:true,available:false,items:[]});
       await schema(pool);
+      // A reset leaves previous pet records intact. Use the current roster and
+      // cohort for the list, counts, direct views and actions from older pages.
+      const [roster,cohort]=await Promise.all([directory(),learning.current()]);
+      const owners=new Map((roster?.accounts||[])
+        .filter(a=>a.active===true&&a.role==='student'&&a.isTest!==true&&a.trial!==true)
+        .map(a=>[students.storageId(a,cohort),a]));
+      const visible=row=>row?.role==='student'&&owners.has(row.owner_id)&&owners.get(row.owner_id).id===row.actor_id;
       if(req.method==='POST'){
         const b=req.body&&typeof req.body==='object'?req.body:{};
         if(typeof b.owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(b.owner)||!['accept','decline','delete'].includes(b.action))return res.status(400).json({ok:false,code:'INVALID_REVIEW',error:'操作不正確。'});
         const missing={ok:false,code:'WISH_NOT_FOUND',error:'找不到這個願望，可能已重置。'};
+        const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[b.owner])).rows[0];
+        if(!visible(row)||row.choice!=='mystery')return res.status(404).json(missing);
         if(b.action==='delete'){
-          const gone=(await pool.query(`DELETE FROM pet_state WHERE owner_id=$1 AND choice='mystery' RETURNING owner_id`,[b.owner])).rows.length;
+          const gone=(await pool.query(`DELETE FROM pet_state WHERE owner_id=$1 AND choice='mystery' AND role='student' AND actor_id=$2 RETURNING owner_id`,[b.owner,row.actor_id])).rows.length;
           return gone?res.status(200).json({ok:true}):res.status(404).json(missing);
         }
-        const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[b.owner])).rows[0];
-        if(row?.choice!=='mystery')return res.status(404).json(missing);
         const seen={ok:false,code:'WISH_SEEN',error:'學生已經看到結果，不能再改。'};
         if(row.hatched_at&&row.review||drawn(row))return res.status(409).json(seen);
         // Saying 不同意 again keeps the pet already drawn.
         const result=b.action==='accept'?'wish':PETS.includes(row.result)?row.result:PETS[randomInt(PETS.length)];
         const done=(await pool.query(`UPDATE pet_state SET review=$2,result=$3,reviewed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP
-          WHERE owner_id=$1 AND choice='mystery' AND (hatched_at IS NULL OR review IS NULL) AND NOT ${DRAWN} RETURNING owner_id`,[b.owner,b.action,result])).rows.length;
+          WHERE owner_id=$1 AND choice='mystery' AND role='student' AND actor_id=$4 AND (hatched_at IS NULL OR review IS NULL) AND NOT ${DRAWN} RETURNING owner_id`,[b.owner,b.action,result,row.actor_id])).rows.length;
         if(!done)return res.status(409).json(seen);
         return res.status(200).json({ok:true});
       }
@@ -265,19 +288,18 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(),
         if(typeof owner!=='string'||!/^[A-Za-z0-9_]{1,64}$/.test(owner))return res.status(400).json({ok:false,code:'INVALID_REQUEST',error:'操作不正確。'});
         const row=(await pool.query(`SELECT * FROM pet_state WHERE owner_id=$1`,[owner])).rows[0];
         // pet9: any adopted pet can be watched, not just a mystery wish.
-        const account=row&&((await directory())?.accounts||[]).find(a=>a.id===row.actor_id&&a.role===row.role);
-        if(!account)return res.status(404).json(missing);
+        if(!visible(row))return res.status(404).json(missing);
+        const account=owners.get(row.owner_id);
         const reader=auth.publicActor(account);
         return res.status(200).json({ok:true,...await pets.inspect(pool,row,reader),
           viewing:{name:account.displayName||'',role:account.role,grade:account.grade??null,cls:account.cls||null,classNo:account.classNo??null,open:openFor(reader,now())}});
       }
-      // pet9: every adopted pet is listed (one tab per pet on the page); only
-      // the mystery wishes wait for Jasper.
+      // Exclude hidden records before ordering so they cannot displace pupils.
       const rows=(await pool.query(`SELECT owner_id,actor_id,role,grade,choice,wish,looks,input_mode,chosen_at,claimed,hatched_at,result,review,reviewed_at
-        FROM pet_state ORDER BY (choice='mystery' AND hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(choice='mystery' AND review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC LIMIT 3000`)).rows;
-      const accounts=new Map(((await directory())?.accounts||[]).map(a=>[a.id,a]));
-      const items=rows.map(r=>{
-        const a=accounts.get(r.actor_id),wish=r.choice==='mystery',old=wish&&drawn(r),steps=NEED_DAYS[wish?'mystery':'pet']+1;
+        FROM pet_state WHERE role='student' AND owner_id=ANY($1::varchar[])
+        ORDER BY (choice='mystery' AND hatched_at IS NOT NULL AND review IS NULL AND NOT ${DRAWN}) DESC,(choice='mystery' AND review IS NULL AND NOT ${DRAWN}) DESC,chosen_at DESC`,[[...owners.keys()]])).rows;
+      const items=rows.filter(visible).map(r=>{
+        const a=owners.get(r.owner_id),wish=r.choice==='mystery',old=wish&&drawn(r),steps=NEED_DAYS[wish?'mystery':'pet']+1;
         const done={claimed:Math.min(Number(r.claimed)||0,steps),steps,hatchedAt:iso(r.hatched_at)};
         if(!wish)return {owner:r.owner_id,choice:r.choice,name:a?.displayName||'',login:a?.login||'',role:r.role,grade:a?.grade??r.grade??null,cls:a?.cls||null,classNo:a?.classNo??null,
           isTest:a?.isTest===true,chosenAt:iso(r.chosen_at),...done,result:r.hatched_at?r.result||r.choice:null};

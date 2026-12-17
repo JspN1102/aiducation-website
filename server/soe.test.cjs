@@ -113,6 +113,64 @@ function wav(ms,{rate=16000,channels=1,bits=16}={}){
  return Buffer.concat([h,data]);
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve)),plain=value=>JSON.parse(JSON.stringify(value));
+test('every published line fits its signed Tencent mode and retains all characters and pronunciations',async()=>{
+ const {catalog}=require('../api/_lib/poems.js'),f=fixture({fixed:true});
+ for(const poem of catalog)for(const [i,line] of poem.lines.entries()){
+  const id=`p${poem.id}.l${i}`,refText=line.simplified,chars=refText.match(/\p{Script=Han}/gu)||[];
+  assert.ok(chars.length>0&&chars.length<=120,id);assert.equal(chars.length,line.pinyin.length,id);
+  const before=f.clients.length,{res,pending}=f.call({refText,audio:'AAAA'});await settle();
+  assert.equal(f.clients.length,before+1,id);
+  const ws=f.clients[before],params=new URL(ws.url).searchParams;
+  ws.emit('message',Buffer.from(JSON.stringify({code:0,final:1,result:{suggested_score:88}})));await pending;ws.emit('close');
+  const expected=chars.length>30?2:1;
+  assert.equal(params.get('eval_mode'),String(expected),id);assert.equal(res.providerMetadata.evalMode,expected,id);
+  assert.equal(params.get('score_coeff'),'1.5',id);
+  const reference=params.get('ref_text');
+  if(params.get('text_mode')==='1'){
+   const {wordList}=JSON.parse(reference);
+   assert.deepEqual(wordList.map(w=>w.word),chars,id);
+   for(const w of wordList)if(w.pron)assert.match(w.pron[0][0],/^[a-z]+[1-4]$/,id);
+  }else assert.equal(reference,refText,id);
+ }
+});
+test('SOE counts Han code points only and refuses over 120 locally without sending the recording',async()=>{
+ for(const [length,mode] of [[30,1],[31,2],[120,2],[121,null]]){
+  const refText='「'+('读，'.repeat(length-1))+'𠮷。」',f=fixture(),{res,pending}=f.call({refText,audio:'AAAA'});
+  await settle();
+  if(mode===null){
+   await pending;assert.equal(res.statusCode,422);assert.equal(f.clients.length,0);
+   assert.equal(res.body.code,'SOE_REJECTED');assert.equal(res.body.reason,'text');assert.equal(res.body.providerCode,undefined);
+   continue;
+  }
+  const ws=f.clients[0],params=new URL(ws.url).searchParams;
+  ws.emit('message',Buffer.from(JSON.stringify({code:0,final:1,result:{suggested_score:88}})));await pending;ws.emit('close');
+  assert.equal(params.get('eval_mode'),String(mode));assert.equal(params.get('text_mode'),'0');assert.equal(params.get('ref_text'),refText);
+ }
+});
+test('熟讀精思 p24.l6 uses one paragraph request with the three assigned readings and all 32 word scores',async()=>{
+ const refText=require('../api/_lib/poems.js').getPoem(24).lines[6].simplified;
+ const f=fixture(),{res,pending}=f.call({refText,audio:'AAAA'});await settle();
+ const ws=f.clients[0],params=new URL(ws.url).searchParams;
+ const words=refText.match(/\p{Script=Han}/gu).map((word,i)=>({word,pron_accuracy:80+i/10,pron_fluency:0.91,match_tag:0,mem_begin_time:i*300,mem_end_time:i*300+250}));
+ ws.emit('message',Buffer.from(JSON.stringify({code:0,final:1,result:{pron_accuracy:81.55,pron_fluency:0.9,pron_completion:1,suggested_score:82,words}})));await pending;ws.emit('close');
+ assert.equal(f.clients.length,1);assert.equal(params.get('eval_mode'),'2');assert.equal(params.get('text_mode'),'1');
+ const {wordList}=JSON.parse(params.get('ref_text'));
+ assert.equal(wordList.length,32);assert.deepEqual(wordList.filter(w=>w.pron),[
+  {word:'看',pron:[['kan4']]},{word:'仔',pron:[['zi3']]},{word:'只',pron:[['zhi3']]}]);
+ assert.equal(res.statusCode,200);assert.equal(res.body.SuggestedScore,82);assert.equal(res.body.PronCompletion,1);
+ assert.equal(res.body.Words.length,32);assert.deepEqual(plain(res.body.Words.at(-1)),{
+  Word:'也',PronAccuracy:83.1,PronFluency:0.91,MatchTag:0,MemBeginTime:9300,MemEndTime:9550,PhoneInfos:[]});
+ assert.deepEqual(plain(res.researchExtras.rawWords),words);
+});
+test('Tencent paragraph example retains native fractional scores, word times and empty phones',async()=>{
+ // Selected fields and first word of https://cloud.tencent.com/document/product/884/84152
+ const refText='君不见黄河之水天上来，奔流到海不复回。君不见高堂明镜悲白发，朝如青丝暮成雪。人生得意须尽欢，莫使金樽空对月。天生我材必有用，千金散尽还复来。';
+ const result={PronAccuracy:79.46394,PronFluency:0.96788603,PronCompletion:0.8064516,SuggestedScore:76.4871426832186,Words:[
+  {MemBeginTime:1330,MemEndTime:1810,PronAccuracy:93.51926,PronFluency:0.9502656,Word:'君',MatchTag:0,PhoneInfos:[]}]};
+ const f=fixture(),{res,pending}=f.call({refText,audio:'AAAA'});await settle();const ws=f.clients[0];
+ ws.emit('message',Buffer.from(JSON.stringify({code:0,final:1,result})));await pending;ws.emit('close');
+ assert.equal(new URL(ws.url).searchParams.get('eval_mode'),'2');assert.deepEqual(plain(res.body),result);
+});
 test('SOE research detail leaves the signed provider request identical to the pre-change capture (text_mode 0 and 1)',async()=>{
  for(const [refText,url] of Object.entries(CAPTURED_URLS))for(const body of [{audio:Buffer.alloc(1600,27).toString('base64')},{audio:gzipSync(wav(500)).toString('base64'),audioCompression:'gzip'}]){
   const f=fixture({fixed:true}),{res,pending}=f.call({refText,...body});await settle();const ws=f.clients[0];
@@ -153,7 +211,7 @@ test('SOE compact path reports the decoded length; a provider error keeps only i
  assert.equal(call.res.statusCode,502);assert.deepEqual(plain(call.res.body),{error:'x',code:'E1'});assert.equal('providerCode' in call.res.researchExtras.service,false);
 });
 test('SOE refusals of the line or audio are 422 SOE_REJECTED and keep the provider code; service codes stay 502',async()=>{
- for(const [code,status,reason] of [[4103,422,'text'],[4007,422,'audio'],[4100,422,'other'],[4199,422,'other'],[4001,502],[4006,502],[4008,502],[4200,502],[5000,502]]){
+ for(const [code,status,reason] of [[4103,422,'text'],[4104,422,'text'],[4007,422,'audio'],[4100,422,'other'],[4199,422,'other'],[4001,502],[4006,502],[4008,502],[4200,502],[5000,502]]){
   const f=fixture(),{res,pending}=f.call({refText:'鹅鹅鹅',audio:Buffer.alloc(1600,27).toString('base64')});await settle();
   f.clients[0].emit('message',Buffer.from(JSON.stringify({code,message:'synthetic'})));await pending;
   assert.equal(res.statusCode,status,String(code));assert.equal(res.researchExtras.service.providerCode,code);

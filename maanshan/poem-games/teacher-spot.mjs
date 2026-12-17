@@ -1,5 +1,5 @@
 import {createProcessResearch} from './research.mjs?v=20260920a';
-import {createPracticeFrame, esc, hanOf, count} from './practice-common.mjs?v=20261116-r3l';
+import {createPracticeFrame, esc, hanOf, count} from './practice-common.mjs?v=20261217-readfix1';
 import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261116-r3l';
 
 /** 小老師找錯: 書童小墨 reads, the pupil is the teacher.

@@ -1,6 +1,7 @@
 // poem-games/study-desk.mjs：熟讀精思「讀書三到」。六步，每步一句，在本詩自己的畫上做朱熹說的事：
 // 擦桌擺書（整頓几案）→ 跟着亮字點（眼到）→ 聽小青念對一句，點下面寫錯的四處，一點就改對（口到：誤、少、多、倒）→
 // 多誦數遍、其義自見 → 趕走畫裏的兩隻蝴蝶和一隻蟋蟀（心到）→ 先點心，再點眼和口，三到都亮（心到最急）。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -264,9 +265,7 @@ export function mountStudyDesk(holder, {initialState, readOnly = false, playAudi
   async function speak(target, auto = false) {
     if (!target || dead) return null;
     const token = ++speakGen; speaking = true; render();
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(target)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, target, abort.signal);
     if (dead || token !== speakGen) return null;
     speaking = false;
     if (ok === false) { research.error('audio', 'audio_unavailable'); if (!auto) tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }

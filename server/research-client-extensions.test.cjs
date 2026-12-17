@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 // school48 optional process detail: enum/integer extensions on context and
 // metrics. Learning flows must be unaffected; older servers get the same
 // events back without the extensions.
@@ -175,6 +175,17 @@ test('(d) researchErrorContext maps errors to enum detail, and researchErrorCode
   // network.mjs / recording-audio.mjs tags take precedence; an unknown tag falls back.
   const tagged=Object.assign(new TypeError('x'),{researchDetail:'service',researchHttpStatus:503});
   assert.deepEqual(researchErrorContext(tagged),{errorDetail:'service',httpStatus:503});assert.equal(researchErrorCode(tagged),'network');
+  const originalLocation=globalThis.location;globalThis.location={hostname:'mandarin.aiducation.asia'};
+  let submitAssessment;
+  try{({submitAssessment}=await import('../maanshan/recording-audio.mjs'));}
+  finally{if(originalLocation===undefined)delete globalThis.location;else globalThis.location=originalLocation;}
+  for(const [reason,detail] of [['text','rejected-text'],['audio','rejected-audio'],['other','rejected-other'],['private-value','rejected-other']]){
+    const fetchImpl=async()=>({ok:false,status:422,json:async()=>({error:'private-message',code:'SOE_REJECTED',reason})});
+    await assert.rejects(submitAssessment({audio:'AA=='},{fetchImpl}),refused=>{
+      assert.deepEqual(researchErrorContext(refused),{errorDetail:detail,httpStatus:422});assert.equal(researchErrorCode(refused),'invalid_response');
+      return true;
+    });
+  }
   assert.deepEqual(researchErrorContext(Object.assign(new TypeError('x'),{researchDetail:'weird'})),{errorDetail:'network'});
   assert.deepEqual(researchErrorContext(Object.assign(coded('BUSY'),{researchHttpStatus:429})),{errorDetail:'busy',httpStatus:429});
   assert.deepEqual(researchErrorContext(Object.assign(new Error('伺服器繁忙'),{researchDetail:'busy',researchHttpStatus:429})),{errorDetail:'busy',httpStatus:429});
@@ -232,8 +243,9 @@ test('(g) pageErrorContext classifies the script origin and error class, never t
   const {pageErrorContext,ERROR_SOURCES,ERROR_KINDS}=await moduleReady;
   const named=(name,message='x')=>Object.assign(new Error(message),{name});
   const sources=[
-    ['https://mandarin.aiducation.asia/school/app.js?v=20261009-school53','own-module'],['https://mandarin.aiducation.asia/school/poem-games/rain.mjs?v=1','own-module'],
-    ['https://mandarin.aiducation.asia/school/vendor/poetry-three.mjs#x','own-module'],
+    ['https://mandarin.aiducation.asia/school/app.js?v=20261009-school53','own-module','app'],['https://mandarin.aiducation.asia/school/poem-games/rain.mjs?v=1','own-module','games'],
+    ['https://mandarin.aiducation.asia/school/vendor/poetry-three.mjs#x','own-module','vendor'],
+    [BASE+'recording-audio.mjs?token=secret','own-module','recording'],[BASE+'private-name.mjs','own-module','other'],
     ['https://mandarin.aiducation.asia/school/','own-page'],['https://mandarin.aiducation.asia/school/index.html','own-page'],['https://mandarin.aiducation.asia/school/?from=login','own-page'],
     ['https://mandarin.aiducation.asia/schoolx/app.js','own-page'],['https://mandarin.aiducation.asia/mandarin-assessment/app.js','own-page'],
     ['chrome-extension://abcdefghijklmnopabcdefghijklmnop/content.js','extension'],['safari-extension://com.example.ext-0000/abc/inject.js','extension'],
@@ -242,12 +254,12 @@ test('(g) pageErrorContext classifies the script origin and error class, never t
     ['https://cdn.example.com/school/app.js','other-origin'],['http://mandarin.aiducation.asia/school/app.js','other-origin'],['https://aiducation.asia/school/app.js','other-origin'],
     ['https://mandarin.aiducation.asia:8443/school/app.js','other-origin'],['undefined','other-origin'],['about:blank','other-origin'],
     ['','none'],[undefined,'none'],[null,'none'],[42,'none']];
-  for(const [filename,source] of sources)
-    assert.deepEqual(pageErrorContext({filename,message:'Uncaught TypeError: x',error:new TypeError('x')},PAGE,BASE),{errorSource:source,errorKind:'type'},String(filename));
+  for(const [filename,source,errorModule] of sources)
+    assert.deepEqual(pageErrorContext({filename,message:'Uncaught TypeError: x',error:new TypeError('x')},PAGE,BASE),{errorSource:source,errorKind:'type',...(errorModule?{errorModule}:{})},String(filename));
   // The staging entrance classifies its own scripts the same way.
   assert.equal(pageErrorContext({filename:'https://aiducation.asia/school/app.js'},'https://aiducation.asia/school/','https://aiducation.asia/school/').errorSource,'own-module');
   // A rejection has no filename: WebKit's sourceURL or Firefox's fileName on the reason is used when present, never the stack.
-  assert.deepEqual(pageErrorContext({error:Object.assign(new TypeError('x'),{sourceURL:'https://mandarin.aiducation.asia/school/challenge.mjs?v=1'})},PAGE,BASE),{errorSource:'own-module',errorKind:'type'});
+  assert.deepEqual(pageErrorContext({error:Object.assign(new TypeError('x'),{sourceURL:'https://mandarin.aiducation.asia/school/challenge.mjs?v=1'})},PAGE,BASE),{errorSource:'own-module',errorKind:'type',errorModule:'challenge'});
   assert.deepEqual(pageErrorContext({error:Object.assign(new Error('x'),{fileName:'moz-extension://abc/inject.js'})},PAGE,BASE),{errorSource:'extension',errorKind:'other'});
   assert.deepEqual(pageErrorContext({error:Object.assign(new TypeError('x'),{stack:'TypeError: x\n    at https://mandarin.aiducation.asia/school/app.js:1:2'})},PAGE,BASE),{errorSource:'none',errorKind:'type'});
   assert.equal(pageErrorContext({filename:'chrome-extension://abc/x.js',error:Object.assign(new Error('x'),{sourceURL:BASE+'app.js'})},PAGE,BASE).errorSource,'extension','the event filename wins');
@@ -256,6 +268,7 @@ test('(g) pageErrorContext classifies the script origin and error class, never t
     [new DOMException('x','SecurityError'),'security'],[new DOMException('x','AbortError'),'abort'],[new DOMException('x','NotAllowedError'),'not-allowed'],
     [new DOMException('x','NetworkError'),'network'],[named('NotAllowedError'),'not-allowed'],
     [new TypeError('Failed to fetch'),'network'],[new TypeError('Load failed'),'network'],[new TypeError('NetworkError when attempting to fetch resource.'),'network'],
+    [Object.assign(new TypeError('x'),{code:'OFFLINE'}),'network'],[Object.assign(new TypeError('x'),{code:'NETWORK'}),'network'],
     [new TypeError('Failed to fetch dynamically imported module: https://mandarin.aiducation.asia/school/x.mjs'),'type'],
     [new Error('Failed to fetch'),'other'],[new DOMException('x','NotSupportedError'),'other'],[new DOMException('x','QuotaExceededError'),'other'],[new Error('x'),'other'],
     [named('constructor'),'other'],[named('toString'),'other'],[{name:'TypeError'},'type'],
@@ -269,14 +282,14 @@ test('(g) pageErrorContext classifies the script origin and error class, never t
     [{message:'Script error.',filename:'https://cdn.example.com/lib.js',error:null},{errorSource:'other-origin',errorKind:'muted'}],
     [{message:'ResizeObserver loop completed with undelivered notifications.',filename:'',error:null},{errorSource:'none',errorKind:'resize-loop'}],
     [{message:'ResizeObserver loop limit exceeded',error:undefined},{errorSource:'none',errorKind:'resize-loop'}],
-    [{message:'TypeError: undefined is not an object',filename:BASE+'app.js',error:null},{errorSource:'own-module',errorKind:'type'}],
+    [{message:'TypeError: undefined is not an object',filename:BASE+'app.js',error:null},{errorSource:'own-module',errorKind:'type',errorModule:'app'}],
     [{message:'Uncaught ReferenceError: foo is not defined',filename:PAGE},{errorSource:'own-page',errorKind:'reference'}],
-    [{message:'Uncaught SyntaxError: Unexpected token',filename:BASE+'app.js',error:new SyntaxError('Unexpected token')},{errorSource:'own-module',errorKind:'syntax'}],
-    [{message:'Uncaught boom',filename:BASE+'app.js',error:'boom'},{errorSource:'own-module',errorKind:'other'}],
+    [{message:'Uncaught SyntaxError: Unexpected token',filename:BASE+'app.js',error:new SyntaxError('Unexpected token')},{errorSource:'own-module',errorKind:'syntax',errorModule:'app'}],
+    [{message:'Uncaught boom',filename:BASE+'app.js',error:'boom'},{errorSource:'own-module',errorKind:'other',errorModule:'app'}],
     [{message:'Error: Script error.',error:new Error('Script error.')},{errorSource:'none',errorKind:'other'}],
     [{message:42,filename:{},error:{}},{errorSource:'none',errorKind:'other'}]];
   for(const [event,expected] of events)assert.deepEqual(pageErrorContext(event,PAGE,BASE),expected,String(event.message));
-  // Never throws, and never returns anything but the two enum keys.
+  // Never throws, and never infers a module from a missing source.
   const hostile=new Proxy({},{get(){throw Error('boom');}});
   const getters=Object.defineProperties({},{filename:{get(){throw Error('boom');}},message:{value:'x'},error:{get(){throw Error('boom');}}});
   for(const value of [hostile,getters,{error:hostile},{error:new Proxy(new TypeError('x'),{get(){throw Error('boom');}})},null,undefined,'x',42])
@@ -292,7 +305,7 @@ function lifecycleScope(){
   const listeners={};const add=(type,fn)=>{(listeners[type]||=[]).push(fn);};
   return {scope:{addEventListener:add,document:{visibilityState:'visible',addEventListener:()=>{}}},fire:(type,event)=>listeners[type].forEach(fn=>fn(event))};
 }
-test('(h) uncaught errors and rejections are recorded with enum context; ResizeObserver notices once per page outside the budget',async()=>{
+test('(h) uncaught errors and rejections are recorded with enum context; ResizeObserver notices once per page',async()=>{
   const {createResearchTracker,attachResearchLifecycle}=await moduleReady;const f=fixture({fetchImpl:async()=>{throw new TypeError('offline');}});
   const tracker=createResearchTracker(f.options),{scope,fire}=lifecycleScope(),detach=attachResearchLifecycle(tracker,scope);
   try{
@@ -314,7 +327,7 @@ test('(h) uncaught errors and rejections are recorded with enum context; ResizeO
       ['client.unhandled','permission_denied',false,'none','not-allowed'],
       ['client.unhandled','unknown',false,'none','other'],
       ['client.unhandled','unknown',false,'none','other'],
-      ['client.runtime','unknown',false,'none','range'],['client.runtime','unknown',false,'none','range']]);
+      ...Array.from({length:3},()=>['client.runtime','unknown',false,'none','range'])]);
     for(const event of errors){assert.deepEqual(Object.keys(event.context).sort(),['errorKind','errorSource']);assert.doesNotMatch(JSON.stringify(event),/chrome-extension|Load failed|play\(\)|plain string/);}
   }finally{detach();}
 });
@@ -341,4 +354,43 @@ test('(i) a server without the page-error keys gets the error event stripped and
     assert.deepEqual(byId.get(unhandled.eventId).error,{code:'aborted',retryable:false});
     assert.equal(JSON.stringify(byId.get(listen.eventId)),JSON.stringify(listen),'school48 detail on other events is kept');
   }finally{detach();}
+});
+
+test('opaque errors have a separate limit, allow only known view names and leave other failures observable',async()=>{
+  const {createResearchTracker,attachResearchLifecycle}=await moduleReady;
+  const f=fixture(),tracker=createResearchTracker(f.options),{scope,fire}=lifecycleScope(),detach=attachResearchLifecycle(tracker,scope);
+  try{
+    scope.document.body={dataset:{screen:'record'}};
+    for(let i=0;i<11;i++)fire('error',{message:'Script error.',filename:'',error:null});
+    scope.document.body.dataset.screen='private?token=secret';
+    fire('unhandledrejection',{reason:new TypeError('secret')});
+    fire('unhandledrejection',{reason:new Proxy({},{get(){throw new Error('secret');}})});
+    for(let i=0;i<20;i++)fire('error',{message:'Uncaught ReferenceError: secret',error:new ReferenceError('secret')});
+    const errors=stored(f).filter(e=>e.type==='error').sort((a,b)=>a.seq-b.seq);
+    assert.equal(errors.length,16,'eight opaque and eight diagnosed errors have independent limits');
+    for(const e of errors.slice(0,8))assert.deepEqual(e.context,{errorSource:'none',errorKind:'muted',errorView:'record'});
+    assert.equal(errors[8].error.code,'unknown');assert.deepEqual(errors[8].context,{errorSource:'none',errorKind:'type'});
+    assert.deepEqual(errors[9].context,{errorSource:'none',errorKind:'other'});
+    assert.equal(errors.at(-1).context.errorKind,'reference');
+    assert.doesNotMatch(JSON.stringify(errors),/secret|private|token|Script error/);
+    validateBatch({schemaVersion:1,batchId:f.options.uuid(),actorId:actor.id,events:errors},actor,f.options.now());
+  }finally{detach();}
+});
+
+test('the previous validator can still receive script origin, class and reading refusal status once each',async()=>{
+  const {createResearchTracker}=await moduleReady;const accepted=[];
+  const f=fixture({fetchImpl:async(_url,options)=>{
+    const body=JSON.parse(options.body);
+    if(body.events.some(e=>e.context?.errorView||e.context?.errorModule||e.context?.errorDetail?.startsWith('rejected-')))
+      return {ok:false,status:400,json:async()=>({error:'INVALID_EVENT'})};
+    validateBatch(body,actor,f.options.now());accepted.push(...body.events);return accept(body);
+  }});
+  const tracker=createResearchTracker(f.options);
+  const script=tracker.emit('error',{itemId:'client.runtime',error:{code:'unknown',retryable:false},context:{errorSource:'own-module',errorKind:'range',errorModule:'app',errorView:'library'}});
+  const reading=tracker.emit('error',{activity:'read',poemId:5,itemId:'p5.l0',error:{code:'invalid_response',retryable:false},context:{errorDetail:'rejected-text',httpStatus:422}});
+  for(let i=0;i<10&&tracker.status().pending;i++)await tracker.flush({force:true});
+  assert.equal(tracker.status().held,0);assert.equal(tracker.status().pending,0);
+  assert.equal(accepted.length,3);
+  assert.deepEqual(accepted.find(e=>e.eventId===script.eventId),{...script,context:{errorSource:'own-module',errorKind:'range'}});
+  assert.deepEqual(accepted.find(e=>e.eventId===reading.eventId),{...reading,context:{errorDetail:'other',httpStatus:422}});
 });

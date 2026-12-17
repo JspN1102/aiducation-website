@@ -426,7 +426,7 @@ test('the dictionary documents the school48 fields as optional and keeps exclusi
   for(const name of ['event.providerWords','event.service','event.recognition','event.provenance']){assert.ok(field(name),name);assert.match(field(name).type,/^server-only /,name);}
   assert.equal(new Set(d.fields.map(item=>item.name)).size,d.fields.length);
   for(const key of ['mediaRoute','audioSource','audioTrigger','lineIndex','pinyinShown','demoArm','pinyinArm','recorderFormat','stopReason','uploadPath','resend','errorDetail','httpStatus','inputMode','pointer','viewport','pageLoad','deviceAccounts','errorSource','errorKind',
-    'own-module','own-page','extension','other-origin','reference','not-allowed','muted','resize-loop'])
+    'own-module','own-page','extension','other-origin','reference','not-allowed','muted','resize-loop','errorModule','errorView','rejected-text','rejected-audio','rejected-other'])
     assert.ok(field('event.context').meaning.includes(key),key);
   for(const key of ['fallbackCount','mediaDurationMs','seekFromMs','stallCount','selectionChanges','firstResponseMs','prepareMs','pendingCount','heldCount'])assert.ok(field('event.metrics').meaning.includes(key),key);
   for(const item of ['browser error message, script URL or stack trace','provider error text','user agent','exact screen size','persistent device identifier','inserted speech content','IP address','device fingerprint'])assert.ok(d.export.excluded.includes(item),item);

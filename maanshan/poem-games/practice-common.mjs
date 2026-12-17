@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {clipAudio} from '../practice-games-data.mjs?v=20261116-r3l';
@@ -35,9 +36,7 @@ export function createPracticeFrame(holder, {kind, title, poses, alt, reducedMot
     async play(playAudio, id) {
       const token = ++audioGeneration, audio = clipAudio(id);
       if (!audio) return false;
-      let ok = false, timer;
-      try {ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => {timer = view.setTimeout(() => resolve(false), 15000);})]);}
-      catch {ok = false;} finally {view.clearTimeout(timer);}
+      const ok = await playGameAudio(playAudio, audio, abort.signal);
       return dead || token !== audioGeneration ? null : ok === true ? true : ok === null ? null : false;
     },
     async load(research, onReady) {

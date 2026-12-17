@@ -57,7 +57,7 @@ export function mountLessonMap(holder, {poem, progress = {}, resume = null, onNa
     const challengeTotal=count(current.challengeTotal,5)||5;
     const answered = count(current.challengeAnswered,challengeTotal);
     const completed = current.challengeCompleted === true;
-    const readingLabel = done ? `已讀 ${done} / ${total} 句` : '讀一讀，展開畫卷';
+    const readingLabel = current.readingCredited===true ? '已補記完成 · 第七句可再讀' : done ? `已讀 ${done} / ${total} 句` : '讀一讀，展開畫卷';
     const challengeLabel = current.challengeMode==='review' ? completed?'本組錯題複習完成':`錯題複習 ${answered} / ${challengeTotal} 題` : completed ? '這一輪都練過了' : answered ? `已練 ${answered} / ${challengeTotal} 題` : poem.grade<=3?'玩一玩，再聽聲音':'玩一玩、聽音、寫字';
     const canResume = latestResume && allowedViews.has(latestResume.view);
     const steps = [

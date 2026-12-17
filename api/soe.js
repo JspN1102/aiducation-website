@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const WebSocket = require('ws');
 const {gunzipSync} = require('node:zlib');
-const { assessmentReference } = require('./_lib/soe-reference');
+const { assessmentReference, evaluationMode } = require('./_lib/soe-reference');
 const {withSchoolLearning} = require('./_lib/school-learning.cjs');
 const {FORMATS: AUDIO_FORMATS, MAX_INPUT_BYTES: MAX_COMPACT_BYTES, transcodeToWav} = require('./_lib/audio-transcode.cjs');
 
@@ -38,7 +38,10 @@ module.exports = withSchoolLearning('reading', async function handler(req, res) 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const { audio, refText, audioFormat, audioCompression } = req.body || {};
-  if (!audio || !refText) return res.status(400).json({ error: 'Missing audio or refText' });
+  if (!audio || typeof refText !== 'string' || !refText) return res.status(400).json({ error: 'Missing audio or refText' });
+  const evalMode = evaluationMode(refText);
+  if (evalMode === null) return res.status(422).json({ error: 'Reference exceeds 120 Han characters', code: 'SOE_REJECTED', reason: 'text' });
+  res.providerMetadata = {evalMode};
   const started = performance.now();
   let audioBuf;
   try {
@@ -81,7 +84,7 @@ module.exports = withSchoolLearning('reading', async function handler(req, res) 
 
   const params = {
     appid: appId,
-    eval_mode: 1,
+    eval_mode: evalMode,
     expired: now + 86400,
     nonce: String(now),
     rec_mode: 1,
@@ -183,11 +186,11 @@ module.exports = withSchoolLearning('reading', async function handler(req, res) 
 });
 
 // Tencent SOE refusals that no resend of the same line and audio can change:
-// 4103 RefTextOOV (a character outside the lexicon), 4007 audio decode failed,
+// 4103 RefTextOOV, 4104 reference text too long, 4007 audio decode failed,
 // other 41xx evaluation errors. Account, concurrency, upload-timeout and server
 // codes (4001-4006, 4008+, 5xxx) stay 502 and are resent as before.
 function rejection(code) {
-  if (code === 4103) return 'text';
+  if (code === 4103 || code === 4104) return 'text';
   if (code === 4007) return 'audio';
   return Number.isInteger(code) && code >= 4100 && code < 4200 ? 'other' : null;
 }
@@ -205,8 +208,8 @@ function mapResult(r) {
       PronAccuracy: w.pron_accuracy ?? w.PronAccuracy ?? null,
       PronFluency: w.pron_fluency ?? w.PronFluency ?? null,
       MatchTag: w.match_tag ?? w.MatchTag ?? 0,
-      MemBeginTime: w.begin_time ?? w.MemBeginTime ?? 0,
-      MemEndTime: w.end_time ?? w.MemEndTime ?? 0,
+      MemBeginTime: w.begin_time ?? w.mem_begin_time ?? w.MemBeginTime ?? 0,
+      MemEndTime: w.end_time ?? w.mem_end_time ?? w.MemEndTime ?? 0,
       PhoneInfos: (w.phone_infos || w.PhoneInfos || []).map(p => ({
         Phone: p.phone || p.Phone || '',
         PronAccuracy: p.pron_accuracy ?? p.PronAccuracy ?? null

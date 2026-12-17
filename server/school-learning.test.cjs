@@ -52,6 +52,25 @@ test('reading reference must match the canonical poem and exact line',async()=>{
  assert.equal((await referenceFor(req,'reading')).line,p.lines[0]);assert.equal(req.body.researchContext.activity,'read');
  req.body.refText='unrelated';await assert.rejects(referenceFor(req,'reading'),e=>e.status===400);
 });
+test('reading research records the server-selected paragraph mode on both scores and text refusals',async t=>{
+ const poem=getPoem(24),line=poem.lines[6],learner={...actor,grade:poem.grade};
+ t.mock.method(auth,'enabled',()=>true);t.mock.method(auth,'requireActor',async()=>learner);
+ const saved=[];t.mock.method(research,'recordVerifiedOutcome',async(req,outcome)=>{saved.push(outcome);return {recorded:true};});
+ const words=line.simplified.match(/\p{Script=Han}/gu).map(Word=>({Word,PronAccuracy:82,PhoneInfos:[]}));
+ for(const failed of [false,true]){
+  const handler=withSchoolLearning('reading',async(req,res)=>{
+   res.providerMetadata={evalMode:2};
+   res.researchExtras={service:{textMode:1,...failed?{providerCode:4104}:{}}};
+   return failed?res.status(422).json({error:'x',code:'SOE_REJECTED',reason:'text',providerCode:4104}):res.json({SuggestedScore:81,Words:words});
+  });
+  const res=response();await handler({method:'POST',body:{poemId:24,refText:line.simplified,evalMode:1,researchContext:{actorId:actor.id,poemId:24,itemId:'p24.l6'}}},res);
+  assert.equal(res.statusCode,failed?422:200);assert.equal(res.body.researchRecorded,true);assert.equal(res.body.providerMetadata,undefined);
+  const outcome=saved.at(-1);assert.equal(outcome.providerVersion,'eval2-coeff1.5-edb20260919');assert.equal(outcome.service.textMode,1);
+  if(failed){assert.equal(outcome.service.providerCode,4104);assert.equal(outcome.error.retryable,false);assert.equal(outcome.result.score,null);}
+  else{assert.equal(outcome.result.score,81);assert.equal(outcome.metrics.wordCount,32);assert.equal(outcome.wordScores[31].char,'也');}
+ }
+ assert.equal(outcomeFor('reading',{SuggestedScore:82},200,{poem,line:poem.lines[0]},10,{evalMode:1}).providerVersion,'eval1-coeff1.5-edb20260919');
+});
 
 test('every learning provider rejects another grade before a paid call, even without research context or with forged capabilities',async t=>{
  t.mock.method(auth,'enabled',()=>true);t.mock.method(auth,'requireActor',async()=>actor);let calls=0;

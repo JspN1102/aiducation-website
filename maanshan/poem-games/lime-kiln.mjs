@@ -3,6 +3,7 @@
 // ④ 點灰牆或按「刷一下」把牆刷白（要留清白在人間）。詩句照常顯示，不標重點字、不出拼音、不念單字；做完一句念這一句。
 // 開局先看「怎麼玩」卡；每句開始和閒置 5 秒各示範一次手指；錯兩次就高亮工具和目標並給一句提示。
 // 每個手勢都有「點一下」和鍵盤替代，沒有選擇題，也沒有對錯，只有劇情回應。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -252,9 +253,7 @@ export function mountLimeKiln(holder, {initialState, readOnly = false, playAudio
     if (speaking && !auto) return;
     const token = ++speakGen;
     speaking = true; render();
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(audio)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, audio, abort.signal);
     if (dead || token !== speakGen) return;
     speaking = false;
     if (ok === false) {

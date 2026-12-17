@@ -1,3 +1,4 @@
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -230,9 +231,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     const token = speakGen;
     while (queue.length && !dead && token === speakGen) {
       const item = queue.shift();
-      let ok = false, timer;
-      try { ok = await Promise.race([Promise.resolve(playAudio?.(item.target)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-      clear(timer);
+      const ok = await playGameAudio(playAudio, item.target, abort.signal);
       if (dead || token !== speakGen) { item.resolve(null); break; }
       if (ok === false) research.error('audio', 'audio_unavailable');
       item.resolve(ok);
@@ -245,9 +244,7 @@ export function mountSpringPond(holder, {initialState, readOnly = false, playAud
     stopQueue();
     const token = speakGen;
     pumping = true;
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(target)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    clear(timer);
+    const ok = await playGameAudio(playAudio, target, abort.signal);
     if (dead || token !== speakGen) return null;
     pumping = false;
     if (ok === false) { research.error('audio', 'audio_unavailable'); tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }

@@ -1,5 +1,5 @@
 import {createProcessResearch} from './research.mjs?v=20260920a';
-import {createPracticeFrame, SPEAKER, esc, count} from './practice-common.mjs?v=20261116-r3l';
+import {createPracticeFrame, SPEAKER, esc, count} from './practice-common.mjs?v=20261217-readfix1';
 import {PRACTICE_GAMES} from '../practice-games-data.mjs?v=20261116-r3l';
 
 /** 讀音小偵探: the pupil finds a sound rule by listening, then uses it.

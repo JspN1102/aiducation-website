@@ -1,7 +1,7 @@
 // Structured learning events, never raw speech, strokes, chat, IP or device IDs.
 // Durable browser queues are partitioned by authenticated school account.
 import {createPersistentQueue} from './persistent-queue.mjs?v=20260920b';
-export const RESEARCH_APP_VERSION = 'school-research-20261009-school54';
+export const RESEARCH_APP_VERSION = 'school-research-20261217-readfix1';
 export const RESEARCH_CONTENT_VERSION = 'edb-20260919b-challenge-20260919d';
 const MAX_QUEUE = 5000, BATCH_SIZE = 32, MAX_BODY_BYTES = 48000, MAX_BATCHES = 4;
 const OPTIONAL = ['attemptId','itemId','attemptNo','hint','retryCount','result','error','metrics','context','response','interaction'];
@@ -10,10 +10,13 @@ const OPTIONAL = ['attemptId','itemId','attemptNo','hint','retryCount','result',
 // same event again without them.
 const oneOf=values=>value=>values.includes(value),int=(min,max)=>value=>Number.isSafeInteger(value)&&value>=min&&value<=max,bool=value=>typeof value==='boolean';
 export const AUDIO_TRIGGERS=['poem-heading-audio','line-tts','word-tts','sentence-tts','practice-word','practice-sequence','practice-compare','report-line-tts','record-pending-play','replay','replay-all','chat-speak'];
-export const ERROR_DETAILS=['mic-denied','mic-missing','mic-busy','unsupported','too-short','too-long','offline','network','timeout','busy','service','transcode','decode','incomplete','aborted','other'];
+const REJECTION_DETAILS=['rejected-text','rejected-audio','rejected-other'];
+export const ERROR_DETAILS=['mic-denied','mic-missing','mic-busy','unsupported','too-short','too-long','offline','network','timeout','busy','service','transcode','decode','incomplete','aborted','other',...REJECTION_DETAILS];
 // Page errors (client.runtime/client.unhandled): where the failing script came from and its error class, never the message, URL or stack.
 export const ERROR_SOURCES=['own-module','own-page','extension','other-origin','none'];
 export const ERROR_KINDS=['type','reference','range','syntax','security','abort','not-allowed','network','muted','resize-loop','other'];
+const ERROR_VIEWS=['library','lesson','record','animation','quiz','warmup','explore','chat','report'];
+const ERROR_MODULES=['app','recording','challenge','games','vendor','other'];
 const EXT_CONTEXT={mediaRoute:oneOf(['public','local']),audioSource:oneOf(['recitation','static','tts','recording']),
   audioTrigger:oneOf([...AUDIO_TRIGGERS,'challenge','other']),lineIndex:int(0,199),pinyinShown:bool,
   demoArm:oneOf(['attempt-first','open']),pinyinArm:oneOf(['faded','kept','ineligible']),
@@ -21,7 +24,7 @@ const EXT_CONTEXT={mediaRoute:oneOf(['public','local']),audioSource:oneOf(['reci
   uploadPath:oneOf(['compact','pcm','pcm-fallback']),resend:bool,errorDetail:oneOf(ERROR_DETAILS),httpStatus:int(400,599),
   inputMode:oneOf(['typed','voice','suggestion']),pointer:oneOf(['coarse','fine','none']),viewport:oneOf(['small','medium','large']),
   pageLoad:oneOf(['navigate','reload','back-forward','prerender','other']),deviceAccounts:int(1,10),
-  errorSource:oneOf(ERROR_SOURCES),errorKind:oneOf(ERROR_KINDS)};
+  errorSource:oneOf(ERROR_SOURCES),errorKind:oneOf(ERROR_KINDS),errorView:oneOf(ERROR_VIEWS),errorModule:oneOf(ERROR_MODULES)};
 const EXT_METRICS={fallbackCount:10,mediaDurationMs:3600000,seekFromMs:3600000,stallCount:10000,selectionChanges:1000,
   firstResponseMs:600000,prepareMs:600000,pendingCount:100000,heldCount:100000};
 const EXT={context:EXT_CONTEXT,metrics:EXT_METRICS},has=(table,key)=>Object.prototype.hasOwnProperty.call(table,key);
@@ -41,6 +44,18 @@ function prune(event,keep){
 }
 function sanitize(event){prune(event,(field,key,value)=>field==='context'?EXT_CONTEXT[key](value)===true:int(0,EXT_METRICS[key])(value));}
 export function stripExtensions(event){try{const copy=JSON.parse(JSON.stringify(event));return prune(copy,()=>false)?copy:null;}catch{return null;}}
+// A rolling deployment can still be on the previous validator. Preserve its
+// script origin, class and HTTP status before trying the legacy minimal event.
+function compatibleEvent(event){
+  const context=event.context;
+  if(context&&(context.errorView||context.errorModule||REJECTION_DETAILS.includes(context.errorDetail))){
+    const next={...context};delete next.errorView;delete next.errorModule;
+    if(REJECTION_DETAILS.includes(next.errorDetail))next.errorDetail='other';
+    const copy={...event,context:next};if(!Object.keys(next).length)delete copy.context;
+    return copy;
+  }
+  return stripExtensions(event);
+}
 export function createResearchTracker({actorId, csrfToken, learningEpoch, storage,
   fetchImpl = globalThis.fetch, now = Date.now, monotonic = () => performance.now(),
   uuid = () => crypto.randomUUID(), visible = () => document.visibilityState !== 'hidden',
@@ -128,7 +143,7 @@ export function createResearchTracker({actorId, csrfToken, learningEpoch, storag
           if([401,403].includes(response.status)||(response.status===409&&!['EVENT_ID_CONFLICT','BATCH_ID_CONFLICT'].includes(code))){stopped=true;notify('session_changed');return;}
           if([400,413].includes(response.status)||(response.status===422&&['POEM_GRADE_FORBIDDEN','RESEARCH_EXCLUDED'].includes(code))||(response.status===409&&['EVENT_ID_CONFLICT','BATCH_ID_CONFLICT'].includes(code))){
             if(events.length>1){batchCeiling=ceiling=Math.max(1,Math.floor(events.length/2));continue;}
-            if(response.status===400){const stripped=stripExtensions(events[0]);if(stripped){queue.acknowledge([events[0].eventId]);queue.add(stripped);remaining=[stripped,...remaining.slice(1)];batchCeiling=ceiling=BATCH_SIZE;continue;}}
+            if(response.status===400){const stripped=compatibleEvent(events[0]);if(stripped){queue.acknowledge([events[0].eventId]);queue.add(stripped);remaining=[stripped,...remaining.slice(1)];batchCeiling=ceiling=BATCH_SIZE;continue;}}
             if(response.status===422)queue.acknowledge([events[0].eventId]);
             else queue.hold(events[0].eventId,response.status===409?'record_conflict':'schema_rejected');
             remaining=remaining.slice(1);batchCeiling=ceiling=BATCH_SIZE;
@@ -170,10 +185,23 @@ export function attachResearchLifecycle(tracker, scope = globalThis) {
   scope.document.addEventListener('visibilitychange', () => tracker.visibilityChanged(scope.document.visibilityState === 'hidden'), options);
   scope.addEventListener('online', () => void tracker.flush(), options);
   scope.addEventListener('pagehide', () => void tracker.leave(), options);
-  // ResizeObserver loop notices are harmless and can repeat every frame: one per page, outside the budget for real errors.
-  let errorBudget=8,resizeBudget=1;
-  const report=(itemId,code,context)=>{if(context.errorKind==='resize-loop'?resizeBudget-->0:errorBudget-->0)tracker.emit('error',{itemId,error:{code,retryable:false},context});};
-  scope.addEventListener('unhandledrejection',event=>report('client.unhandled',researchErrorCode(event.reason),pageErrorContext({error:event.reason})),options);
+  // Bound repeated errors without letting browser notices exhaust the app error budget.
+  let errorBudget=8,mutedBudget=8,resizeBudget=1;
+  const report=(itemId,code,context)=>{
+    const remaining=context.errorKind==='resize-loop'?resizeBudget--:context.errorKind==='muted'?mutedBudget--:errorBudget--;
+    if(remaining<=0)return;
+    // The current view is context only, never evidence that its code caused the error.
+    try{const view=scope.document.body?.dataset?.screen;if(ERROR_VIEWS.includes(view))context.errorView=view;}catch{}
+    tracker.emit('error',{itemId,error:{code,retryable:false},context});
+  };
+  scope.addEventListener('unhandledrejection',event=>{
+    let reason,code='unknown';
+    try{reason=event.reason;code=researchErrorCode(reason);}catch{}
+    const context=pageErrorContext({error:reason});
+    // Outside a fetch, a TypeError alone is not evidence of network failure.
+    if(code==='network'&&context.errorKind==='type')code='unknown';
+    report('client.unhandled',code,context);
+  },options);
   scope.addEventListener('error',event=>report('client.runtime','unknown',pageErrorContext(event)),options);
   const timer = setInterval(() => void tracker.flush(), 15000);
   return () => { clearInterval(timer); controller.abort(); tracker.stop(); };
@@ -186,7 +214,7 @@ let APP_BASE;try{APP_BASE=new URL('./',import.meta.url).href;}catch{}
 // Enum-only origin and class of a window error event or a rejection reason; never throws.
 // A rejection has no filename: only WebKit's sourceURL / Firefox's fileName on the reason, never its stack.
 export function pageErrorContext(event,page=globalThis.location?.href,base=APP_BASE){
-  let errorSource='none',errorKind='other';
+  let errorSource='none',errorKind='other',errorModule;
   try{
     const error=event?.error;let file=typeof event?.filename==='string'?event.filename:'';
     if(!file&&error&&typeof error==='object'){const own=error.sourceURL??error.fileName;if(typeof own==='string')file=own;}
@@ -194,7 +222,12 @@ export function pageErrorContext(event,page=globalThis.location?.href,base=APP_B
       if(EXTENSION_URL.test(file))errorSource='extension';
       else{errorSource='other-origin';
         const url=new URL(file),home=base?new URL(base):null;
-        if(home&&url.origin===home.origin&&url.pathname.startsWith(home.pathname)&&/\.m?js$/.test(url.pathname))errorSource='own-module';
+        if(home&&url.origin===home.origin&&url.pathname.startsWith(home.pathname)&&/\.m?js$/.test(url.pathname)){
+          errorSource='own-module';
+          const path=url.pathname.slice(home.pathname.length);
+          errorModule=path==='app.js'?'app':path.startsWith('recording-')?'recording':path.startsWith('challenge')?'challenge'
+            :path.startsWith('poem-games/')?'games':path.startsWith('vendor/')?'vendor':'other';
+        }
         else if(url.origin===new URL(page).origin)errorSource='own-page';}
     }
   }catch{}
@@ -206,10 +239,10 @@ export function pageErrorContext(event,page=globalThis.location?.href,base=APP_B
       // Without an error object (older engines) the class is read off the message; the message itself is never kept.
       const name=typeof error?.name==='string'?error.name:error==null?/^(?:Uncaught )?([A-Za-z]*Error)\b/.exec(text)?.[1]:undefined;
       errorKind=has(ERROR_NAMES,name)?ERROR_NAMES[name]:'other';
-      if(errorKind==='type'&&FETCH_FAILED.test(error?.message))errorKind='network';
+      if(errorKind==='type'&&(FETCH_FAILED.test(error?.message)||['NETWORK','OFFLINE'].includes(error?.code)))errorKind='network';
     }
   }catch{}
-  return {errorSource,errorKind};
+  return {errorSource,errorKind,...(errorModule?{errorModule}:{})};
 }
 export function researchErrorCode(error) {
   if (['NotAllowedError','SecurityError'].includes(error?.name)) return 'permission_denied';

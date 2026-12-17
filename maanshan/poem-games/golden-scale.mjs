@@ -3,6 +3,7 @@
 // 三、桃花開滿枝頭：按住花枝往下拉（或點）三下，樹枝一下比一下彎，「啪」一聲折斷，花枝飛進花瓶；
 // 四、翻一次沙漏讓日子過去，花謝了，同樣拉三下只折到一根空枝，和花瓶裏的花枝對比。
 // 詩句照平常字體顯示，不標紅、不加拼音。
+import {playGameAudio} from './game-audio.mjs?v=20261217-readfix1';
 import {createGameImageLoader} from './image-ready.mjs?v=20260922-school11';
 import {imageAsset} from '../media-images.mjs?v=20261007-school46';
 import {createProcessResearch} from './research.mjs?v=20260920a';
@@ -226,9 +227,7 @@ export function mountGoldenScale(holder, {initialState, readOnly = false, playAu
     if (dead) return null;
     const token = ++speakGen;
     speaking = true; render();
-    let ok = false, timer;
-    try { ok = await Promise.race([Promise.resolve(playAudio?.(target)), new Promise(resolve => { timer = later(() => resolve(false), 15000); })]); } catch { ok = false; }
-    view.clearTimeout(timer); timers.delete(timer);
+    const ok = await playGameAudio(playAudio, target, abort.signal);
     if (dead || token !== speakGen) return null;
     speaking = false;
     if (ok === false) { research.error('audio', 'audio_unavailable'); if (!auto) tell('朗讀暫時未能播放，可以先看詩句，稍後再試。'); }
