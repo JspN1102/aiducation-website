@@ -35,7 +35,16 @@ const PET_TEACHERS=new Set(['jasper','molly']);
 const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon'],['s_92b4967a5d35de0d1d2fd1c1','dragon'],['s_850cd25d4532bae0e7914753','duck'],
   // pet11: 6C 死神 → 大司命, 4F 火電水草神龍 → 彩虹龍, 3D 一隻火龍 → 火龍, 1B 會飛的小鹿 and 2B (Gchhgh) → 白鹿.
   ['s_7fadc73d6db32c96dcd098fb','siming'],['s_6499c4effcd7b94c8eadb6bf','rainbow'],['s_038a2fc9e8805c86ec1756fe','fire'],['s_bbe171a71cf61d9da656944e','whitedeer'],['s_b915f011ac02ffc1047ef60c','whitedeer']]);
-const customOf=row=>row?.choice==='mystery'&&CUSTOM.get(row.actor_id)||null;
+// pet12: keep new account identifiers out of source and public assets.
+const CUSTOM_HASHED=new Map([
+  ['4291ff227b790dbea2908dcb7918bc40c037a391b603b61d1a2a7f6243082bbb','british'],
+  ['bbf8e80a70b63727b4a630c856170be71481df47b1a93cda8280ea8cbd5fedbe','brownbear'],
+  ['b9b7e3cb86cd4f398b7fc98dc01da817869bfe33508390913ddb4a13db32012f','caiman']
+]);
+function customOf(row){
+  if(row?.choice!=='mystery'||typeof row.actor_id!=='string')return null;
+  return CUSTOM.get(row.actor_id)||CUSTOM_HASHED.get(crypto.createHash('sha256').update(row.actor_id).digest('hex'))||null;
+}
 function openNow(t){const d=new Date(t+HK),day=d.getUTCDay();return day===0||day===6||HOLIDAYS.has(d.toISOString().slice(0,10))||d.getUTCHours()>=16;}
 function petAllowed(actor){return actor?.role==='student'||actor?.role==='teacher'&&PET_TEACHERS.has(actor.login);}
 function openFor(actor,t){return actor?.role==='teacher'||actor?.isTest===true||openNow(t);}
@@ -314,7 +323,4 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(tr
   };
 }
 
-const CUSTOM_HASHED=new Map([['4291ff227b790dbea2908dcb7918bc40c037a391b603b61d1a2a7f6243082bbb','british'],['bbf8e80a70b63727b4a630c856170be71481df47b1a93cda8280ea8cbd5fedbe','brownbear'],['b9b7e3cb86cd4f398b7fc98dc01da817869bfe33508390913ddb4a13db32012f','caiman']]);
-const rawCustomGet=CUSTOM.get.bind(CUSTOM);
-CUSTOM.get=actorId=>rawCustomGet(actorId)||(typeof actorId==='string'&&CUSTOM_HASHED.get(crypto.createHash('sha256').update(actorId).digest('hex')));
 module.exports={SCHEMA,MIGRATE,PETS,CUSTOM,CUSTOM_HASHED,CHOICES,NEED_DAYS,HOLIDAYS,openNow,petAllowed,openFor,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

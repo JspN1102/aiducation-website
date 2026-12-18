@@ -453,5 +453,30 @@ test('without a database the pet is switched off',async()=>{
 test('pet12: approved individual wish assignments use one-way actor hashes',()=>{
   assert.deepEqual([...pet.CUSTOM_HASHED.values()].sort(),['british','brownbear','caiman']);
   assert.ok([...pet.CUSTOM_HASHED.keys()].every(key=>/^[a-f0-9]{64}$/.test(key)));
-  assert.deepEqual([...pet.CUSTOM_HASHED.keys()].map(key=>key.length),[64,64,64]);
+  assert.ok([...pet.CUSTOM_HASHED.values()].every(key=>!pet.CHOICES.includes(key)));
+});
+
+test('pet12: hashed assignments follow only the matching mystery owner through rewards and arrival',async()=>{
+  const hash=require('node:crypto').createHash('sha256').update(pupil.id).digest('hex');
+  assert.equal(pet.CUSTOM_HASHED.has(hash),false);
+  for(const key of ['caiman','brownbear','british']){
+    pet.CUSTOM_HASHED.set(hash,key);
+    try{
+      const {api,pool,wishes}=setup();
+      const choice={action:'pet_choose',choice:'mystery',wish:'小動物'};
+      const chosen=await api.choose(post(choice));
+      assert.deepEqual([chosen.pet.custom,chosen.tasks.needDays],[key,5]);
+      assert.equal((await call(wishes,{method:'POST',actor:jasper,body:{owner:pupil.id,action:'accept'}})).code,200);
+      earnMysteryRewards(pool);
+      for(let n=0;n<6;n++)await api.claim(post({action:'pet_claim'}));
+      const grown=await api.hatch(post({action:'pet_hatch'}));
+      assert.deepEqual([grown.pet.custom,grown.pet.result,grown.pet.review],[key,'wish','accept']);
+      const list=await call(wishes,{method:'GET',actor:jasper});
+      assert.equal(list.body.items[0].custom,key);
+      const other=setup({actor:{...pupil,id:'other-test-pupil'}});
+      assert.equal((await other.api.choose(post(choice))).pet.custom,null);
+      const normal=setup();
+      assert.equal((await normal.api.choose(post({action:'pet_choose',choice:'deer'}))).pet.custom,null);
+    }finally{pet.CUSTOM_HASHED.delete(hash);}
+  }
 });

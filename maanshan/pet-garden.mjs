@@ -47,9 +47,9 @@ const PETS = {
   fire: {kind: 'egg', egg: [0.5509, 0.4779, 0.276, 0.385], baby: [0.4, 0.2893, 0.3267, 0.52], hue: '#c0452e', glow: '#ffe9d6', eggMs: 2194, clickMs: 4098, calm: true},
   whitedeer: {kind: 'egg', egg: [0.2631, 0.4976, 0.2307, 0.235], baby: [0.2774, 0.2252, 0.284, 0.615], hue: '#6f9cc4', glow: '#eaf4ff', eggMs: 2194, clickMs: 4098, calm: true},
   siming: {kind: 'egg', egg: [0.3768, 0.4723, 0.2467, 0.213], baby: [0.2607, 0.2048, 0.3573, 0.627], hue: '#3a3340', glow: '#f3e8d8', eggMs: 2194, clickMs: 2194, calm: true},
-  caiman: {kind: 'egg', egg: [0.288, 0.398, 0.424, 0.392], baby: [0.1773, 0.288, 0.6447, 0.54], hue: '#719a79', glow: '#e7f3db', eggMs: 2203, clickMs: 4115, calm: true},
-  brownbear: {kind: 'egg', egg: [0.3013, 0.398, 0.3973, 0.392], baby: [0.3493, 0.274, 0.3007, 0.54], hue: '#a65f37', glow: '#fff0ca', eggMs: 2203, clickMs: 4115, calm: true},
-  british: {kind: 'egg', egg: [0.2987, 0.398, 0.402, 0.392], baby: [0.2853, 0.282, 0.4293, 0.54], hue: '#626b85', glow: '#e8efff', eggMs: 2203, clickMs: 4115, calm: true}
+  caiman: {kind: 'egg', egg: [0.2173, 0.499, 0.424, 0.392], baby: [0.1067, 0.375, 0.6447, 0.54], hue: '#719a79', glow: '#e7f3db', eggMs: 2200, clickMs: 4100, calm: true},
+  brownbear: {kind: 'egg', egg: [0.3013, 0.398, 0.3973, 0.392], baby: [0.3493, 0.274, 0.3007, 0.54], hue: '#a65f37', glow: '#fff0ca', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
+  british: {kind: 'egg', egg: [0.2987, 0.41, 0.402, 0.392], baby: [0.2853, 0.282, 0.4293, 0.54], hue: '#626b85', glow: '#e8efff', eggMs: 2200, clickMs: 4100, calm: true, wakes: true}
 };
 // The deer's shadow: deep in the forest after the four poems, then closer each
 // reading day (centre x, feet y and height as fractions of the scene), first a
@@ -629,6 +629,15 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
     if (!actor) return;
     actor.classList.remove('busy', 'wobble');
     actor.querySelectorAll('img').forEach(img => { img.hidden = !img.classList.contains('pet-rest'); });
+    if (PETS[key].wakes) {
+      // Sleeping cubs wake gently instead of shaking like a shell.
+      pokeEgg(actor, true);
+      await sleep(PETS[key].eggMs - 400);
+      burst(stage, l + w / 2, t + h * .55);
+      await actor.animate([{opacity: 1}, {opacity: 0, filter: 'brightness(1.35)'}],
+        {duration: 400, easing: 'ease-out', fill: 'forwards'}).finished.catch(() => {});
+      return;
+    }
     actor.classList.add('hatching');
     await sleep(1900);
     burst(stage, l + w / 2, t + h * (key === 'mystery' ? .2 : .55));
