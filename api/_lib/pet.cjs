@@ -314,4 +314,7 @@ function createWishes({store=()=>auth.getStore(),directory=()=>auth.directory(tr
   };
 }
 
-module.exports={SCHEMA,MIGRATE,PETS,CUSTOM,CHOICES,NEED_DAYS,HOLIDAYS,openNow,petAllowed,openFor,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};
+const CUSTOM_HASHED=new Map([['4291ff227b790dbea2908dcb7918bc40c037a391b603b61d1a2a7f6243082bbb','british'],['bbf8e80a70b63727b4a630c856170be71481df47b1a93cda8280ea8cbd5fedbe','brownbear'],['b9b7e3cb86cd4f398b7fc98dc01da817869bfe33508390913ddb4a13db32012f','caiman']]);
+const rawCustomGet=CUSTOM.get.bind(CUSTOM);
+CUSTOM.get=actorId=>rawCustomGet(actorId)||(typeof actorId==='string'&&CUSTOM_HASHED.get(crypto.createHash('sha256').update(actorId).digest('hex')));
+module.exports={SCHEMA,MIGRATE,PETS,CUSTOM,CUSTOM_HASHED,CHOICES,NEED_DAYS,HOLIDAYS,openNow,petAllowed,openFor,tally,gradePoems,createPet,createWishes,...createPet(),wishes:createWishes()};

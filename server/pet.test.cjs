@@ -449,3 +449,9 @@ test('without a database the pet is switched off',async()=>{
   const api=pet.createPet({store:()=>({pool:null})});
   assert.deepEqual(await api.state({method:'GET'}),{enabled:false});
 });
+
+test('pet12: approved individual wish assignments use one-way actor hashes',()=>{
+  assert.deepEqual([...pet.CUSTOM_HASHED.values()].sort(),['british','brownbear','caiman']);
+  assert.ok([...pet.CUSTOM_HASHED.keys()].every(key=>/^[a-f0-9]{64}$/.test(key)));
+  assert.deepEqual([...pet.CUSTOM_HASHED.keys()].map(key=>key.length),[64,64,64]);
+});

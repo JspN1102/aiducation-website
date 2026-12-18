@@ -11,7 +11,7 @@ import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-sc
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
 import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
-import {mountPetGarden} from './pet-garden.mjs?v=20261217-readfix1';
+import {mountPetGarden} from './pet-garden.mjs?v=20261218';
 import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20261121-pet5';
@@ -26,7 +26,7 @@ import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAsses
 import {createRecordingLibrary} from './recording-library.mjs?v=20261116-r3k';
 import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
 import {schoolState, schoolFetch, logoutSchoolSession, loadSchoolProgress, onSchoolSessionInvalid, onSchoolLearningReset, invalidateSchoolSession} from './school-session.mjs?v=20261016-school69e';
-import {schoolSession} from './bootstrap.mjs?v=20261217-readfix1';
+import {schoolSession} from './bootstrap.mjs?v=20261218';
 import {createResearchTracker, attachResearchLifecycle, researchErrorCode, researchErrorContext, AUDIO_TRIGGERS} from './research-client.mjs?v=20261217-readfix1';
 import {createAnswerOutbox} from './answer-outbox.mjs?v=20261116-r3k';
 import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds,round3Site} from './curriculum-data.mjs?v=20261116-r3k';

@@ -23,11 +23,11 @@
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261217-readfix1';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261213';
+const V = '20261118', PET1 = '20261117', TEXT = '20261218';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 // A pupil's own pet (pet8): a granted wish drawn for that one pupil takes the pouch's place.
-const OWN = {dragon: '20261124', duck: '20261129', rainbow: '20261213', fire: '20261213', whitedeer: '20261213', siming: '20261213'};
+const OWN = {caiman: '20261218', brownbear: '20261218', british: '20261218', dragon: '20261124', duck: '20261129', rainbow: '20261213', fire: '20261213', whitedeer: '20261213', siming: '20261213'};
 const M = 'media/pets/';
 const ORDER = ['deer', 'crane', 'peacock', 'rabbit', 'mystery'];
 // Stage boxes as fractions of the 3:2 scene (left, top, width, height): the
@@ -46,7 +46,10 @@ const PETS = {
   rainbow: {kind: 'egg', egg: [0.2515, 0.4855, 0.254, 0.327], baby: [0.1671, 0.1383, 0.3787, 0.64], hue: '#5f8fb0', glow: '#eef6ff', eggMs: 2194, clickMs: 4098, calm: true},
   fire: {kind: 'egg', egg: [0.5509, 0.4779, 0.276, 0.385], baby: [0.4, 0.2893, 0.3267, 0.52], hue: '#c0452e', glow: '#ffe9d6', eggMs: 2194, clickMs: 4098, calm: true},
   whitedeer: {kind: 'egg', egg: [0.2631, 0.4976, 0.2307, 0.235], baby: [0.2774, 0.2252, 0.284, 0.615], hue: '#6f9cc4', glow: '#eaf4ff', eggMs: 2194, clickMs: 4098, calm: true},
-  siming: {kind: 'egg', egg: [0.3768, 0.4723, 0.2467, 0.213], baby: [0.2607, 0.2048, 0.3573, 0.627], hue: '#3a3340', glow: '#f3e8d8', eggMs: 2194, clickMs: 2194, calm: true}
+  siming: {kind: 'egg', egg: [0.3768, 0.4723, 0.2467, 0.213], baby: [0.2607, 0.2048, 0.3573, 0.627], hue: '#3a3340', glow: '#f3e8d8', eggMs: 2194, clickMs: 2194, calm: true},
+  caiman: {kind: 'egg', egg: [0.288, 0.398, 0.424, 0.392], baby: [0.1773, 0.288, 0.6447, 0.54], hue: '#719a79', glow: '#e7f3db', eggMs: 2203, clickMs: 4115, calm: true},
+  brownbear: {kind: 'egg', egg: [0.3013, 0.398, 0.3973, 0.392], baby: [0.3493, 0.274, 0.3007, 0.54], hue: '#a65f37', glow: '#fff0ca', eggMs: 2203, clickMs: 4115, calm: true},
+  british: {kind: 'egg', egg: [0.2987, 0.398, 0.402, 0.392], baby: [0.2853, 0.282, 0.4293, 0.54], hue: '#626b85', glow: '#e8efff', eggMs: 2203, clickMs: 4115, calm: true}
 };
 // The deer's shadow: deep in the forest after the four poems, then closer each
 // reading day (centre x, feet y and height as fractions of the scene), first a
