@@ -23,7 +23,7 @@
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261217-readfix1';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261218';
+const V = '20261118', PET1 = '20261117', TEXT = '20261218b';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 // A pupil's own pet (pet8): a granted wish drawn for that one pupil takes the pouch's place.
