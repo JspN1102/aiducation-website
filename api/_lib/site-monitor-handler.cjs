@@ -302,7 +302,7 @@ function judge(p,now){
     if(allDown&&hkStale)sections.hk={level:'bad',text:'三條香港通道全部中斷，學生改走美國備用線路（較慢）。'};
     else if(allDown)sections.hk={level:'warn',text:'三條香港通道都中斷，新請求會繞道美國。'};
     else if(down.length)sections.hk={level:'warn',text:'香港通道 '+down.map(t=>t.port).join('、')+' 中斷，其餘通道照常。'};
-    else if(!p.hk.unitsAvailable&&hkStale)sections.hk={level:'warn',text:'超過 3 分鐘未收到經香港的請求。'};
+    else if(hkStale)sections.hk={level:'warn',text:'超過 3 分鐘未有成功請求經香港中轉。'+(p.hk.unitsAvailable?'廣州端通道服務程序仍顯示運行，實際 SSH 連線未能確認。':'廣州端通道服務狀態亦未能讀取。')};
     else if(ratio!==null&&p.hk.hop15.total>=10&&ratio>0.2)sections.hk={level:'warn',text:'近 15 分鐘有 '+Math.round(ratio*100)+'% 請求繞道美國。'};
     else if(days!==null&&days<7)sections.hk={level:'warn',text:'香港伺服器 '+days+' 天後到期，請續期。'};
     else sections.hk={level:'ok',text:'三條通道正常'+(p.hk.lastHeartbeatAt?'，'+ago(now-p.hk.lastHeartbeatAt)+'前有請求經過':'')+'。'};

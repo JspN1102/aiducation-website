@@ -451,6 +451,10 @@ test('verdict rules: each section raises only what needs attention',async()=>{
   p=clone();p.origin.rssMB=640;assert.equal(judge(p).sections.server.level,'warn');
   p=clone();p.origin.diskFreePct=9;assert.equal(judge(p).sections.server.level,'warn');
   p=clone();p.hk.tunnels[1].state='failed';v=judge(p);assert.equal(v.sections.hk.level,'warn');assert.match(v.sections.hk.text,/3101/);assert.match(v.text,/^需要留意：香港中轉/);
+  p=clone();p.hk.lastHeartbeatAt=T-4*60000;v=judge(p);assert.equal(v.sections.hk.level,'warn','an active systemd unit is not proof of a working SSH connection');
+  assert.match(v.sections.hk.text,/超過 3 分鐘未有成功請求經香港中轉/);assert.match(v.sections.hk.text,/實際 SSH 連線未能確認/);
+  p=clone();p.hk.unitsAvailable=false;p.hk.tunnels.forEach(t=>{t.state='unknown';});p.hk.lastHeartbeatAt=T-4*60000;
+  assert.match(judge(p).sections.hk.text,/通道服務狀態亦未能讀取/);
   p=clone();p.hk.tunnels.forEach(t=>{t.state='failed';});assert.equal(judge(p).sections.hk.level,'warn');
   p.hk.lastHeartbeatAt=T-10*60000;assert.equal(judge(p).sections.hk.level,'bad');
   p=clone();p.hk.hop15={hop:5,total:12,ratio:5/12};assert.equal(judge(p).sections.hk.level,'warn');

@@ -1,5 +1,6 @@
 import {TERMS_VERSION,termsConfirmationMarkup,bindTermsConfirmation} from './platform-terms.mjs?v=20260930-school27';
 import {BETA_FEATURES,betaBody} from './beta-features.mjs?v=20261209-trial4';
+import {backendConnectionText} from './relay-status.mjs?v=20261222-route-label1';
 // Pupils' names, AI summaries and replies can use characters the subset fonts
 // lack; the on-demand extension loads the matching slice of the same design.
 import('./font-extension.mjs?v=20261007-school46').then(module=>module.installFontExtension({families:{sans:'TeacherSans',serif:'TeacherSerif'}})).catch(()=>{});
@@ -432,11 +433,6 @@ function openMonitor(){
  markMonitorButton(true);markMonitorAddress(true);renderMonitor();window.scrollTo(0,0);void pollMonitor();void loadPetWishes();
 }
 function closeMonitor(){resetChatConcerns();resetPetWishes();usageLog.generation++;usageLog.data=null;usageLog.student=null;usageLog.controller?.abort();usageLog.controller=null;resetMonitor();document.querySelector('#site-monitor')?.remove();document.querySelector('#teacher-main')?.classList.remove('monitor-mode');markMonitorButton(false);markMonitorAddress(false);}
-function connectionText(headers,rtt){
- const route=headers.get('X-Relay-Route'),port=headers.get('X-Relay-Port')||'';
- const via=headers.get('X-Relay-Hop')==='iad1'?'香港未能接通，經美國備用線路':route==='hk'&&/^310[0-2]$/.test(port)?'經香港 '+port:route==='gz'?'經美國節點':'直接連到廣州';
- return `你這邊的連線：${via}，往返 ${Math.round(rtt)} ms`;
-}
 async function pollMonitor(){
  if(!monitorOpen()){markMonitorButton(false);return;}
  if(monitor.controller||!siteAdmin())return;
@@ -453,7 +449,7 @@ async function pollMonitor(){
   if(response.status===401||response.status===403){clearPrivate();renderLogin('登入已失效，請重新登入。');return;}
   if(!response.ok)throw Object.assign(new Error('Site status failed'),{status:response.status});
   if(data?.ok!==true||data.schemaVersion!==1||!data.verdict?.sections)throw new Error('Site status incomplete');
-  Object.assign(monitor,{data,link:connectionText(response.headers,rtt),failed:'',failures:0});
+  Object.assign(monitor,{data,link:backendConnectionText(response.headers,rtt),failed:'',failures:0});
  }catch(error){if(!current())return;monitor.failures++;monitor.failed=error.status?'伺服器回覆 '+error.status:error.name==='AbortError'?'15 秒內沒有回應':error.name==='TypeError'?'網絡未能連線':'回覆內容不完整';}
  finally{clearTimeout(timeout);pendingRequests.delete(controller);if(monitor.controller===controller)monitor.controller=null;}
  if(!current())return;renderMonitor();scheduleMonitor(retry);void loadChatConcerns();
@@ -842,9 +838,9 @@ function renderMonitor(){
  const server=monitorCard('廣州伺服器',s.server,monitorStats([['已運行',...lasted(o.uptimeS)],['內存',o.rssMB,' / '+o.memoryLimitMB+' MB'],['剩餘空間',o.diskFreePct,'%'],['系統服務',o.unitsAvailable?units.length-stopped.length:'未能讀取',o.unitsAvailable?' / '+units.length+' 運行中':''],
   ...(Array.isArray(o.loadavg)?[['CPU 負載',number(o.loadavg[0]),o.cpus?' / '+o.cpus+' 核':''],['系統可用內存',number(o.memory?.availableMB)===null?null:Math.round(o.memory.availableMB/102.4)/10,number(o.memory?.totalMB)===null?' GB':' / '+Math.round(o.memory.totalMB/102.4)/10+' GB']]:[])])
   +monitorNote([o.unitsAvailable&&stopped.length?'未運行：'+stopped.map(u=>u.label).join('、'):'',number(o.eventLoopP99Ms)===null?'':'程式最慢反應 '+o.eventLoopP99Ms+' ms',o.release?.commit?'版本 '+o.release.commit+'（'+timestamp(o.release.builtAt)+'）':'']));
- const tunnels=(Array.isArray(hk.tunnels)?hk.tunnels:[]).map(t=>{const level=t.state==='active'?'ok':t.state==='unknown'?'unknown':'bad';return `<li class="level-${level}"><span class="monitor-dot" aria-hidden="true"></span>${esc(t.port)}<span class="sr-only">：${level==='ok'?'正常':level==='bad'?'中斷':'未知'}</span></li>`;}).join('');
- const relay=monitorCard('香港中轉',s.hk,`<ul class="monitor-tunnels" aria-label="香港通道">${tunnels}</ul>`+monitorStats([['最近經過',...since(hk.lastHeartbeatAt,now)],['繞道美國（15 分鐘）',number(hk.hop15?.ratio)===null?null:Math.round(hk.hop15.ratio*100),'%'],['伺服器到期',hk.renewal?.daysLeft,' 天後']])
-  +monitorNote([(()=>{const n=rows(hk.tunnels).reduce((n,t)=>n+(number(t.restarts)||0),0);return n?'通道曾自動重連 '+n+' 次':'';})()]));
+ const tunnels=(Array.isArray(hk.tunnels)?hk.tunnels:[]).map(t=>{const level=t.state==='active'?'ok':t.state==='unknown'?'unknown':'bad',observed=number(t.lastSeenAt)===null?'未記錄成功請求':'最近成功 '+since(t.lastSeenAt,now).join('');return `<li class="level-${level}"><span class="monitor-dot" aria-hidden="true"></span>${esc(t.port)}<span class="sr-only">：${level==='ok'?'服務程序運行':level==='bad'?'服務程序停止':'狀態未知'}</span><small>${esc(observed)}</small></li>`;}).join('');
+ const relay=monitorCard('香港中轉',s.hk,`<ul class="monitor-tunnels" aria-label="廣州端通道服務程序與端口近期成功記錄">${tunnels}</ul>`+monitorStats([['最近經港成功',...since(hk.lastHeartbeatAt,now)],['繞道美國（15 分鐘）',number(hk.hop15?.ratio)===null?null:Math.round(hk.hop15.ratio*100),'%'],['伺服器到期',hk.renewal?.daysLeft,' 天後']])
+  +monitorNote(['綠色只代表廣州端服務程序正在運行；端口的近期成功記錄才可確認曾實際處理請求。',(()=>{const n=rows(hk.tunnels).reduce((n,t)=>n+(number(t.restarts)||0),0);return n?'通道曾自動重連 '+n+' 次':'';})()]));
  const via=Object.values(hk.mix15||{}).reduce((n,v)=>n+(number(v)||0),0);
  const vercel=monitorCard('Vercel',s.vercel,monitorStats([['香港節點',...since(d.vercel?.hkg1?.lastAt,now)],['美國節點',...since(d.vercel?.iad1?.lastAt,now)],['近 15 分鐘請求',via,' 次']])+monitorNote(['兩個節點每分鐘自動檢查一次']));
  const pool=db.pools?.auth,today=d.today;
