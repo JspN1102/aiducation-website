@@ -1,4 +1,6 @@
+import {mountEaseActivity} from './ease-activity.mjs?v=20261224ea1';
 import {BETA_FEATURES,betaBody} from './beta-features.mjs?v=20261209-trial4';
+import {syllableSummary,syllablePractice} from './ease-pronunciation.mjs';
 import('./font-extension.mjs?v=20261007-school46').then(module=>module.installFontExtension({families:{sans:'TeacherSans',serif:'TeacherSerif'}})).catch(()=>{});
 // EASE Fund's read-only demonstration. No access to live teacher or site-admin endpoints.
 const AUTH='/api/school-auth/',DEMO_DATA='/api/teacher-tools/?tool=demo-data&kind=';
@@ -104,6 +106,7 @@ async function enterDashboard(){
   if(roster.demo!==true||!Array.isArray(roster.students)||!roster.students.length||!roster.students.every(person=>person.demo===true&&person.researchId.startsWith('r_demo_')))throw Error('無法確認示例名冊');
   state.roster=roster.students;
   state.poems=catalog.flatMap(part=>rows(part.poems));
+  mountEaseActivity(document.querySelector('#reading-log'),{roster:state.roster,poems:state.poems});
   renderFilters();await loadData();
  }catch(error){
   if(!current())return;
@@ -128,13 +131,14 @@ function renderShell(){
      <div class="teacher-controls"><div id="filter-holder"></div></div>
      <div class="cohort-content">
        <div class="scope-line"><h1 id="view-title">${esc(scopeLabel())}</h1>
-         <div class="scope-actions"><span id="sync-state" class="sync-state" role="status">學生姓名及學習紀錄均為模擬資料</span>
+         <div class="scope-actions"><a class="button quiet" href="#reading-log">${icon('students')}朗讀與聊天紀錄</a><span id="sync-state" class="sync-state" role="status">學生姓名及學習紀錄均為模擬資料</span>
          <button type="button" class="button quiet" data-action="refresh" aria-label="更新示例數據">${icon('refresh')}更新</button></div>
        </div>
        <div id="dashboard-content"></div>
      </div>
    </section>
    <div id="teacher-tools" class="downloads-panel"></div>
+   <section id="reading-log" class="downloads-panel ease-activity" tabindex="-1" aria-label="學生活動紀錄"></section>
    ${betaStrip()}
  </main>`;
 }
@@ -213,25 +217,29 @@ function classInsights(){
  const measured=students.filter(row=>readingScore(row)!==null),scoreMean=mean(measured.map(readingScore));
  const low=students.filter(row=>studentMatches(row,'support'));
  const unmeasured=active.length-measured.length,unstarted=students.length-active.length;
- const focus=wordIssues(state.data).slice(0,3);
+ const syllables=syllableSummary(state.data.readingCharacterAnalysis,selectedPoem());
+ const focus=syllables.filter(item=>item.meanScore<80).slice(0,3);
  const summary=state.data.summary;
- const plan=[];
- if(focus.length){
-  const first=focus[0],context=wordContext(first),line=selectedPoem()?.lines[Number(first.itemId.split('.l')[1])];
-  plan.push(`先聽《${selectedPoem().title}》${context.position}「${line?.text||first.char}」，留意「${first.char}」的聲調。請學生單讀「${first.char}」後再讀全句，錄下兩次朗讀作比較。`);
- }else if(measured.length)plan.push('試讓學生兩人一組輪流朗讀，互相聽辨停頓和語氣，再一起朗讀全篇。');
- if(low.length)plan.push(`有 ${low.length} 位學生的朗讀分數低於 60 分。可安排短句跟讀，先聽範讀，再逐句練習。`);
+ const plan=focus.map(item=>syllablePractice(item.pinyin).tip);
+ if(!focus.length)plan.push(syllables.length
+  ?'兩人一組，輪流用普通話說一句問候語，聽辨聲調，再用自然語速重說一次。'
+  :'先請學生跟讀一組普通話音節，錄音後比較聲調的高低變化。待有音節評分後，再安排重點練習。');
+ if(low.length)plan.push(`有 ${low.length} 位學生的朗讀分數低於 60 分。可安排小組聽辨，先慢讀音節，再把音節帶進日常對話。`);
  if(unmeasured||unstarted)plan.push([`有 ${unmeasured} 位學生參與過但未有朗讀評分`,`${unstarted} 位學生尚未開始`].filter((_,index)=>index?unstarted:unmeasured).join('，')+'。可預留課堂時間試錄一句，檢查收音及播放效果。');
- return {students,active:active.length,measured:measured.length,scoreMean,low:low.length,unmeasured,unstarted,focus,plan,
+ return {students,active:active.length,measured:measured.length,scoreMean,low:low.length,unmeasured,unstarted,focus,plan,hasSyllables:!!syllables.length,
   lines:summary.nReadingLines||0,exercises:summary.nExerciseItems||0,scope:filterDescription(state.filters)};
+}
+function practiceMarkup(pinyin){
+ const {labels,tip}=syllablePractice(pinyin);
+ return `<div class="sound-parts">${labels.map(label=>`<span>${esc(label)}</span>`).join('')}</div><p>${esc(tip)}</p>`;
 }
 function insightMarkup(info){
  const {focus,plan}=info;
  return `<section class="lesson-guidance" aria-labelledby="lesson-guidance-title">
-   <div><h2 id="lesson-guidance-title">${focus.length?'建議先練':'下一步教學'}</h2>
-    <div class="focus-words">${focus.map(word=>`<button type="button" data-focus-word="${esc(word.itemId)}:${word.index}" title="在詩中查看「${esc(word.char)}」"><span>${esc(word.pinyin)}</span><b>${esc(word.char)}</b><small>${characterScore(word.meanScore)} 分</small></button>`).join('')}</div>
+   <div><div class="focus-heading"><h2 id="lesson-guidance-title">${focus.length?'建議先練':'下一步教學'}</h2>${focus.length?'<p>點選音節看練法</p>':''}</div>
+    <div class="focus-words">${focus.map(({pinyin,meanScore,count},i)=>`<button type="button" data-syllable="${esc(pinyin)}" aria-pressed="${i===0}" aria-controls="sound-guide" title="音節平均分 · 共 ${count} 筆評分"><b>${esc(pinyin)}</b><small><span class="sr-only">平均 </span>${characterScore(meanScore)} 分</small></button>`).join('')}</div>
    </div>
-   <div class="guided-reading"><p>${esc(plan[0])}</p></div>
+   <div class="guided-reading" id="sound-guide" aria-live="polite" aria-atomic="true">${focus.length?practiceMarkup(focus[0].pinyin):`<p>${esc(plan[0])}</p>`}</div>
   </section>`;
 }
 function overview(){
@@ -249,12 +257,6 @@ function overview(){
  const chart=`<section class="class-chart performance-panel" aria-labelledby="reading-chart-title"><h2 id="reading-chart-title">朗讀分布</h2><div class="score-distribution">${groups.map(([label,count,tone])=>`<div class="distribution-row"><span class="band-chip band-${tone}">${label}</span><div class="distribution-track"><span class="distribution-fill band-${tone}" style="width:${ready?count/max*100:0}%"></span></div><strong>${ready?count:'—'}<small>人</small></strong></div>`).join('')}</div><p class="chart-note">${noteParts(state.filters.attempt==='best'?'每位學生每句取最高分的一次朗讀':'','未測不計入平均分')}</p></section>`;
 
  return `<div class="overview-summary"><div class="kpi-grid">${cards}</div>${chart}</div>${insightMarkup(info)}${classWordAnalysis()}${studentList()}`;
-}
-function jumpToWord(key){
- const [itemId,index]=key.split(':'),line=Number(itemId.split('.l')[1]);
- if(!Number.isInteger(line)||!/^\d+$/.test(index))return;
- const target=document.querySelector(`[data-line-index="${line}"] [data-char-index="${index}"]`);if(!target)return;
- target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
 }
 function wordIssues(data){
  const analysis=data?.readingCharacterAnalysis;if(analysis?.source!=='server_verified'||!Array.isArray(analysis.poems))return [];
@@ -352,9 +354,9 @@ function reportData(){
  const pupils=info.students.map(row=>[row.grade,row.cls,row.person.classNo,row.person.displayName,readingScore(row),number(row.nReadingLines)??0,number(row.nExerciseItems)??0,isActive(row)?readingScore(row)===null?'已參與未評分':'已有朗讀評分':'未開始']);
  const paragraphs=[
   ['班級概況',[`共 ${info.students.length} 位學生，${info.active} 位參與學習，${info.measured} 位取得朗讀評分。合共朗讀 ${info.lines} 句，作答 ${info.exercises} 題。`+(info.scoreMean!==null?`有評分學生的朗讀平均分為 ${shown(info.scoreMean,1)} 分。`:'')]],
-  ['字音觀察',info.focus.length?info.focus.map(word=>`${wordContext(word).position}「${word.char}」${word.pinyin}　平均 ${characterScore(word.meanScore)} 分，${word.count} 位學生有評分。`):[info.measured?'有紀錄的字音平均分均達 80 分。':'暫未有足夠的字音紀錄。']],
+  ['普通話音節觀察',info.focus.length?info.focus.map(item=>`${item.pinyin}（${syllablePractice(item.pinyin).labels.join('、')}）平均 ${characterScore(item.meanScore)} 分，共 ${item.count} 筆評分。`):[info.hasSyllables?'有紀錄的音節平均分均達 80 分。':'暫未有足夠的音節評分。']],
   ['下次課堂建議',info.plan],
-  ['統計方法',['每位學生每句取最高分的一次朗讀，再按學生計算平均分。未評分者不計入平均分。朗讀句數包括重讀。']]
+  ['統計方法',['每位學生每句取最高分的一次朗讀，再按學生計算平均分。未評分者不計入平均分。朗讀句數包括重讀。','拼音和聲調相同的音節合併計算，每個有評分的位置各計一筆。列出平均低於 80 分的音節中分數最低的三項，少於三項則全部列出。聲母、韻母及聲調提示供練習參考，未作分項評分。']]
  ];
  return {scope:info.scope,paragraphs,pupils};
 }
@@ -376,7 +378,7 @@ async function exportFile(button){
  const data=reportData(),name=kind==='xlsx'?'學生明細':'教研報告';
  const label=button.innerHTML;button.disabled=true;button.textContent='正在準備檔案…';
  try{
-  const {makeFile}=await import('./ease-teacher-files.mjs?v=20261224-ease1');
+  const {makeFile}=await import('./ease-teacher-files.mjs?v=20261224intro1');
   const blob=await makeFile(kind,data);
   if(generation===state.generation&&button.isConnected)download(blob,`模擬數據_${name}_${selectedPoem().title}_${state.filters.grade}${state.filters.cls}_${state.filters.to}.${kind}`);
  }catch{
@@ -404,7 +406,10 @@ root.addEventListener('input',event=>{
 root.addEventListener('compositionend',event=>{if(event.target.id==='student-search')event.target.dispatchEvent(new Event('input',{bubbles:true}));});
 function click(event){
  const button=event.target.closest('button');if(!button||button.disabled)return;
- if(button.dataset.focusWord){jumpToWord(button.dataset.focusWord);return;}
+ if(button.dataset.syllable){
+  for(const item of button.parentElement.querySelectorAll('[data-syllable]'))item.setAttribute('aria-pressed',String(item===button));
+  document.querySelector('#sound-guide').innerHTML=practiceMarkup(button.dataset.syllable);return;
+ }
  if(button.dataset.studentGroup){
   state.studentFilter=button.dataset.studentGroup;state.page=0;state.search='';updateStudentList();
   document.querySelector('.student-groups [aria-pressed="true"]')?.focus({preventScroll:true});return;

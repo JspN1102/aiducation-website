@@ -181,6 +181,10 @@ function animateWork(dialog, work, paused) {
 
 export async function openEasePets(opener = document.activeElement) {
   if (current?.open) return;
+  // Capture the visible portrait at click time, before any network wait.
+  // The large banner has no rotating portrait and opens the first work.
+  const portrait = [...(opener?.querySelectorAll('[data-pet-id]') || [])]
+    .find(node => Number(getComputedStyle(node).opacity) >= .5)?.dataset.petId;
   const dialog = document.createElement('dialog');
   current = dialog;
   dialog.className = 'ease-pets';
@@ -208,7 +212,7 @@ export async function openEasePets(opener = document.activeElement) {
   }
   if (!dialog.open) return;
 
-  let work = works[0], list = works, grid = false, filter = 'all';
+  let work = works.find(item => item.id === portrait) || works[0], list = works, grid = false, filter = 'all';
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = preference.matches;
   dialog.innerHTML = `

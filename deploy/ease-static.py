@@ -122,6 +122,9 @@ def verify_links(files, content):
 
 
 def verify_assets(folder, files, content, config):
+    for name in ('ease-guide/intro-v1.mp4', 'ease-guide/cover.webp'):
+        if not files.get(name):
+            raise RuntimeError('Missing introduction media: ' + name)
     dual = {}
     for kind in ('videos', 'images', 'fonts', 'models', 'audio'):
         for asset in config[kind]:

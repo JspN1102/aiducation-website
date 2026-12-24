@@ -78,7 +78,7 @@ let styleReady = Promise.resolve();
 function ensureStyle() {
   if (document.querySelector('link[data-school-auth-style]')) return styleReady;
   const link = document.createElement('link');
-  link.rel = 'stylesheet'; link.href = 'school-session.css?v=20261224ink1';
+  link.rel = 'stylesheet'; link.href = 'school-session.css?v=20261224intro1';
   link.dataset.schoolAuthStyle = 'true';
   // An unstyled login form must not flash; a stylesheet that never answers
   // still lets the form appear after a short wait.
@@ -116,33 +116,86 @@ function loginError(response, data) {
 }
 // The original school-specific parent video is replaced by a guide to this
 // demonstration. All three placements share the exact same partner marks.
-function brandMarkup(section = '') {
-  const signature = document.querySelector('.ease-signature');
-  return section ? signature.querySelector(section).outerHTML : signature.innerHTML;
+function brandMarkup(section) {
+  return document.querySelector('.ease-signature').querySelector(section).outerHTML;
 }
+const filmLabel = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 7.9v8.2l7-4.1z"/><circle cx="12" cy="12" r="10"/></svg>平台介紹`;
 function openInfo(guide = false) {
   if (document.querySelector('.ease-info')) return;
   const dialog = document.createElement('dialog');
-  dialog.className = 'ease-info';
+  dialog.className = guide ? 'ease-info ease-film' : 'ease-info';
   dialog.setAttribute('aria-labelledby', 'ease-info-title');
   dialog.innerHTML = `<div class="ease-panel-heading">
-    <h2 id="ease-info-title">${guide ? '使用指南' : 'AI 普通話學習平台'}</h2>
+    <h2 id="ease-info-title">${guide ? '平台介紹' : 'AI 普通話學習平台'}</h2>
     <button type="button" aria-label="關閉" class="ease-info-close" autofocus>×</button>
-  </div>${guide ? `<ol class="ease-steps">
-    <li><strong>選一首古詩</strong><p>登入後，按年級挑選篇目，聽聽示範朗讀，跟着詩詩走進詩中的世界。</p></li>
-    <li><strong>試讀一句</strong><p>開啟朗讀練習，允許使用麥克風。讀完一句，看看發音提示，再試一次。</p></li>
-    <li><strong>看看同學的創意</strong><p>回到選篇頁，打開靈寵畫廊。輕點一隻靈寵，看看誰設計了牠，讀一讀牠的詩句。</p></li>
-    <li><strong>走進教師後台</strong><p>透過模擬的班級資料，查看學習進度和朗讀表現。</p></li>
-  </ol>` : brandMarkup()}`;
+  </div>${guide ? `<div class="ease-film-frame">
+    <video controls playsinline aria-label="平台介紹，粵語旁白，繁體中文字幕" preload="metadata" poster="ease-guide/cover.webp" src="ease-guide/intro-v1.mp4"></video>
+    <p class="ease-film-error" hidden role="status">影片未能載入。請<a href="ease-guide/intro-v1.mp4" target="_blank" rel="noopener">另開視窗播放</a>，或展開下方文字介紹。</p>
+  </div>
+  <nav class="ease-seek" aria-label="跳至指定章節"></nav>
+  <details class="ease-transcript"><summary>文字介紹</summary><ol class="ease-steps">
+    <li><strong>聽一聽，再開口</strong><p>按年級選詩，聽示範，再逐句朗讀。比對示範和自己的錄音，找出需要再練的聲母、韻母和聲調。</p></li>
+    <li><strong>走進詩境</strong><p>看動畫、轉動擴增實境中的立體場景，試着用普通話描述眼前的景物。</p></li>
+    <li><strong>邊玩邊練</strong><p>在《畫雞》裏升起太陽，敲門喚醒村民。轉到《贈劉景文》的季節盤，看看霜中的菊枝，找出初冬的橙和橘。再聽「菊殘」和「橙黃」，分辨平舌音和翹舌音。從看筆順、描紅，到聽音默寫，把聽到的音和字形連起來。</p></li>
+    <li><strong>同詩人對話</strong><p>用普通話向虛擬詩人提問，聽完回應再追問。到靈寵畫廊欣賞同學的設計和配詩。</p></li>
+    <li><strong>教師後台</strong><p>查看班級表現和音節練習建議，透過團隊研發的人工智能教研分析系統生成報告，並匯出學生明細。按時段、年級、班別或學生查看朗讀及聊天紀錄。</p></li>
+    <li><strong>關顧學生</strong><p>後台設有 24 小時自動監測。老師可在「需要關注」查看轉告，及時關心學生。展示內容均為模擬紀錄。</p></li>
+    <li><strong>未來功能</strong><p>計劃加入人工智能批改功課和與虛擬詩人視像通話。</p></li>
+  </ol></details>` : `${brandMarkup('.ease-logo')}
+    <button type="button" class="button primary ease-film-open" aria-haspopup="dialog">${filmLabel}</button>
+    ${brandMarkup('.ease-support')}`}`;
   document.body.append(dialog);
   dialog.addEventListener('close', () => dialog.remove(), {once:true});
-  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.ease-info-close').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.ease-film-open')?.addEventListener('click', () => {
+    // Open during the original tap so iPad playback keeps its user gesture.
+    dialog.close();
+    dialog.remove();
+    openInfo(true);
+  });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
   dialog.showModal();
+  if (guide) {
+    const player = dialog.querySelector('video');
+    const nav = dialog.querySelector('.ease-seek');
+    const chapters = [[0.0, "開場"], [11.292, "朗讀測評"], [23.625, "動畫與實境"], [38.333, "畫雞"], [47.458, "贈劉景文"], [56.75, "辨音與寫字"], [70.417, "詩人對話"], [78.167, "靈寵畫廊"], [89.833, "教師後台"], [110.458, "學生關顧"], [125.5, "匯出與教研"], [142.083, "未來功能"]];
+    for (const [seconds, label] of chapters) {
+      const cue = document.createElement('button');
+      cue.type = 'button';
+      cue.textContent = label;
+      cue.addEventListener('click', () => {
+        player.currentTime = seconds;
+        player.play().catch(() => {});
+      });
+      nav.append(cue);
+    }
+    const markChapter = () => {
+      let index = chapters.length - 1;
+      while (index > 0 && chapters[index][0] > player.currentTime) index--;
+      Array.from(nav.children).forEach((el, i) => {
+        if (i === index) el.setAttribute('aria-current','true');
+        else el.removeAttribute('aria-current');
+      });
+    };
+    player.addEventListener('timeupdate', markChapter);
+    markChapter();
+    const onError = () => {
+      dialog.querySelector('.ease-film-error').hidden = false;
+      dialog.querySelector('details').open = true;
+    };
+    player.addEventListener('error', onError);
+    dialog.addEventListener('close', () => {
+      player.removeEventListener('error', onError);
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    }, {once:true});
+    player.play().catch(() => {});
+  }
 }
 function loginScreen(host, initialError = '', {signal} = {}) {
   document.body.dataset.screen = 'school-login';
@@ -166,9 +219,7 @@ function loginScreen(host, initialError = '', {signal} = {}) {
     <section class="school-login-card ease-panel" aria-labelledby="ease-login-title">
       <div class="ease-panel-heading">
         <h2 id="ease-login-title">登入帳戶</h2>
-        <button type="button" class="school-login-guide" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>使用指南
-        </button>
+        <button type="button" class="school-login-guide" aria-haspopup="dialog">${filmLabel}</button>
       </div>
       <form id="school-login-form" aria-busy="false">
         <label for="school-login-name">登入名稱<input id="school-login-name" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" enterkeyhint="next" required placeholder="輸入登入名稱"></label>

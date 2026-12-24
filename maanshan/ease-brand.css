@@ -349,3 +349,24 @@ dialog.ease-info {
   .ease-pet-label { font-size:12px; word-spacing:-.2em }
   .ease-pet-label strong { font-size:23px }
 }
+
+/* Keep the school's round entry, using the same final poses as the exhibition. */
+.ease-pet-entry { margin:0 0 0 clamp(5px,1vw,14px); min-width:44px; min-height:44px }
+.ease-pet-entry .pet-ring circle { stroke:#cfaa69; stroke-width:2.4 }
+.ease-pet-entry .pet-entry-pop { inset:-11% -5% auto; height:auto; aspect-ratio:1 }
+.ease-pet-entry .ease-pet-art {
+  position:absolute; inset:0; width:100%; margin:0; opacity:0;
+  transform-origin:50% 90%; filter:drop-shadow(0 2px 1px #50361029);
+}
+.ease-pet-entry .ease-pet-art:first-child { opacity:1 }
+@media (prefers-reduced-motion:no-preference) {
+  .ease-pet-entry .ease-pet-art { animation:ease-pet-visit 15s ease-in-out -1s infinite }
+  .ease-pet-entry .ease-pet-art:nth-child(2) { animation-delay:-11s }
+  .ease-pet-entry .ease-pet-art:nth-child(3) { animation-delay:-6s }
+  body:has(.ease-pets[open]) .ease-pet-entry .ease-pet-art { animation-play-state:paused }
+}
+@keyframes ease-pet-visit {
+  0% { opacity:0; transform:translateY(12%) scale(.85) }
+  3%,33.333% { opacity:1; transform:none }
+  36.333%,100% { opacity:0; transform:translateY(7%) scale(.9) }
+}

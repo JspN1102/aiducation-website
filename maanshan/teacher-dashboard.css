@@ -183,20 +183,26 @@ body{background:linear-gradient(#fffaf0,transparent 32rem),var(--paper)}
 }
 .lesson-guidance>div:first-child{display:flex;align-items:center;gap:20px}
 .lesson-guidance h2{font-size:20px;font-family:var(--serif);letter-spacing:.06em;color:#fff6da}
+.focus-heading{white-space:nowrap}
+.focus-heading p{font-size:13px;color:#d9e7da;margin-top:4px}
 .focus-words{display:flex;gap:10px}
 .focus-words:empty{display:none}
 .focus-words button{
-  display:grid;place-items:center;gap:2px;padding:7px 8px;min-width:70px;
-  color:#193f39;background:#fffaf0;line-height:1.25;border:1px solid #ffe4af;
-  border-radius:10px;box-shadow:0 3px 0 #f1cf95;transition:transform .16s ease;
+  display:grid;place-items:center;gap:4px;padding:10px 12px;min-width:86px;
+  color:#fffaf0;background:#ffffff0f;line-height:1.25;border:1px solid #ffffff52;
+  border-radius:10px;transition:transform .16s ease;
 }
+.focus-words button[aria-pressed=true]{color:#193f39;background:#fff8e5;border-color:#ffe4af;box-shadow:0 3px 0 #f1cf95}
 .focus-words button:hover{transform:translateY(-3px)}
 .focus-words button:focus-visible,.guide-actions button:focus-visible{outline-color:#ffe0a9}
-.focus-words b{font:600 28px/1.2 var(--serif)}
-.focus-words span{font-size:13px;color:#556858}
-.focus-words small{font-size:13px;color:#884824}
+.focus-words b{font:700 23px/1.3 var(--sans)}
+.focus-words small{font-size:14px;white-space:nowrap}
+.focus-words button[aria-pressed=true] small{color:#884824}
 .guided-reading{border-left:1px solid #ffffff40;padding-left:30px}
 .guided-reading p{font-size:17px;line-height:1.7;max-width:41em}
+.sound-parts{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:6px}
+.sound-parts span{font-size:15px;line-height:1.45;color:#ffe4af;font-weight:600;white-space:nowrap}
+.sound-parts span+span{border-left:1px solid #ffe4af66;padding-left:12px}
 .guide-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:6px}
 .guide-actions button{display:inline-flex;align-items:center;gap:.3em;font-size:15px;min-height:36px;font-weight:600;color:#ffe9b9;background:none;border:0;padding:0}
 .guide-actions button:hover{text-decoration:underline}
@@ -255,9 +261,13 @@ body{background:linear-gradient(#fffaf0,transparent 32rem),var(--paper)}
   .lesson-guidance{padding:16px}
   .lesson-guidance>div:first-child{flex-direction:column;align-items:flex-start;gap:11px}
   .focus-words{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-  .focus-words button{padding:5px 2px;min-width:0}
-  .focus-words span,.focus-words small{font-size:12px}
-  .focus-words b{font-size:24px}
+  .focus-heading{display:flex;align-items:baseline;gap:12px}
+  .focus-words button{padding:8px 2px;min-width:0;container-type:inline-size}
+  .focus-words small{font-size:13px}
+  .focus-words b{font-size:clamp(14px,24cqw,22px)}
+  .sound-parts{gap:4px 8px}
+  .sound-parts span{font-size:14px}
+  .sound-parts span+span{padding-left:8px}
   .guided-reading p{font-size:16px}
   .guide-actions{justify-content:space-between;gap:6px}
   .student-groups{gap:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

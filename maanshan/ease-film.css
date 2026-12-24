@@ -1,0 +1,27 @@
+.ease-info .ease-film-open {display:flex;margin:0 auto 24px}
+.ease-film-open svg {stroke-width:1.6}
+dialog.ease-info.ease-film {
+  width:min(1080px,96vw,calc((100svh - 170px)*1.78 + 40px)); max-height:96svh;
+  padding:14px 20px 18px; border-radius:20px; min-width:min(96vw,480px);
+  overscroll-behavior:contain;
+}
+.ease-film .ease-panel-heading {margin:0 0 12px}
+.ease-film .ease-panel-heading h2 {display:flex;align-items:center;gap:12px}
+.ease-film h2::after {content:'粵語旁白';font:500 14px/1.5 var(--sans);color:#54786b;letter-spacing:.08em}
+.ease-film video {display:block;width:100%;aspect-ratio:16/9;max-height:74svh;object-fit:contain;background:#092d29;border-radius:12px}
+.ease-seek {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.ease-seek button,.ease-transcript summary {cursor:pointer;min-height:36px;font:600 15px/1.4 var(--sans);color:#245343}
+.ease-seek button {border-radius:50px;padding:6px 14px;background:#edf2ea;border:1px solid transparent}
+.ease-seek button:hover {border-color:#59806e}
+.ease-seek button[aria-current] {background:#195849;color:white}
+.ease-transcript summary {line-height:36px}
+.ease-transcript .ease-steps {margin:8px 0 12px}
+.ease-film-error {padding-block:12px}
+body:has(.ease-film[open]) {overflow:hidden}
+@media(max-width:650px),(max-height:530px){
+ dialog.ease-info.ease-film {padding:8px 10px;border-radius:14px;width:96vw}
+ .ease-film .ease-panel-heading {margin:0 0 6px}
+ .ease-film video {border-radius:7px}
+ .ease-film .ease-info-close {width:38px;height:38px}
+ .ease-seek button {font-size:14px;min-height:38px;padding:6px 10px}
+}
