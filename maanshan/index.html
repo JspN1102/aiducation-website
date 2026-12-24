@@ -10,8 +10,7 @@
 <link rel="dns-prefetch" href="https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com">
 <meta name="school-cos-probe" content="https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com/published/366ba8fcbffe4d89d61d/maanshan/media/bo-chuan-gua-zhou/preview-1.webp">
 <meta name="school-pack" content="50b298b31a83a46235f1">
-<script>/* aiducation.hk.cn is the public showcase (showcase.mjs): no school header, decided before the first paint. */if(/^(?:www\.)?aiducation\.hk\.cn$/.test(location.hostname))document.documentElement.dataset.showcase='true';</script>
-<script>/* A device whose last visit ended at the school login form opens straight on it (school-session.mjs): no header or poem-loading placeholder first. */try{if(!document.documentElement.dataset.showcase&&(location.hostname==='mandarin.aiducation.asia'||/^\/school(?:\/|$)/.test(location.pathname))&&localStorage.getItem('maanshan:school-login')==='1')document.documentElement.dataset.schoolBoot='login'}catch(e){}</script>
+<script>/* Keep the initial account check from flashing the navigation above the sign-in screen. */try{if(localStorage.getItem('maanshan:school-login')==='1')document.documentElement.dataset.schoolBoot='login'}catch(e){}</script>
 <script id="school-media-probe">
 (function(){
   var read=function(key){try{return sessionStorage.getItem(key);}catch(e){return null;}};
@@ -24,7 +23,9 @@
 })();
 </script>
 <link rel="stylesheet" href="app.bundle.css?v=20261217-readfix1">
-<link rel="preload" href="school-session.css?v=20261016-school69e" as="style">
+<link rel="stylesheet" href="school-session.css?v=20261016-school69e" data-school-auth-style>
+<link rel="stylesheet" href="ease-brand.css?v=20261224a">
+<link rel="icon" href="ease-brand/aiducation.webp" type="image/webp">
 <link rel="modulepreload" href="app.js?v=20261224b">
 <script type="module" src="bootstrap.mjs?v=20261224b" onerror="window.showLoadRecovery?.()"></script>
 <!-- school-module-preloads:start -->
@@ -60,13 +61,11 @@
 <link rel="modulepreload" href="shishi.mjs?v=20261007-school46">
 <link rel="modulepreload" href="shishi-guide.mjs?v=20261007-school46">
 <link rel="modulepreload" href="self-check.mjs?v=20261016-school69d">
-<link rel="modulepreload" href="weekly-report.mjs?v=20261029-school74">
-<link rel="modulepreload" href="pet-garden.mjs?v=20261224b">
+<link rel="modulepreload" href="ease-pets.mjs">
 <link rel="modulepreload" href="recording-audio.mjs?v=20261217-readfix1">
 <link rel="modulepreload" href="poet-call-preview.mjs?v=20261209-trial4">
 <link rel="modulepreload" href="beta-features.mjs?v=20261209-trial4">
 <link rel="modulepreload" href="library-shishi.mjs?v=20261007-school46">
-<link rel="modulepreload" href="teacher-learning-reset.mjs?v=20261121-pet5">
 <link rel="modulepreload" href="poem-swipe.mjs?v=20260921-school9">
 <link rel="modulepreload" href="lesson-map.mjs?v=20261217-readfix1">
 <link rel="modulepreload" href="challenge-data.mjs?v=20261116-r3l">
@@ -75,14 +74,8 @@
 <link rel="modulepreload" href="challenge-round3-sets.mjs?v=20261111-r3i">
 <link rel="modulepreload" href="practice-games-data.mjs?v=20261116-r3l">
 <link rel="modulepreload" href="challenge-state.mjs?v=20261116-r3l">
-<link rel="modulepreload" href="learning-snapshot.mjs?v=20261029-school74">
-<link rel="modulepreload" href="study-design.mjs?v=20261029-school74">
-<link rel="modulepreload" href="recording-library.mjs?v=20261116-r3k">
 <link rel="modulepreload" href="network.mjs?v=20261016-school69e">
 <link rel="modulepreload" href="handwriting-payload.mjs?v=20260922-school22">
-<link rel="modulepreload" href="research-client.mjs?v=20261217-readfix1">
-<link rel="modulepreload" href="persistent-queue.mjs?v=20260920b">
-<link rel="modulepreload" href="answer-outbox.mjs?v=20261116-r3k">
 <link rel="modulepreload" href="poet-presets.mjs?v=20261005-school40">
 <link rel="modulepreload" href="audio-source.mjs?v=20261005-school40">
 <link rel="modulepreload" href="media-audio.mjs?v=20261005-school40">
@@ -91,25 +84,28 @@
 </head>
 <body>
 <a class="skip-link" href="#main">跳至內容</a>
-<header class="site-header"><div class="school-brand"><img class="school-badge" src="school-badge.webp" width="139" height="176" alt="" decoding="async"><span class="school-title">馬鞍山<wbr>靈糧小學</span></div><div class="header-right"><button class="profile-button" id="profile-open" aria-label="帳戶" title="帳戶" hidden><i data-lucide="user-round"></i><span id="profile-name">學習檔案</span></button></div></header>
+<header class="site-header" hidden>
+  <div class="school-brand">
+    <button class="school-title ease-signature" type="button" aria-label="AIDUCATION LIMITED，查看資助及支持機構" aria-haspopup="dialog">
+      <img class="ease-logo" src="ease-brand/aiducation.webp" width="217" height="176" alt="AIDUCATION LIMITED">
+      <span class="ease-support">
+        <span class="ease-caption">資助及支持</span>
+        <span class="ease-partners">
+          <img src="ease-brand/hyab.webp" width="627" height="199" alt="香港特別行政區政府民政及青年事務局">
+          <img src="ease-brand/eduhk.webp" width="389" height="123" alt="香港教育大學">
+          <img src="ease-brand/educe.webp" width="271" height="91" alt="EDuce">
+        </span>
+      </span>
+    </button>
+  </div>
+  <div class="header-right"><button class="profile-button" id="profile-open" aria-label="帳戶" title="帳戶" hidden><i data-lucide="user-round"></i><span id="profile-name">學習檔案</span></button></div></header>
 <div id="app"><main id="main" class="loading-page" aria-busy="true"><span class="spinner"></span><p>正在載入古詩</p></main></div>
-<footer class="icp-footer" id="icp-footer" hidden><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">桂ICP备2026022751号</a></footer>
-<script>/* The ICP number belongs to the filed domain only; the Hong Kong entrances do not show it. */if(/(^|\.)aiducation\.hk\.cn$/.test(location.hostname))document.getElementById('icp-footer').hidden=false;</script>
 <script>
 window.showLoadRecovery=function(){
   const loading=document.querySelector('#app > .loading-page[aria-busy="true"]');
-  if(loading)loading.innerHTML='<p>剛才未能連線，請再試一次。</p><button class="button primary" onclick="location.reload()">重新載入</button>'+(location.hostname==='mandarin.aiducation.asia'?'<a class="button" href="https://aiducation.asia/school/">使用備用入口</a>':'');
+  if(loading)loading.innerHTML='<p>剛才未能連線，請再試一次。</p><button class="button primary" onclick="location.reload()">重新載入</button>';
 };
 setTimeout(window.showLoadRecovery,20000);
-</script>
-<script id="school-navigation-recovery">
-(() => {
-  const main = location.hostname === 'mandarin.aiducation.asia';
-  if ((!main && location.hostname !== 'aiducation.asia') || !('serviceWorker' in navigator)) return;
-  try {
-    navigator.serviceWorker.register('/school/recovery-sw.js', {scope: main ? '/' : '/school/', updateViaCache: 'none'}).catch(() => {});
-  } catch {}
-})();
 </script>
 <div id="shishi-guide-host"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

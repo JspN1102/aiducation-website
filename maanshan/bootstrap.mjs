@@ -3,11 +3,11 @@ import {installImageRecovery} from './image-loader.mjs?v=20261007-school46';
 import {loadCurriculum} from './curriculum-data.mjs?v=20261116-r3k';
 import {installFonts} from './font-source.mjs?v=20261007-school46';
 import {announcePackVersion} from './resource-pack.mjs?v=20261009-school52';
-import {installShowcase} from './showcase.mjs?v=20260930-school30';
 
 installImageRecovery();
-// Only on the showcase domain: no accounts, and no school API requests leave the page.
-installShowcase();
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./recovery-sw.js', {scope:'./', updateViaCache:'none'}).catch(() => {});
+}
 // The full fonts arrive from the faster host; the page reads in the system font until then.
 void installFonts();
 // The recovery worker learns this deployment's pack version at once; app.js

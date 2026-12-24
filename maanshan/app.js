@@ -1,6 +1,6 @@
 import {imageAsset} from './media-images.mjs?v=20261007-school46';
 import {manageAnimationSource} from './animation-source.mjs?v=20261005-school41';
-import {escapeHTML as esc, clamp, mapAssessment, mergeAssessments, migrateReadingState, readingProgress, createSyncQueue} from './core.mjs?v=20261217-readfix1';
+import {escapeHTML as esc, clamp, mapAssessment, mergeAssessments, migrateReadingState, readingProgress} from './core.mjs?v=20261217-readfix1';
 import {mountStage, getScenePreview, preloadScene, addScenePreviews} from './scene-stage.mjs?v=20261007-school46';
 import {configurePronunciation, getPronunciationPractice, syllableParts, toneName} from './pronunciation.mjs?v=20260929-parts1';
 import {getWordAudioURL} from './word-audio.mjs?v=20261116-r3l';
@@ -10,26 +10,19 @@ import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mj
 import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-school29';
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
-import {mountWeeklyReport} from './weekly-report.mjs?v=20261029-school74';
-import {mountPetGarden} from './pet-garden.mjs?v=20261224b';
+import {openEasePets} from './ease-pets.mjs';
 import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
-import {mountTeacherLearningReset} from './teacher-learning-reset.mjs?v=20261121-pet5';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
 import {mountLessonMap} from './lesson-map.mjs?v=20261217-readfix1';
 import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
-import {challengeSummary,practiceRecordSummary,mergeChallengeRecords} from './challenge-state.mjs?v=20261116-r3l';
-import {compactLearningSnapshot,mergeWarmup,mergeStudy} from './learning-snapshot.mjs?v=20261029-school74';
-import {noteAttempt,noteScore,demoArm,demoWaits,pinyinArm} from './study-design.mjs?v=20261029-school74';
+import {challengeSummary,practiceRecordSummary} from './challenge-state.mjs?v=20261116-r3l';
 import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261116-r3l';
-import {encodeRecording, compactRecording, prepareAssessmentPayload, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261217-readfix1';
-import {createRecordingLibrary} from './recording-library.mjs?v=20261116-r3k';
+import {encodeRecording, compactRecording, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261217-readfix1';
 import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
-import {schoolState, schoolFetch, logoutSchoolSession, loadSchoolProgress, onSchoolSessionInvalid, onSchoolLearningReset, invalidateSchoolSession} from './school-session.mjs?v=20261016-school69e';
+import {schoolState, schoolFetch, logoutSchoolSession, onSchoolSessionInvalid} from './school-session.mjs?v=20261016-school69e';
 import {schoolSession} from './bootstrap.mjs?v=20261224b';
-import {createResearchTracker, attachResearchLifecycle, researchErrorCode, researchErrorContext, AUDIO_TRIGGERS} from './research-client.mjs?v=20261217-readfix1';
-import {createAnswerOutbox} from './answer-outbox.mjs?v=20261116-r3k';
-import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds,round3Site} from './curriculum-data.mjs?v=20261116-r3k';
+import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds} from './curriculum-data.mjs?v=20261116-r3k';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
 import {audioCandidates} from './audio-source.mjs?v=20261005-school40';
 import {rememberRoute,orderRoutes} from './media-route.mjs?v=20260923-school23';
@@ -41,84 +34,30 @@ const icons = () => window.lucide?.createIcons();
 const video = $('#recital-video');
 const app = $('#app');
 const school = await schoolSession;
-// Login may be invalidated while the learning modules are downloading.
-// Do not restore a previous pupil's storage or queues after that happens.
+// The login may be invalidated while the learning modules are downloading.
 if (schoolState() !== school || school.enabled && (!school.authenticated || !['student','teacher'].includes(school.user?.role))) throw new Error('School session changed during startup');
 const accountSuffix = school.enabled ? ':' + school.user.id : '';
 const isTeacher = school.enabled && school.user?.role === 'teacher';
 const allGrades = school.enabled && (isTeacher || school.user?.learningScope === 'all-grades');
-const collectResearch = school.enabled && !isTeacher && school.user?.researchEnabled !== false;
-const learningEpoch = isTeacher ? (school.learningEpoch || 'initial') : school.enabled && /^[a-f0-9]{32}$/.test(school.learningEpoch || '') ? school.learningEpoch : null;
-// Student resets select a fresh namespace. Keep all old progress and unsent
-// queues on the device, rather than erasing or replaying them into this batch.
-const learningSuffix = accountSuffix + (!isTeacher && learningEpoch ? ':' + learningEpoch : '');
-const STORE = 'maanshan-learning-v2' + learningSuffix;
+// Demo progress stays on this device, separated by account.
+const STORE = 'easefund-learning-v1' + accountSuffix;
 const PROFILE = 'ms_student_info' + accountSuffix;
 const STUDENT_GRADE = 'ms_student_grade' + accountSuffix;
 const REPORT_VERSION = 'grade-v4-compact';
-const PENDING = 'ms_pending_sync' + learningSuffix;
-const LEARNING_EPOCH = 'ms_learning_epoch' + accountSuffix;
 let memoryStore = {};
 function readStorage(key, fallback) { if(Object.hasOwn(memoryStore,key))return memoryStore[key];try { const value=JSON.parse(localStorage.getItem(key)); return value ?? fallback; } catch { return fallback; } }
 function writeStorage(key, value) { try { localStorage.setItem(key,JSON.stringify(value)); delete memoryStore[key]; return true; } catch { memoryStore[key]=value; queueMicrotask(()=>toast('此裝置的儲存空間不足，請保留本頁。')); return false; } }
-if(isTeacher){
-  if(readStorage(LEARNING_EPOCH,'initial')!==learningEpoch){writeStorage(STORE,{});writeStorage(PENDING,[]);}
-  writeStorage(LEARNING_EPOCH,learningEpoch);
-}else if(school.enabled)writeStorage(LEARNING_EPOCH,learningEpoch||'initial');
 let saved = readStorage(STORE, {});
 if (!saved || Array.isArray(saved) || typeof saved !== 'object') saved={};
 let profile=school.enabled ? {id:school.user.id,name:school.user.displayName,grade:school.user.grade,cls:school.user.cls} : readStorage(PROFILE,null);
-let researchState=null,answerState=null,recordingState={pending:0,held:0,volatile:0,syncing:false};
-function recordSyncStatus(kind,status,state){
-  if(kind==='events')researchState=state;else answerState=state;
-  if(status==='learning_reset')reloadLearning();
-  if(status==='session_changed')invalidateSchoolSession();
-  renderRecordSyncStatus();
-}
-// Invisible research detail (school48): enums and bounded numbers only, never a visible or behavioural change.
-// Pending PI/ethics confirmation: how many school accounts have used this browser (1-10), for shared iPads.
-const SHARED_DEVICE_SIGNAL=true;
-function researchExtra(build){try{const value=build();return value&&typeof value==='object'?value:{};}catch{return {};}}
-function researchStartFields(){
-  try{
-    const media=query=>{try{return window.matchMedia?.(query)?.matches===true;}catch{return false;}};
-    const short=Math.min(window.innerWidth,window.innerHeight),type=performance.getEntriesByType?.('navigation')?.[0]?.type;
-    let accounts=0;
-    if(school.enabled&&SHARED_DEVICE_SIGNAL){try{for(let i=0;i<localStorage.length;i++)if(localStorage.key(i)?.startsWith('ms_learning_epoch:'))accounts++;}catch{accounts=0;}}
-    return {metrics:{latencyMs:Math.min(600000,Math.max(0,Math.round(performance.now())))},
-      context:{pointer:media('(pointer: coarse)')?'coarse':media('(pointer: fine)')?'fine':'none',
-        ...(Number.isFinite(short)?{viewport:short<480?'small':short<900?'medium':'large'}:{}),
-        ...(typeof type==='string'?{pageLoad:{navigate:'navigate',reload:'reload',back_forward:'back-forward',prerender:'prerender'}[type]||'other'}:{}),
-        ...(accounts>=1?{deviceAccounts:Math.min(10,accounts)}:{})}};
-  }catch{return {};}
-}
-// Time from an item being shown to its answer, for activities that do not measure it themselves.
-const presentedAt=new Map();
-function timedResearch(type,fields){
-  try{
-    const key=(fields?.attemptId||'')+'|'+fields?.itemId;
-    if(type==='item_presented'){presentedAt.delete(key);presentedAt.set(key,performance.now());if(presentedAt.size>200)presentedAt.delete(presentedAt.keys().next().value);}
-    else if(type==='answer_submitted'&&fields.metrics===undefined&&presentedAt.has(key))return {...fields,metrics:{elapsedMs:Math.min(21600000,Math.max(0,Math.round(performance.now()-presentedAt.get(key))))}};
-  }catch{}
-  return fields;
-}
-const research=createResearchTracker({enabled:collectResearch,actorId:school.user?.id,csrfToken:school.csrfToken,learningEpoch,onStatus:(status,state)=>recordSyncStatus('events',status,state),startFields:()=>{try{return researchStartFields();}catch{return {};}}});
-const answerOutbox=createAnswerOutbox({enabled:collectResearch,actorId:school.user?.id,csrfToken:school.csrfToken,learningEpoch,onStatus:(status,state)=>recordSyncStatus('answers',status,state)});
-if(collectResearch)attachResearchLifecycle(research);
-if(school.enabled){
-  const answerTimer=setInterval(()=>{void answerOutbox.flush();void sync.flush();},15000);
-  window.addEventListener('online',()=>void answerOutbox.flush({force:true}));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void answerOutbox.flush({keepalive:true});else void answerOutbox.flush();});
-  window.addEventListener('pagehide',()=>void answerOutbox.flush({keepalive:true}));
-  onSchoolSessionInvalid(()=>{clearInterval(answerTimer);answerOutbox.stop();});
-}
-let poems=[], poem=null, view='record', routeVersion=0, showPinyin=true, sessionLocked=false, challengeTarget=null;
-// school74 study (study-design.mjs): pupils only. pinyinChoice is the pupil's own last choice,
-// which lines outside the pinyin-fading comparison keep.
-const studyUser=school.enabled&&!isTeacher?school.user.id:null;
-let pinyinChoice=true;
-const studyContext=(p,index)=>studyUser?{demoArm:demoArm(studyUser,p,index),pinyinArm:pinyinArm(state(p),studyUser,p,index)}:{};
-const demoWaitsNow=(p,index)=>!!studyUser&&demoWaits(state(p),studyUser,p,index);
+// Shared activities expect these callbacks. No research queue or telemetry.
+const research={
+  context:fields=>({poemId:poem?.id,...fields}),
+  begin(){},touch(){},emit(){},stop(){}
+};
+const researchExtra=()=>({}),researchErrorContext=()=>({}),researchErrorCode=()=>undefined;
+const timedResearch=(_type,fields)=>fields;
+let poems=[], poem=null, view='record', routeVersion=0, showPinyin=true, sessionLocked=false;
 let transientAudio=null, transientUrl=null, speechVersion=0, toastTimer=null;
 let currentLine=0, recorder=null, stream=null, recordContext=null, recordTimer=null, recordStarted=0, recordBusy=false, recordingVersion=0, micDenied='', recordUnsupported=false;
 let recordStep='read', recordWordIndex=0;
@@ -141,7 +80,7 @@ for(const type of ['touchend','click','keydown'])document.addEventListener(type,
 // beside the game box or the writing square). Safari reports pinches as gesture events; reading pages still zoom.
 const noPagePinch=event=>{if(document.querySelector('.workspace.view-quiz,.workspace.view-write'))event.preventDefault();};
 for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,noPagePinch,{passive:false});
-let shishi=null,libraryShishi=null,teacherReset=null,challenge=null,lessonMap=null,poemSwipe=null;
+let shishi=null,libraryShishi=null,challenge=null,lessonMap=null,poemSwipe=null;
 let animationPlayer=null,disposeAnimation=null;
 let activityLoad=0;
 let practiceIndex=0, reportTab='advice', reportLine=0, practiceMode='sound';
@@ -157,42 +96,32 @@ const requests=new Set();
 // Paid pronunciation scoring outlives navigation; only logout/session loss aborts it.
 // Each controller maps to an abort that first records it for research (logout).
 const scoringRequests=new Map();
-const recordings=createRecordingLibrary({enabled:school.enabled,actorId:school.user?.id,learningEpoch,fetch:schoolFetch,
-  canUse:()=>!sessionLocked&&(!school.enabled||schoolState().user?.id===school.user.id),preparePayload:prepareAssessmentPayload,
-  onEpochChanged:()=>reloadLearning(),onStorageError:()=>toast('錄音正在同步，請稍後再關閉本頁。'),
-  onChange:status=>{
-    recordingState=status;
-    renderRecordSyncStatus();
-    if(!poem)return;
-    document.querySelectorAll('#view [data-action="replay"]').forEach(button=>{if(recordings.has(poem.id+'-'+Number(button.dataset.value))){button.disabled=false;button.removeAttribute('title');}});
-  }});
+// Keep only the most recent scored take per line, in this page's memory.
+const recordings=new Map();
+function rememberTake(key,blob){
+  if(sessionLocked||schoolState().user?.id!==school.user.id)return;
+  recordings.set(key,blob);
+  if(!poem)return;
+  document.querySelectorAll('#view [data-action="replay"]').forEach(button=>{
+    if(key===poem.id+'-'+Number(button.dataset.value)){button.disabled=false;button.removeAttribute('title');}
+  });
+}
 const pendingRecordings=new Map();
-let recordResearch=null, speechResearchItem=null, speechResearchContext=null, presentedReadingItem=null;
-const sync=createSyncQueue({
-  read:()=>{if(sessionLocked)return [];const list=readStorage(PENDING,[]);return Array.isArray(list)?list:[];},
-  write:value=>{if(sessionLocked)return false;const stored=writeStorage(PENDING,value);renderRecordSyncStatus();return stored;},
-  send:async item=>{
-    const response=await schoolFetch('/api/maanshan-save/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item),signal:AbortSignal.timeout(30000)});
-    if(response.status===409&&(await response.clone().json().catch(()=>null))?.code==='LEARNING_RESET')reloadLearning();
-    return response;
-  }
-});
+let recordResearch=null, speechResearchItem=null, speechResearchContext=null;
 const titleOf=p=>p.id===5 ? '歸園田居·其三' : p.title;
 const lineLabel=index=>'第'+(['一','二','三','四','五','六','七','八'][index]||String(index+1))+'句';
 const asset=(name,p=poem)=>imageAsset(`media/${p.slug}/${name}`);
-// 試用帳號 (trial accounts) get the synthetic teacher backend (made-up pupils only).
 const isTrial = school.enabled && school.user?.trial === true;
-const teacherEntry = () => isTeacher ? '<a class="teacher-entry" href="teacher.html">教師後台</a>' : isTrial ? '<a class="teacher-entry" href="teacher-demo.html">教師後台</a>' : '';
-if(isTeacher||isTrial){$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry());}
-// 上週學習報告: the bell beside the name, for pupils, teachers and demo accounts (weekly-report.mjs).
-if(school.enabled)mountWeeklyReport({anchor:$('#profile-open'),userId:school.user.id,studentName:school.user.displayName||'同學',load:()=>schoolFetch('/api/school-auth/?action=weekly-report').then(r=>r.ok?r.json():null).then(d=>d?.reports),
-  // 下週挑戰句 opens that line in 朗讀 (route() picks challengeTarget up).
-  onChallenge:({slug,lineIndex})=>{if(!poems.some(p=>p.slug===slug))return;challengeTarget={slug,lineIndex};const hash='#'+slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
-// Poetry pets: the head button after the school name (pet-garden.mjs). ?pet-view=<owner> is 網站後台's
-// 看學生畫面: Jasper watches that reader's pet page, read only.
-const petView=school.user?.siteAdmin===true?new URLSearchParams(location.search).get('pet-view')||'':'';
-if(school.enabled)mountPetGarden({anchor:$('.school-title'),fetch:schoolFetch,onOpen:()=>{stopMedia();cancelRecording();},spectate:petView,
-  openPoem:id=>{const p=poems.find(item=>item.id===id);if(!p)return;const hash='#'+p.slug+'/record';if(location.hash===hash)route();else location.hash=hash;}});
+const teacherEntry = () => isTeacher||isTrial ? '<a class="teacher-entry" href="teacher-demo.html">教師後台</a>' : '';
+if(isTeacher||isTrial)$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry());
+$('.school-title').insertAdjacentHTML('afterend',
+  '<button type="button" class="ease-pet-shortcut" data-action="ease-gallery" aria-haspopup="dialog" aria-label="靈寵畫廊">'+
+    '<span class="ease-pet-art" aria-hidden="true"></span><span>靈寵畫廊</span>'+
+  '</button>');
+const galleryBanner = '<button type="button" class="ease-pet-banner" data-action="ease-gallery" aria-haspopup="dialog">'+
+  '<span class="ease-pet-label"><strong>靈寵畫廊</strong><span>學生共創 · 平台原創</span></span>'+
+  '<span class="ease-pet-cast" aria-hidden="true"><span class="ease-pet-art"></span><span class="ease-pet-art"></span><span class="ease-pet-art"></span></span>'+
+  '<span class="ease-pet-arrow" aria-hidden="true">'+icon('arrow-right')+'</span></button>';
 const poemMotif=(p=poem)=>'media/poetry-motifs/'+['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup','petals','dragonfly','flower','bell','hammer','footprints','rice','needle','orange','plum','dew','book'][p.id-1]+'.svg';
 // Only poems with prepared AR scenes offer the exploration activity.
 const hasExplore=(p=poem)=>p.grade>=4&&p.explore!==false;
@@ -243,27 +172,9 @@ function changeStudentGrade(grade){
   reportGeneration++;
   if(poem&&view==='report')renderReport();
 }
-function queueSection(section,payload,p=poem) {
-  if(sessionLocked)return;
-  persist();
-  if (!profile?.id || !profile.name || (!allGrades && (!profile.grade || !profile.cls))) return;
-  sync.add({syncId:crypto.randomUUID(),studentId:profile.id,name:profile.name,grade:allGrades?p.grade:Number(profile.grade),cls:allGrades?'T':profile.cls,poemId:p.id,section,payload,queuedAt:Date.now(),...(learningEpoch?{learningEpoch}:{})});
-  sync.flush();
-}
-// A pupil's chat follows them to another device. Each save carries the whole recent conversation, so a lost one is
-// replaced by the next; it skips the sync queue, where an older server refusing the chat section would block progress.
 function saveChat(p=poem) {
-  if(!school.enabled||sessionLocked||!profile?.id||!profile.name||(!allGrades&&(!profile.grade||!profile.cls)))return;
-  const s=state(p);s.chatUpdatedAt=Date.now();persist();
-  const payload={messages:s.chat.slice(-30).map(({role,content})=>({role,content})),updatedAt:s.chatUpdatedAt};
-  void schoolFetch('/api/maanshan-save/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({syncId:crypto.randomUUID(),studentId:profile.id,name:profile.name,grade:allGrades?p.grade:Number(profile.grade),cls:allGrades?'T':profile.cls,poemId:p.id,section:'chat',payload,...(learningEpoch?{learningEpoch}:{})}),signal:AbortSignal.timeout(30000)}).catch(()=>{});
-}
-function queueReading(p=poem,extra={}) {
-  const s=state(p),result=poemAssessment(p),groups={};
-  const practice=practiceSnapshot(p),challengeResult=practice.assessment;
-  challengeResult.answers?.forEach(answer=>{if(answer.type==='sound'&&answer.status!=='skipped'){(groups['聽辨：'+answer.focus]??=[]).push(answer.status==='correct'?100:0);}});
-  const phonics=Object.fromEntries(Object.entries(groups).map(([label,scores])=>[label,Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)]));
-  queueSection('reading',{...extra,...(result?{totalScore:result.total_score}:{}),linesCompleted:s.reading.filter(Boolean).length,words:result?.words||[],phonics,challenge:challengeResult,...(school.enabled?{learningState:compactLearningSnapshot(s)}:{}),...(practice.current.mode==='review'?{challengeReview:practice.current}:{}),updatedAt:new Date().toISOString()},p);
+  if(sessionLocked)return;
+  state(p).chatUpdatedAt=Date.now();persist();
 }
 function toast(text) { clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').classList.add('visible');toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3800); }
 function stopTransient() {
@@ -384,8 +295,7 @@ function playSource(url,revoke=false,playbackRate=1,meta={}) {
     let settled=false,watchdog,started=false;
     const audit=speechResearchContext||research.context({activity:'listen',itemId:speechResearchItem||(poem?'p'+poem.id+'.l'+currentLine:'demonstration')});
     let audibleAt=null,playedMs=0,playbackReported=false;
-    const t0=performance.now(),ext=researchExtra(()=>{const action=activeSpeechButton?.dataset?.action,trigger=AUDIO_TRIGGERS.includes(action)?action:speechResearchContext?'challenge':'other';
-      return {audioSource:meta?.sourceKind,audioTrigger:trigger,...(['line-tts','report-line-tts','replay','replay-all','record-pending-play'].includes(trigger)&&Number.isInteger(meta?.lineIndex)&&meta.lineIndex>=0&&meta.lineIndex<=199?{lineIndex:meta.lineIndex}:{})};});
+    const t0=performance.now(),ext={};
     const countAudio=(until=performance.now())=>{if(audibleAt!==null){playedMs+=Math.max(0,until-audibleAt);audibleAt=null;}};
     transientUrl=revoke?url:null;transientAudio=player;
     const finish=(ok,reason='cancelled')=>{
@@ -571,7 +481,7 @@ function renderLibrary() {
   poem=null;document.title='AI普通話學習平台';
   if(!poems.some(p=>p.grade===gradeFilter))gradeFilter=0;
   app.innerHTML='<main class="library" id="main">'+
-    '<div class="library-heading library-with-shishi"><div><h1><span class="library-title-start">AI普通話</span><span class="library-title-end">學習平台</span></h1><div class="pack-row">'+gradeFilterHTML()+'<button type="button" class="pack-button" data-action="pack" hidden></button></div></div></div>'+
+    '<div class="library-heading library-with-shishi"><div><h1><span class="library-title-start">AI普通話</span><span class="library-title-end">學習平台</span></h1><div class="pack-row">'+gradeFilterHTML()+'<button type="button" class="pack-button" data-action="pack" hidden></button></div></div>'+galleryBanner+'</div>'+
     '<div class="poem-grid library-books" id="poem-grid" aria-label="選擇古詩"></div></main>';
   renderCards();icons();
   libraryShishi?.destroy();
@@ -637,7 +547,7 @@ function renderWorkspace() {
   document.title='AI普通話學習平台';
   const activityOrder=['record','animation','explore','quiz','chat','report'];
   const activities=NAV.filter(([id])=>activityOrder.includes(id)&&(id!=='explore'||hasExplore())&&(id!=='animation'||hasAnimation())).sort((a,b)=>activityOrder.indexOf(a[0])-activityOrder.indexOf(b[0]));
-  app.innerHTML='<div class="workspace lesson-shell poem-color-'+poem.id+' view-'+view+'"><div class="lesson-bar"><a class="back-library" href="'+(view==='lesson'?'#':link('lesson'))+'">'+icon('arrow-left')+'<span>'+(view==='lesson'?'選詩':'返回')+'</span></a><div class="lesson-title">'+(game?'':'<img class="lesson-portrait" src="'+asset('avatar.webp')+'" width="48" height="48" alt="'+esc(poem.author)+'">')+'<div class="lesson-heading"><h1>'+(game?(view==='quiz'?'練習小遊戲':'每日溫故'):headingAudioHTML('title',titleOf(poem)))+'</h1><p>'+(game?['','一','二','三','四','五','六'][poem.grade]+'年級':(view==='record'?'':esc(poem.dynasty)+' · ')+headingAudioHTML('author',poem.author))+'</p></div></div><div class="lesson-tools">'+teacherEntry()+'<details class="lesson-menu"><summary title="切換學習欄目" aria-label="切換學習欄目">'+icon('ellipsis')+'<span>更多</span></summary><nav class="menu-panel" aria-label="切換學習欄目">'+activities.map(([id,symbol,label])=>'<a href="'+link(id)+'" '+(view===id?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+label+'</span></a>').join('')+(isTeacher||isTrial?'<a class="menu-teacher" href="'+(isTeacher?'teacher.html':'teacher-demo.html')+'">'+icon('layout-dashboard')+'<span>教師後台</span></a>':'')+'</nav></details></div></div>'+lessonTabs()+'<main class="study-main" id="main"><section id="view" class="view-section '+(showPinyin?'':'hide-pinyin')+'"></section></main></div>';
+  app.innerHTML='<div class="workspace lesson-shell poem-color-'+poem.id+' view-'+view+'"><div class="lesson-bar"><a class="back-library" href="'+(view==='lesson'?'#':link('lesson'))+'">'+icon('arrow-left')+'<span>'+(view==='lesson'?'選詩':'返回')+'</span></a><div class="lesson-title">'+(game?'':'<img class="lesson-portrait" src="'+asset('avatar.webp')+'" width="48" height="48" alt="'+esc(poem.author)+'">')+'<div class="lesson-heading"><h1>'+(game?(view==='quiz'?'練習小遊戲':'每日溫故'):headingAudioHTML('title',titleOf(poem)))+'</h1><p>'+(game?['','一','二','三','四','五','六'][poem.grade]+'年級':(view==='record'?'':esc(poem.dynasty)+' · ')+headingAudioHTML('author',poem.author))+'</p></div></div><div class="lesson-tools">'+teacherEntry()+'<details class="lesson-menu"><summary title="切換學習欄目" aria-label="切換學習欄目">'+icon('ellipsis')+'<span>更多</span></summary><nav class="menu-panel" aria-label="切換學習欄目">'+activities.map(([id,symbol,label])=>'<a href="'+link(id)+'" '+(view===id?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+label+'</span></a>').join('')+(isTeacher||isTrial?'<a class="menu-teacher" href="teacher-demo.html">'+icon('layout-dashboard')+'<span>教師後台</span></a>':'')+'</nav></details></div></div>'+lessonTabs()+'<main class="study-main" id="main"><section id="view" class="view-section '+(showPinyin?'':'hide-pinyin')+'"></section></main></div>';
   renderView();attachShishi();icons();
 }
 function lessonTabs(){
@@ -656,22 +566,17 @@ function renderLesson(refresh=false){
 // 每日溫故 (school74; 2026-11-16 rules): a pupil who has read every line of one of poems 1-12 and done its
 // practice is offered its two sound games once, the next time the poem opens. These two games are not in
 // the practice rounds of poems 1-12; round 3 poems (13-24) have no 溫故.
-// The offer is remembered (and synced), whether taken or skipped.
-// Jasper (site admin) gets the offer every time such a poem is opened from the library, to try it out.
-let warmupDialog=null,warmupGames=null,warmupTried=null;
-const warmupTester=school.enabled&&school.user?.siteAdmin===true;
+// Remember whether this device has already shown the offer.
+let warmupDialog=null,warmupGames=null;
 const practiceArt=name=>imageAsset('media/poem-games/practice/'+name);
 function warmupDue(p){
   const s=state(p);
   if(p.id>12||!PRACTICE_GAMES[p.slug]||!poemStudied(p))return false;
-  if(warmupTester)return warmupTried!==p.id;
   return !s.warmup?.offeredAt;
 }
 function offerWarmup(p){
   if(sessionLocked||warmupDialog?.open||!warmupDue(p))return;
-  if(warmupTester)warmupTried=p.id;
-  else{const s=state(p);s.warmup={...(s.warmup||{}),offeredAt:new Date().toISOString()};persist();}
-  if(school.enabled)queueReading(p);
+  const s=state(p);s.warmup={...(s.warmup||{}),offeredAt:new Date().toISOString()};persist();
   if(!warmupDialog){
     warmupDialog=document.createElement('dialog');warmupDialog.className='warmup-dialog';warmupDialog.setAttribute('aria-labelledby','warmup-title');
     warmupDialog.innerHTML='<div class="warmup-cover"><img src="'+esc(practiceArt('warmup-cover-20261029.webp'))+'" width="1200" height="800" alt="" draggable="false"><div class="warmup-cover-title"><p class="eyebrow">今天的小寶箱</p><h2 id="warmup-title">每日溫故</h2></div></div><div class="warmup-body"><ul class="warmup-tasks"><li><b>小老師找錯</b><span>2 題</span></li><li><b>讀音小偵探</b><span>2 題</span></li></ul><p>和小墨一起打開寶箱，大約一分鐘就完成。</p><div class="dialog-actions"><button type="button" class="button" data-warmup="skip">跳過</button><button type="button" class="button primary" data-warmup="go">去溫故</button></div></div>';
@@ -697,8 +602,8 @@ async function renderWarmup(){
   // 溫故 is short: two items of each game, the first two so their recorded audio still matches.
   const games=PRACTICE_GAMES[p.slug],short={spot:{...games.spot,rounds:games.spot.rounds.slice(0,2)},rule:games.rule.mode==='pick'?{...games.rule,rounds:games.rule.rounds.slice(0,2)}:{...games.rule,cards:games.rule.cards.slice(0,2),sortOnly:true}};
   const s=state(p);s.warmup={...(s.warmup||{}),offeredAt:s.warmup?.offeredAt||new Date().toISOString()};
-  let at=warmupTester?0:order.findIndex(kind=>s.warmup[kind]?.completed!==true);
-  const save=()=>{state(p).updatedAt=Date.now();persist();if(school.enabled)queueReading(p);};
+  let at=order.findIndex(kind=>s.warmup[kind]?.completed!==true);
+  const save=()=>{state(p).updatedAt=Date.now();persist();};
   function done(){
     warmupGames?.destroy();warmupGames=null;
     holder.innerHTML='<section class="warmup-view"><div class="warmup-done"><img src="'+esc(practiceArt('spot-thanks-20261029.webp'))+'" width="1536" height="1024" alt="小墨拱手謝謝你。" draggable="false"><h2>今天的溫故完成了！</h2><a class="button primary" href="'+link('lesson',p)+'">回到詩</a></div></section>';
@@ -711,7 +616,7 @@ async function renderWarmup(){
     holder.innerHTML='<section class="warmup-view"><div class="warmup-top"><p>第 '+(at+1)+' 關，共 '+order.length+' 關 · '+titles[kind]+'</p><button type="button" class="button" data-warmup-skip>'+(at===order.length-1?'跳過，完成':'跳過這關')+'</button></div><div class="warmup-game"></div></section>';
     holder.querySelector('[data-warmup-skip]').addEventListener('click',()=>{stopMedia();at++;show();});
     const itemId='p'+p.id+'.warmup.'+kind,context={mode:'review',itemType:'microgame',position:at+1,total:order.length};
-    warmupGames=module.mountPoemGame(holder.querySelector('.warmup-game'),{slug:p.slug,game:kind,content:short[kind],researchPrefix:'game.warmup.'+kind+'.'+p.slug,initialState:warmupTester?null:s.warmup[kind]||null,
+    warmupGames=module.mountPoemGame(holder.querySelector('.warmup-game'),{slug:p.slug,game:kind,content:short[kind],researchPrefix:'game.warmup.'+kind+'.'+p.slug,initialState:s.warmup[kind]||null,
       onResearch:(type,fields)=>research.emit(type,timedResearch(type,{attemptId,itemId,...fields,poemId:p.id,activity:'challenge',context:{...context,...(fields?.context||{})}})),
       playAudio:audio=>version===routeVersion?playChallengeAudio(audio,{attemptId,itemId}):null,
       onState:value=>{if(version!==routeVersion)return;state(p).warmup={...state(p).warmup,[kind]:value};persist();},
@@ -853,13 +758,6 @@ async function speakPoetReply(text,button){
 function renderRecord() {
   if(sessionLocked||!$('#view'))return;
   poemSwipe?.cancel();
-  const readingItem='p'+poem.id+'.l'+currentLine;
-  if(presentedReadingItem!==readingItem){
-    presentedReadingItem=readingItem;
-    const study=studyContext(poem,currentLine);
-    if(study.pinyinArm){showPinyin=study.pinyinArm==='faded'?false:study.pinyinArm==='kept'?true:pinyinChoice;$('#view').classList.toggle('hide-pinyin',!showPinyin);}
-    research.emit('item_presented',{activity:'read',poemId:poem.id,itemId:readingItem,...(studyUser?{context:{lineIndex:currentLine,...study}}:{})});
-  }
   const s=state(poem),line=poem.lines[currentLine],result=s.reading[currentLine];
   const weak=recordWeakWords();
   if((!result&&recordStep!=='extension')||(recordStep==='extension'&&poem.id!==2))recordStep='read';
@@ -1010,10 +908,8 @@ function setRecordStep(step,focus=true){
   stopMedia();recordStep=step;renderRecord();
   if(focus){const target=$('#record-tool .focus-word, #record-tool .record-feedback-title, #record-tool [data-action="record-start"]');target?.focus({preventScroll:true});}
 }
-// 先讀後聽: on the waiting lines 聽示範 opens once the pupil has read the line that day.
 function demoButtonHTML(){
-  const waits=demoWaitsNow(poem,currentLine);
-  return '<button class="button'+(waits?' demo-waiting':'')+'" data-action="line-tts"'+(waits?' aria-label="先自己讀一次，再聽示範"':'')+'>'+icon('volume-2')+(waits?'先讀再聽':'聽示範')+'</button>';
+  return '<button class="button" data-action="line-tts">'+icon('volume-2')+'聽示範</button>';
 }
 function stepRecordLine(step){
   if(recordBusy||cardsLocked())return;const next=clamp(currentLine+step,0,poem.lines.length-1);if(next===currentLine)return;
@@ -1061,7 +957,7 @@ function maybeSelfCheck(p,index,blob,audit,durationMs){
     stillURL:imageAsset('media/shishi/guide-still-20260919a.webp'),waveURL:imageAsset('media/shishi/guide-wave-20260919a.webp'),
     speak:(text,button)=>{if(text)void speak(text,'',button);else if(activeSpeechButton?.closest?.('.self-check'))stopTransient();},
     onAnswer:({choice,tapped,elapsedMs,selectionChanges})=>{
-      if(choice!=='skipped'){const kept=selfCheckCount(state(p).selfCheck);kept.gifts++;state(p).selfCheck=kept;persist();if(school.enabled)queueReading(p);}
+      if(choice!=='skipped'){const kept=selfCheckCount(state(p).selfCheck);kept.gifts++;state(p).selfCheck=kept;persist();}
       research.emit('answer_submitted',{activity:'read',poemId:p.id,attemptId:audit.attemptId,itemId:'p'+p.id+'.l'+index+'.selfcheck',
       response:{choiceId:choice,...(tapped.length?{placements:tapped.slice(0,30).map(i=>({slotId:'c'+i,choiceId:'tapped'}))}:{})},
       result:{status:choice==='skipped'?'skipped':'completed',score:null,correct:null},
@@ -1080,7 +976,7 @@ async function startRecording() {
   const version=routeVersion,generation=recordingVersion,p=poem,index=currentLine;
   recordResearch=research.context({activity:'read',itemId:'p'+p.id+'.l'+index});
   const audit=recordResearch;
-  research.emit('attempt_started',{activity:'read',poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,context:{pinyinShown:showPinyin===true,lineIndex:index,...studyContext(p,index)}});
+  research.emit('attempt_started',{activity:'read',poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,context:{pinyinShown:showPinyin===true,lineIndex:index}});
   const tOpen=performance.now();recordStopReason='manual';
   const isCurrent=()=>version===routeVersion&&generation===recordingVersion;
   const controls=$('#record-controls');controls.innerHTML='<p class="record-status"><span class="spinner"></span> 正在開啟麥克風…看到提示請按「允許」</p>';
@@ -1100,10 +996,6 @@ async function startRecording() {
     localRecorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
     localRecorder.onerror=event=>{research.emit('error',{activity:'read',poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,error:{code:researchErrorCode(event.error),retryable:true},context:researchErrorContext(event.error)});if(!isCurrent())return;cancelRecording();renderRecord();toast(recordingErrorMessage(event.error));};
     localRecorder.onstop=()=>{acquired.getTracks().forEach(t=>t.stop());if(isCurrent()){research.emit('recording_stopped',{activity:'read',poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,metrics:{audioDurationMs:Math.max(0,Math.min(600000,Date.now()-recordStarted))},context:{stopReason:recordStopReason}});stream=null;clearInterval(recordTimer);const blob=new Blob(chunks,{type:localRecorder.mimeType});
-      if(studyUser&&Date.now()-recordStarted>=1500&&blob.size>=100){
-        noteAttempt(state(p),index);persist();
-        if(poem===p&&currentLine===index){const holder=document.createElement('div');holder.innerHTML=demoButtonHTML();const old=$('.record-model [data-action="line-tts"]');if(old){holder.firstChild.disabled=old.disabled;old.replaceWith(holder.firstChild);}}
-      }
       maybeSelfCheck(p,index,blob,audit,Date.now()-recordStarted);assessRecording(blob,p,index,version,generation,context);}};
     localRecorder.start();pendingRecordings.delete(`${p.id}-${index}`);recordStarted=Date.now();
     research.emit('recording_started',{activity:'read',poemId:audit.poemId,attemptId:audit.attemptId,itemId:audit.itemId,...researchExtra(()=>{const type=String(localRecorder.mimeType||'').toLowerCase();return {metrics:{latencyMs:Math.min(600000,Math.max(0,Math.round(performance.now()-tOpen)))},context:{recorderFormat:type===''?'default':type.includes('webm')?(type.includes('opus')?'webm-opus':'webm'):type.includes('mp4')?'mp4':type.includes('ogg')?'ogg':'other'}};})});
@@ -1145,7 +1037,7 @@ async function assessRecording(blob,p,index,version,generation,context,existing=
     if(pending.encoded)closeContext();
     // One id per recording: an automatic or manual resend of the same audio gets the first score instead of a second one.
     pending.requestId||=crypto.randomUUID();
-    const payload=audio=>({...audio,requestId:pending.requestId,poemId:p.id,refText:p.lines[index].simplified,...(collectResearch?{researchContext:pending.researchContext}: {})});
+    const payload=audio=>({...audio,requestId:pending.requestId,poemId:p.id,refText:p.lines[index].simplified});
     const options={signal:controller.signal,onRetry:()=>{research.emit('retry',{activity:'read',poemId:p.id,attemptId:pending.researchContext?.attemptId,itemId:'p'+p.id+'.l'+index,retryCount:1});if(isCurrent())assessmentStatus('正在重新連線，錄音已保留');},onWaiting:()=>{if(isCurrent())assessmentStatus('正在等候評測，錄音已保留');}};
     let raw;
     if(pending.encoded){uploadPath='pcm';raw=await submitAssessment(payload({audio:pending.encoded}),options);}
@@ -1162,10 +1054,10 @@ async function assessRecording(blob,p,index,version,generation,context,existing=
     }
     if(raw.researchRecorded===false)research.emit('error',{activity:'read',poemId:p.id,attemptId:pending.researchContext?.attemptId,itemId:'p'+p.id+'.l'+index,error:{code:'storage_unavailable',retryable:true}});
     if(!latest())return;
-    const result=mapAssessment(raw,p.lines[index]);result.words=result.words.map(w=>({...w,lineIndex:index}));result.recordingId=pending.recordingId;const s=state(p);s.reading[index]=result;if(studyUser)noteScore(s,index,result.total_score);s.report='';s.updatedAt=Date.now();
+    const result=mapAssessment(raw,p.lines[index]);result.words=result.words.map(w=>({...w,lineIndex:index}));result.recordingId=pending.recordingId;const s=state(p);s.reading[index]=result;s.report='';s.updatedAt=Date.now();
     // Saving is independent of grading: return the score immediately, then
     // upload privately with a durable retry queue. No second SOE call is needed.
-    void recordings.save({poemId:p.id,lineIndex:index,recordingId:pending.recordingId,recordedAt:pending.recordedAt,audio:pending.encoded||pending.compact.audio,...(pending.encoded?{}:{audioFormat:pending.compact.audioFormat}),blob});
+    rememberTake(key,blob);
     research.emit('feedback_shown',{activity:'read',poemId:p.id,attemptId:pending.researchContext?.attemptId,itemId:'p'+p.id+'.l'+index,result:{status:'completed',score:result.total_score,correct:null},...researchExtra(()=>({metrics:{latencyMs:Math.min(600000,Math.max(0,Math.round(performance.now()-tAssess)))},context:{...(uploadPath?{uploadPath}:{}),resend:existing!==null}}))});
     pendingRecordings.delete(key);
     const cards=weakWordsFor(result,p.lines[index]);
@@ -1175,7 +1067,7 @@ async function assessRecording(blob,p,index,version,generation,context,existing=
     }
     if(state(p).reading.every(Boolean))research.emit('activity_end',{activity:'read',poemId:p.id,attemptId:pending.researchContext?.attemptId,itemId:'p'+p.id+'.reading',result:{status:'completed',score:null,correct:null}});
     committed=true;if(isCurrent()){recordStep='result';recordWordIndex=0;}
-    queueReading(p,{lineIdx:index,lineScore:result.total_score});
+    persist();
   } catch(error) {
     // A refused line or recording (REJECTED) offers 重新朗讀 only, never the same audio again.
     const rejected=error?.code==='REJECTED';
@@ -1213,10 +1105,10 @@ async function replayPendingRecording(button){
 }
 async function replay(index,button=null) {
   if(button&&activeSpeechButton===button){stopMedia();return;}
-  const sources=(index===null?poem.lines.map((_,i)=>[i,recordings.source(poem.id+'-'+i)]):[[index,recordings.source(poem.id+'-'+index)]]).filter(([,source])=>source);
-  if(!sources.length){toast('還沒有這一句的錄音，讀一次就能保存。');return;}
+  const sources=(index===null?poem.lines.map((_,i)=>[i,recordings.get(poem.id+'-'+i)]):[[index,recordings.get(poem.id+'-'+index)]]).filter(([,source])=>source);
+  if(!sources.length){toast('這次還未錄音，朗讀後就能回聽。');return;}
   stopMedia();const version=speechVersion,route=routeVersion;activeSpeechButton=button;speechState(button,'playing');
-  try{for(const [lineIndex,source] of sources){const meta={sourceKind:'recording',lineIndex};const finished=await(typeof source==='string'?playSource(source,false,1,meta):playBlob(source,meta));if(version!==speechVersion||route!==routeVersion)return;if(!finished)throw new Error('playback');}}
+  try{for(const [lineIndex,source] of sources){const meta={sourceKind:'recording',lineIndex};const finished=await playBlob(source,meta);if(version!==speechVersion||route!==routeVersion)return;if(!finished)throw new Error('playback');}}
   catch{if(version===speechVersion&&route===routeVersion)toast('錄音暫時無法播放。');}
   finally{if(version===speechVersion&&route===routeVersion)stopTransient();}
 }
@@ -1321,12 +1213,12 @@ async function generateReport() {
   $('.advice-placeholder').hidden=true;
   $('#report-prose').textContent=currentReport(p)||quickAdvice(result);button.setAttribute('aria-busy','true');button.innerHTML=icon('sparkles')+'整理中…';icons();
   try{
-    const data=await api('/api/maanshan-report',{poemId:p.id,studentGrade:grade,soeResult:{...result,linesCompleted:state(p).reading.filter(Boolean).length},...(collectResearch?{researchContext:audit}:{})});
+    const data=await api('/api/maanshan-report',{poemId:p.id,studentGrade:grade,soeResult:{...result,linesCompleted:state(p).reading.filter(Boolean).length}});
     if(version!==routeVersion||generation!==reportGeneration)return;
     if(!data.report||data.studentGrade!==grade||data.reportVersion!==REPORT_VERSION)throw new Error('建議尚未生成，請稍後再試。');
     Object.assign(state(p),{report:data.report,reportStudentGrade:grade,reportVersion:REPORT_VERSION});
     research.emit('feedback_shown',{poemId:p.id,activity:'read',attemptId:audit.attemptId,itemId:audit.itemId,metrics:{assistantCharacters:Math.min(20000,data.report.length),latencyMs:Math.min(600000,Math.round(performance.now()-requestedAt))}});
-    queueSection('report',{content:data.report,totalScore:result.total_score,grade:result.grade,studentGrade:grade,reportVersion:REPORT_VERSION},p);$('#report-prose').textContent=data.report;
+    persist();$('#report-prose').textContent=data.report;
   }
   catch(error){research.emit('error',{poemId:p.id,activity:'read',attemptId:audit.attemptId,itemId:audit.itemId,error:{code:researchErrorCode(error),retryable:true},context:researchErrorContext(error)});if(version===routeVersion&&generation===reportGeneration){$('#report-prose').textContent=quickAdvice(result);toast('先照這個方法練一練，稍後可以再試老師建議。');}}
   finally{if(version===routeVersion&&generation===reportGeneration){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=icon('sparkles')+'更新建議';icons();}}
@@ -1431,12 +1323,12 @@ async function renderQuiz() {
   const p=poem;
   challenge=module.mountChallenge($('#view'),{poem:p,saved:state(p).challenge,
     onChange:attempt=>{state(p).challenge=attempt;state(p).updatedAt=Date.now();persist();},
-    onCorrectionProgress:()=>queueReading(p),
-    onComplete:summary=>{research.emit('activity_end',{poemId:p.id,activity:'challenge',attemptId:summary.attemptId,itemId:'p'+p.id+'.challenge',context:{mode:summary.mode||'standard'},result:{status:'completed',score:null,correct:null},metrics:{itemCount:summary.total}});if(!school.enabled)queueReading(p);},
+    onCorrectionProgress:persist,
+    onComplete:summary=>{research.emit('activity_end',{poemId:p.id,activity:'challenge',attemptId:summary.attemptId,itemId:'p'+p.id+'.challenge',context:{mode:summary.mode||'standard'},result:{status:'completed',score:null,correct:null},metrics:{itemCount:summary.total}});persist();},
     onResearch:(type,fields)=>research.emit(type,timedResearch(type,{...fields,poemId:p.id})),
-    onAnswer:answer=>{if(!school.enabled)return;queueMicrotask(()=>queueReading(p));const audit={...research.context({...answer}),poemId:p.id};if(!answerOutbox.enqueue({poemId:p.id,itemId:answer.itemId,status:answer.status,response:answer.response||{},researchContext:audit}))research.emit('error',{poemId:p.id,activity:answer.activity,attemptId:answer.attemptId,itemId:answer.itemId,error:{code:'storage_unavailable',retryable:false}});},
+    onAnswer:()=>queueMicrotask(persist),
     playAudio:playChallengeAudio,prefetchAudio:prefetchChallengeAudio,stopAudio:stopMedia,prewarm:prewarmAssessment,
-    recognize:(ink,context)=>api('/api/handwriting',{ink,poemId:p.id,requestId:crypto.randomUUID(),...(collectResearch?{researchContext:research.context(context)}:{})},16000,'transport')});
+    recognize:ink=>api('/api/handwriting',{ink,poemId:p.id,requestId:crypto.randomUUID()},16000,'transport')});
 }
 async function renderExploration(){
   preloadActivityModules('explore');
@@ -1456,7 +1348,7 @@ async function renderExploration(){
       s.updatedAt=Date.now();
       research.emit('answer_submitted',{poemId:p.id,activity:'explore',itemId:'p'+p.id+'.exploration',result:{status:'completed',score:null,correct:null},metrics:{itemCount:result.observations}});
       research.emit('activity_end',{poemId:p.id,activity:'explore',itemId:'p'+p.id+'.exploration',result:{status:'completed',score:null,correct:null}});
-      queueReading(p);
+      persist();
     }
   });
 }
@@ -1510,7 +1402,7 @@ async function sendChat(text,retry=false,presetId=null,inputMode=null) {
   const waiting=setTimeout(()=>{if(version===routeVersion&&chatBusy&&!partial)$('#chat-error').innerHTML='<span class="spinner"></span><span>還在等回覆，你的問題已保留。</span>';},8000);
   try {
     const last=s.chat.at(-1),selectedPreset=last?.presetId&&matchPoetPreset(p.id,last.content);
-    const data=await requestChat({poemId:p.id,grade:Math.min(studentGrade(p),p.grade),messages:s.chat.slice(-10).map(({role,content})=>({role,content})),...(mode?{inputMode:mode}:{}),...(selectedPreset&&selectedPreset.id===last.presetId&&selectedPreset.version===last.presetVersion?{presetId:last.presetId,presetVersion:last.presetVersion}:{}),...(collectResearch?{researchContext:audit}:{})},{signal:controller.signal,onDelta:(_delta,text)=>{
+    const data=await requestChat({poemId:p.id,grade:Math.min(studentGrade(p),p.grade),messages:s.chat.slice(-10).map(({role,content})=>({role,content})),...(mode?{inputMode:mode}:{}),...(selectedPreset&&selectedPreset.id===last.presetId&&selectedPreset.version===last.presetVersion?{presetId:last.presetId,presetVersion:last.presetVersion}:{})},{signal:controller.signal,onDelta:(_delta,text)=>{
       if(version!==routeVersion||sessionLocked)return;
       const holder=$('#chat-messages'),atBottom=holder.scrollHeight-holder.scrollTop-holder.clientHeight<100;
       if(!partial){
@@ -1525,7 +1417,6 @@ async function sendChat(text,retry=false,presetId=null,inputMode=null) {
     }});
     if(version!==routeVersion)return;
     if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('暫時未能回答，可以再送一次。');
-    if(collectResearch&&data.researchRecorded===false)research.emit('error',{poemId:p.id,activity:'chat',attemptId:audit.attemptId,itemId:audit.itemId,error:{code:'storage_unavailable',retryable:true}});
     s.chat.push({role:'assistant',content:data.reply});saveChat(p);renderChat();
     research.emit('feedback_shown',{poemId:p.id,activity:'chat',attemptId:audit.attemptId,itemId:audit.itemId,metrics:{assistantCharacters:Math.min(20000,data.reply.length),latencyMs:Math.min(600000,Math.round(performance.now()-requestedAt)),...researchExtra(()=>firstAt!==null?{firstResponseMs:Math.min(600000,Math.max(0,Math.round(firstAt-requestedAt)))}:{})}});
   } catch(error) {
@@ -1630,23 +1521,19 @@ function route() {
   if($('#video-dialog').open)$('#video-dialog').close();
   let parts;try{parts=decodeURIComponent(location.hash.slice(1)).split('/');}catch{parts=[];}
   const next=poems.find(p=>p.slug===parts[0]);
-  if(!next){warmupTried=null;research.begin('navigation',null);shishi?.destroy();shishi=null;document.body.dataset.screen='library';renderLibrary();window.scrollTo({top:0});return;}
+  if(!next){research.begin('navigation',null);shishi?.destroy();shishi=null;document.body.dataset.screen='library';renderLibrary();window.scrollTo({top:0});return;}
   if(parts[1]==='write'){parts[1]='quiz';history.replaceState(null,'','#'+next.slug+'/quiz');}
   if(parts[1]==='read'){parts[1]='record';history.replaceState(null,'','#'+next.slug+'/record');}
   if(parts[1]==='explore'&&!hasExplore(next)){parts[1]='lesson';history.replaceState(null,'','#'+next.slug+'/lesson');}
   const changed=poem?.id!==next.id;poem=next;view=NAV.some(n=>n[0]===parts[1])||parts[1]==='warmup'&&PRACTICE_GAMES[next.slug]&&next.id<=12?parts[1]:'lesson';
   if(warmupDialog?.open&&(warmupDialog.dataset.poem!==String(next.id)||view!=='lesson'))warmupDialog.close();
-  presentedReadingItem=null;
   research.begin(({record:'read',animation:'animation',quiz:'challenge',warmup:'challenge',explore:'explore',chat:'chat'})[view]||'navigation',poem.id);
   document.body.dataset.screen=view;
   if(changed){practiceIndex=0;reportTab='advice';reportLine=0;currentLine=Math.max(0,state(poem).reading.findIndex(r=>!r));}
-  if(challengeTarget?.slug===next.slug&&view==='record'&&next.lines[challengeTarget.lineIndex])currentLine=challengeTarget.lineIndex;
-  challengeTarget=null;
   recordStep='read';recordWordIndex=0;practiceMode='sound';
   if(view==='report')reportTab='advice';
   if(view==='quiz')$('#video-title').textContent='示範朗讀';
   renderWorkspace();window.scrollTo({top:0});
-  if(view==='report'||view==='record'&&state(poem).reading.some(Boolean))void recordings.hydrate({poemId:poem.id});
 }
 document.addEventListener('click',event=>{
   if(sessionLocked)return;
@@ -1654,17 +1541,20 @@ document.addEventListener('click',event=>{
   if(event.target.closest('.menu-panel a')){if(menu)menu.open=false;}
   const button=event.target.closest('[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,value=button.dataset.value;
   if(button.closest('.menu-panel')&&menu)menu.open=false;
+  if(action==='ease-gallery'){
+    stopMedia();cancelRecording();challenge?.pause();
+    void openEasePets(button).catch(()=>toast('畫廊暫時未能載入，請再試一次。'));return;
+  }
   if(action==='profile'){if(menu)menu.open=false;openProfile();return;}
   if(action==='pack'){togglePack(libraryPoems().map(p=>p.id));return;}
   if(action==='poem-pack'){togglePack([Number(value)]);return;}
   if(!poem)return;
   if(action==='poem-heading-audio')void speakPoemHeading(value,button);
   if(action==='activity-retry')location.reload();
-  if(action==='pinyin'){showPinyin=!showPinyin;pinyinChoice=showPinyin;if(showPinyin)research.emit('hint_used',{itemId:'p'+poem.id+'.l'+currentLine,hint:{kind:'pinyin',count:1}});$('#view').classList.toggle('hide-pinyin',!showPinyin);button.setAttribute('aria-pressed',showPinyin);button.setAttribute('aria-label',showPinyin?'隱藏拼音':'顯示拼音');button.title=showPinyin?'隱藏拼音':'顯示拼音';if(button.classList.contains('pinyin-command'))$('span',button).textContent=button.title;}
+  if(action==='pinyin'){showPinyin=!showPinyin;if(showPinyin)research.emit('hint_used',{itemId:'p'+poem.id+'.l'+currentLine,hint:{kind:'pinyin',count:1}});$('#view').classList.toggle('hide-pinyin',!showPinyin);button.setAttribute('aria-pressed',showPinyin);button.setAttribute('aria-label',showPinyin?'隱藏拼音':'顯示拼音');button.title=showPinyin?'隱藏拼音':'顯示拼音';if(button.classList.contains('pinyin-command'))$('span',button).textContent=button.title;}
   if(action==='video')openVideo();
   if(action==='line-tts'&&!recordBusy){
-    if(demoWaitsNow(poem,currentLine))toast('先自己讀一次這句，再聽示範喔');
-    else speak(poem.lines[currentLine].text,'',button);
+    speak(poem.lines[currentLine].text,'',button);
   }
   if(action==='word-tts'&&!recordBusy)speakWord(value,button.dataset.pinyin||'',button);
   if(action==='practice-word'){const item=getPronunciationPractice(poemAssessment(),poem).items[practiceIndex];if(item)speakWord(item.char,item.pinyin,button);}
@@ -1716,26 +1606,6 @@ function renderProfileResult(slug){
   const reviewing=current.mode==='review';
   $('#profile-results').innerHTML=`<h3>${esc(titleOf(p))}</h3><div class="profile-progress"><div><span>AI讀古詩</span><strong>${credited?'已補記完成':reading+' / '+p.lines.length+'<small>句</small>'}</strong><p>${assessment?'朗讀得分 '+assessment.total_score:'還未開始朗讀'}</p></div><div><span>練習小遊戲</span><strong>${practice.answered}<small>題已作答</small></strong><p>${practice.answered?'最近答對 '+practice.correct+' 題 · 最佳答對 '+best.correct+' 題':'還未開始練習'}</p></div></div>${reviewing?`<p class="profile-review-note">錯題複習：${current.answered} / ${current.total} 題${pending?'，另有 '+pending+' 題待複習':''}。</p>`:''}<div class="profile-result-links"><a class="button primary" data-profile-route href="${link(reading===p.lines.length?'report':'record',p)}">${reading===p.lines.length?'看朗讀成果':reading?'繼續朗讀':'開始朗讀'}</a><a class="button" data-profile-route href="${link('quiz',p)}">${reviewing?current.completed?'看複習成果':'繼續錯題複習':current.completed?'看練習成果':current.answered||practice.answered?'繼續練習':'開始練習'}</a></div>`;
 }
-function renderRecordSyncStatus(){
-  let recordingWarning=$('#recording-save-warning');
-  if(recordingState.volatile&&['record','report'].includes(view)&&!recordingWarning){
-    recordingWarning=document.createElement('p');recordingWarning.id='recording-save-warning';recordingWarning.className='record-status';recordingWarning.setAttribute('role','status');
-    const message=document.createElement('span');message.textContent='錄音尚未保存，請保留本頁';
-    const retry=document.createElement('button');retry.type='button';retry.className='text-button';retry.textContent='再試同步';retry.onclick=()=>void recordings.flush({force:true});
-    recordingWarning.append(message,retry);$('#view')?.append(recordingWarning);
-  }
-  if(recordingWarning){recordingWarning.hidden=!recordingState.volatile;recordingWarning.querySelector('button').disabled=recordingState.syncing;}
-  const target=$('#school-record-sync');if(!target)return;
-  const states=[researchState,answerState].filter(Boolean),progress=readStorage(PENDING,[]),progressPending=Array.isArray(progress)?progress.length:0;
-  const pending=states.reduce((n,s)=>n+(s.pending||0),progressPending+recordingState.pending),held=states.reduce((n,s)=>n+(s.held||0),recordingState.held),volatile=states.reduce((n,s)=>n+(s.volatile||0),(Object.hasOwn(memoryStore,PENDING)?progressPending:0)+recordingState.volatile);
-  const unavailable=states.some(s=>s.storageAvailable===false);
-  const busy=recordingState.syncing||states.some(s=>s.lastStatus==='syncing');
-  target.hidden=!pending&&!held&&!volatile&&!unavailable;
-  target.querySelector('strong').textContent=held?'部分紀錄需要檢查':volatile||unavailable?'請先保留這個頁面':pending?'學習紀錄正在儲存':'';
-  target.querySelector('p').textContent=held?'已保留有問題的紀錄，其餘紀錄會繼續上傳。請老師協助查看。':volatile||unavailable?'暫時無法使用裝置儲存，請保留本頁；連線後請按「再試同步」。':pending?'還有 '+pending+' 筆紀錄等待上傳。連線後會自動補傳。':'';
-  if(recordingState.volatile){target.querySelector('strong').textContent='錄音尚未保存，請保留本頁';target.querySelector('p').textContent='連線後按「再試同步」。';}
-  const button=target.querySelector('button');button.hidden=!pending&&!held&&!unavailable;button.disabled=busy;button.textContent=busy?'正在同步…':'再試同步';
-}
 function openProfile(){
   if(sessionLocked)return;
   if(recordBusy)return;
@@ -1744,19 +1614,7 @@ function openProfile(){
   const selected=poem||poems.find(p=>p.grade===Number(form.elements.grade.value))||poems[0];
   $('#profile-poem').innerHTML=poems.map(p=>`<option value="${p.slug}"${p===selected?' selected':''}>${['','一','二','三','四','五','六'][p.grade]}年級 · ${esc(titleOf(p))}</option>`).join('');
   renderProfileResult(selected?.slug);$('#profile-details').open=false;
-  if(school.enabled){
-    $('#profile-details').hidden=true;
-    $('#profile-dialog .eyebrow').textContent='學校學習檔案';
-    let syncStatus=$('#school-record-sync');
-    if(!syncStatus){
-      syncStatus=document.createElement('section');syncStatus.id='school-record-sync';syncStatus.hidden=true;
-      syncStatus.setAttribute('role','status');syncStatus.setAttribute('aria-live','polite');
-      syncStatus.innerHTML='<strong></strong><p></p><button class="button small" type="button">再試同步</button>';
-      $('#profile-dialog').append(syncStatus);
-      syncStatus.querySelector('button').onclick=()=>void Promise.allSettled([recordings.flush({force:true}),research.flush({force:true}),answerOutbox.flush({force:true}),sync.flush()]);
-    }
-    renderRecordSyncStatus();
-  }
+  $('#profile-details').hidden=true;
   $('#profile-dialog').showModal();
 }
 function openAccount(){
@@ -1766,34 +1624,15 @@ function openAccount(){
   $('#account-title').textContent=school.user.displayName;
   $('#account-dialog').showModal();
 }
-function reloadLearning(epoch){
-  if(!school.enabled||sessionLocked)return;
-  sessionLocked=true;routeVersion++;activityLoad++;reportGeneration++;
-  recordings.stop();research.stop();answerOutbox.stop();
-  stopMedia();cancelRecording();selfCheck?.handle.close();requests.forEach(controller=>controller.abort());scoringRequests.forEach((_,controller)=>controller.abort());
-  poemSwipe?.destroy();sceneStage?.destroy();challenge?.destroy();lessonMap?.destroy();exploration?.destroy();shishi?.destroy();libraryShishi?.destroy();disposeAnimation?.();
-  if(isTeacher&&epoch){saved={};writeStorage(STORE,{});writeStorage(PENDING,[]);writeStorage(LEARNING_EPOCH,epoch);}
-  history.replaceState(null,'',location.pathname+location.search);location.reload();
-}
-onSchoolLearningReset(()=>reloadLearning());
-// Teachers and the demo pupils (示範帳號) may start their own progress again.
-if(isTeacher||school.user?.isTest===true){
-  teacherReset=mountTeacherLearningReset({accountDialog:$('#account-dialog'),fetch:schoolFetch,actorId:school.user.id,learningEpoch:learningEpoch||'initial',
-    ...(isTeacher?{}:{title:'重新體驗古詩？',text:'將清空這個示範帳戶的學習進度，從頭開始。其他帳戶和研究資料不受影響。'}),
-    onOpen:()=>{stopMedia();cancelRecording();challenge?.pause();},onReset:reloadLearning,onEpochChanged:()=>reloadLearning()});
-}
-if(school.enabled)window.addEventListener('storage',event=>{if(event.key===LEARNING_EPOCH&&readStorage(LEARNING_EPOCH,'initial')!==(learningEpoch||'initial'))reloadLearning();});
 $('#profile-open').addEventListener('click',openAccount);
 $('#account-logout').addEventListener('click',async event=>{
   const button=event.currentTarget;button.disabled=true;
   try{
     stopMedia();cancelRecording();scoringRequests.forEach(abort=>abort());
-    await Promise.race([Promise.allSettled([sync.flush(),recordings.flush(),research.finish(),answerOutbox.flush({force:true})]),new Promise(resolve=>setTimeout(resolve,10000))]);
-    // After the session is revoked an upload can only fail with 401; anything
-    // still queued waits on this device for the pupil's next login.
-    research.pause();answerOutbox.pause();
+    persist();
     await logoutSchoolSession();
-  }catch{research.resume();answerOutbox.resume();button.disabled=false;toast('暫時未能登出，請再試一次。');}
+    recordings.clear();pendingRecordings.clear();
+  }catch{button.disabled=false;toast('暫時未能登出，請再試一次。');}
 });
 $('#profile-poem').addEventListener('change',event=>renderProfileResult(event.target.value));
 $('#profile-results').addEventListener('click',event=>{
@@ -1807,7 +1646,7 @@ document.addEventListener('change',event=>{if(event.target.id==='report-grade')c
 document.addEventListener('change',event=>{if(!event.target.matches('.pack-filter'))return;gradeFilter=Number(event.target.value)||0;renderCards();});
 if(profile?.name)$('#profile-name').textContent=profile.name;
 $('.skip-link').addEventListener('click',event=>{event.preventDefault();const main=$('#main');if(main){main.tabIndex=-1;main.focus();}});
-window.addEventListener('hashchange',route);window.addEventListener('online',()=>sync.flush());
+window.addEventListener('hashchange',route);
 function updateViewport(){
   const height=window.visualViewport?.height||innerHeight;
   document.documentElement.style.setProperty('--visual-height',height+'px');
@@ -1815,15 +1654,14 @@ function updateViewport(){
 }
 window.visualViewport?.addEventListener('resize',updateViewport);
 document.addEventListener('focusin',updateViewport);document.addEventListener('focusout',()=>requestAnimationFrame(updateViewport));updateViewport();
-document.addEventListener('visibilitychange',()=>{if(sessionLocked)return;if(document.visibilityState==='hidden'){stopMedia();cancelRecording();if(poem&&view==='record')renderRecord();}else{sync.flush();void recordings.hydrate({remote:Boolean(poem&&['record','report'].includes(view)),poemId:poem?.id});}});
-window.addEventListener('online',()=>{if(!sessionLocked)void recordings.hydrate({remote:Boolean(poem&&['record','report'].includes(view)),poemId:poem?.id});});
-onSchoolSessionInvalid(()=>recordings.stop());
+document.addEventListener('visibilitychange',()=>{if(sessionLocked||document.visibilityState!=='hidden')return;stopMedia();cancelRecording();if(poem&&view==='record')renderRecord();});
+onSchoolSessionInvalid(()=>{recordings.clear();pendingRecordings.clear();});
 window.addEventListener('pagehide',()=>{if(sessionLocked)return;stopMedia();cancelRecording();persist();});
-onSchoolSessionInvalid(()=>{sessionLocked=true;routeVersion++;activityLoad++;reportGeneration++;stopMedia();cancelRecording();requests.forEach(controller=>controller.abort());scoringRequests.forEach((_,controller)=>controller.abort());libraryShishi?.destroy();libraryShishi=null;teacherReset?.destroy();teacherReset=null;challenge?.destroy();challenge=null;exploration?.destroy();exploration=null;disposeAnimation?.();disposeAnimation=null;research.stop();});
+onSchoolSessionInvalid(()=>{sessionLocked=true;routeVersion++;activityLoad++;reportGeneration++;stopMedia();cancelRecording();requests.forEach(controller=>controller.abort());scoringRequests.forEach((_,controller)=>controller.abort());libraryShishi?.destroy();libraryShishi=null;challenge?.destroy();challenge=null;exploration?.destroy();exploration=null;disposeAnimation?.();disposeAnimation=null;research.stop();});
 async function init(){
   try{
     const round3Ids=school.enabled?round3PoemIds(school.user):[];
-    const [[data,pronunciation],preview2,round3]=await Promise.all([loadCurriculum(),school.enabled&&school.user?.previewPoems===true?loadPreviewCurriculum().catch(()=>null):null,round3Ids.length&&round3Site()?loadRound3Curriculum(round3Ids).catch(()=>null):null]);
+    const [[data,pronunciation],preview2,round3]=await Promise.all([loadCurriculum(),school.enabled&&school.user?.previewPoems===true?loadPreviewCurriculum().catch(()=>null):null,round3Ids.length?loadRound3Curriculum(round3Ids).catch(()=>null):null]);
     const previewSets=[preview2,round3].filter(set=>Array.isArray(set?.poems));
     const preview=previewSets.length?{poems:previewSets.flatMap(set=>set.poems)}:null;
     if(sessionLocked)return;
@@ -1836,57 +1674,7 @@ async function init(){
     // The resource pack follows the library: an own-grade pupil downloads that grade's poem and the shared files only.
     const previewIds=new Set((preview?.poems||[]).map(p=>p.id));
     void resumeResourcePack({poems:poems.map(p=>({id:p.id,grade:p.grade,preview:previewIds.has(p.id)}))});
-    configurePronunciation(pronunciation);route();sync.flush();answerOutbox.flush();icons();
-    void recordings.hydrate({remote:false});
-    if(school.enabled)void(async()=>{
-      const hydratedRoute=routeVersion;
-      try{
-        const remote=await loadSchoolProgress();
-        if(sessionLocked)return;
-        for(const p of poems){
-          const sections=remote?.[p.id],reading=sections?.reading,local=state(p);
-          if(sections?.readingCredit===true)local.readingCredit=true;
-          const localTime=Number(local.updatedAt)||0,remoteTime=Date.parse(reading?.updatedAt)||0;
-          if(reading?.learningState&&remoteTime>localTime){
-            const snapshot=reading.learningState;
-            if(Array.isArray(snapshot.reading)&&snapshot.reading.length===p.lines.length)local.reading=snapshot.reading;
-            if(snapshot.challenge&&typeof snapshot.challenge==='object')local.challenge=mergeChallengeRecords(snapshot.challenge,local.challenge,CHALLENGE_SETS[p.slug]);
-            if(snapshot.exploration&&typeof snapshot.exploration==='object')local.exploration=snapshot.exploration;
-            if(snapshot.study||local.study)local.study=mergeStudy(local.study,snapshot.study);
-            if(snapshot.selfCheck){const remote=selfCheckCount(snapshot.selfCheck),mine=selfCheckCount(local.selfCheck);if(remote.checks>=mine.checks&&remote.gifts>=mine.gifts)local.selfCheck={...remote,lines:remote.lines|mine.lines};}
-            local.updatedAt=remoteTime;
-          }
-          else if(reading?.learningState?.challenge&&local.challenge)local.challenge=mergeChallengeRecords(local.challenge,reading.learningState.challenge,CHALLENGE_SETS[p.slug]);
-          if(reading?.learningState?.warmup||local.warmup)local.warmup=mergeWarmup(local.warmup,reading?.learningState?.warmup);
-          if(remoteTime<=localTime&&reading?.learningState?.study)local.study=mergeStudy(local.study,reading.learningState.study);
-          const report=sections?.report;
-          if(report?.reportVersion===REPORT_VERSION&&report.studentGrade===school.user.grade&&!local.report){local.report=report.content;local.reportVersion=report.reportVersion;local.reportStudentGrade=report.studentGrade;}
-          const chat=sections?.chat,chatTime=Number(chat?.updatedAt)||0;
-          if(Array.isArray(chat?.messages)&&chatTime>(Number(local.chatUpdatedAt)||0)&&!(chatBusy&&p===poem)){
-            local.chat=chat.messages.filter(m=>['user','assistant'].includes(m?.role)&&typeof m.content==='string').slice(-30).map(({role,content})=>({role,content:content.slice(0,4000)}));
-            local.chatUpdatedAt=chatTime;
-          }
-        }
-        persist();
-        if(routeVersion===hydratedRoute&&!chatBusy&&poem&&view==='chat')renderChat();
-        if(routeVersion===hydratedRoute&&!recordBusy&&poem&&['record','report'].includes(view)){
-          if(view==='report')renderReport();else renderRecord();
-          if(state(poem).reading.some(Boolean))void recordings.hydrate({poemId:poem.id});
-        }
-        // Update the current view even if navigation occurred during the fetch.
-        // Preserve open guides, keyboard focus and the current learning session.
-        if(!poem&&$('#poem-grid')){
-          for(const p of libraryPoems()){
-            const card=$('.poem-color-'+p.id+' .poem-card-body');
-            if(!card)continue;
-            const seal=poemSealHTML(p),shown=$('.poem-seal',card);
-            if(seal&&!shown)card.insertAdjacentHTML('beforeend',seal);
-            if(!seal&&shown)shown.remove();
-          }
-        }
-        if(poem&&view==='lesson'&&lessonMap)renderLesson(true);
-      }catch(error){if(error?.code==='LEARNING_RESET'){reloadLearning();return;}if(!sessionLocked)setTimeout(()=>{if(!sessionLocked)toast('本機進度已保留；網絡恢復後會繼續同步。');},500);}
-    })();
+    configurePronunciation(pronunciation);route();icons();
   }catch{
     if(sessionLocked)return;
     app.innerHTML='<main id="main" class="loading-page"><p>古詩暫時未能載入。</p><button class="button" onclick="location.reload()">重新載入</button></main>';

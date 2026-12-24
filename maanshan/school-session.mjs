@@ -1,22 +1,12 @@
 import {TERMS_VERSION, termsConfirmationMarkup, bindTermsConfirmation} from './platform-terms.mjs?v=20260930-school27';
 import {mountShishiSprite} from './shishi-sprite.mjs?v=20261007-school46';
 import {readOnlyJSON} from './read-only-json.mjs?v=20260922-school15';
-import {SHOWCASE} from './showcase.mjs?v=20260930-school30';
-import {animationCandidates, manageAnimationSource} from './animation-source.mjs?v=20261005-school41';
 // The cookie is HttpOnly. Only the current user's display profile and CSRF
 // token live in memory; passwords and bearer credentials are never persisted.
 let current = {enabled: false, authenticated: false, user: null, csrfToken: ''};
 let blocked = false;
 let loginRequest;
 const listeners = new Set();
-const learningResetListeners = new Set();
-let learningResetting = false;
-// The company site's /school/ entry is the authenticated school platform,
-// even though /maanshan/ on the same host intentionally remains a demo. The
-// showcase domain has no accounts at all.
-const requiresSchoolAuth = !SHOWCASE && (location.hostname === 'mandarin.aiducation.asia' || /^\/school(?:\/|$)/.test(location.pathname));
-const fallbackEntrance = () => location.hostname === 'mandarin.aiducation.asia'
-  ? '<a class="school-fallback-link" href="https://aiducation.asia/school/">連線不穩？使用備用入口</a>' : '';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // A device whose last visit ended at the login form opens straight on it after
 // a refresh instead of the poem-loading placeholder (index.html reads the same
@@ -35,15 +25,6 @@ export function schoolHeaders(headers = {}) {
     ...(current.enabled && current.user?.role === 'student' && /^[a-f0-9]{32}$/.test(current.learningEpoch || '') ? {'X-Learning-Epoch':current.learningEpoch} : {})};
 }
 export function onSchoolSessionInvalid(callback) { listeners.add(callback); return () => listeners.delete(callback); }
-export function onSchoolLearningReset(callback) { learningResetListeners.add(callback); return () => learningResetListeners.delete(callback); }
-function reloadLearningSession() {
-  if (!current.enabled || learningResetting) return;
-  learningResetting = true; blocked = true;
-  // Stop consumers before reloading. Keep the old generation's local queues
-  // intact so an administrative reset never destroys unsent historical data.
-  for (const callback of learningResetListeners) { try { callback(); } catch {} }
-  if (!learningResetListeners.size) location.reload();
-}
 export function invalidateSchoolSession() {
   if (!current.enabled || blocked) return;
   blocked = true;
@@ -54,7 +35,7 @@ export function invalidateSchoolSession() {
   // or leave the previous pupil's private screen visible on a shared device.
   for (const callback of listeners) { try { callback()?.catch?.(() => {}); } catch {} }
   document.querySelectorAll('dialog[open]').forEach(dialog=>{ try { dialog.close(); } catch {} });
-  document.querySelector('#profile-open')?.setAttribute('hidden', '');
+  document.querySelector('.site-header')?.setAttribute('hidden', '');
   document.querySelector('#app')?.replaceChildren();
   const panel = document.createElement('div');
   panel.className = 'school-session-expired';
@@ -73,20 +54,10 @@ export async function schoolFetch(url, options = {}) {
   const response = await fetch(url, {...options, credentials:'same-origin', headers:schoolHeaders(options.headers)});
   if (current.enabled && [401, 403, 409].includes(response.status)) {
     const data = await response.clone().json().catch(() => null);
-    if (response.status === 409 && data?.code === 'LEARNING_RESET') reloadLearningSession();
+    if (response.status === 409 && data?.code === 'LEARNING_RESET') invalidateSchoolSession();
     if (response.status === 401 || ['ACTOR_CHANGED','CSRF_INVALID','CSRF_REJECTED','ACCOUNT_CHANGED','AUTH_REQUIRED','SESSION_EXPIRED','INVALID_CSRF'].includes(data?.code)) invalidateSchoolSession();
   }
   return response;
-}
-export async function loadSchoolProgress({signal} = {}) {
-  if (!current.enabled || !['student','teacher'].includes(current.user?.role)) return null;
-  const actorId = current.user.id;
-  const {response, data} = await readOnlyJSON('/api/school-auth/?action=progress', {timeout:20000, signal, fetchImpl:schoolFetch});
-  if (!response.ok) throw new Error('學習進度暫時未能同步。');
-  if (blocked || current.user?.id !== actorId) throw Object.assign(new Error('請重新登入。'), {code:'AUTH_REQUIRED'});
-  if (data.userId !== actorId || !data.poems) throw new Error('學習進度未能核對。');
-  if ((data.learningEpoch || 'initial') !== (current.learningEpoch || 'initial')) throw Object.assign(new Error('學習進度已更新，正在重新載入。'), {code:'LEARNING_RESET'});
-  return data.poems;
 }
 export async function logoutSchoolSession() {
   const response = await schoolFetch('/api/school-auth/', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'logout'}), signal:AbortSignal.timeout(15000)});
@@ -121,15 +92,12 @@ function validSignedIn(data) {
     (data.learningEpoch === undefined || /^[a-f0-9]{32}$/.test(data.learningEpoch) || data.user.role === 'teacher' && data.learningEpoch === 'initial');
 }
 async function readSession() {
-  if (SHOWCASE) return {enabled:false, authenticated:false, user:null, csrfToken:''};
   const {response, data} = await readOnlyJSON('/api/school-auth/', {credentials:'same-origin', cache:'no-store', timeout:15000, firstAttemptTimeout:5000});
-  // Only the intentionally separate legacy site may lack this new endpoint.
-  const legacyHost=!requiresSchoolAuth&&(['aiducation.asia','www.aiducation.asia'].includes(location.hostname)||/^aiducation-website(?:-[a-z0-9-]+)?\.vercel\.app$/.test(location.hostname));
-  if (response.status === 404 && legacyHost) return {enabled:false, authenticated:false, user:null, csrfToken:''};
   if (!response.ok) throw new Error('帳戶服務暫時未能連線。');
   if (typeof data.enabled !== 'boolean') throw new Error('帳戶服務回覆不完整。');
-  if (requiresSchoolAuth&&!data.enabled) throw new Error('學校帳戶服務尚未就緒。');
-  if ((data.enabled && typeof data.authenticated !== 'boolean') || (data.authenticated && !validSignedIn(data))) throw new Error('帳戶服務回覆不完整。');
+  // Every route on the EASE Fund deployment requires an authenticated account.
+  if (!data.enabled) throw new Error('帳戶服務尚未就緒。');
+  if (typeof data.authenticated !== 'boolean' || (data.authenticated && !validSignedIn(data))) throw new Error('帳戶服務回覆不完整。');
   return data.authenticated ? data : {enabled:data.enabled,authenticated:false,user:null,csrfToken:''};
 }
 function loginError(response, data) {
@@ -140,56 +108,76 @@ function loginError(response, data) {
   if (data?.code === 'TERMS_REQUIRED') return '請先閱讀並同意使用協議及私隱說明。';
   if (data?.code === 'TERMS_VERSION_CHANGED') return '使用協議已更新，請重新整理頁面後閱讀並確認。';
   if (response.status >= 500) return '帳戶服務暫時未能連線，請稍後再試。';
-  if (data?.code === 'ACCOUNT_CHANGED') return '帳戶已更新，請核對老師提供的最新密碼後再試。';
-  if (response.status === 403) return '請從學校提供的平台網址重新登入。';
-  if (response.status === 401) return '登入名稱或密碼不正確，請核對學校提供的資料。';
+  if (data?.code === 'ACCOUNT_CHANGED') return '帳戶已更新，請核對最新密碼後再試。';
+  if (response.status === 403) return '請從展示平台重新登入。';
+  if (response.status === 401) return '登入名稱或密碼不正確，請核對後再試。';
   return '帳戶服務回覆不完整，請稍後再試。';
 }
-// The parents' guide plays in a dialog over the login form. The source is set
-// and play() is called inside the tap itself, so phones start it with sound.
-// Neither route touches the school server's uplink: the guide streams from
-// the COS bucket or the page's own Vercel copy, ordered like the animations by
-// the session's media probe and route memory. The login page preconnects to
-// COS, and a stall switches route after 4 s instead of the animations' 8 s.
-const GUIDE_VIDEO = 'media/guide/parent-guide-20261003.mp4';
-const GUIDE_STALL_MS = 4000;
-const guideCandidates = () => animationCandidates(GUIDE_VIDEO);
-function preconnectGuide() {
-  const remote = guideCandidates().find(candidate => candidate.route === 'public');
-  if (!remote || document.querySelector('link[data-guide-preconnect]')) return;
-  const link = document.createElement('link');
-  link.rel = 'preconnect'; link.href = new URL(remote.url).origin; link.dataset.guidePreconnect = '';
-  document.head.append(link);
+// The original school-specific parent video is replaced by a guide to this
+// demonstration. All three placements share the exact same partner marks.
+function brandMarkup(section = '') {
+  const signature = document.querySelector('.ease-signature');
+  return section ? signature.querySelector(section).outerHTML : signature.innerHTML;
 }
-function openGuideVideo() {
-  if (document.querySelector('.school-guide-dialog')) return;
+function openInfo(guide = false) {
+  if (document.querySelector('.ease-info')) return;
   const dialog = document.createElement('dialog');
-  dialog.className = 'school-guide-dialog';
-  dialog.setAttribute('aria-label', '使用指南短片');
-  dialog.innerHTML = '<div class="school-guide-bar"><h2>使用指南</h2><button type="button" class="school-guide-close">關閉</button></div><video controls playsinline preload="auto"></video>';
+  dialog.className = 'ease-info';
+  dialog.setAttribute('aria-labelledby', 'ease-info-title');
+  dialog.innerHTML = `<div class="ease-panel-heading">
+    <h2 id="ease-info-title">${guide ? '使用指南' : 'AI 普通話學習平台'}</h2>
+    <button type="button" aria-label="關閉" class="ease-info-close" autofocus>×</button>
+  </div>${guide ? `<ol class="ease-steps">
+    <li><strong>選一首古詩</strong><p>登入後，按年級挑選篇目，聽聽示範朗讀，跟着詩詩走進詩中的世界。</p></li>
+    <li><strong>試讀一句</strong><p>開啟朗讀練習，允許使用麥克風。讀完一句，看看發音提示，再試一次。</p></li>
+    <li><strong>看看同學的創意</strong><p>回到選篇頁，打開靈寵畫廊。輕點一隻靈寵，看看誰設計了牠，讀一讀牠的詩句。</p></li>
+    <li><strong>走進教師後台</strong><p>透過模擬的班級資料，查看學習進度和朗讀表現。</p></li>
+  </ol>` : brandMarkup()}`;
   document.body.append(dialog);
-  const player = dialog.querySelector('video');
-  const candidates = guideCandidates();
-  const source = manageAnimationSource(player, GUIDE_VIDEO, {candidates, stallMs: GUIDE_STALL_MS});
-  const close = () => dialog.open ? dialog.close() : dialog.dispatchEvent(new Event('close'));
-  dialog.addEventListener('close', () => { player.pause(); source.dispose(); player.removeAttribute('src'); player.load(); dialog.remove(); }, {once:true});
-  dialog.querySelector('.school-guide-close').addEventListener('click', close);
-  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
-  if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
-  player.play().catch(() => {});
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  dialog.showModal();
 }
 function loginScreen(host, initialError = '', {signal} = {}) {
   document.body.dataset.screen = 'school-login';
   rememberLoginScreen(true);
   document.querySelector('#profile-open')?.setAttribute('hidden', '');
-  host.innerHTML = `<main class="school-login" id="main"><section class="school-login-card" aria-labelledby="school-login-title"><header class="school-login-heading"><button type="button" class="school-login-mascot" aria-label="點詩詩，看她翻書"><span class="school-login-sprite" aria-hidden="true"></span></button><div class="school-login-brand"><img class="school-login-badge" src="school-badge-login.webp" width="229" height="293" alt="" decoding="async"><p class="school-login-partners"><span>馬鞍山靈糧小學&nbsp;×</span> <span>香港教育大學</span></p><h1 id="school-login-title">AI普通話學習平台</h1></div></header><form id="school-login-form" aria-busy="false"><label for="school-login-name">登入名稱<input id="school-login-name" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" enterkeyhint="next" required placeholder="學校提供的登入名稱"></label><label for="school-login-password">登入密碼<span class="school-password"><input id="school-login-password" name="password" type="password" autocomplete="current-password" maxlength="128" enterkeyhint="go" required aria-describedby="school-login-error"><button type="button" aria-label="顯示密碼" aria-pressed="false" id="school-password-toggle">顯示</button></span></label>${termsConfirmationMarkup()}<p id="school-login-error" role="alert">${escape(initialError)}</p><button class="button primary school-login-submit" type="submit">登入，開始學習</button></form><p class="school-login-help">忘記密碼？請找老師幫忙。</p><p class="school-login-guide-row"><button type="button" class="school-login-guide">使用指南</button></p></section></main>`;
+  host.innerHTML = `<main class="school-login ease-login" id="main" aria-labelledby="school-login-title">
+    <header class="school-login-heading ease-landscape">
+      <div class="ease-identity">
+        ${brandMarkup('.ease-logo')}
+        <h1 id="school-login-title">AI 普通話學習平台</h1>
+      </div>
+      <button type="button" class="school-login-mascot" aria-label="點詩詩，看她翻書"><span class="school-login-sprite" aria-hidden="true"></span></button>
+    </header>
+    <section class="school-login-card ease-panel" aria-labelledby="ease-login-title">
+      <div class="ease-panel-heading">
+        <h2 id="ease-login-title">登入帳戶</h2>
+        <button type="button" class="school-login-guide" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>使用指南
+        </button>
+      </div>
+      <form id="school-login-form" aria-busy="false">
+        <label for="school-login-name">登入名稱<input id="school-login-name" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" enterkeyhint="next" required placeholder="輸入登入名稱"></label>
+        <label for="school-login-password">登入密碼<span class="school-password"><input id="school-login-password" name="password" type="password" autocomplete="current-password" maxlength="128" enterkeyhint="go" required placeholder="輸入密碼" aria-describedby="school-login-error"><button type="button" aria-label="顯示密碼" aria-pressed="false" id="school-password-toggle">顯示</button></span></label>
+        ${termsConfirmationMarkup()}
+        <p id="school-login-error" role="alert">${escape(initialError)}</p>
+        <button class="button primary school-login-submit" type="submit">登入，開始學習</button>
+      </form>
+      ${brandMarkup('.ease-support')}
+    </section>
+  </main>`;
   const form = host.querySelector('form'), status = host.querySelector('#school-login-error');
   bindTermsConfirmation(form);
   const mascot=host.querySelector('.school-login-mascot');
   const sprite=mountShishiSprite(mascot.querySelector('span'),{canPlay:()=>mascot.isConnected&&!form.querySelector('[type=submit]').disabled&&!form.contains(document.activeElement)});
   mascot.addEventListener('click',()=>void sprite.play('book'));
-  host.querySelector('.school-login-guide').addEventListener('click',openGuideVideo);
-  preconnectGuide();
+  host.querySelector('.school-login-guide').addEventListener('click', () => openInfo(true));
   form.addEventListener('focusin',()=>sprite.stop());
   const stopMascot=onSchoolSessionInvalid(()=>sprite.destroy());
   signal?.addEventListener('abort',()=>{sprite.destroy();stopMascot();},{once:true});
@@ -257,7 +245,7 @@ function loginScreen(host, initialError = '', {signal} = {}) {
 export async function initializeSchoolSession(host) {
   const styled = ensureStyle();
   document.querySelector('#profile-open')?.setAttribute('hidden', '');
-  if (requiresSchoolAuth && lastSeenLoginScreen()) return openOnLoginScreen(host, styled);
+  if (lastSeenLoginScreen()) return openOnLoginScreen(host, styled);
   delete document.documentElement.dataset.schoolBoot;
   let data;
   while (!data) {
@@ -266,7 +254,7 @@ export async function initializeSchoolSession(host) {
       // A service failure never opens the school site as a demo. Retry just
       // the session check, retaining already-loaded code and media assets.
       document.body.dataset.screen = 'school-login';
-      host.innerHTML = '<main class="school-login" id="main"><section class="school-login-card school-login-recovery"><h1>正在等候帳戶服務</h1><p role="status">暫時未能連線，學習資料會保留。</p><button class="button primary" type="button">再試一次</button>' + fallbackEntrance() + '</section></main>';
+      host.innerHTML = '<main class="school-login" id="main"><section class="school-login-card school-login-recovery"><h1>正在等候帳戶服務</h1><p role="status">暫時未能連線，學習資料會保留。</p><button class="button primary" type="button">再試一次</button></section></main>';
       const button = host.querySelector('button');
       await new Promise(resolve => button.addEventListener('click', resolve, {once:true}));
       button.disabled = true; button.textContent = '正在連線…';
@@ -274,7 +262,6 @@ export async function initializeSchoolSession(host) {
     }
   }
   current = data;
-  if (!data.enabled) { if (!SHOWCASE) document.querySelector('#profile-open')?.removeAttribute('hidden'); return current; }
   connectSessionChannel();
   if (!data.authenticated) {
     const signedIn = await loginScreen(host);
@@ -295,7 +282,7 @@ async function openOnLoginScreen(host, styled) {
   const login = loginScreen(host, '', {signal:cancel.signal}).then(data => ({data, typed:true}));
   delete document.documentElement.dataset.schoolBoot;
   const signingIn = () => host.querySelector('#school-login-form')?.getAttribute('aria-busy') === 'true';
-  const checked = readSession().then(data => (data.authenticated || !data.enabled) && !signingIn() ? {data, typed:false} : login, () => login);
+  const checked = readSession().then(data => data.authenticated && !signingIn() ? {data, typed:false} : login, () => login);
   const {data, typed} = await Promise.race([login, checked]);
   if (blocked) return new Promise(() => {});
   if (!typed) {
@@ -304,18 +291,19 @@ async function openOnLoginScreen(host, styled) {
     host.innerHTML = '<main id="main" class="loading-page" aria-busy="true"><span class="spinner"></span><p>正在載入古詩</p></main>';
   }
   current = data;
-  if (!data.enabled) { document.querySelector('#profile-open')?.removeAttribute('hidden'); return current; }
   return enterSchool();
 }
 function enterSchool() {
   if (!['student','teacher'].includes(current.user?.role) || !current.csrfToken) throw new Error('Invalid school session');
+  document.querySelector('.ease-signature').addEventListener('click', () => openInfo());
+  document.querySelector('.site-header').removeAttribute('hidden');
   document.querySelector('#profile-open')?.removeAttribute('hidden');
   let checking = false;
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible' || blocked || checking) return;
     checking = true;
     try { const next = await readSession(); if (!blocked && (!next.authenticated || next.user?.id !== current.user?.id || next.csrfToken !== current.csrfToken)) invalidateSchoolSession(); }
-    catch { /* A transient network failure does not discard this user's queue. */ }
+    catch { /* Keep the current view during a transient network failure. */ }
     finally { checking = false; }
   });
   return current;

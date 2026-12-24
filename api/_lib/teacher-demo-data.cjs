@@ -5,22 +5,22 @@ const research=require('./research-store.cjs');
 const {normalizeFilters,buildDataset}=require('./teacher-data.cjs');
 // All 24 poems, so a visiting teacher (試用帳號) can open any grade's poem.
 const poems=require('./all-poems.cjs').poems;
-const VERSION='teacher-demo-v4-scoped-characters',DAY_MS=86400000,MAX_SNAPSHOTS=6;
+const VERSION='teacher-ease-v5',DAY_MS=86400000,MAX_SNAPSHOTS=6;
 const CLASS_COUNTS=Object.freeze([5,5,5,5,5,6]);
 const ROSTER=Object.freeze(CLASS_COUNTS.flatMap((count,index)=>Array.from({length:count},(_,classIndex)=>Array.from({length:25},(_,n)=>{
   const grade=index+1,cls=String.fromCharCode(65+classIndex),classNo=n+1,tag=`g${grade}_${cls}_${String(classNo).padStart(2,'0')}`;
   return Object.freeze({id:'s_demo_'+tag,researchId:'r_demo_'+tag,role:'student',displayName:`示範學生 ${grade}${cls}${String(classNo).padStart(2,'0')}`,grade,cls,classNo,demo:true});
 })).flat()));
 // 試用帳號 (trial accounts) see this roster: the same synthetic pupils with
-// made-up everyday names (黃小明, 張小芳 ...), never the school's real roster.
+// made-up everyday names, never the school's real roster.
 const SURNAMES=[...'陳黃李張王林劉吳楊何周鄭梁謝郭許曾羅馮蔡鄧葉潘胡朱徐馬蕭余盧'];
-const GIVEN=['小明','小芳','小強','小華','小玲','小麗','小美','小龍','小紅','小剛','小東','小雲','小婷','小傑','小琪','小敏','小輝','小晴','小樂','小雪','小光','小珍','小偉','小欣','小寶','小文','小恩','小柔','小杰','小穎'];
+const GIVEN=['曉晴','嘉謙','思齊','皓宇','芷欣','梓柔','靜怡','卓文','朗希','俊熙','思穎','沛霖','泳恩','天樂','嘉朗','子謙','韻詩','文瀚','朗然','梓晴','詠恩','芷琪','俊賢','浩然','柏軒','嘉慧','心妍','智傑','書言','樂怡'];
 const TRIAL_ROSTER=Object.freeze(ROSTER.map((person,index)=>{
-  // index*367 mod 1200 is a permutation (gcd 1), so every pupil gets a different name.
+  // index*367 mod 900 is a permutation (gcd 1), so every pupil gets a different name.
   const k=(index*367+3)%(SURNAMES.length*GIVEN.length);
   return Object.freeze({...person,displayName:SURNAMES[k%SURNAMES.length]+GIVEN[Math.floor(k/SURNAMES.length)]});
 }));
-function trialRoster(){return TRIAL_ROSTER.map(person=>({...person}));}
+function trialRoster(){return TRIAL_ROSTER.map(person=>({...person,exhibition:true}));}
 let current=null;
 function demoRoster(people){
  if(people===undefined)return ROSTER.map(person=>({...person}));
@@ -42,15 +42,36 @@ function readingScore(person,visit,profile){
   const change=profile%4===0?-visit*3:visit*3;
   return clamp(43+profile%48+change+(person.cls.charCodeAt(0)%5-2)*2);
 }
-function makeBase(today,people,rosterKey,poemId){
+// The exhibition uses only trialRoster(). Give its fictional pupils different
+// participation and reading patterns while preserving reproducible drill-downs.
+function scenario(person,poem){
+  const profile=seed(person.researchId),variation=seed(person.researchId+'/'+poem.id);
+  const ability=profile%11===0?-23:profile%31-14;
+  const change=(variation%5===0?-1:1)*(1+(profile%3));
+  const offsets=[22+variation%8,15+profile%7,8+variation%7,1+profile%7,variation%7];
+  // Some pupils take only a few sessions. The same pupil always has the same
+  // record whether the view covers a grade, a class or that individual.
+  const visits=2+Math.floor(variation/19)%4;
+  return {
+    active:variation%13!==0,
+    unmeasured:variation%17===0,
+    offsets:[...new Set(offsets.slice(-visits))].sort((a,b)=>b-a),
+    wordScore(visit,lineIndex,index){
+      const local=seed(person.researchId+'/'+poem.id+'/'+lineIndex+'/'+index+'/'+visit)%15-7;
+      return clamp(charBase(poem.id,lineIndex,index)+ability+change*visit+local);
+    }
+  };
+}
+function makeBase(today,people,rosterKey,poemId,exhibition){
   const midnight=Date.parse(today),rows=[];
   for(const person of people){
-    // Three clearly present but unstarted roster members per class.
-    if(person.classNo>=23)continue;
+    if(!exhibition&&person.classNo>=23)continue;
     const poem=poems.find(item=>item.grade===person.grade&&(poemId===undefined||item.id===poemId));if(!poem)continue;
+    const sample=exhibition?scenario(person,poem):null;
+    if(sample&&!sample.active)continue;
     const profile=seed(person.researchId);
-    const offsets=[20+profile%10,10+profile%10,1+profile%9,profile%7];
-    for(let visit=0;visit<4;visit++){
+    const offsets=sample?.offsets||[20+profile%10,10+profile%10,1+profile%9,profile%7];
+    for(let visit=0;visit<offsets.length;visit++){
       const dayAt=midnight-offsets[visit]*DAY_MS;
       // Events at midnight keep this day's synthetic data deterministic even if
       // the demonstration is opened shortly after the UTC date changes.
@@ -68,11 +89,21 @@ function makeBase(today,people,rosterKey,poemId){
       }
       emit('listen','playback_started',{itemId:`p${poem.id}.l0`,metrics:{playbackRate:.8}});
       emit('listen','playback_ended',{itemId:`p${poem.id}.l0`,metrics:{playbackMs:18000,playbackRate:.8}},'client',18000+profile%12000);
-      const score=readingScore(person,visit,profile);
+      const score=sample?(sample.unmeasured?null:0):readingScore(person,visit,profile);
+      let readingTotal=0;
       emit('read','activity_start',{attemptId,itemId:`p${poem.id}.l0`});
-      if(person.classNo!==3)poem.lines.forEach((poemLine,lineIndex)=>outcome('reading','read',`p${poem.id}.l${lineIndex}`,score,{...(score===null?{}:{wordScores:[...poemLine.text].filter(char=>/\p{Script=Han}/u.test(char)).map((char,index)=>({index,char,score:score===0?0:clamp(charBase(poem.id,lineIndex,index)+profile%8+visit)})),metrics:{accuracyScore:score,fluencyScore:clamp(score-3),completionScore:score===0?0:100}})}));
+      if(sample||person.classNo!==3)poem.lines.forEach((poemLine,lineIndex)=>{
+        const wordScores=[...poemLine.text].filter(char=>/\p{Script=Han}/u.test(char)).map((char,index)=>({
+          index,char,score:sample?sample.wordScore(visit,lineIndex,index):score===0?0:clamp(charBase(poem.id,lineIndex,index)+profile%8+visit)
+        }));
+        const value=sample&&score!==null?Math.round(wordScores.reduce((n,w)=>n+w.score,0)/wordScores.length):score;
+        readingTotal+=value||0;
+        const details=value===null?{}:{wordScores,metrics:{accuracyScore:value,fluencyScore:clamp(value-3),completionScore:value===0?0:100}};
+        outcome('reading','read',`p${poem.id}.l${lineIndex}`,value,details);
+      });
+      const clientScore=sample&&score!==null?Math.round(readingTotal/poem.lines.length):score;
       // A browser outcome deliberately differs and must remain a separate source.
-      emit('read','feedback_shown',{attemptId,itemId:`p${poem.id}.l0`,result:{status:score===null?'unmeasured':'completed',score:score===null?null:clamp(score+(profile%7-3)),correct:null}},'client',23000+profile%17000);
+      emit('read','feedback_shown',{attemptId,itemId:`p${poem.id}.l0`,result:{status:score===null?'unmeasured':'completed',score:clientScore===null?null:clamp(clientScore+(profile%7-3)),correct:null}},'client',23000+profile%17000);
       emit('read','activity_end',{attemptId,itemId:`p${poem.id}.l0`,result:{status:'completed'}},'client',4000);
       emit('challenge','activity_start',{attemptId,itemId:`g${person.grade}.sound0`});
       const soundScore=(profile+visit)%5===0?0:100;
@@ -85,7 +116,7 @@ function makeBase(today,people,rosterKey,poemId){
       }
       emit('challenge','activity_end',{attemptId,itemId:`g${person.grade}.sound0`,result:{status:'completed'}},'client',5000);
       if(visit%2===1){
-        const writing=person.classNo===2?null:(profile+visit)%4===0?0:100;
+        const writing=(sample?sample.unmeasured:person.classNo===2)?null:(profile+visit)%4===0?0:100;
         emit('writing','activity_start',{attemptId,itemId:`g${person.grade}.dictation0`,context:{mode,itemType:'dictation'}});
         outcome('handwriting','writing',`g${person.grade}.dictation0`,writing,{context:{mode,itemType:'dictation',position:3,total:5}});
         emit('writing','activity_end',{attemptId,itemId:`g${person.grade}.dictation0`,context:{mode,itemType:'dictation'},result:{status:'completed'}},'client',38000+profile%20000);
@@ -120,7 +151,8 @@ function createDemoDataset(input={},options={}){
   if(!Number.isFinite(now))throw new TypeError('INVALID_DEMO_DATE');
   const today=new Date(now).toISOString().slice(0,10);
   const filters=normalizeFilters({...input,from:input.from||new Date(Date.parse(today)-29*DAY_MS).toISOString().slice(0,10),to:input.to||today});
-  const people=demoRoster(options.roster),rosterKey=research.hash(research.canonical(people));
+  const exhibition=Array.isArray(options.roster)&&options.roster.every(person=>person.exhibition===true);
+  const people=demoRoster(options.roster),rosterKey=research.hash(research.canonical({exhibition:!!exhibition,people}));
   if(!current||current.today!==today||current.rosterKey!==rosterKey)current={today,rosterKey,bases:new Map(),snapshots:new Map()};
   const key=research.canonical(filters),cached=current.snapshots.get(key);
   if(cached){current.snapshots.delete(key);current.snapshots.set(key,cached);return structuredClone(cached);}
@@ -128,7 +160,7 @@ function createDemoDataset(input={},options={}){
   let base=current.bases.get(scopeKey);
   if(!base){
     const selected=people.filter(person=>(filters.grade===undefined||person.grade===filters.grade)&&(!filters.cls||person.cls===filters.cls)&&(!filters.student||person.researchId===filters.student));
-    base=makeBase(today,selected,rosterKey,filters.poemId);
+    base=makeBase(today,selected,rosterKey,filters.poemId,exhibition);
     if(current.bases.size>=MAX_SNAPSHOTS)current.bases.delete(current.bases.keys().next().value);
     current.bases.set(scopeKey,base);
   }

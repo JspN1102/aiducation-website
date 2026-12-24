@@ -109,7 +109,24 @@ export function fetchImage(source, {signal, hedgeMs = 4000, cache = 'default', f
 // belongs to the element and resets when that element is used for new artwork.
 export function installImageRecovery(root = document) {
   const states = new WeakMap();
+  // A deferred request isn't a failed request. Start the fallback clock
+  // only as its card approaches the viewport, even after a long gallery visit.
+  const near = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    for (const {target: image, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      near.unobserve(image);
+      const state = states.get(image);
+      if (!state || !image.isConnected || state.current !== image.src || image.complete) continue;
+      image.loading = 'eager';
+      schedule(image, state);
+    }
+  }, {rootMargin: '480px 0px'}) : null;
   function schedule(image, state) {
+    clearTimeout(state.timer);
+    if (image.loading === 'lazy') {
+      near?.observe(image);
+      return;
+    }
     const source = state.current;
     state.timer = setTimeout(() => {
       if (states.get(image) !== state || state.current !== source || image.src !== source) return;
@@ -157,6 +174,7 @@ export function installImageRecovery(root = document) {
   root.addEventListener('load', event => {
     const image = event.target;
     if (image.tagName !== 'IMG' || !image.complete || !image.naturalWidth) return;
+    near?.unobserve(image);
     const state = states.get(image);
     clearTimeout(state?.timer);
     // A copy that loaded after the other copy failed or stalled is the best
@@ -167,10 +185,17 @@ export function installImageRecovery(root = document) {
   const observer = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === 'attributes') watch(record.target);
-      else for (const node of record.addedNodes) {
-        if (node.nodeType !== 1) continue;
-        if (node.tagName === 'IMG') watch(node);
-        node.querySelectorAll('img').forEach(watch);
+      else {
+        if (near) for (const node of record.removedNodes) {
+          if (node.nodeType !== 1 || node.isConnected) continue;
+          if (node.tagName === 'IMG') near.unobserve(node);
+          node.querySelectorAll('img[loading="lazy"]').forEach(image => near.unobserve(image));
+        }
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === 'IMG') watch(node);
+          node.querySelectorAll('img').forEach(watch);
+        }
       }
     }
   });

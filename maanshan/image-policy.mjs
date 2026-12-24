@@ -90,6 +90,8 @@ const REPAINTED = /^\/maanshan\/media\/(chun-xiao|xiao-chi|jin-lv-yi|feng-qiao-y
 export function imageRoutes(path, remote, compat) {
   if (!webpSupported() && compat) return [compat];
   if (!remote && REPAINTED.test(path)) path += '?v=20261030-r3b';
-  const pair = !remote ? [path] : preferPublicImages() ? [remote, path] : [path, remote];
+  // The exhibition's selection screen ships all 24 covers on its own CDN.
+  const localCover = path.endsWith('/cover-final.webp');
+  const pair = !remote ? [path] : !localCover && preferPublicImages() ? [remote, path] : [path, remote];
   return compat ? [...pair, compat] : pair;
 }

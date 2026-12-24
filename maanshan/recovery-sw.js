@@ -1,13 +1,7 @@
 'use strict';
 
-// Navigation recovery, plus the optional resource pack. Every page, module and
-// account request still uses the network; no response, identity or learning
-// record is stored here. The pack cache holds only public teaching files the
-// pupil asked to download (resource-pack.mjs), each served only while its
-// bytes match the pack manifest of the deployment the page came from.
-const MAIN_ENTRANCE = self.location.hostname === 'mandarin.aiducation.asia';
-const SCHOOL_ENTRIES = new Set(['/school/', '/school/index.html']);
-const LEGACY_ENTRIES = /^\/(?:maanshan\/?|)$/;
+// Only public media explicitly downloaded to this device is served from the pack.
+// Login, teacher data, learning requests and every page always use the network.
 const APP_ROOT = new URL('./', self.location.href).pathname;
 const COS_ORIGIN = 'https://aiducation-mandarin-media-1427410149.cos.ap-guangzhou.myqcloud.com';
 const PACK_CACHE = 'maanshan-pack-v1';
@@ -20,22 +14,6 @@ let pageVersion = null, manifest = null;
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
-function recoveryPage() {
-  const other = MAIN_ENTRANCE
-    ? ['https://aiducation.asia/school/', '使用備用入口']
-    : ['https://mandarin.aiducation.asia/school/', '使用主要入口'];
-  return new Response(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI普通話學習平台</title><style>html{color:#243b32;background:#fbf9f1;font:20px/1.65 system-ui,sans-serif}body{margin:0;padding:24px}main{max-width:30rem;margin:12vh auto}h1{font-size:1.8rem;line-height:1.3}nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}a{display:inline-block;padding:12px 20px;border:2px solid #286249;border-radius:12px;color:#286249;font-weight:700;text-decoration:none}a:first-child{background:#286249;color:white}a:focus-visible{outline:3px solid #c57b13;outline-offset:4px}</style><main><h1>暫時未能連線</h1><p>請重新連線，或使用另一個入口。</p><nav aria-label="重新連線"><a href="/school/">重新連線</a><a href="${other[0]}">${other[1]}</a></nav></main></html>`, {
-    status: 503,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
-      'Referrer-Policy': 'no-referrer',
-      'X-Content-Type-Options': 'nosniff'
-    }
-  });
-}
-
 // --- resource pack -------------------------------------------------------
 
 // The pack cache exists only once a pupil asked for the pack; the worker
@@ -44,8 +22,7 @@ async function packCache() {
   try { return (await caches.has(PACK_CACHE)) ? await caches.open(PACK_CACHE) : null; } catch { return null; }
 }
 
-// The pack version the page expects: told by the page, or read from the
-// entry HTML as it passes through, and kept in the cache across restarts.
+// The pack version the page expects: announced by the page and stored across restarts.
 async function rememberVersion(version) {
   if (!/^[a-f0-9]{20}$/.test(version) || version === pageVersion) return;
   pageVersion = version;
@@ -73,17 +50,6 @@ self.addEventListener('message', event => {
   // The page stored a new manifest: drop the parsed one so the next lookup reads it afresh.
   if (data && data.type === 'pack-manifest') manifest = null;
 });
-
-function noteEntryVersion(response) {
-  try {
-    if (!response.ok || !/text\/html/.test(response.headers.get('content-type') || '')) return response;
-    response.clone().text().then(html => {
-      const match = /<meta name="school-pack" content="([a-f0-9]{20})">/.exec(html);
-      if (match) rememberVersion(match[1]);
-    }).catch(() => {});
-  } catch { /* stream unavailable */ }
-  return response;
-}
 
 // The stored pack manifest, parsed once per worker life: path -> digest.
 async function currentManifest() {
@@ -160,18 +126,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (request.mode !== 'navigate') {
-    const target = packTarget(url);
-    if (!target) return;
-    event.respondWith(fromPack(request, target).catch(() => null).then(response => response || fetch(request)));
-    return;
-  }
-  if (url.origin !== self.location.origin) return;
-  // The company backup retains its homepage and separate legacy demo.
-  if (MAIN_ENTRANCE && LEGACY_ENTRIES.test(url.pathname)) {
-    event.respondWith(Promise.resolve(Response.redirect(new URL('/school/', url).href, 307)));
-    return;
-  }
-  if (!SCHOOL_ENTRIES.has(url.pathname)) return;
-  event.respondWith(fetch(request).then(noteEntryVersion).catch(() => recoveryPage()));
+  if (request.mode === 'navigate') return;
+  const target = packTarget(url);
+  if (!target) return;
+  event.respondWith(fromPack(request, target).catch(() => null).then(response => response || fetch(request)));
 });

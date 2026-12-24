@@ -1,0 +1,230 @@
+/* Shared presentation marks. Keep their intrinsic proportions at every size. */
+.ease-logo, .ease-partners img { display:block; width:100%; height:auto; object-fit:contain }
+.ease-support { display:grid; gap:15px; min-width:0 }
+.ease-caption {
+  display:flex; align-items:center; gap:14px; white-space:nowrap;
+  color:#526e62; font:500 14px/1.4 var(--sans); letter-spacing:.14em;
+}
+.ease-caption::before, .ease-caption::after { content:""; flex:1; height:1px; background:#cfdbcf }
+.ease-partners { display:grid; grid-template-columns:1.08fr 1fr .92fr; gap:5%; align-items:center }
+.ease-partners img { min-width:0; mix-blend-mode:multiply }
+
+/* Home page. The entire lockup opens a larger version, including on small phones. */
+.site-header .school-brand .ease-signature {
+  display:flex; flex:none; align-items:center; gap:16px; border:0; border-radius:6px;
+  color:#315d4b; background:none; padding:0; text-align:left;
+}
+.ease-signature .ease-logo { width:71px }
+.ease-signature .ease-support { width:272px; border-left:1px solid #c6d4c8; padding-left:16px; gap:5px }
+.ease-signature .ease-caption { font-size:12px; gap:8px; letter-spacing:.09em }
+.ease-signature .ease-partners { gap:4% }
+@media (max-width:960px) {
+  .site-header .school-brand .ease-signature { gap:10px }
+  .ease-signature .ease-logo { width:62px }
+  .ease-signature .ease-support { width:238px; padding-left:11px }
+}
+@media (max-width:790px) {
+  .ease-signature .ease-support { display:none }
+  .ease-signature .ease-logo { width:56px }
+  .site-header .school-brand .ease-signature { gap:6px }
+  .ease-signature::after { content:""; width:7px; height:7px; margin-top:-3px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) }
+}
+@media (max-width:360px) {
+  .ease-signature .ease-logo { width:46px }
+  .site-header .school-brand .ease-signature { gap:3px; min-height:44px }
+}
+
+/* Login. Use the garden's actual spring scene as the setting for 詩詩. */
+body[data-screen="school-login"] { background:#f3f2e7 }
+main.school-login.ease-login {
+  --edge:max(5vw, calc((100vw - 1310px)/2));
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(408px,37vw,490px);
+  place-items:center; gap:clamp(36px,6vw,92px);
+  min-height:100vh; min-height:100svh; padding:clamp(26px,5svh,60px) var(--edge);
+  background:
+    radial-gradient(ellipse 36% 31% at 30% 30%,#fffdf0ef 5%,#fffdf0b3 44%,transparent 100%),
+    linear-gradient(to bottom,#fffdf21f 0%,#fcffe912 55%,transparent 92%),
+    url("./media/pets/bg-springflower-20261224.webp") center 60% / cover no-repeat #f5f3e6;
+}
+.ease-login .ease-landscape {
+  width:100%; align-self:stretch; display:flex; flex-direction:column;
+  align-items:center; justify-content:space-between; gap:24px;
+  padding:clamp(36px,8svh,110px) 0 2svh; margin:0;
+}
+.ease-identity { display:grid; justify-items:center; gap:clamp(14px,2.7svh,30px) }
+.ease-identity .ease-logo { width:clamp(146px,min(17vw,23svh),213px); filter:drop-shadow(0 3px 7px #fffcdf) }
+.school-login.ease-login .ease-landscape #school-login-title {
+  margin:0; color:#1e5148; font:700 clamp(32px,4vw,64px)/1.35 var(--serif);
+  letter-spacing:.04em; text-shadow:0 1px 1px white,0 0 14px #fffef3,0 0 32px white;
+}
+.school-login.ease-login .ease-landscape .school-login-mascot {
+  height:clamp(180px,38svh,360px); width:auto; aspect-ratio:256/376;
+  filter:drop-shadow(0 7px 7px #8648401a);
+}
+.ease-landscape .school-login-mascot:focus-visible { outline-color:#296954 }
+.ease-login .school-login-card.ease-panel, dialog.ease-info {
+  width:100%; padding:clamp(28px,3.2vw,46px);
+  background:linear-gradient(145deg,#fffefb,#fffef9f7 66%,#fbfcf4fa);
+  border:1px solid #fff; border-radius:28px;
+  box-shadow:0 18px 64px #26492d24,0 2px 6px #2038200a;
+}
+.ease-panel-heading { display:flex; justify-content:space-between; gap:12px; align-items:center }
+.ease-panel-heading h2 { color:#214f43; font:700 30px/1.4 var(--serif); letter-spacing:.04em }
+.ease-login .ease-panel .school-login-guide {
+  display:inline-flex; gap:7px; align-items:center; min-height:44px; margin:0;
+  color:#356954; font:500 16px/1.5 var(--sans); text-decoration:none; border-radius:6px;
+}
+.ease-panel .school-login-guide svg { width:19px; height:19px; stroke-width:1.65 }
+.ease-panel .school-login-guide:hover { text-decoration:underline; text-underline-offset:4px }
+.ease-login #school-login-form { display:grid; margin-top:clamp(16px,2.8svh,25px); gap:16px }
+.ease-login .ease-panel form>label { display:grid; gap:7px; color:#244d40; font:600 17px/1.55 var(--sans) }
+.ease-login .ease-panel input:not([type="checkbox"]) {
+  border-radius:12px; min-height:52px; padding-block:10px;
+  font:400 18px/1.5 var(--sans); border-color:#bdcfc4;
+}
+.ease-login .ease-panel input:not([type="checkbox"]):focus { outline:3px solid #ddebdc; border-color:#568669; outline-offset:0 }
+.ease-login .ease-panel input[aria-invalid="true"] { border-color:#a84d40 }
+.ease-login .ease-panel input::placeholder { color:#71827b }
+.ease-login .ease-panel .platform-terms-confirmation { align-items:baseline; gap:9px; min-height:40px }
+.ease-login .ease-panel .platform-terms-confirmation input[type="checkbox"] {
+  align-self:flex-start; margin:9px 0 0; min-height:20px; min-width:20px; height:20px; width:20px; flex-basis:20px;
+}
+.ease-login .ease-panel .platform-terms-confirmation label { padding:7px 0; min-height:40px; font-size:16px }
+.ease-login .ease-panel .school-login-submit {
+  border-radius:14px; min-height:54px;
+  background:#296b55; border-color:#296b55; box-shadow:0 3px 0 #1c503f,0 8px 14px #286b5517;
+  font-weight:600; letter-spacing:.08em;
+}
+.ease-login .ease-panel .school-login-submit:hover:not(:disabled) { background:#235e4b }
+.ease-panel .ease-support { margin-top:clamp(26px,4svh,42px) }
+
+/* The keyboard and touch targets stay full size when the device is short. */
+@media (min-width:861px) and (max-height:680px) {
+  main.school-login.ease-login { padding-block:20px }
+  .ease-login .school-login-card.ease-panel { padding-block:22px }
+  .ease-login #school-login-form { gap:10px; margin-top:12px }
+  .ease-panel .ease-support { margin-top:24px }
+  .ease-login .ease-landscape { padding-top:4svh }
+}
+@media (max-width:860px), (max-aspect-ratio:1/1) {
+  main.school-login.ease-login {
+    grid-template-columns:minmax(0,486px); align-content:center; justify-content:center;
+    gap:clamp(14px,2.5svh,26px); padding:clamp(18px,4svh,38px) 16px;
+    background:
+      radial-gradient(ellipse 53% 33% at 50% 18%,#fffdf0d9 13%,transparent 100%),
+      url("./media/pets/bg-springflower-20261224.webp") 44% center / cover no-repeat #f5f3e6;
+  }
+  .ease-login .ease-landscape { display:grid; grid-template-columns:1fr; padding:0; gap:12px; justify-items:center }
+  .ease-identity { display:contents }
+  .ease-identity .ease-logo { grid-area:1 / 1; width:clamp(112px,min(38vw,18svh),166px) }
+  .school-login.ease-login .ease-landscape .school-login-mascot {
+    grid-area:1 / 1; justify-self:end; height:clamp(88px,min(30vw,15svh),137px); margin-right:5%;
+  }
+  .school-login.ease-login .ease-landscape #school-login-title { grid-area:2 / 1; font-size:clamp(26px,7.8vw,39px) }
+}
+@media (max-width:520px) {
+  .ease-login .school-login-card.ease-panel { padding:21px clamp(18px,6vw,28px) 25px; border-radius:24px }
+  .ease-panel-heading h2 { font-size:25px }
+  .ease-login #school-login-form { gap:12px; margin-top:14px }
+  .ease-login .ease-panel input:not([type="checkbox"]) { min-height:48px }
+  .ease-login .ease-panel form>label { gap:5px; font-size:16px }
+  .ease-login .ease-panel .platform-terms-confirmation label { font-size:15px }
+  .ease-login .ease-panel .school-login-submit { min-height:50px; font-size:19px!important }
+  .ease-panel .ease-support { gap:12px; margin-top:24px }
+  .ease-partners { gap:4% }
+}
+@media (max-width:360px) {
+  main.school-login.ease-login { padding:14px 10px }
+  .ease-login .school-login-card.ease-panel { padding:16px 14px 20px }
+  .ease-login .ease-panel .platform-terms-confirmation label { font-size:14px }
+  .ease-login #school-login-form { gap:9px; margin-top:8px }
+  .school-login.ease-login .ease-landscape .school-login-mascot { margin-right:3% }
+}
+
+/* Dialogs reuse the login type and spacing. */
+dialog.ease-info {
+  width:min(478px,calc(100vw - 28px)); max-height:90vh; max-height:90svh; margin:auto;
+  padding:clamp(20px,5vw,34px); overflow:auto; color:#244c41;
+}
+.ease-info::backdrop { background:#173f38a6; backdrop-filter:blur(3px) }
+.ease-info .ease-panel-heading h2 { font-size:clamp(19px,5vw,26px) }
+.ease-info-close {
+  flex:none; width:44px; height:44px; border-radius:50%; border:1px solid #d6e1d5;
+  color:#335e4b; background:#f4f8f0; font:400 26px/1 sans-serif;
+}
+.ease-info .ease-logo { width:145px; margin:16px auto 24px }
+.ease-info .ease-partners { grid-template-columns:1fr; justify-items:center; gap:22px; margin-top:6px }
+.ease-info .ease-partners img { width:min(100%,192px) }
+.ease-steps { margin:18px 0 0; padding-left:24px; font:400 16px/1.7 var(--sans) }
+.ease-steps li+li { margin-top:15px }
+.ease-steps strong { color:#29644f; font-size:18px }
+.ease-steps p { margin:3px 0 0 }
+
+/* Gallery entrances share the final-pose atlas with the exhibition. */
+.ease-pet-art {
+  display:block; aspect-ratio:1; flex:none;
+  background:url("./ease-pets-thumbs.webp") 0 0 / 500% 300% no-repeat;
+}
+.ease-pet-shortcut {
+  display:inline-flex; align-items:center; gap:5px; padding:1px 14px 1px 3px; min-height:46px;
+  border:1px solid #b8d2bb; border-radius:30px; background:#f1f7e8;
+  white-space:nowrap; color:#265847; font:600 16px/1.3 var(--sans);
+}
+.ease-pet-shortcut .ease-pet-art { width:42px }
+.library .library-heading.library-with-shishi {
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+}
+.ease-pet-banner {
+  display:flex; flex:none; align-items:center; justify-content:space-between;
+  width:clamp(347px,43vw,486px); min-height:122px; padding:8px 14px 8px 24px;
+  border:1px solid #b4c9a3; border-radius:24px; text-align:left;
+  box-shadow:inset 0 0 0 4px #fffef1a8,0 4px 12px #34512510;
+  background:
+    linear-gradient(92deg,#fffbea 1%,#fffbeadb 34%,#fffbea30 77%,#fffbea10),
+    url("./media/pets/bg-springflower-20261224.webp") center 68% / cover no-repeat #eff3df;
+}
+.ease-pet-label { display:grid; gap:7px; white-space:nowrap; color:#194a40; font:600 15px/1.35 var(--sans) }
+.ease-pet-label strong { font:700 clamp(27px,2.45vw,34px)/1.25 var(--serif); letter-spacing:.09em }
+.ease-pet-cast {
+  display:flex; align-items:flex-end; flex:1; justify-content:center;
+  max-width:235px; margin:0 8px; filter:drop-shadow(0 3px 2px #43502c38);
+}
+.ease-pet-cast .ease-pet-art { width:35%; margin-bottom:2% }
+.ease-pet-cast .ease-pet-art:first-child { background-position:25% 0 }
+.ease-pet-cast .ease-pet-art:nth-child(2) { width:46%; margin:0 -8% 6% -10%; z-index:1 }
+.ease-pet-cast .ease-pet-art:last-child { background-position:50% 0 }
+.ease-pet-arrow {
+  display:grid; flex:none; place-items:center; width:35px; height:35px; border-radius:50%;
+  color:white; background:#285b48; box-shadow:0 0 0 3px #fffff5c2;
+}
+.ease-pet-arrow svg { width:20px; height:20px }
+.ease-pet-shortcut:hover,.ease-pet-banner:hover { border-color:#55916e }
+.ease-pet-shortcut:focus-visible,.ease-pet-banner:focus-visible,.ease-signature:focus-visible {
+  outline:3px solid #2b715d; outline-offset:3px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ease-pet-art,.ease-pet-arrow { transition:transform .2s ease-out }
+  .ease-pet-banner:hover .ease-pet-art:nth-child(2),.ease-pet-shortcut:hover .ease-pet-art { transform:translateY(-4px) }
+  .ease-pet-banner:hover .ease-pet-arrow { transform:translateX(3px) }
+}
+@media (max-width:960px) {
+  .ease-pet-banner { padding-inline:18px 12px; min-height:100px }
+  .ease-pet-label { font-size:14px }
+}
+@media (max-width:790px) {
+  .library .library-heading.library-with-shishi { flex-direction:column; align-items:stretch; gap:15px }
+  .ease-pet-banner { width:100%; min-height:90px; border-radius:19px }
+  .ease-pet-cast { max-width:179px; margin-left:auto; margin-right:5% }
+}
+@media (max-width:450px) {
+  .ease-pet-shortcut { min-width:46px; justify-content:center; padding:0 }
+  .ease-pet-shortcut span+span { display:none }
+  .ease-pet-banner { padding-inline:14px 11px; min-height:82px }
+  .ease-pet-label { font-size:13px; gap:4px }
+  .ease-pet-label strong { font-size:24px }
+  .ease-pet-cast { margin-inline:6px }
+  .ease-pet-arrow { width:28px; height:28px }
+}
+@media (max-width:375px) {
+  .library .library-heading.library-with-shishi h1 { font-size:clamp(23px,7.3vw,27px) }
+}
