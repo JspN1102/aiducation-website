@@ -1,7 +1,7 @@
 import {TERMS_VERSION, termsConfirmationMarkup, bindTermsConfirmation} from './platform-terms.mjs?v=20260930-school27';
 import {mountShishiSprite} from './shishi-sprite.mjs?v=20261007-school46';
 import {readOnlyJSON} from './read-only-json.mjs?v=20260922-school15';
-import {easeLoginScene} from './ease-login-scene.mjs';
+import {easeLoginScene, mountRiver, openScroll} from './ease-login-scene.mjs?v=20261224ink1';
 // The cookie is HttpOnly. Only the current user's display profile and CSRF
 // token live in memory; passwords and bearer credentials are never persisted.
 let current = {enabled: false, authenticated: false, user: null, csrfToken: ''};
@@ -78,7 +78,7 @@ let styleReady = Promise.resolve();
 function ensureStyle() {
   if (document.querySelector('link[data-school-auth-style]')) return styleReady;
   const link = document.createElement('link');
-  link.rel = 'stylesheet'; link.href = 'school-session.css?v=20261224c';
+  link.rel = 'stylesheet'; link.href = 'school-session.css?v=20261224ink1';
   link.dataset.schoolAuthStyle = 'true';
   // An unstyled login form must not flash; a stylesheet that never answers
   // still lets the form appear after a short wait.
@@ -153,7 +153,13 @@ function loginScreen(host, initialError = '', {signal} = {}) {
     <header class="school-login-heading ease-landscape">
       <div class="ease-identity">
         ${brandMarkup('.ease-logo')}
-        <h1 id="school-login-title">AI 普通話學習平台</h1>
+        <div class="ease-inscription">
+          <h1 id="school-login-title" aria-label="AI 普通話學習平台">
+            <span aria-hidden="true">${['AI','普','通','話'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')}</span>
+            <span aria-hidden="true">${[...'學習平台'].map((c,i)=>`<b style="--i:${i+3}">${c}</b>`).join('')}</span>
+          </h1>
+          <div class="ease-verse" aria-hidden="true"><span>以<span>AI</span>之筆　續千年詩心</span><i class="ease-seal">詩教</i></div>
+        </div>
       </div>
       <button type="button" class="school-login-mascot" aria-label="點詩詩，看她翻書"><span class="school-login-sprite" aria-hidden="true"></span></button>
     </header>
@@ -181,8 +187,15 @@ function loginScreen(host, initialError = '', {signal} = {}) {
   mascot.addEventListener('click',()=>void sprite.play('book'));
   host.querySelector('.school-login-guide').addEventListener('click', () => openInfo(true));
   form.addEventListener('focusin',()=>sprite.stop());
-  const stopMascot=onSchoolSessionInvalid(()=>sprite.destroy());
-  signal?.addEventListener('abort',()=>{sprite.destroy();stopMascot();},{once:true});
+  let disposeRiver;
+  try { disposeRiver = mountRiver(host.querySelector('.ease-login')); } catch {}
+  function leaveLogin() { disposeRiver?.(); sprite.destroy(); stopListening(); }
+  const stopListening=onSchoolSessionInvalid(leaveLogin);
+  signal?.addEventListener('abort', leaveLogin, {once:true});
+  let origin;
+  form.querySelector('[type="submit"]').addEventListener('click', event => {
+    origin = event.detail ? {x:event.clientX, y:event.clientY} : null;
+  });
   host.querySelector('#school-password-toggle').addEventListener('click', event => {
     const show = form.elements.password.type === 'password';
     form.elements.password.type = show ? 'text' : 'password';
@@ -225,19 +238,12 @@ function loginScreen(host, initialError = '', {signal} = {}) {
         return;
       }
       form.elements.password.value = '';
-      sprite.destroy();stopMascot();rememberLoginScreen(false);
+      sprite.stop(); rememberLoginScreen(false);
       succeeded = true; status.textContent = ''; button.textContent = '登入成功，正在開啟…';
       broadcast('signed-in');
-      const arrival = document.createElement('div');
-      arrival.className = 'ease-arrival';
-      arrival.setAttribute('role', 'status');
-      arrival.setAttribute('aria-label', '正在開啟詩意學習空間');
-      arrival.innerHTML = '<div class="ease-arrival-orbit"><span class="ease-arrival-ring"></span><img src="./ease-brand/aiducation.webp" alt=""><span class="ease-arrival-light"></span></div><p>正在開啟詩意學習空間</p><span class="ease-arrival-track" aria-hidden="true"><i></i></span>';
-      document.body.append(arrival);
-      const stopArrival = onSchoolSessionInvalid(() => arrival.remove());
-      document.querySelector('.ease-login')?.classList.add('ease-login-departing');
-      await new Promise(done => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 700));
-      stopArrival(); arrival.remove();
+      // The transition is cosmetic. Session hand-off must work without Canvas or WAAPI.
+      try { await openScroll(button, origin, onSchoolSessionInvalid); } catch {}
+      leaveLogin();
       if (!blocked && form.isConnected) resolve(data);
     } catch {
       if (!blocked && form.isConnected) { status.dataset.kind = 'error'; status.textContent = '暫時未能連線，請檢查網絡後再試。'; }

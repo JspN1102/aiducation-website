@@ -10,7 +10,7 @@ import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mj
 import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-school29';
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
-import {openEasePets} from './ease-pets.mjs?v=20261224c';
+import {openEasePets} from './ease-pets.mjs?v=20261224ink1';
 import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
@@ -18,10 +18,10 @@ import {mountLessonMap} from './lesson-map.mjs?v=20261217-readfix1';
 import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
 import {challengeSummary,practiceRecordSummary} from './challenge-state.mjs?v=20261116-r3l';
 import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261116-r3l';
-import {encodeRecording, compactRecording, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261224c';
-import {requestJSON, requestChat} from './network.mjs?v=20261224c';
-import {schoolState, schoolFetch, logoutSchoolSession, onSchoolSessionInvalid} from './school-session.mjs?v=20261224c';
-import {schoolSession} from './bootstrap.mjs?v=20261224c';
+import {encodeRecording, compactRecording, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261224ink1';
+import {requestJSON, requestChat} from './network.mjs?v=20261224ink1';
+import {schoolState, schoolFetch, logoutSchoolSession, onSchoolSessionInvalid} from './school-session.mjs?v=20261224ink1';
+import {schoolSession} from './bootstrap.mjs?v=20261224ink1';
 import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds} from './curriculum-data.mjs?v=20261116-r3k';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
 import {audioCandidates} from './audio-source.mjs?v=20261005-school40';
@@ -481,7 +481,7 @@ function renderLibrary() {
   app.innerHTML='<main class="library" id="main">'+
     '<div class="library-heading library-with-shishi"><div><h1><span class="library-title-start">AI普通話</span><span class="library-title-end">學習平台</span></h1><div class="pack-row">'+gradeFilterHTML()+'<button type="button" class="pack-button" data-action="pack" hidden></button></div></div>'+galleryBanner+'</div>'+
     '<div class="poem-grid library-books" id="poem-grid" aria-label="選擇古詩"></div></main>';
-  renderCards();icons();
+  renderCards(); // renderCards refreshes the icons, including those in the header.
   libraryShishi?.destroy();
   libraryShishi=mountLibraryShishi($('.library-heading'),{canPlay:()=>!sessionLocked&&!poem});
 }
@@ -1519,7 +1519,13 @@ function route() {
   if($('#video-dialog').open)$('#video-dialog').close();
   let parts;try{parts=decodeURIComponent(location.hash.slice(1)).split('/');}catch{parts=[];}
   const next=poems.find(p=>p.slug===parts[0]);
-  if(!next){research.begin('navigation',null);shishi?.destroy();shishi=null;document.body.dataset.screen='library';renderLibrary();window.scrollTo({top:0});return;}
+  if(!next){
+    const resetScroll=window.scrollY!==0;
+    research.begin('navigation',null);shishi?.destroy();shishi=null;
+    document.body.dataset.screen='library';renderLibrary();
+    if(resetScroll)window.scrollTo({top:0});
+    return;
+  }
   if(parts[1]==='write'){parts[1]='quiz';history.replaceState(null,'','#'+next.slug+'/quiz');}
   if(parts[1]==='read'){parts[1]='record';history.replaceState(null,'','#'+next.slug+'/record');}
   if(parts[1]==='explore'&&!hasExplore(next)){parts[1]='lesson';history.replaceState(null,'','#'+next.slug+'/lesson');}
@@ -1672,7 +1678,8 @@ async function init(){
     // The resource pack follows the library: an own-grade pupil downloads that grade's poem and the shared files only.
     const previewIds=new Set((preview?.poems||[]).map(p=>p.id));
     void resumeResourcePack({poems:poems.map(p=>({id:p.id,grade:p.grade,preview:previewIds.has(p.id)}))});
-    configurePronunciation(pronunciation);route();icons();
+    configurePronunciation(pronunciation);route();
+    if(poem)icons();
   }catch{
     if(sessionLocked)return;
     app.innerHTML='<main id="main" class="loading-page"><p>古詩暫時未能載入。</p><button class="button" onclick="location.reload()">重新載入</button></main>';
