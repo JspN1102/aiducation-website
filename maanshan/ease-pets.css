@@ -1,6 +1,7 @@
 /* The artwork and its mount form a single scroll. Keep the paper at its native
    ratio even on short screens. Only the portrait strip scrolls horizontally. */
-html:has(.ease-pets[open]) { overflow: hidden }
+html:has(.ease-pets[open], .ep-picker[open]) { overflow: hidden }
+body:has(.ep-picker[open]) .ease-pet-entry .ease-pet-art { animation-play-state: paused }
 dialog.ease-pets {
   --ep-ink: #173f38;
   --ep-moss: #1e6154;
@@ -427,8 +428,78 @@ dialog.ease-pets {
 @media (max-height: 540px) and (orientation: landscape) {
   .ep-header { position: relative; padding-block: 6px }
 }
+/* Reuse the garden's card, buttons, verse and gold trim. The exhibition has
+   more choices than a school garden, so keep the portrait rail scrollable. */
+.ep-picker .ep-loading { padding: 42px 16px; color: #24493e; background: #fffaf0; text-align: center }
+.ep-picker .pet-card { grid-template-columns: minmax(0,1fr) }
+.ep-picker button { cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent }
+.ep-picker button:focus-visible { outline: 3px solid #3a745f; outline-offset: 2px }
+.ep-picker .pet-tabs {
+  position: relative;
+  min-width: 0;
+  gap: 6px;
+  padding: 10px 6px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d5c6a6 transparent;
+}
+.ep-picker .pet-tab { width: auto; flex: 1 0 auto; min-width: 58px; color: #716650 }
+.ep-picker .pet-tab-name { font-size: 13px; letter-spacing: .02em }
+.ep-picker .pet-tab-pop { width: 48px; aspect-ratio: 1; margin-bottom: 4px }
+.ep-picker .pet-tab-pop .ease-pet-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  transition: filter .24s, opacity .24s;
+}
+.ep-picker .pet-tab:not([aria-selected=true]):not(:hover) .ease-pet-art { filter: saturate(.76); opacity: .84 }
+.ep-picker .ep-stage button { padding: 0 }
+.ep-picker .ep-stage .ep-pause, .ep-picker .pet-close { min-height: 0; width: 40px; height: 40px }
+.ep-picker .ep-stage [data-step] { min-height: 0 }
+.ep-picker .ep-stage [data-step] svg { width: 20px; height: 20px }
+.ep-picker .ep-scene { appearance: none; border: 0; background: none }
+.ep-picker .ep-scene:focus-visible { outline-offset: -6px }
+.ep-picker .pet-side { align-self: center }
+.ep-picker .pet-hint { margin: 6px 0 0; color: #5f7165 }
+.ep-picker .pet-verse blockquote span {
+  justify-self: center;
+  white-space: nowrap;
+  background: linear-gradient(#c6a95555,#c6a95555) left 95% / 0 6px no-repeat;
+}
+.ep-picker [data-ep-action] blockquote span { animation: ep-verse calc(var(--ep-time) / 2) linear forwards }
+.ep-picker [data-ep-action] blockquote span + span { animation-delay: calc(var(--ep-time) / 2) }
+.ep-picker .ep-touch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #b8d3bc;
+  border-radius: 50px;
+  background: #ecf4e8;
+  color: #2f654f;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ep-picker .ep-touch svg { width: 20px; height: 20px; color: inherit }
+.ep-picker .ep-touch:hover { background: #e1efdb }
+@media (max-width: 980px), (orientation: portrait) {
+  .ep-picker .pet-main { grid-template-columns: minmax(0,1fr) }
+  .ep-picker .ep-decision { order: -2 }
+  .ep-picker .ep-touch { order: -1 }
+}
+@media (max-width: 640px), (max-height: 700px) {
+  .ep-picker .pet-tabs { padding-block: 9px 10px }
+  .ep-picker .pet-tab-pop { width: 43px }
+  .ep-picker .pet-tab { min-width: 52px }
+  .ep-picker .pet-tab-name { font-size: 12px }
+  .ep-picker .pet-hint { font-size: 13px }
+}
 @media (prefers-reduced-motion: reduce) {
-  .ease-pets[open], .ease-pets *, .ease-pets *::before, .ease-pets *::after {
+  .ease-pets[open], .ease-pets *, .ease-pets *::before, .ease-pets *::after,
+  .ep-picker[open], .ep-picker *, .ep-picker *::before, .ep-picker *::after {
     animation: none !important;
     transition: none !important;
   }

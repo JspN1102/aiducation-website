@@ -1,4 +1,5 @@
-// A read-only exhibition. The small atlas holds trimmed final poses (5 × 3,
+// The local companion picker and the read-only exhibition share a catalogue.
+// The small atlas holds trimmed final poses (5 × 3,
 // in this order). The school asset name "baby0" is the *hatched* still.
 // Positions are percentages of the 3:2 painting, shared with pet-garden.mjs.
 // Credits are curated wish attributions. Descriptions refer to the artwork,
@@ -52,9 +53,11 @@ const works = [
 ].map(([id, title, credit, story, box, version = '20261117', duration = 3048, foot], index) => {
   const file = name => new URL('./media/pets/' + name + '.webp', import.meta.url).href;
   const art = state => file(`${id}-${state}-${id === 'peacock' ? '20261119' : version}`);
+  const idle = ['monkey','springflower','duck','siming','caiman','british','brownbear','rainbow','fire','whitedeer']
+    .includes(id) ? file(`${id}-idle-20261224d`) : art('idle');
   return {id, title, credit, story, box, duration, foot, index,
     category: credit ? 'student' : 'original',
-    background: file(`bg-${id}-${version}`), still: art('baby0'), idle: art('idle'), click: art('click')};
+    background: file(`bg-${id}-${version}`), still: art('baby0'), idle, click: art('click')};
 });
 
 const categories = {all:'全部', student:'學生共創', original:'平台原創'};
@@ -71,12 +74,26 @@ const symbols = {
 };
 const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${symbols[key]}</svg>`;
 const pad = n => String(n).padStart(2, '0');
+const atlasPosition = item => `${item.index % 5 * 25}% ${Math.floor(item.index / 5) * 50}%`;
+
+// Before a choice the three sample portraits still rotate. Only a confirmed
+// local choice replaces them. Never render an untrusted storage value as HTML.
+export function setEasePet(entry, id) {
+  const pet = works.find(item => item.id === id);
+  if (!pet || !entry) return;
+  entry.querySelector('.pet-entry-pop').innerHTML =
+    `<span class="ease-pet-art" data-pet-id="${pet.id}" style="background-position:${atlasPosition(pet)};animation:none"></span>`;
+  entry.dataset.chosen = pet.id;
+  entry.title = `選擇靈寵，目前是${pet.title}`;
+  entry.setAttribute('aria-label', entry.title);
+  return pet.title;
+}
 
 let sheet, words, current;
 function loadGallery() {
   sheet ??= new Promise((resolve, reject) => {
     const link = document.createElement('link');
-    link.href = new URL('./ease-pets.css?v=20261224c', import.meta.url).href;
+    link.href = new URL('./ease-pets.css?v=20261224d', import.meta.url).href;
     link.rel = 'stylesheet';
     link.onload = resolve;
     link.onerror = () => { link.remove(); sheet = null; reject(new Error('style')); };
@@ -108,12 +125,12 @@ function painting(work, preview = false) {
 // downloads and callbacks on navigation so a late image can't replace a pet.
 function animateWork(dialog, work, paused) {
   const actor = dialog.querySelector('.ep-actor');
-  const section = dialog.querySelector('.ep-detail');
+  const section = dialog.querySelector('.ep-detail,.pet-main');
   const pause = dialog.querySelector('.ep-pause');
   const caption = dialog.querySelector('.ep-touch span');
   const controller = new AbortController();
   const signal = controller.signal;
-  let idle, animation, url, timer, running = false, revision = 0;
+  let idle, idleData, animation, url, timer, running = false, revision = 0;
   caption.textContent = '點一點，看看動作';
 
   function restore() {
@@ -126,6 +143,40 @@ function animateWork(dialog, work, paused) {
     caption.textContent = '點一點，看看動作';
     running = false;
   }
+  function clearIdle() {
+    if (!idle) return;
+    idle.remove();
+    URL.revokeObjectURL(idle.src);
+    idle = null;
+  }
+  // Do not resume an arbitrary frame hidden behind the tap animation. Reuse
+  // the bytes and decode a fresh loop at the common resting pose before the
+  // tap disappears. At most one image is visible, including on slow devices.
+  async function startIdle() {
+    const token = revision;
+    const frame = new Image();
+    frame.alt = '';
+    frame.draggable = false;
+    frame.className = 'ep-idle';
+    try {
+      idleData ??= fetch(work.idle, {signal}).then(response => {
+        if (!response.ok) throw new Error('media');
+        return response.blob();
+      });
+      const blob = await idleData;
+      if (signal.aborted || paused || token !== revision) return;
+      frame.src = URL.createObjectURL(blob);
+      await frame.decode();
+      if (signal.aborted || paused || token !== revision) return;
+      clearIdle();
+      idle = frame;
+      actor.insertBefore(frame, actor.children[1] || null);
+    } catch {
+      if (!signal.aborted) idleData = null;
+    } finally {
+      if (frame.src && idle !== frame) URL.revokeObjectURL(frame.src);
+    }
+  }
   function setPaused(value) {
     paused = value;
     pause.innerHTML = icon(value ? 'play' : 'pause');
@@ -133,19 +184,8 @@ function animateWork(dialog, work, paused) {
     pause.setAttribute('aria-label', pause.title);
     if (paused) {
       restore();
-      idle?.remove();
-      idle = null;
-    } else if (!idle) {
-      idle = new Image();
-      idle.alt = '';
-      idle.draggable = false;
-      idle.className = 'ep-idle';
-      const frame = idle;
-      frame.onload = () => {
-        if (frame === idle && !signal.aborted) actor.insertBefore(frame, actor.children[1] || null);
-      };
-      idle.src = work.idle;
-    }
+      clearIdle();
+    } else if (!idle && !running) void startIdle();
   }
   setPaused(paused);
   async function play() {
@@ -169,27 +209,31 @@ function animateWork(dialog, work, paused) {
       actor.append(animation);
       section.dataset.epAction = 'playing';
       caption.textContent = '再讀一讀這兩句詩';
-      timer = setTimeout(restore, work.duration);
+      timer = setTimeout(async () => {
+        if (!paused) await startIdle();
+        if (!signal.aborted && token === revision) restore();
+      }, work.duration);
     } catch {
       if (signal.aborted || token !== revision) return;
       restore();
+      if (!paused && !idle) void startIdle();
       caption.textContent = '動畫未能載入，按此重試';
     }
   }
-  return {play, setPaused, stop() { controller.abort(); restore(); idle?.remove(); }};
+  return {play, setPaused, stop() { controller.abort(); restore(); clearIdle(); }};
 }
 
-export async function openEasePets(opener = document.activeElement) {
+export async function openEasePets(opener = document.activeElement, choose = null) {
   if (current?.open) return;
-  // Capture the visible portrait at click time, before any network wait.
-  // The large banner has no rotating portrait and opens the first work.
-  const portrait = [...(opener?.querySelectorAll('[data-pet-id]') || [])]
-    .find(node => Number(getComputedStyle(node).opacity) >= .5)?.dataset.petId;
+  // Open on the portrait visible when the button was pressed, even during a
+  // crossfade. Browsing the separate exhibition never changes a companion.
+  const portrait = choose && [...opener.querySelectorAll('[data-pet-id]')]
+    .sort((a,b) => Number(getComputedStyle(b).opacity) - Number(getComputedStyle(a).opacity))[0]?.dataset.petId;
   const dialog = document.createElement('dialog');
   current = dialog;
-  dialog.className = 'ease-pets';
-  dialog.setAttribute('aria-label', '靈寵畫廊');
-  dialog.innerHTML = '<div class="ep-loading" role="status">正在展開畫卷…</div>';
+  dialog.className = choose ? 'pet-dialog ep-picker' : 'ease-pets';
+  dialog.setAttribute('aria-label', choose ? '選擇靈寵' : '靈寵畫廊');
+  dialog.innerHTML = '<div class="ep-loading" role="status">正在載入靈寵…</div>';
   document.body.append(dialog);
   let motion;
   dialog.addEventListener('close', () => {
@@ -206,7 +250,7 @@ export async function openEasePets(opener = document.activeElement) {
   try { [, poems] = await loadGallery(); }
   catch {
     if (!dialog.open) return;
-    dialog.innerHTML = '<div class="ep-loading">畫廊暫時未能載入。<button type="button">關閉後再試</button></div>';
+    dialog.innerHTML = '<div class="ep-loading">靈寵暫時未能載入。<button type="button">關閉後再試</button></div>';
     $('button').onclick = () => dialog.close();
     return;
   }
@@ -215,7 +259,41 @@ export async function openEasePets(opener = document.activeElement) {
   let work = works.find(item => item.id === portrait) || works[0], list = works, grid = false, filter = 'all';
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = preference.matches;
-  dialog.innerHTML = `
+  const scene = `<div class="ep-stage${choose ? ' pet-stage' : ''}">
+    <button type="button" class="ep-scene"></button>
+    <span class="ep-page" aria-hidden="true"></span>
+    <button type="button" class="ep-pause"></button>
+    <button type="button" data-step="-1" aria-label="${choose ? '上一隻靈寵' : '上一件作品'}">${icon('prev')}</button>
+    <button type="button" data-step="1" aria-label="${choose ? '下一隻靈寵' : '下一件作品'}">${icon('next')}</button>
+  </div>`;
+  const touch = `<button type="button" class="ep-touch">${icon('hand')}<span aria-live="polite"></span></button>`;
+  const status = '<span class="screen-reader ep-status" role="status" aria-atomic="true"></span>';
+  dialog.innerHTML = choose ? `
+    <article class="pet-card" style="--hue:#31715a">
+      <header class="pet-top"><h2 class="pet-title">選擇靈寵</h2></header>
+      <button type="button" class="pet-close ep-close" aria-label="關閉靈寵選擇">${icon('close')}</button>
+      <nav class="pet-tabs" role="tablist" aria-label="靈寵">
+        ${works.map(item => `<button type="button" role="tab" class="pet-tab" id="ep-tab-${item.id}"
+            aria-controls="ep-preview" data-ease-work="${item.id}">
+          <span class="pet-tab-pop"><span class="ease-pet-art" style="background-position:${atlasPosition(item)}"></span></span>
+          <span class="pet-tab-name">${item.title}</span>
+        </button>`).join('')}
+      </nav>
+      <div class="pet-main" role="tabpanel" id="ep-preview">
+        <h3 class="pet-name"><span></span></h3>
+        ${scene}
+        <aside class="pet-side">
+          <figure class="pet-verse"><blockquote><span></span><span></span></blockquote><figcaption></figcaption></figure>
+          <section class="pet-fact"><h3></h3><p></p></section>
+          ${touch}
+          <div class="ep-decision">
+            <button type="button" class="pet-btn big" data-choose></button>
+            <p class="pet-hint">點左上角的頭像，隨時可以換一隻。</p>
+          </div>
+        </aside>
+      </div>
+      ${status}
+    </article>` : `
     <header class="ep-header">
       <h2><img class="ep-logo-seal" src="./ease-brand/aiducation.webp" width="42" height="38" alt="" aria-hidden="true">靈寵畫廊</h2>
       <div class="ep-filters" role="group" aria-label="作品分類">
@@ -226,28 +304,22 @@ export async function openEasePets(opener = document.activeElement) {
     </header>
     <div class="ep-gallery" hidden></div>
     <div class="ep-detail">
-      <div class="ep-stage">
-        <button type="button" class="ep-scene"></button>
-        <span class="ep-page" aria-hidden="true"></span>
-        <button type="button" class="ep-pause"></button>
-        <button type="button" data-step="-1" aria-label="上一件作品">${icon('prev')}</button>
-        <button type="button" data-step="1" aria-label="下一件作品">${icon('next')}</button>
-      </div>
+      ${scene}
       <article class="ep-caption">
         <div class="ep-creditline"><span></span><strong></strong></div>
         <h3></h3>
         <p class="ep-story"></p>
         <blockquote><p></p><p></p><cite></cite></blockquote>
-        <button type="button" class="ep-touch">${icon('hand')}<span aria-live="polite"></span></button>
+        ${touch}
       </article>
       <div class="ep-strip" role="group" aria-label="選擇靈寵"></div>
     </div>
-    <span class="screen-reader ep-status" role="status" aria-atomic="true"></span>`;
-  const detail = $('.ep-detail'), gallery = $('.ep-gallery'), strip = $('.ep-strip');
+    ${status}`;
+  const detail = $('.ep-detail,.pet-main'), gallery = $('.ep-gallery'), strip = $('.ep-strip,.pet-tabs');
   const stage = $('.ep-scene'), viewButton = $('.ep-switch');
   function thumb(item) {
     return `<button type="button" data-ease-work="${item.id}" title="${item.title}" aria-label="${item.title}，${item.credit || '平台原創'}">
-      <span style="background-position:${item.index % 5 * 25}% ${Math.floor(item.index / 5) * 50}%"></span>
+      <span style="background-position:${atlasPosition(item)}"></span>
     </button>`;
   }
   function card(item) {
@@ -265,17 +337,27 @@ export async function openEasePets(opener = document.activeElement) {
     stage.innerHTML = painting(work);
     stage.setAttribute('aria-label', `與${work.title}互動`);
     $('.ep-page').textContent = pad(number) + ' / ' + pad(list.length);
-    $('.ep-caption h3').textContent = work.title;
-    $('.ep-creditline span').textContent = categories[work.category];
-    $('.ep-creditline strong').textContent = work.credit || 'AIDUCATION';
-    $('.ep-story').textContent = work.story;
-    $('.ep-caption blockquote p:first-child').textContent = poem.verse[0];
-    $('.ep-caption blockquote p:nth-child(2)').textContent = poem.verse[1];
-    $('.ep-caption cite').textContent = poem.source;
-    $('.ep-status').textContent = `第${number}件，${work.title}，${work.credit || '平台原創'}`;
+    if (choose) {
+      detail.setAttribute('aria-labelledby', 'ep-tab-' + work.id);
+      $('.pet-name span').textContent = work.title;
+      $('.pet-fact h3').textContent = work.credit ? `${work.credit}的構思` : '平台原創';
+      $('.pet-fact p').textContent = work.story;
+      $('[data-choose]').textContent = opener.dataset.chosen === work.id ? `繼續和${work.title}讀詩` : `就選${work.title}`;
+      $('.ep-status').textContent = `第${number}隻，共${list.length}隻，${work.title}`;
+    } else {
+      $('.ep-caption h3').textContent = work.title;
+      $('.ep-creditline span').textContent = categories[work.category];
+      $('.ep-creditline strong').textContent = work.credit || 'AIDUCATION';
+      $('.ep-story').textContent = work.story;
+      $('.ep-status').textContent = `第${number}件，${work.title}，${work.credit || '平台原創'}`;
+    }
+    $('blockquote > :first-child').textContent = poem.verse[0];
+    $('blockquote > :nth-child(2)').textContent = poem.verse[1];
+    $('cite,figcaption').textContent = poem.source;
     for (const item of strip.children) {
       const selected = item.dataset.easeWork === work.id;
-      item.setAttribute('aria-pressed', String(selected));
+      item.setAttribute(choose ? 'aria-selected' : 'aria-pressed', String(selected));
+      if (choose) item.tabIndex = selected ? 0 : -1;
       if (selected) {
         const offset = item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2;
         strip.scrollLeft = offset;
@@ -317,7 +399,10 @@ export async function openEasePets(opener = document.activeElement) {
     const target = event.target.closest('button');
     if (!target) return;
     const {filter: choice, easeWork, card: pick, step} = target.dataset;
-    if (choice) {
+    if (choose && target.matches('[data-choose]')) {
+      choose(work.id);
+      dialog.close();
+    } else if (choice) {
       filter = choice;
       list = byCategory(filter);
       if (!list.includes(work)) work = list[0];
@@ -326,6 +411,7 @@ export async function openEasePets(opener = document.activeElement) {
       grid = !grid;
       render();
     } else if (pick || easeWork) {
+      if (!grid && easeWork === work.id) return;
       work = list.find(item => item.id === (pick || easeWork));
       if (grid) {
         grid = false;
@@ -347,11 +433,17 @@ export async function openEasePets(opener = document.activeElement) {
       event.preventDefault();
       event.stopPropagation();
       dialog.close();
+    } else if (choose && strip.contains(event.target) && ['Home','End'].includes(event.key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      work = list[event.key === 'Home' ? 0 : list.length - 1];
+      showWork();
+      strip.querySelector('[aria-selected=true]').focus({preventScroll:true});
     } else if (!grid && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
       event.stopPropagation();
       navigate(event.key === 'ArrowLeft' ? -1 : 1);
-      if (strip.contains(event.target)) strip.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      if (strip.contains(event.target)) strip.querySelector('[aria-pressed=true],[aria-selected=true]').focus({preventScroll:true});
     }
   });
   let start;
@@ -370,6 +462,11 @@ export async function openEasePets(opener = document.activeElement) {
   const onPreference = () => { paused = preference.matches; motion?.setPaused(paused); };
   preference.addEventListener('change', onPreference);
   dialog.addEventListener('close', () => preference.removeEventListener('change', onPreference), {once:true});
-  render();
-  $('.ep-close').focus({preventScroll:true});
+  if (choose) {
+    showWork();
+    strip.querySelector('[aria-selected=true]').focus({preventScroll:true});
+  } else {
+    render();
+    $('.ep-close').focus({preventScroll:true});
+  }
 }

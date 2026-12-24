@@ -10,7 +10,7 @@ import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mj
 import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-school29';
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
-import {openEasePets} from './ease-pets.mjs?v=20261224intro1';
+import {openEasePets, setEasePet} from './ease-pets.mjs?v=20261224d';
 import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
@@ -21,7 +21,7 @@ import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261116-r3
 import {encodeRecording, compactRecording, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261224intro1';
 import {requestJSON, requestChat} from './network.mjs?v=20261224intro1';
 import {schoolState, schoolFetch, logoutSchoolSession, onSchoolSessionInvalid} from './school-session.mjs?v=20261224intro1';
-import {schoolSession} from './bootstrap.mjs?v=20261224intro1';
+import {schoolSession} from './bootstrap.mjs?v=20261224d';
 import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds} from './curriculum-data.mjs?v=20261116-r3k';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
 import {audioCandidates} from './audio-source.mjs?v=20261005-school40';
@@ -114,6 +114,8 @@ const asset=(name,p=poem)=>imageAsset(`media/${p.slug}/${name}`);
 const isTrial = school.enabled && school.user?.trial === true;
 const teacherEntry = () => isTeacher||isTrial ? '<a class="teacher-entry" href="teacher-demo.html">教師後台</a>' : '';
 if(isTeacher||isTrial)$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry());
+const petPreference = 'easefund-pet-v1' + accountSuffix;
+setEasePet($('.ease-pet-entry'),readStorage(petPreference,null));
 const galleryBanner = '<button type="button" class="ease-pet-banner" data-action="ease-gallery" aria-haspopup="dialog">'+
   '<span class="ease-pet-label"><strong>靈寵畫廊</strong><span>學生共創 · 平台原創</span></span>'+
   '<span class="ease-pet-cast" role="img" aria-label="白鹿、會飛的小龍、大司命">'+
@@ -1545,9 +1547,13 @@ document.addEventListener('click',event=>{
   if(event.target.closest('.menu-panel a')){if(menu)menu.open=false;}
   const button=event.target.closest('[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,value=button.dataset.value;
   if(button.closest('.menu-panel')&&menu)menu.open=false;
-  if(action==='ease-gallery'){
+  if(action==='ease-gallery'||action==='ease-choose'){
     stopMedia();cancelRecording();challenge?.pause();
-    void openEasePets(button).catch(()=>toast('畫廊暫時未能載入，請再試一次。'));return;
+    const choose=action==='ease-choose' ? id=>{
+      const name=setEasePet(button,id);
+      if(name&&writeStorage(petPreference,id))toast(name+'來陪你讀詩了！');
+    } : null;
+    void openEasePets(button,choose).catch(()=>toast('靈寵暫時未能載入，請再試一次。'));return;
   }
   if(action==='profile'){if(menu)menu.open=false;openProfile();return;}
   if(action==='pack'){togglePack(libraryPoems().map(p=>p.id));return;}
