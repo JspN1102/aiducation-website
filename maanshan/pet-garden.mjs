@@ -23,7 +23,7 @@
 // reader's pouch page from 網站後台, read only, asked again every five seconds.
 import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} from './recording-audio.mjs?v=20261217-readfix1';
 
-const V = '20261118', PET1 = '20261117', TEXT = '20261224';
+const V = '20261118', PET1 = '20261117', TEXT = '20261224c';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
 const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
 // A pupil's own pet (pet8): a granted wish drawn for that one pupil takes the pouch's place.
@@ -51,7 +51,7 @@ const PETS = {
   brownbear: {kind: 'egg', egg: [0.3013, 0.398, 0.3973, 0.392], baby: [0.3493, 0.274, 0.3007, 0.54], hue: '#a65f37', glow: '#fff0ca', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
   british: {kind: 'egg', egg: [0.2987, 0.41, 0.402, 0.392], baby: [0.2853, 0.282, 0.4293, 0.54], hue: '#626b85', glow: '#e8efff', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
   // Custom wishes use a contained actor box with a safety margin for wide animation frames.
-  monkey: {kind: 'egg', egg: [0.34, 0.469, 0.32, 0.45], baby: [0.25, 0.224, 0.50, 0.74], feet: [76, 79.5], hue: '#9a6845', glow: '#fff0d4', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
+  monkey: {kind: 'egg', egg: [0.34, 0.503, 0.32, 0.45], baby: [0.25, 0.224, 0.50, 0.74], feet: [75.7, 79.5], hue: '#9a6845', glow: '#fff0d4', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
   springflower: {kind: 'egg', egg: [0.35, 0.46, 0.30, 0.43], baby: [0.26, 0.222, 0.48, 0.71], feet: [80.5, 82.4], hue: '#d9829a', glow: '#ffeaf1', eggMs: 2200, clickMs: 4100, calm: true, wakes: true}
 };
 // The deer's shadow: deep in the forest after the four poems, then closer each
@@ -84,7 +84,7 @@ const ICON = {
 };
 const art = (pet, kind) => `${M}${pet}-${kind}-${REDRAWN[pet + '-' + kind] || OWN[pet] || PET1}.webp`;
 const scene = pet => `${M}bg-${pet}-${OWN[pet] || PET1}.webp`;
-const head = pet => `${M}head-${pet}-${OWN[pet] || V}.webp`;
+const head = pet => `${M}head-${pet}-${pet === 'monkey' || pet === 'springflower' ? '20261224c' : OWN[pet] || V}.webp`;
 const box = ([l, t, w, h]) => `left:${l * 100}%;top:${t * 100}%;width:${w * 100}%;height:${h * 100}%`;
 const bare = line => line.replace(/[，。？！]$/, '');
 const sleep = ms => new Promise(done => setTimeout(done, ms));
@@ -286,7 +286,7 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
   const bgImg = (url, extra = '') => `<img class="pet-bg${extra}" src="${url}" width="1536" height="1024" alt="" decoding="async">`;
   // The transparent animation canvases have different padding below the feet.
   const footing = (key, grown) => PETS[key].feet
-    ? `;background:radial-gradient(ellipse ${grown ? 25 : 34}% 4.5% at 50% ${PETS[key].feet[+grown]}%,rgba(91,54,26,.33),transparent)`
+    ? `;background:radial-gradient(ellipse ${grown ? 25 : 33}% ${grown ? 4.5 : 6}% at 50% ${PETS[key].feet[+grown]}%,rgba(91,54,26,${grown ? .33 : .46}),transparent)`
     : '';
   const babyActor = key => `<button type="button" class="pet-actor pet-baby" data-pet-poke="baby" style="${box(PETS[key].baby)}${footing(key, true)}" aria-label="摸摸${esc(name(key))}"><img class="pet-idle" src="${art(key, 'idle')}" alt="" decoding="async"><img class="pet-click" alt="" decoding="async" hidden></button>`;
   const eggActor = (key, warm) => `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(PETS[key].egg)};--warm:${warm}${footing(key, false)}" aria-label="摸摸${esc(T.pets[key].first || name(key) + '蛋')}"><img class="pet-rest" src="${art(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
