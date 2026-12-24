@@ -51,8 +51,8 @@ const PETS = {
   brownbear: {kind: 'egg', egg: [0.3013, 0.398, 0.3973, 0.392], baby: [0.3493, 0.274, 0.3007, 0.54], hue: '#a65f37', glow: '#fff0ca', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
   british: {kind: 'egg', egg: [0.2987, 0.41, 0.402, 0.392], baby: [0.2853, 0.282, 0.4293, 0.54], hue: '#626b85', glow: '#e8efff', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
   // Custom wishes use a contained actor box with a safety margin for wide animation frames.
-  monkey: {kind: 'egg', egg: [0.335, 0.415, 0.33, 0.32], baby: [0.29, 0.275, 0.42, 0.49], hue: '#9a6845', glow: '#fff0d4', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
-  springflower: {kind: 'egg', egg: [0.37, 0.42, 0.26, 0.30], baby: [0.32, 0.28, 0.36, 0.49], hue: '#d9829a', glow: '#ffeaf1', eggMs: 2200, clickMs: 4100, calm: true, wakes: true}
+  monkey: {kind: 'egg', egg: [0.34, 0.469, 0.32, 0.45], baby: [0.25, 0.224, 0.50, 0.74], feet: [76, 79.5], hue: '#9a6845', glow: '#fff0d4', eggMs: 2200, clickMs: 4100, calm: true, wakes: true},
+  springflower: {kind: 'egg', egg: [0.35, 0.46, 0.30, 0.43], baby: [0.26, 0.222, 0.48, 0.71], feet: [80.5, 82.4], hue: '#d9829a', glow: '#ffeaf1', eggMs: 2200, clickMs: 4100, calm: true, wakes: true}
 };
 // The deer's shadow: deep in the forest after the four poems, then closer each
 // reading day (centre x, feet y and height as fractions of the scene), first a
@@ -284,8 +284,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
 
   // ---- the stage -----------------------------------------------------------
   const bgImg = (url, extra = '') => `<img class="pet-bg${extra}" src="${url}" width="1536" height="1024" alt="" decoding="async">`;
-  const babyActor = key => `<button type="button" class="pet-actor pet-baby" data-pet-poke="baby" style="${box(PETS[key].baby)}" aria-label="摸摸${esc(name(key))}"><img class="pet-idle" src="${art(key, 'idle')}" alt="" decoding="async"><img class="pet-click" alt="" decoding="async" hidden></button>`;
-  const eggActor = (key, warm) => `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(PETS[key].egg)};--warm:${warm}" aria-label="摸摸${esc(T.pets[key].first || name(key) + '蛋')}"><img class="pet-rest" src="${art(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
+  // The transparent animation canvases have different padding below the feet.
+  const footing = (key, grown) => PETS[key].feet
+    ? `;background:radial-gradient(ellipse ${grown ? 25 : 34}% 4.5% at 50% ${PETS[key].feet[+grown]}%,rgba(91,54,26,.33),transparent)`
+    : '';
+  const babyActor = key => `<button type="button" class="pet-actor pet-baby" data-pet-poke="baby" style="${box(PETS[key].baby)}${footing(key, true)}" aria-label="摸摸${esc(name(key))}"><img class="pet-idle" src="${art(key, 'idle')}" alt="" decoding="async"><img class="pet-click" alt="" decoding="async" hidden></button>`;
+  const eggActor = (key, warm) => `<button type="button" class="pet-actor pet-egg" data-pet-poke="egg" style="${box(PETS[key].egg)};--warm:${warm}${footing(key, false)}" aria-label="摸摸${esc(T.pets[key].first || name(key) + '蛋')}"><img class="pet-rest" src="${art(key, 'egg0')}" alt="" decoding="async"><img class="pet-anim" alt="" decoding="async" hidden></button>`;
   const pouchActor = (glow, open = false) => `<button type="button" class="pet-actor pet-pouch${open ? ' open' : ''}" data-pet-poke="pouch" style="${box(PETS.mystery.pouch)}" aria-label="摸摸${esc(name('mystery'))}">
       <img class="pet-rest" src="${M}mystery-pouch-${V}.webp" width="340" height="363" alt="" decoding="async"><i class="pet-pouch-glow" style="opacity:${glow}"></i><i class="pet-sparks" style="opacity:${glow}"><b></b><b></b><b></b><b></b></i></button>`;
   function deerAtStep(step, need) { return DEER_WAY[Math.min(3, Math.max(0, Math.round((step - 1) * 3 / need)))]; }
