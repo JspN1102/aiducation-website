@@ -231,8 +231,7 @@ function insightMarkup(info){
    <div><h2 id="lesson-guidance-title">${focus.length?'建議先練':'下一步教學'}</h2>
     <div class="focus-words">${focus.map(word=>`<button type="button" data-focus-word="${esc(word.itemId)}:${word.index}" title="在詩中查看「${esc(word.char)}」"><span>${esc(word.pinyin)}</span><b>${esc(word.char)}</b><small>${characterScore(word.meanScore)} 分</small></button>`).join('')}</div>
    </div>
-   <div class="guided-reading"><p>${esc(plan[0])}</p>
-   <div class="guide-actions"><button type="button" data-action="open-list">學生概況 ${icon('chevron')}</button><button type="button" data-action="show-report">教研報告 ${icon('chevron')}</button></div></div>
+   <div class="guided-reading"><p>${esc(plan[0])}</p></div>
   </section>`;
 }
 function overview(){

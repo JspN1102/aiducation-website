@@ -1,4 +1,4 @@
-import {schoolFetch} from './school-session.mjs?v=20261016-school69e';
+import {schoolFetch} from './school-session.mjs?v=20261224c';
 function audioError(code, message, canRetry = false) {
   return Object.assign(new Error(message), {code, canRetry});
 }

@@ -76,7 +76,7 @@ let sheet, words, current;
 function loadGallery() {
   sheet ??= new Promise((resolve, reject) => {
     const link = document.createElement('link');
-    link.href = new URL('./ease-pets.css?v=20261224a', import.meta.url).href;
+    link.href = new URL('./ease-pets.css?v=20261224c', import.meta.url).href;
     link.rel = 'stylesheet';
     link.onload = resolve;
     link.onerror = () => { link.remove(); sheet = null; reject(new Error('style')); };
@@ -213,7 +213,7 @@ export async function openEasePets(opener = document.activeElement) {
   let paused = preference.matches;
   dialog.innerHTML = `
     <header class="ep-header">
-      <h2><span aria-hidden="true">詩</span>靈寵畫廊</h2>
+      <h2><img class="ep-logo-seal" src="./ease-brand/aiducation.webp" width="42" height="38" alt="" aria-hidden="true">靈寵畫廊</h2>
       <div class="ep-filters" role="group" aria-label="作品分類">
         ${Object.entries(categories).map(([key,name]) => `<button type="button" data-filter="${key}">${name}<small>${byCategory(key).length}</small></button>`).join('')}
       </div>

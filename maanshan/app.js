@@ -10,7 +10,7 @@ import {getRecitationAudioURL,getRecitationSequence} from './recitation-audio.mj
 import {schoolTtsURL,schoolTtsRemote} from './school-audio-url.mjs?v=20260930-school29';
 import {mountShishi} from './shishi.mjs?v=20261007-school46';
 import {openSelfCheck, selfCheckClauses} from './self-check.mjs?v=20261016-school69d';
-import {openEasePets} from './ease-pets.mjs';
+import {openEasePets} from './ease-pets.mjs?v=20261224c';
 import {openPoetCallPreview} from './poet-call-preview.mjs?v=20261209-trial4';
 import {mountLibraryShishi} from './library-shishi.mjs?v=20261007-school46';
 import {mountPoemSwipe} from './poem-swipe.mjs?v=20260921-school9';
@@ -18,10 +18,10 @@ import {mountLessonMap} from './lesson-map.mjs?v=20261217-readfix1';
 import {CHALLENGE_SETS} from './challenge-data.mjs?v=20261116-r3l';
 import {challengeSummary,practiceRecordSummary} from './challenge-state.mjs?v=20261116-r3l';
 import {PRACTICE_GAMES,clipMarkup} from './practice-games-data.mjs?v=20261116-r3l';
-import {encodeRecording, compactRecording, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261217-readfix1';
-import {requestJSON, requestChat} from './network.mjs?v=20261016-school69e';
-import {schoolState, schoolFetch, logoutSchoolSession, onSchoolSessionInvalid} from './school-session.mjs?v=20261016-school69e';
-import {schoolSession} from './bootstrap.mjs?v=20261224b';
+import {encodeRecording, compactRecording, submitAssessment, submitSpeech, recordingErrorMessage, micDeniedHelp, micNeedsReload, unsupportedHelp, prewarmAssessment} from './recording-audio.mjs?v=20261224c';
+import {requestJSON, requestChat} from './network.mjs?v=20261224c';
+import {schoolState, schoolFetch, logoutSchoolSession, onSchoolSessionInvalid} from './school-session.mjs?v=20261224c';
+import {schoolSession} from './bootstrap.mjs?v=20261224c';
 import {loadCurriculum,loadPreviewCurriculum,loadRound3Curriculum,round3PoemIds} from './curriculum-data.mjs?v=20261116-r3k';
 import {getPoetSuggestions, matchPoetPreset} from './poet-presets.mjs?v=20261005-school40';
 import {audioCandidates} from './audio-source.mjs?v=20261005-school40';
@@ -114,13 +114,11 @@ const asset=(name,p=poem)=>imageAsset(`media/${p.slug}/${name}`);
 const isTrial = school.enabled && school.user?.trial === true;
 const teacherEntry = () => isTeacher||isTrial ? '<a class="teacher-entry" href="teacher-demo.html">教師後台</a>' : '';
 if(isTeacher||isTrial)$('#profile-open').insertAdjacentHTML('beforebegin',teacherEntry());
-$('.school-title').insertAdjacentHTML('afterend',
-  '<button type="button" class="ease-pet-shortcut" data-action="ease-gallery" aria-haspopup="dialog" aria-label="靈寵畫廊">'+
-    '<span class="ease-pet-art" aria-hidden="true"></span><span>靈寵畫廊</span>'+
-  '</button>');
 const galleryBanner = '<button type="button" class="ease-pet-banner" data-action="ease-gallery" aria-haspopup="dialog">'+
   '<span class="ease-pet-label"><strong>靈寵畫廊</strong><span>學生共創 · 平台原創</span></span>'+
-  '<span class="ease-pet-cast" aria-hidden="true"><span class="ease-pet-art"></span><span class="ease-pet-art"></span><span class="ease-pet-art"></span></span>'+
+  '<span class="ease-pet-cast" role="img" aria-label="白鹿、會飛的小龍、大司命">'+
+    '<span class="ease-pet-art whitedeer"></span><span class="ease-pet-art dragon"></span><span class="ease-pet-art siming"></span>'+
+  '</span>'+
   '<span class="ease-pet-arrow" aria-hidden="true">'+icon('arrow-right')+'</span></button>';
 const poemMotif=(p=poem)=>'media/poetry-motifs/'+['goose','boat','mountain','moon','sprout','swallow','snow','rooster','beans','oriole','shoe','cup','petals','dragonfly','flower','bell','hammer','footprints','rice','needle','orange','plum','dew','book'][p.id-1]+'.svg';
 // Only poems with prepared AR scenes offer the exploration activity.

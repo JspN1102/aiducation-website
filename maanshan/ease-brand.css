@@ -34,17 +34,75 @@
   .site-header .school-brand .ease-signature { gap:3px; min-height:44px }
 }
 
-/* Login. Use the garden's actual spring scene as the setting for 詩詩. */
-body[data-screen="school-login"] { background:#f3f2e7 }
+/* Login. An original vector mountain-and-river scene gives the page depth. */
+body[data-screen="school-login"] { background:#365f55 }
 main.school-login.ease-login {
   --edge:max(5vw, calc((100vw - 1310px)/2));
+  position:relative; isolation:isolate; overflow:hidden;
   display:grid; grid-template-columns:minmax(0,1fr) clamp(408px,37vw,490px);
   place-items:center; gap:clamp(36px,6vw,92px);
   min-height:100vh; min-height:100svh; padding:clamp(26px,5svh,60px) var(--edge);
-  background:
-    radial-gradient(ellipse 36% 31% at 30% 30%,#fffdf0ef 5%,#fffdf0b3 44%,transparent 100%),
-    linear-gradient(to bottom,#fffdf21f 0%,#fcffe912 55%,transparent 92%),
-    url("./media/pets/bg-springflower-20261224.webp") center 60% / cover no-repeat #f5f3e6;
+  background:#557c70;
+}
+.ease-login-scene { position:absolute; z-index:0; inset:0; overflow:hidden; pointer-events:none; }
+.ease-login-scene::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(91deg,#fff7e58c 0%,#fff8e550 40%,transparent 69%),
+    linear-gradient(0deg,#17483c36,transparent 36%,#e8f2ee35);
+}
+.ease-scene-art { display:block; width:100%; height:100%; }
+.ease-cloud,.ease-waterline,.ease-cranes { transform-box:fill-box; transform-origin:center; }
+.ease-cloud-a { animation:ease-cloud-drift 58s ease-in-out infinite alternate; }
+.ease-cloud-b { animation:ease-cloud-drift 43s ease-in-out -17s infinite alternate-reverse; }
+.ease-cloud-low { animation:ease-haze-drift 47s ease-in-out infinite alternate; }
+.ease-cranes { animation:ease-crane-glide 14s ease-in-out infinite alternate; }
+.ease-waterline { stroke-dasharray:10 23 3 28; animation:ease-river-glint 17s linear infinite; }
+.ease-waterline-b { animation-duration:23s; animation-direction:reverse; }
+.ease-waterline-c { animation-duration:12s; }
+@keyframes ease-cloud-drift { from{translate:-1.3% 0} to{translate:2.3% -1.2%} }
+@keyframes ease-haze-drift { from{translate:-.8% 0} to{translate:1.5% 0} }
+@keyframes ease-crane-glide { from{translate:0 0} to{translate:13px -5px} }
+@keyframes ease-river-glint { to{stroke-dashoffset:-128px} }
+.ease-login > :not(.ease-login-scene) { position:relative; z-index:1; }
+.ease-login .ease-identity,.ease-login .ease-panel { animation:ease-login-arrive .8s cubic-bezier(.19,.73,.24,1) both; }
+.ease-login .ease-panel { animation-delay:.1s; }
+@keyframes ease-login-arrive { from{opacity:0;translate:0 15px} to{opacity:1;translate:0 0} }
+.ease-login-departing .ease-landscape,.ease-login-departing .ease-panel {
+  transition:opacity .48s ease,transform .58s cubic-bezier(.22,.65,.24,1);
+}
+.ease-login-departing .ease-landscape { opacity:0; transform:translate3d(-18px,-5px,0) scale(.985); }
+.ease-login-departing .ease-panel { opacity:0; transform:translate3d(20px,9px,0) scale(.985); }
+.ease-arrival {
+  position:fixed; z-index:10000; inset:0; display:grid; align-content:center; justify-items:center; gap:17px;
+  color:#245649; background:radial-gradient(ellipse at 50% 46%,#fff9e9f2 0%,#e5efdfed 42%,#255447f2 112%);
+  backdrop-filter:blur(16px) saturate(1.12); animation:ease-portal-reveal .7s cubic-bezier(.18,.68,.28,1) both;
+}
+.ease-arrival-orbit {
+  position:relative; width:min(31vmin,260px); aspect-ratio:1; display:grid; place-items:center; border-radius:50%;
+  background:radial-gradient(circle,#fffef5 0 39%,#f6ebce85 40% 42%,transparent 43%);
+  box-shadow:0 0 30px #fff6dca6,0 0 86px #fff7de75;
+}
+.ease-arrival-orbit img { position:relative; z-index:1; width:39%; height:auto; filter:drop-shadow(0 4px 10px #2c54422e); animation:ease-seal-rise .72s cubic-bezier(.2,.8,.22,1.2) both; }
+.ease-arrival-ring {
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from -35deg,transparent 0deg,#b89a58 65deg,#fff4c9 105deg,#99baa1 154deg,transparent 210deg,transparent 270deg,#dec886 330deg,transparent 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px)); mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation:ease-orbit-turn 3s linear infinite;
+}
+.ease-arrival-light { position:absolute; width:16%; aspect-ratio:1; top:3%; left:43%; border-radius:50%; background:#fffbe2; box-shadow:0 0 23px 9px #fff3c78c; animation:ease-orbit-light 1.6s ease-in-out infinite alternate; }
+.ease-arrival>p { margin:0; color:#fff9e9; font:600 clamp(15px,2vw,20px)/1.5 var(--sans); letter-spacing:.18em; text-shadow:0 2px 13px #1b453b90; }
+.ease-arrival-track { width:clamp(120px,18vw,194px); height:2px; overflow:hidden; border-radius:4px; background:#e5e5ce85; }
+.ease-arrival-track i { display:block; width:38%; height:100%; border-radius:4px; background:#fff4d3; box-shadow:0 0 8px #ffedbb; animation:ease-progress 1s ease-in-out infinite alternate; }
+@keyframes ease-portal-reveal { from{opacity:0;clip-path:circle(0 at 50% 50%)} to{opacity:1;clip-path:circle(145% at 50% 50%)} }
+@keyframes ease-seal-rise { from{opacity:0;transform:translateY(15px) scale(.76)} to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes ease-orbit-turn { to{transform:rotate(360deg)} }
+@keyframes ease-orbit-light { to{opacity:.56;transform:scale(.72)} }
+@keyframes ease-progress { from{transform:translateX(-20%)} to{transform:translateX(192%)} }
+@media (prefers-reduced-motion:reduce) {
+  .ease-cloud-a,.ease-cloud-b,.ease-cloud-low,.ease-cranes,.ease-waterline,.ease-arrival-ring,.ease-arrival-light,.ease-arrival-track i { animation:none!important }
+  .ease-login .ease-identity,.ease-login .ease-panel { animation:none; }
+  .ease-login-departing .ease-landscape,.ease-login-departing .ease-panel { transition-duration:.12s; }
+  .ease-arrival { animation-duration:.12s; }
 }
 .ease-login .ease-landscape {
   width:100%; align-self:stretch; display:flex; flex-direction:column;
@@ -91,11 +149,18 @@ main.school-login.ease-login {
 }
 .ease-login .ease-panel .platform-terms-confirmation label { padding:7px 0; min-height:40px; font-size:16px }
 .ease-login .ease-panel .school-login-submit {
+  position:relative; overflow:hidden;
   border-radius:14px; min-height:54px;
   background:#296b55; border-color:#296b55; box-shadow:0 3px 0 #1c503f,0 8px 14px #286b5517;
   font-weight:600; letter-spacing:.08em;
 }
 .ease-login .ease-panel .school-login-submit:hover:not(:disabled) { background:#235e4b }
+.ease-login #school-login-form[aria-busy="true"] .school-login-submit::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(107deg,transparent 28%,#fff3 47%,#fff9 51%,#fff3 55%,transparent 73%);
+  transform:translateX(-110%); animation:ease-button-sheen 1.15s ease-in-out infinite;
+}
+@keyframes ease-button-sheen { to{transform:translateX(110%)} }
 .ease-panel .ease-support { margin-top:clamp(26px,4svh,42px) }
 
 /* The keyboard and touch targets stay full size when the device is short. */
@@ -110,10 +175,10 @@ main.school-login.ease-login {
   main.school-login.ease-login {
     grid-template-columns:minmax(0,486px); align-content:center; justify-content:center;
     gap:clamp(14px,2.5svh,26px); padding:clamp(18px,4svh,38px) 16px;
-    background:
-      radial-gradient(ellipse 53% 33% at 50% 18%,#fffdf0d9 13%,transparent 100%),
-      url("./media/pets/bg-springflower-20261224.webp") 44% center / cover no-repeat #f5f3e6;
+    background:#557c70;
   }
+  .ease-login-scene::after { background:linear-gradient(180deg,#fff8e87a 0%,#fff8e847 43%,transparent 73%),linear-gradient(0deg,#17483c35,transparent 40%); }
+  .ease-login-scene svg { object-position:center; }
   .ease-login .ease-landscape { display:grid; grid-template-columns:1fr; padding:0; gap:12px; justify-items:center }
   .ease-identity { display:contents }
   .ease-identity .ease-logo { grid-area:1 / 1; width:clamp(112px,min(38vw,18svh),166px) }
@@ -160,65 +225,70 @@ dialog.ease-info {
 .ease-steps strong { color:#29644f; font-size:18px }
 .ease-steps p { margin:3px 0 0 }
 
-/* Gallery entrances share the final-pose atlas with the exhibition. */
-.ease-pet-art {
-  display:block; aspect-ratio:1; flex:none;
-  background:url("./ease-pets-thumbs.webp") 0 0 / 500% 300% no-repeat;
-}
-.ease-pet-shortcut {
-  display:inline-flex; align-items:center; gap:5px; padding:1px 14px 1px 3px; min-height:46px;
-  border:1px solid #b8d2bb; border-radius:30px; background:#f1f7e8;
-  white-space:nowrap; color:#265847; font:600 16px/1.3 var(--sans);
-}
-.ease-pet-shortcut .ease-pet-art { width:42px }
+/* The library banner is the single entrance to the exhibition. */
 .library .library-heading.library-with-shishi {
   display:flex; justify-content:space-between; align-items:center; gap:16px;
 }
 .ease-pet-banner {
   display:flex; flex:none; align-items:center; justify-content:space-between;
   width:clamp(347px,43vw,486px); min-height:122px; padding:8px 14px 8px 24px;
-  border:1px solid #b4c9a3; border-radius:24px; text-align:left;
-  box-shadow:inset 0 0 0 4px #fffef1a8,0 4px 12px #34512510;
+  border:1px solid #c9b57a; border-radius:24px; text-align:left;
+  box-shadow:inset 0 0 0 4px #fffef1bd,0 4px 12px #34512510;
   background:
-    linear-gradient(92deg,#fffbea 1%,#fffbeadb 34%,#fffbea30 77%,#fffbea10),
-    url("./media/pets/bg-springflower-20261224.webp") center 68% / cover no-repeat #eff3df;
+    linear-gradient(95deg,#fff9e7 2%,#fffbeef5 29%,#fff9e9e0 38%,transparent 53%),
+    url("./ease-brand/gallery-mountains.svg") center / 100% 100% no-repeat #eff3df;
 }
 .ease-pet-label { display:grid; gap:7px; white-space:nowrap; color:#194a40; font:600 15px/1.35 var(--sans) }
 .ease-pet-label strong { font:700 clamp(27px,2.45vw,34px)/1.25 var(--serif); letter-spacing:.09em }
 .ease-pet-cast {
-  display:flex; align-items:flex-end; flex:1; justify-content:center;
-  max-width:235px; margin:0 8px; filter:drop-shadow(0 3px 2px #43502c38);
+  display:flex; align-items:flex-end; flex:1; justify-content:center; position:relative;
+  max-width:241px; margin:0 8px;
 }
-.ease-pet-cast .ease-pet-art { width:35%; margin-bottom:2% }
-.ease-pet-cast .ease-pet-art:first-child { background-position:25% 0 }
-.ease-pet-cast .ease-pet-art:nth-child(2) { width:46%; margin:0 -8% 6% -10%; z-index:1 }
-.ease-pet-cast .ease-pet-art:last-child { background-position:50% 0 }
+.ease-pet-cast::before {
+  content:""; position:absolute; width:39%; aspect-ratio:1; top:0; left:30.5%;
+  background:linear-gradient(#ffdb92,#fff4c9); border-radius:50%;
+  box-shadow:0 0 0 3px #fff3,0 0 0 4px #fffae8,0 0 20px 4px #fff4bc;
+}
+/* The gallery's 5 × 3 atlas contains the trimmed, fully grown poses. */
+.ease-pet-art {
+  display:block; aspect-ratio:1; flex:none; width:36%; margin-bottom:2%;
+  background:url("./ease-pets-thumbs.webp") 0 0 / 500% 300% no-repeat;
+  filter:drop-shadow(0 3px 2px #173a3740);
+}
+.ease-pet-art.whitedeer { background-position:0 100% }
+.ease-pet-art.dragon { width:43%; margin:0 -8% 7%; z-index:1 }
+.ease-pet-art.siming { background-position:100% 0 }
 .ease-pet-arrow {
   display:grid; flex:none; place-items:center; width:35px; height:35px; border-radius:50%;
-  color:white; background:#285b48; box-shadow:0 0 0 3px #fffff5c2;
+  color:white; background:#205648; box-shadow:0 0 0 2px #fff7da,0 0 0 3px #c5aa6f;
 }
 .ease-pet-arrow svg { width:20px; height:20px }
-.ease-pet-shortcut:hover,.ease-pet-banner:hover { border-color:#55916e }
-.ease-pet-shortcut:focus-visible,.ease-pet-banner:focus-visible,.ease-signature:focus-visible {
+.ease-pet-banner:hover { border-color:#55916e }
+.ease-pet-banner:focus-visible,.ease-signature:focus-visible {
   outline:3px solid #2b715d; outline-offset:3px;
 }
 @media (prefers-reduced-motion:no-preference) {
-  .ease-pet-art,.ease-pet-arrow { transition:transform .2s ease-out }
-  .ease-pet-banner:hover .ease-pet-art:nth-child(2),.ease-pet-shortcut:hover .ease-pet-art { transform:translateY(-4px) }
-  .ease-pet-banner:hover .ease-pet-arrow { transform:translateX(3px) }
+  .ease-pet-art,.ease-pet-arrow { transition:transform .3s cubic-bezier(.2,.82,.38,1.3) }
+  .ease-pet-banner:is(:hover,:focus-visible) .whitedeer { transform:translate(-3px,-3px) rotate(-5deg) }
+  .ease-pet-banner:is(:hover,:focus-visible) .dragon { transform:translateY(-5px) scale(1.05) }
+  .ease-pet-banner:is(:hover,:focus-visible) .siming { transform:translate(3px,-3px) rotate(5deg) }
+  .ease-pet-banner:is(:hover,:focus-visible) .ease-pet-arrow { transform:translateX(3px) }
 }
 @media (max-width:960px) {
   .ease-pet-banner { padding-inline:18px 12px; min-height:100px }
   .ease-pet-label { font-size:14px }
 }
+@media (min-width:791px) and (max-width:860px) {
+  .ease-pet-banner { padding-inline:14px 11px }
+  .ease-pet-label { font-size:13px }
+  .ease-pet-arrow { width:30px; height:30px }
+}
 @media (max-width:790px) {
   .library .library-heading.library-with-shishi { flex-direction:column; align-items:stretch; gap:15px }
   .ease-pet-banner { width:100%; min-height:90px; border-radius:19px }
-  .ease-pet-cast { max-width:179px; margin-left:auto; margin-right:5% }
+  .ease-pet-cast { max-width:clamp(191px,36vw,225px) }
 }
 @media (max-width:450px) {
-  .ease-pet-shortcut { min-width:46px; justify-content:center; padding:0 }
-  .ease-pet-shortcut span+span { display:none }
   .ease-pet-banner { padding-inline:14px 11px; min-height:82px }
   .ease-pet-label { font-size:13px; gap:4px }
   .ease-pet-label strong { font-size:24px }
@@ -227,4 +297,6 @@ dialog.ease-info {
 }
 @media (max-width:375px) {
   .library .library-heading.library-with-shishi h1 { font-size:clamp(23px,7.3vw,27px) }
+  .ease-pet-label { font-size:12px; word-spacing:-.2em }
+  .ease-pet-label strong { font-size:23px }
 }

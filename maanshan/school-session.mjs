@@ -1,6 +1,7 @@
 import {TERMS_VERSION, termsConfirmationMarkup, bindTermsConfirmation} from './platform-terms.mjs?v=20260930-school27';
 import {mountShishiSprite} from './shishi-sprite.mjs?v=20261007-school46';
 import {readOnlyJSON} from './read-only-json.mjs?v=20260922-school15';
+import {easeLoginScene} from './ease-login-scene.mjs';
 // The cookie is HttpOnly. Only the current user's display profile and CSRF
 // token live in memory; passwords and bearer credentials are never persisted.
 let current = {enabled: false, authenticated: false, user: null, csrfToken: ''};
@@ -77,7 +78,7 @@ let styleReady = Promise.resolve();
 function ensureStyle() {
   if (document.querySelector('link[data-school-auth-style]')) return styleReady;
   const link = document.createElement('link');
-  link.rel = 'stylesheet'; link.href = 'school-session.css?v=20261016-school69e';
+  link.rel = 'stylesheet'; link.href = 'school-session.css?v=20261224c';
   link.dataset.schoolAuthStyle = 'true';
   // An unstyled login form must not flash; a stylesheet that never answers
   // still lets the form appear after a short wait.
@@ -148,6 +149,7 @@ function loginScreen(host, initialError = '', {signal} = {}) {
   rememberLoginScreen(true);
   document.querySelector('#profile-open')?.setAttribute('hidden', '');
   host.innerHTML = `<main class="school-login ease-login" id="main" aria-labelledby="school-login-title">
+    <div class="ease-login-scene" aria-hidden="true">${easeLoginScene}</div>
     <header class="school-login-heading ease-landscape">
       <div class="ease-identity">
         ${brandMarkup('.ease-logo')}
@@ -226,7 +228,17 @@ function loginScreen(host, initialError = '', {signal} = {}) {
       sprite.destroy();stopMascot();rememberLoginScreen(false);
       succeeded = true; status.textContent = ''; button.textContent = '登入成功，正在開啟…';
       broadcast('signed-in');
-      resolve(data);
+      const arrival = document.createElement('div');
+      arrival.className = 'ease-arrival';
+      arrival.setAttribute('role', 'status');
+      arrival.setAttribute('aria-label', '正在開啟詩意學習空間');
+      arrival.innerHTML = '<div class="ease-arrival-orbit"><span class="ease-arrival-ring"></span><img src="./ease-brand/aiducation.webp" alt=""><span class="ease-arrival-light"></span></div><p>正在開啟詩意學習空間</p><span class="ease-arrival-track" aria-hidden="true"><i></i></span>';
+      document.body.append(arrival);
+      const stopArrival = onSchoolSessionInvalid(() => arrival.remove());
+      document.querySelector('.ease-login')?.classList.add('ease-login-departing');
+      await new Promise(done => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 700));
+      stopArrival(); arrival.remove();
+      if (!blocked && form.isConnected) resolve(data);
     } catch {
       if (!blocked && form.isConnected) { status.dataset.kind = 'error'; status.textContent = '暫時未能連線，請檢查網絡後再試。'; }
     } finally {
