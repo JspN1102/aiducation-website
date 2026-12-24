@@ -37,6 +37,9 @@ const CUSTOM=new Map([['s_a3d2ccfc5af8ef12719acd00','dragon'],['s_92b4967a5d35de
   ['s_7fadc73d6db32c96dcd098fb','siming'],['s_6499c4effcd7b94c8eadb6bf','rainbow'],['s_038a2fc9e8805c86ec1756fe','fire'],['s_bbe171a71cf61d9da656944e','whitedeer'],['s_b915f011ac02ffc1047ef60c','whitedeer']]);
 // pet12: keep new account identifiers out of source and public assets.
 const CUSTOM_HASHED=new Map([
+  // pet13: approved custom wishes, stored as one-way actor hashes.
+  ['972f9086a70b3fe39ac3bae098f30394ce903cdf02db06f463a23d7b2214324c','monkey'],
+  ['adfa08db13193c638b7262d8d1c41ec9be6b95ed4381ca10ad472b1af80af198','springflower'],
   ['4291ff227b790dbea2908dcb7918bc40c037a391b603b61d1a2a7f6243082bbb','british'],
   ['bbf8e80a70b63727b4a630c856170be71481df47b1a93cda8280ea8cbd5fedbe','brownbear'],
   ['b9b7e3cb86cd4f398b7fc98dc01da817869bfe33508390913ddb4a13db32012f','caiman']

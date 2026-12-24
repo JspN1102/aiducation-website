@@ -451,7 +451,7 @@ test('without a database the pet is switched off',async()=>{
 });
 
 test('pet12: approved individual wish assignments use one-way actor hashes',()=>{
-  assert.deepEqual([...pet.CUSTOM_HASHED.values()].sort(),['british','brownbear','caiman']);
+  assert.deepEqual([...pet.CUSTOM_HASHED.values()].sort(),['british','brownbear','caiman','monkey','springflower']);
   assert.ok([...pet.CUSTOM_HASHED.keys()].every(key=>/^[a-f0-9]{64}$/.test(key)));
   assert.ok([...pet.CUSTOM_HASHED.values()].every(key=>!pet.CHOICES.includes(key)));
 });
@@ -459,7 +459,7 @@ test('pet12: approved individual wish assignments use one-way actor hashes',()=>
 test('pet12: hashed assignments follow only the matching mystery owner through rewards and arrival',async()=>{
   const hash=require('node:crypto').createHash('sha256').update(pupil.id).digest('hex');
   assert.equal(pet.CUSTOM_HASHED.has(hash),false);
-  for(const key of ['caiman','brownbear','british']){
+  for(const key of ['caiman','brownbear','british','monkey','springflower']){
     pet.CUSTOM_HASHED.set(hash,key);
     try{
       const {api,pool,wishes}=setup();
