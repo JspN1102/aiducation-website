@@ -450,8 +450,9 @@ test('without a database the pet is switched off',async()=>{
   assert.deepEqual(await api.state({method:'GET'}),{enabled:false});
 });
 
-test('pet12: approved individual wish assignments use one-way actor hashes',()=>{
-  assert.deepEqual([...pet.CUSTOM_HASHED.values()].sort(),['british','brownbear','caiman','monkey','springflower']);
+test('approved individual wish assignments reuse existing pets by one-way actor hash',()=>{
+  assert.deepEqual([...new Set(pet.CUSTOM_HASHED.values())].sort(),['british','brownbear','caiman','monkey','springflower']);
+  assert.equal(pet.CUSTOM_HASHED.get('5ef3b8c1e514b9853f81247405183a281614ac0a261a6ee24d9a746abd20d965'),'british');
   assert.ok([...pet.CUSTOM_HASHED.keys()].every(key=>/^[a-f0-9]{64}$/.test(key)));
   assert.ok([...pet.CUSTOM_HASHED.values()].every(key=>!pet.CHOICES.includes(key)));
 });

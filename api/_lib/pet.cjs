@@ -42,7 +42,9 @@ const CUSTOM_HASHED=new Map([
   ['adfa08db13193c638b7262d8d1c41ec9be6b95ed4381ca10ad472b1af80af198','springflower'],
   ['4291ff227b790dbea2908dcb7918bc40c037a391b603b61d1a2a7f6243082bbb','british'],
   ['bbf8e80a70b63727b4a630c856170be71481df47b1a93cda8280ea8cbd5fedbe','brownbear'],
-  ['b9b7e3cb86cd4f398b7fc98dc01da817869bfe33508390913ddb4a13db32012f','caiman']
+  ['b9b7e3cb86cd4f398b7fc98dc01da817869bfe33508390913ddb4a13db32012f','caiman'],
+  // pet14: an existing accepted small-cat wish reuses the shared British shorthair.
+  ['5ef3b8c1e514b9853f81247405183a281614ac0a261a6ee24d9a746abd20d965','british']
 ]);
 function customOf(row){
   if(row?.choice!=='mystery'||typeof row.actor_id!=='string')return null;
