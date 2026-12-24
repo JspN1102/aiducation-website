@@ -25,7 +25,14 @@ import {encodeRecording, compactRecording, submitSpeech, recordingErrorMessage} 
 
 const V = '20261118', PET1 = '20261117', TEXT = '20261224c';
 // Redrawn art keeps the other files' cache: the peacock lost the broken light ring under its feet.
-const REDRAWN = {'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119'};
+const REDRAWN = {
+  'peacock-baby0': '20261119', 'peacock-idle': '20261119', 'peacock-click': '20261119',
+  // Continuous loops. Keep the original artwork for heads, eggs and tap animations.
+  'duck-idle': '20261224d', 'fire-idle': '20261224d', 'rainbow-idle': '20261224d',
+  'siming-idle': '20261224d', 'whitedeer-idle': '20261224d', 'british-idle': '20261224d',
+  'brownbear-idle': '20261224d', 'caiman-idle': '20261224d', 'monkey-idle': '20261224d',
+  'springflower-idle': '20261224d'
+};
 // A pupil's own pet (pet8): a granted wish drawn for that one pupil takes the pouch's place.
 const OWN = {caiman: '20261218', brownbear: '20261218', british: '20261218', monkey: '20261224', springflower: '20261224', dragon: '20261124', duck: '20261129', rainbow: '20261213', fire: '20261213', whitedeer: '20261213', siming: '20261213'};
 const M = 'media/pets/';
@@ -36,12 +43,11 @@ const PETS = {
   deer: {kind: 'forest', baby: [.3228, .3160, .306, .487], hue: '#b8703f', glow: '#ffd9e4'},
   crane: {kind: 'egg', egg: [.4193, .5481, .3067, .339], baby: [.3646, .3600, .3553, .504], hue: '#c8423a', glow: '#fff6e6'},
   peacock: {kind: 'egg', egg: [.2683, .5357, .1833, .337], baby: [.1691, .3295, .386, .543], hue: '#2f6f8f', glow: '#e3f3e9'},
-  rabbit: {kind: 'moon', baby: [.3150, .4033, .2867, .52], hue: '#b98a2e', glow: '#fff3c4'},
+  rabbit: {kind: 'moon', baby: [.3150, .4033, .2867, .52], hue: '#b98a2e', glow: '#fff3c4', clickMs: 3047},
   mystery: {kind: 'pouch', pouch: [.395, .5557, .19, .3043], hue: '#4f5596', glow: '#fff1c9'},
   dragon: {kind: 'egg', egg: [.3352, .46, .254, .412], baby: [.2263, .2219, .4647, .682], hue: '#7a55a8', glow: '#efe6ff'},
-  // The duck's frames run slower (egg 2.2 s, tap 4.1 s, idle rests 6 s between
-  // sways) and its egg stirs only every other nudge.
-  duck: {kind: 'egg', egg: [.3085, .4854, .244, .363], baby: [.3042, .2949, .23, .545], hue: '#c08a1e', glow: '#fff4cc', eggMs: 2200, clickMs: 4100, calm: true},
+  // The duck's egg stirs only every other nudge.
+  duck: {kind: 'egg', egg: [.3085, .4854, .244, .363], baby: [.3042, .2949, .23, .545], hue: '#c08a1e', glow: '#fff4cc', eggMs: 2200, clickMs: 4104, calm: true},
   // pet11: four more granted wishes (meowa animations), paced like the duck.
   rainbow: {kind: 'egg', egg: [0.2515, 0.4855, 0.254, 0.327], baby: [0.1671, 0.1383, 0.3787, 0.64], hue: '#5f8fb0', glow: '#eef6ff', eggMs: 2194, clickMs: 4098, calm: true},
   fire: {kind: 'egg', egg: [0.5509, 0.4779, 0.276, 0.385], baby: [0.4, 0.2893, 0.3267, 0.52], hue: '#c0452e', glow: '#ffe9d6', eggMs: 2194, clickMs: 4098, calm: true},
@@ -63,7 +69,7 @@ const DEER_LOOK = [['brightness(0) blur(1.2px)', .42], ['brightness(.12) blur(.6
 // cloud that pass in front of it.
 const MOON = [.70898, .06787, .19401, .29102], MOON_FRONT = [.70833, .06934, .20898, .23926];
 const STARS = [[.66, .08, 0], [.93, .06, 1.3], [.97, .36, .6], [.66, .36, 2.1], [.88, .45, 1.7], [.42, .47, 2.6], [.60, .50, 3.2], [.21, .41, .9]];
-const EGG_MS = 1600, CLICK_MS = 3000, NUDGE_MS = 7000;
+const EGG_MS = 1600, CLICK_MS = 3048, NUDGE_MS = 7000;
 const ERRORS = {
   PET_ALREADY_CHOSEN: '你已經選好了。', PET_NOT_READY: '任務還沒完成，再讀一讀詩吧。', PET_WISH_REQUIRED: '先說說你想要甚麼小動物。',
   PET_TEXT_TOO_LONG: '寫短一點點就好。', PET_NOT_CHOSEN: '先選一隻吧。', PET_NOTHING_TO_CLAIM: '暫時沒有可以領取的，再讀一讀詩吧。'
@@ -93,15 +99,28 @@ const preload = urls => Promise.all(urls.map(url => new Promise(done => { const 
 // Each tap replays an animation from its first frame: browsers share one
 // timeline per image URL, so every replay gets its own blob URL.
 const blobs = new Map();
-function freshURL(url) {
-  if (!blobs.has(url)) blobs.set(url, fetch(url).then(r => { if (!r.ok) throw new Error('media'); return r.blob(); }).catch(error => { blobs.delete(url); throw error; }));
-  return blobs.get(url).then(blob => URL.createObjectURL(blob));
+function animationData(url) {
+  if (!blobs.has(url)) {
+    const data = fetch(url).then(r => { if (!r.ok) throw new Error('media'); return r.blob(); });
+    blobs.set(url, data);
+    data.catch(() => { if (blobs.get(url) === data) blobs.delete(url); });
+  }
+  return blobs.get(url);
 }
 async function showFresh(img, url) {
-  const next = await freshURL(url), old = img.dataset.blob;
+  const data = await animationData(url);
+  if (!img.closest('dialog[open]')) return;
+  const next = URL.createObjectURL(data), old = img.dataset.blob;
   img.src = next; img.dataset.blob = next;
-  await img.decode().catch(() => {});
-  if (old) setTimeout(() => URL.revokeObjectURL(old), 400);
+  try { await img.decode(); }
+  finally { if (old) URL.revokeObjectURL(old); }
+}
+function releaseAnimations(dialog) {
+  for (const img of dialog.querySelectorAll('img[data-blob]')) {
+    URL.revokeObjectURL(img.dataset.blob);
+    img.removeAttribute('src');
+    delete img.dataset.blob;
+  }
 }
 
 // The deer's shadow is the baby sprite moved and scaled inside the baby's box;
@@ -438,6 +457,8 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
   // The spectator can look and tap the pet but not press anything for the reader.
   function lock() { if (spectate) dialog.querySelectorAll('.pet-panel button,.pet-panel input').forEach(el => { el.disabled = true; }); }
   function render({direction = 0, step = stepOf()} = {}) {
+    clickToken++; eggToken++;
+    releaseAnimations(dialog);
     dialog.classList.toggle('small', closed() || !!gone);
     if (closed() || gone) { notice(); return; }
     const key = order()[index], pet = PETS[key], text = T.pets[key], m = mode();
@@ -556,6 +577,8 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
     try { await showFresh(click, art(key, 'click')); } catch { el.classList.remove('busy'); return; }
     if (token !== clickToken) return;
     click.hidden = false; idle.hidden = true;
+    // Have the idle bytes ready before the tap ends, including on slower connections.
+    void animationData(art(key, 'idle'));
     const lines = T.pets[key].verse.map(bare);
     say(mode() === 'arrived' && !data.tasks.today && bubbleTurn % 3 === 2 ? '今天一起讀一首詩吧！' : lines[bubbleTurn % 2]);
     bubbleTurn++;
@@ -879,7 +902,12 @@ export function mountPetGarden({anchor, fetch: request, openPoem, onOpen, specta
     const dx = event.clientX - s.x, dy = event.clientY - s.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { swallowClickUntil = Date.now() + 350; go(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
   });
-  dialog.addEventListener('close', () => { stopVoice(); clickToken++; eggToken++; confirm = ''; error = ''; clearTimeout(bubbleTimer); clearInterval(nudgeTimer); });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    stopVoice(); clickToken++; eggToken++; confirm = ''; error = '';
+    clearTimeout(bubbleTimer); clearInterval(nudgeTimer);
+    releaseAnimations(dialog); blobs.clear();
+  });
 
   function openAt() {
     const mine = myPet();
